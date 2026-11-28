@@ -281,7 +281,7 @@ The job deploys that commit's images from GHCR and rebuilds nothing, except for 
 bash /opt/beyondthearc/docker/deploy.sh <previous-sha> ghcr.io gurvan-le-pape
 ```
 
-Both limits apply to a rollback: **30 days**, for re-running the job, and **30 commits**, for the images. GHCR has them only for commits since 2026-11-24, and only for the newest 30 commits of `main` that have images. `ghcr-cleanup.yml` deletes the rest on Sundays, at most 150 versions per package and run, while `GHCR_CLEANUP_ENABLED` is `true`.
+Both limits apply to a rollback: **30 days**, for re-running the job, and **30 commits**, for the images. GHCR keeps images only for the newest 30 commits of `main` that have them. `ghcr-cleanup.yml` deletes the rest on Sundays, at most 150 versions per package and run, while `GHCR_CLEANUP_ENABLED` is `true`.
 
 One thing a rollback does not undo:
 
@@ -313,4 +313,4 @@ Four containers, `wsl-1` to `wsl-4`, on the developer's machine, selected with `
 
 **A pull request does not build the frontend with production build args.** `images-check` uses placeholder URLs, so a failure caused by the real ones surfaces in `images`, on `main`, before anything is deployed.
 
-**A `high` advisory stops nothing.** `npm-audit` fails only on `critical`, and it cannot gate `deploy` at all. As of 2026-11-03 that leaves 26 high-severity advisories standing (root 0, backend 14, frontend 12), most of them in transitive devDependencies. They are printed in the log of every run and nothing forces them to be addressed — the accepted cost of not blocking unrelated deploys on them.
+**A `high` advisory stops nothing.** `npm-audit` fails only on `critical`, and it cannot gate `deploy` at all. High-severity advisories, most of them in transitive devDependencies, are printed in the log of every run and nothing forces them to be addressed — the accepted cost of not blocking unrelated deploys on them.
