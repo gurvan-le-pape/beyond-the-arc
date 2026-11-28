@@ -157,23 +157,24 @@ changes. Every tier the client sets is listed here — a new query picks one of
 these rows rather than a fresh number, and adding a row is the way to introduce
 a genuinely new answer to "how often does this change?":
 
-| Data                                                               | `staleTime` | `gcTime` | Rationale                                                                                                           |
-| ------------------------------------------------------------------ | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
-| Anything that sets neither (`QueryClient` default)                 | 1 min       | 5 min    | A floor, not a policy — every tier below states its own                                                             |
-| Name-search results (players, clubs; the header's quick search)    | 1 min       | 2 min    | A result set is consulted once and rarely returned to                                                               |
-| Matches — list                                                     | 2 min       | 5 min    | The scheduler writes results continuously                                                                           |
-| Match history of one player                                        | 2 min       | 10 min   | Same volatility; `gcTime` inherited from the feature base                                                           |
-| Match events                                                       | 5 min       | 5 min    | Immutable once the match has ended                                                                                  |
-| Entity metadata — championships, players, teams, clubs, committees | 5 min       | 10 min   | Changes rarely within a session                                                                                     |
-| Leagues                                                            | 5 min       | 15 min   | Reference data, loaded early and reused across features                                                             |
-| The full club list (`/clubs/all`)                                  | 24 h        | 10 min   | Only a static-data refresh moves it, and the server half caches it for the same 24 h (`ServerRevalidate.REFERENCE`) |
-| GeoJSON boundaries                                                 | ∞           | ∞        | Static assets — French administrative boundaries do not change                                                      |
+| Data                                                               | Tier           | `staleTime` | `gcTime` | Rationale                                                                                                           |
+| ------------------------------------------------------------------ | -------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
+| Anything that sets neither (`QueryClient` default)                 | —              | 1 min       | 5 min    | A floor, not a policy — every tier below states its own                                                             |
+| Name-search results (players, clubs; the header's quick search)    | `nameSearch`   | 1 min       | 2 min    | A result set is consulted once and rarely returned to                                                               |
+| Matches — list                                                     | `matches`      | 2 min       | 5 min    | The scheduler writes results continuously                                                                           |
+| Match history of one player                                        | `matchHistory` | 2 min       | 10 min   | Same volatility as matches, kept as long as other player data                                                       |
+| Match events                                                       | `matchEvents`  | 5 min       | 5 min    | Immutable once the match has ended                                                                                  |
+| Entity metadata — championships, players, teams, clubs, committees | `entity`       | 5 min       | 10 min   | Changes rarely within a session                                                                                     |
+| Leagues                                                            | `leagues`      | 5 min       | 15 min   | Reference data, loaded early and reused across features                                                             |
+| The full club list (`/clubs/all`)                                  | `clubList`     | 24 h        | 10 min   | Only a static-data refresh moves it, and the server half caches it for the same 24 h (`ServerRevalidate.REFERENCE`) |
+| GeoJSON boundaries                                                 | `geometry`     | ∞           | ∞        | Static assets — French administrative boundaries do not change                                                      |
 
-Every one of these pairs is set in a `features/*/api/*Queries.ts` options
-factory; the hooks spread those options and never set a lifetime of their own,
-so the tier a query belongs to is readable in one file. The one exception is the
-header's quick search, whose `useQuickSearch.ts`
-(`features/search/components/quick-search/`) sets the name-search pair itself.
+Each tier is an entry of `CACHE_TIERS` (`shared/constants/cache-tiers.ts`).
+A `features/*/api/*Queries.ts` options factory spreads one tier into each
+query, and the hooks never set a lifetime of their own. The one exception is
+the header's quick search, whose `useQuickSearch.ts`
+(`features/search/components/quick-search/`) spreads `CACHE_TIERS.nameSearch`
+over the list queries it reuses.
 
 The `gcTime` column applies in the browser only. During a server render the
 `QueryProvider` builds a client that pins every query's `gcTime` to `Infinity`,

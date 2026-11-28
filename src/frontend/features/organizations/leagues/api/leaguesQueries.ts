@@ -1,27 +1,10 @@
 // src/frontend/features/organizations/leagues/api/leaguesQueries.ts
 import type { QueryFunctionContext } from "@tanstack/react-query";
 
+import { CACHE_TIERS } from "@/shared/constants";
+
 import { leaguesService } from "./leagues.service";
 import { leaguesKeys } from "./leaguesKeys";
-
-/**
- * Global query configuration for leagues feature.
- * Centralizes cache timing and behavior policies.
- */
-const LEAGUES_CONFIG = {
-  /**
-   * League data (names, regions) is among the most stable in the app —
-   * changes are rare and administrative, not match-driven.
-   */
-  staleTime: 5 * 60 * 1000,
-
-  /**
-   * Leagues are reference data loaded early and reused across many
-   * features (committees, clubs, championships), so a generous gcTime
-   * avoids redundant fetches during deep navigation sessions.
-   */
-  gcTime: 15 * 60 * 1000,
-} as const;
 
 /**
  * Query options for every leagues request: key, fetcher and cache policy in
@@ -47,6 +30,6 @@ export const leaguesQueries = {
     queryKey: leaguesKeys.lists(),
     queryFn: ({ signal }: QueryFunctionContext) =>
       leaguesService.getAll(signal),
-    ...LEAGUES_CONFIG,
+    ...CACHE_TIERS.leagues,
   }),
 } as const;

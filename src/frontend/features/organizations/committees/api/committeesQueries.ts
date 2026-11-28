@@ -1,24 +1,11 @@
 // src/frontend/features/organizations/committees/api/committeesQueries.ts
 import type { QueryFunctionContext } from "@tanstack/react-query";
 
+import { CACHE_TIERS } from "@/shared/constants";
+
 import type { CommitteeFilters } from "../types/CommitteeFilters";
 import { committeesService } from "./committees.service";
 import { committeesKeys } from "./committeesKeys";
-
-/**
- * Global query configuration for committees feature.
- * Centralizes cache timing and behavior policies.
- */
-const COMMITTEES_CONFIG = {
-  /** Committees change only when the static data is refreshed. */
-  staleTime: 5 * 60 * 1000,
-
-  /**
-   * Users navigate between committees within a session frequently,
-   * so keeping the cache warm longer reduces redundant fetches.
-   */
-  gcTime: 10 * 60 * 1000,
-} as const;
 
 /**
  * Query options for every committees request: key, fetcher and cache policy in
@@ -40,6 +27,6 @@ export const committeesQueries = {
     queryKey: committeesKeys.list(filters),
     queryFn: ({ signal }: QueryFunctionContext) =>
       committeesService.getAll(filters, signal),
-    ...COMMITTEES_CONFIG,
+    ...CACHE_TIERS.entity,
   }),
 } as const;

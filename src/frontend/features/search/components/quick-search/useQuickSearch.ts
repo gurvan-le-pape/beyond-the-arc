@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { clubsQueries } from "@/features/organizations/clubs/api";
 import { playersQueries } from "@/features/players/api";
 import { teamsQueries } from "@/features/teams/api";
+import { CACHE_TIERS } from "@/shared/constants";
 import { useDebounce } from "@/shared/hooks";
 
 /** Shorter terms match too much to be worth a request. */
@@ -11,14 +12,6 @@ const MIN_LENGTH = 2;
 
 /** Rows per group: the palette is for jumping, Explore is for browsing. */
 const PER_GROUP = 4;
-
-/**
- * The name-search tier of docs/frontend.md's cache table, the one the clubs
- * and players autocompletes use: a result set is consulted once and rarely
- * returned to. The list queries below would otherwise keep their 5-minute
- * list window.
- */
-const NAME_SEARCH_CACHE = { staleTime: 60 * 1000, gcTime: 2 * 60 * 1000 };
 
 /**
  * The quick search's data: the typed term, debounced, sent to the clubs, teams
@@ -39,17 +32,17 @@ export function useQuickSearch(term: string) {
 
   const clubs = useQuery({
     ...clubsQueries.list(params),
-    ...NAME_SEARCH_CACHE,
+    ...CACHE_TIERS.nameSearch,
     enabled,
   });
   const teams = useQuery({
     ...teamsQueries.list(params),
-    ...NAME_SEARCH_CACHE,
+    ...CACHE_TIERS.nameSearch,
     enabled,
   });
   const players = useQuery({
     ...playersQueries.list(params),
-    ...NAME_SEARCH_CACHE,
+    ...CACHE_TIERS.nameSearch,
     enabled,
   });
   const all = [clubs, teams, players];
