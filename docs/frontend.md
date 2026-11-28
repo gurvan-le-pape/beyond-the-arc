@@ -21,28 +21,26 @@ Two route groups under `app/[locale]/` split the app by the shell it needs. Grou
 - **`(chrome)/`** — everything with the standard shell. Its layout renders the header, footer and page background; a page contributes only its `<main>`, through `PageLayout`. Inside it, `(public)/` groups the basketball data pages (championships, matches, players, teams, organisations, search) and scopes the error boundary they share; the informational pages (`about`, `architecture`, `docs`, `product`) and the home page sit beside it, under the group's own `error.tsx`.
 - **`(fullscreen)/`** — the clubs map, and only the map. Header, no footer, pinned to the viewport height so the map fills what is left. It is a map application rather than a document, and a footer under it would either be unreachable or shrink the map.
 
-**The chrome is a layout, not part of `PageLayout`, because Next renders `error.tsx` and `not-found.tsx` _instead of_ the page.** While the header and footer lived inside `PageLayout`, an error boundary had to rebuild the entire shell to keep it, a 404 lost it completely — `notFound()` fell through to Next's built-in page — and a `loading.tsx` could not be added at all without blanking the chrome during navigation. The home page still uses `PageLayout`'s `edgeToEdge` variant for its bento sections.
+**The chrome is a layout, not part of `PageLayout`, because Next renders `error.tsx` and `not-found.tsx` _instead of_ the page.** As a layout, the header and footer stay on screen on an error card, a 404 and a `loading.tsx`, and no boundary has to rebuild them. The home page still uses `PageLayout`'s `edgeToEdge` variant for its bento sections.
 
 The boundary between server and client is drawn around interactivity, not data. If a component renders once and never changes in response to user input, it is a server component. If it needs to filter, paginate, or update reactively, it becomes a client component backed by a TanStack Query hook.
 
 ### Rendering strategies
 
-Four patterns are in use, chosen per page based on data volatility and interactivity needs.
+**The route decides when a page renders. The fetch decides how long its data lives.** Build time renders markup, never data: the frontend image is built with no backend reachable, so nothing that fetches can be prerendered. Each page falls into one of four cases, set by its route directives:
 
-**ISR with server-fetched props** — the server component fetches data through the feature's service module, passes it directly as props to child components, and exports a `revalidate` constant. No TanStack Query is involved.
+- **No directives**: the page fetches nothing server-side, so it prerenders as a static shell. Its data arrives client-side through TanStack Query. Used by: championships list, clubs list, search, product, architecture, docs.
+- **`dynamic = "force-dynamic"`**: the page fetches server-side, so it must stay out of the prerender pass. Rendering per request is cheap: the backend call underneath is served from the Data Cache (see [Cache timing policy](#cache-timing-policy)), so a render is a cache read rather than a query. Used by: home, about and organizations landing (platform counts), map, committees list, leagues list.
+- **No directive, rendered per request anyway**: championship detail reads `?pool=`, a request-time API that already keeps the route out of the prerender pass, so it carries no `force-dynamic`.
+- **`generateStaticParams` returning `[]` + `dynamicParams = true` + `revalidate`**: dynamic routes with far too many IDs to enumerate. Nothing is pre-built; each page is generated on first request and the rendered HTML is cached for the window. Used by the six detail pages: **club, committee and league at 1 hour; match, player and team at 60 seconds**, because each of those three fetches at least one `ServerRevalidate.LIVE` endpoint and **the lowest `revalidate` anywhere in a route sets the frequency for the whole route**. A segment `revalidate` is a default, not a ceiling: it "does not override the `revalidate` value set by individual `fetch` requests".
 
-```
-export const revalidate = 3600;
+**The empty array is required.** `generateStaticParams` returning `[]` is what opts a route into ISR without pre-building anything. Upstream: _"You must always return an array from `generateStaticParams`, even if it's empty. Otherwise, the route will be dynamically rendered."_ Without the export, `dynamicParams` and `revalidate` are dead config and every request runs a full server render. The six routes are listed in `.next/prerender-manifest.json` → `dynamicRoutes`, which is the only place this is observable.
 
-export default async function ClubPage({ params }) {
-  const club = await clubsService.getById(clubId);
-  return <ClubDetail club={club} />;
-}
-```
+**`revalidate` and `force-dynamic` are not complementary: never pair them.** `force-dynamic` opts the route out of the Full Route Cache, which is what `revalidate` writes to, so a `revalidate` beside it is inert. Caching belongs on the fetch, `request`'s `revalidate` option, where it applies however the route renders.
 
-Used by: the club, committee and league detail pages, where data changes rarely (`revalidate = 3600`).
+### How data reaches components
 
-**`Promise.all` server fetch** — for pages that need multiple independent data sources fetched in parallel before rendering. All results are passed as props to child components, which are pure presentational server components.
+A server-rendered page fetches at the top of its function, through the feature's service module, with independent fetches in one `Promise.all`, and passes the results down as props. The child components are presentational and take no loading or error state, because the data is already resolved. The player page is the typical shape:
 
 ```
 const [player, matchHistory, shots] = await Promise.all([
@@ -52,59 +50,17 @@ const [player, matchHistory, shots] = await Promise.all([
 ]).catch(handleServerError);
 ```
 
-Shot charts (`PlayerShotChart`, `TeamShotChart`) receive their points as props this way: the page maps `shots` through `transformToShotEvents` and passes the result as `shots`. They are presentational components, not client-side fetchers, and take no loading or error state because the data is already resolved on the server.
-
-Used by: player detail, team detail, match detail, map page, league detail, committee detail.
-
-None of these pre-build: the image build has no backend to enumerate IDs against, and `next dev` never prerenders either.
-
-**The empty array is still required.** `generateStaticParams` returning `[]` is exactly what opts a route into ISR without pre-building anything — upstream: _"You must always return an array from `generateStaticParams`, even if it's empty. Otherwise, the route will be dynamically rendered."_ Without the export, `dynamicParams = true` and the `revalidate` beside it are dead config and every request runs a full server render. All six detail routes carry the trio — `generateStaticParams` returning `[]`, `dynamicParams = true`, and a `revalidate` — and sit together in `.next/prerender-manifest.json` → `dynamicRoutes`, which is the only place this is actually observable. Each page is generated on first request, and the rendered HTML then cached.
-
-**Dynamic server fetch with client islands** — for a page whose data depends on a search param. The route is `force-dynamic`, reads the param, fetches on the server and passes the result down as props. The interactive parts are small client components that do nothing but write the URL; the server re-render that navigation triggers is what refreshes the data.
-
-```
-export const dynamic = "force-dynamic";
-
-export default async function ChampionshipsDetailPage({ params, searchParams }) {
-  const { pool: poolParam } = await searchParams;
-  const poolId = resolvePoolId(pools, poolParam);
-  const leaderboard = await leaderboardsService.getAll({ poolId });
-
-  return (
-    <LeaderboardTable
-      leaderboards={leaderboard}
-      dropdown={<ChampionshipPoolSelect pools={pools} selectedPoolId={poolId} />}
-    />
-  );
-}
-```
-
-Used by: championship detail. The selected pool lives in `?pool=`; `ChampionshipPoolSelect` only calls `router.replace`, and `LeaderboardTable` stays a server component that receives the client picker through its `dropdown` slot. Because the URL holds the state, sibling islands do not need a common client parent to share it — the match panel beside the leaderboard receives its `matches` as a prop, server-fetched by the page alongside the leaderboard's own data.
-
-Passing a client component into a server component's slot is what keeps the boundary small here. Marking the parent `"use client"` instead would pull the whole subtree — table, header, breadcrumb — into the bundle to be hydrated for nothing.
+Shot charts (`PlayerShotChart`, `TeamShotChart`) receive their points this way: the page maps `shots` through `transformToShotEvents` and passes the result as `shots`.
 
 There is no `HydrationBoundary` prefetching in the app: server-owned data reaches components as props, not through a dehydrated cache.
 
-**Pure client — filter/search/tab state** — pages that are inherently interactive from the first render. They use TanStack Query hooks for data, local state for filters, and `useSearchParams` for URL-synced tabs.
+**Client islands keep the client boundary small.** Where a server page needs one interactive control, the control is a small client component passed into a server component's slot. Championship detail (`championships/[championshipId]/page.tsx`) is the example. The selected pool lives in `?pool=`. `ChampionshipPoolSelect` only calls `router.replace`, and the page passes it to `ChampionshipHeader` through its `poolSelect` prop. Changing the URL re-renders the page on the server, which fetches the selected pool's leaderboard (`leaderboardsService.getByPoolId`) and matches and passes them to `LeaderboardTable` and `MatchesByRound` as props. Because the URL holds the state, the islands need no common client parent. Marking the parent `"use client"` instead would pull the table, header and breadcrumb into the bundle to be hydrated for nothing.
 
-Used by: clubs list (debounced search + cascading league/committee selects + pagination), championships list, search page.
+**Pages that are interactive from the first render are client pages.** They use TanStack Query hooks for data, local state for filters, and `useSearchParams` for URL-synced tabs: the clubs list (debounced search, cascading league/committee selects, pagination), the championships list and the search page.
 
 ### URL-driven tab state
 
 Tabs whose state should survive navigation or be shareable via URL use a `QueryTabs` component that reads the active tab from the `tab` search param via `useSearchParams()`, with a fallback to a default if the param is absent or invalid. Used on: championships list, search page.
-
-### What each route directive is for
-
-**The route decides when a page renders. The fetch decides how long its data lives.** Build time renders markup, never data — the frontend image is built with no backend reachable, so nothing that fetches can be pre-rendered.
-
-That gives three cases, plus one that needs no directive:
-
-- **No directives** — the page fetches nothing server-side, so it prerenders as a static shell. Any data arrives client-side through TanStack Query. Used by: clubs list, product, architecture, docs.
-- **`dynamic = "force-dynamic"`** — the page fetches server-side, so it must stay out of the prerender pass. Rendering per request is cheap: the backend call underneath is served from the Data Cache (see [Cache timing policy](#cache-timing-policy)), so a render is a cache read rather than a query. Used by: home, about and organizations landing (platform counts), map, committees list, leagues list.
-- **No directive, rendered per request anyway** — championship detail reads `?pool=`, a request-time API that already keeps the route out of the prerender pass, so it carries no `force-dynamic`.
-- **`dynamicParams = true` + `revalidate`** — dynamic routes with far too many IDs to enumerate. Nothing is pre-built; each page is generated on first request and the rendered HTML is then cached for the window. Used by: the six detail pages — **club, committee and league at 1 hour; match, player and team at 60 seconds**, because each of those three fetches at least one `ServerRevalidate.LIVE` endpoint and **the lowest `revalidate` anywhere in a route sets the frequency for the whole route**. A segment `revalidate` is a default, not a ceiling: it "does not override the `revalidate` value set by individual `fetch` requests". Measured on a production build — at t+70s the three LIVE routes answer `x-nextjs-cache: STALE` while the other three still answer `HIT`.
-
-**`revalidate` and `force-dynamic` are not complementary — never pair them.** `force-dynamic` opts the route out of the Full Route Cache entirely, which is what `revalidate` writes to, so a `revalidate` beside it is inert. Caching belongs on the fetch — `request`'s `revalidate` option — where it applies regardless of how the route renders.
 
 ---
 
@@ -365,7 +321,7 @@ So the rules for a component are short. **Pair the role with its partner**: `on-
 
 **There are three themes, not two, and no component knows which one is active.** Every colour in `tailwind.config.js` is `rgb(var(--color-…) / <alpha-value>)`; the values live in custom-property blocks — `:root` (light), `.dark`, `.high-contrast` — in `globals.css` and `roles.css`. `next-themes` puts the class on `<html>` and the variables re-resolve, so `text-ink-primary` or `border-divide` is correct in all three with no theme variant at the call site. Three `dark:` uses remain in the app, none on a token of ours: `dark:prose-invert` in the docs accordion, which styles the Tailwind typography plugin, and the `dark:hidden` / `dark:block` pairs in `Logo.tsx` and `ClubsMapPreview.tsx` that swap a light image for a dark one. **A `dark:` prefix on a themed token is a bug**: it pins the value and breaks high contrast. **A token is an `R G B` triplet, never a colour**: write `rgb(var(--color-divide))` wherever one is used outside a Tailwind colour utility (an arbitrary shadow, an inline style). A bare `var(--color-divide)` is an invalid colour and the declaration silently does nothing — that left the pinned table column with no edge and the level cards with no hover outline. And a value MapLibre or an SVG presentation attribute needs is resolved first: `useMapColours` reads the roles off the document, and the court sets SVG colours through `style`, since an attribute does not resolve `var()`.
 
-On top of the tokens sits a **surface context system**, which is runtime and does live partly in the Tailwind config. The structural classes `.surface-base` / `.surface-subtle` / `.surface-raised` each set their own background _and_ publish `--surface-bg`, `--surface-inset` and `--surface-ring-offset`. Utilities defined in `tailwind.config.js` read those — `.bg-surface-own`, `.bg-surface-inset`, `.ring-offset-surface`, `.scroll-shadow-x` — so a component can say "one step above whatever I am sitting on" without knowing where it was mounted. Elevation runs base → subtle → raised and must not be skipped or reversed. **`raised` is the ceiling**: it publishes `--surface-inset` as _itself_, so `bg-surface-inset` inside a `surface-raised` ancestor is a no-op — which is how the old table body made both its zebra striping and its row hover invisible at once.
+On top of the tokens sits a **surface context system**, which is runtime and does live partly in the Tailwind config. The structural classes `.surface-base` / `.surface-subtle` / `.surface-raised` each set their own background _and_ publish `--surface-bg`, `--surface-inset` and `--surface-ring-offset`. Utilities defined in `tailwind.config.js` read those — `.bg-surface-own`, `.bg-surface-inset`, `.ring-offset-surface`, `.scroll-shadow-x` — so a component can say "one step above whatever I am sitting on" without knowing where it was mounted. Elevation runs base → subtle → raised and must not be skipped or reversed. **`raised` is the ceiling**: it publishes `--surface-inset` as _itself_, so `bg-surface-inset` inside a `surface-raised` ancestor is a no-op.
 
 **Only the page header card is filled.** Content on the page — a `Card`, an `InfoBox`, a table, a list panel — sits on `surface-base` with a border at most: no fill, no `shadow-card`. The one exception is `Card variant="header"`, which the detail-page headers use (`EntityHeader`, `OrganizationHeader`, `ChampionshipHeader`, `MatchHero`), so the page's identity is its one grey block. A fill otherwise belongs to what floats over the page or takes input — inputs, dropdowns, modals, the map's side panel — and to a clickable card on hover (`Card` adds `hover:bg-surface-inset` to any card with `href` or `clickable`). A new container is flat by default; reaching for `surface-subtle` or `bg-surface-inset` on page content means it is about to break this rule.
 
@@ -412,13 +368,13 @@ The `Text` typography primitive follows the same CVA pattern, additionally imple
 
 **A heading's size comes from its variant, never from `className`.** `h1`–`h4` are responsive (`text-lg md:text-xl`), and `tailwind-merge` treats each breakpoint as its own group, so `<Text variant="h3" className="text-base">` replaces only the base size: the heading is `text-base` on a phone and `text-xl` from `md` up. Pick the variant whose base size is the one you want and let it scale; for the title of a compact box (a grid card, a diagram node), which should not scale with the viewport, use `title`, the one fixed-size heading.
 
-**There is no `muted` variant, and its absence is load-bearing.** It was `text-sm text-text-muted`, identical to `caption` but a step lighter — and that step is below AA on every surface (2.31:1 on `surface-subtle`). Because `muted` cannot be darkened to AA without becoming `secondary`, the fix is not a colour but a rule: the token is for decorative icons, separators and disabled controls, and `Text` is for text, so `Text` does not offer it. `caption` is the floor. Anything that wants to sit below `caption` in the hierarchy should demote the thing above it instead — a muted/secondary pair becomes secondary/body, rather than reaching further down.
+**There is no `muted` variant.** The `text-muted` colour is below AA on every surface (2.31:1 on `surface-subtle`), and darkening it to AA would make it `secondary`. So the token is for decorative icons, separators and disabled controls, and `Text`, which is for text, does not offer it. `caption` is the floor. Anything that wants to sit below `caption` in the hierarchy should demote the thing above it instead — a muted/secondary pair becomes secondary/body, rather than reaching further down.
 
 ### DataTable
 
 Every table in the app is `DataTable` (`shared/components/table`), driven by a `TableColumn<T>[]`. The `table/` module exports exactly those two names: the `th`/`td`/`tr` primitives live in `parts.tsx` and the CVA definitions in `variants.ts`, both kept out of the barrel by a `barrelsby.json` exclude, so `enforce-barrel-import` blocks any deep import of them.
 
-**Presentation is a closed set of typed variants — there are no `className` props**, on the table, the header, the cells or the rows. This is the CVA rule above applied strictly, and it is load-bearing rather than stylistic: when the props were `variant`/`size` plus four class-string hatches, four tables accumulated three different framings and two different stripe recipes, and the box score had already reached past the `variant` enum to hand-write its own border. A look `DataTable` cannot express is a request for a new named variant, reviewed once in `variants.ts`.
+**Presentation is a closed set of typed variants — there are no `className` props**, on the table, the header, the cells or the rows. This is the CVA rule above applied strictly: a `className` escape hatch on a table is how sibling tables end up framed and striped differently. A look `DataTable` cannot express is a request for a new named variant, reviewed once in `variants.ts`.
 
 **Every table draws the same frame** — `border border-divide rounded-card`, `TABLE_FRAME` in `variants.ts`. It is drawn on the **scroll container**, not the `<table>`: a border radius on a `<table>` does not clip the rows inside it, so anything painted to the edge squares the corners back off, and a border on the table would scroll away with the content. There is deliberately no prop: whether a table "stands alone" is a judgement call, and leaving it to each call site is how sibling list pages end up framed differently.
 
@@ -428,10 +384,10 @@ Table-level axes:
 | -------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `density`      | `comfortable` \| `cozy` \| `compact` | Cell padding only. Pick by column count — `comfortable` (`px-4 py-3.5`) up to a handful, `cozy` (`px-3 py-2.5`) around eight to ten, `compact` (`px-2 py-1.5`) for a full stat line.                                                                                                              |
 | `wrap`         | boolean                              | Whether cells may wrap. Separate from `density` so a table can be dense without being forced onto one line.                                                                                                                                                                                       |
-| `stickyLead`   | boolean                              | Pins the first column while the rest scrolls sideways. Only worth setting when the lead column identifies the row — the box score's `name` column was moved to the front for exactly this reason, because pinning its jersey number would have kept a bare digit on screen while the player left. |
-| `emptyMessage` | string, **required**                 | A header with nothing under it and no explanation is never right, and while this was optional three of the four tables shipped without one.                                                                                                                                                       |
+| `stickyLead`   | boolean                              | Pins the first column while the rest scrolls sideways. Only worth setting when the lead column identifies the row: the box score leads with the player's name, not the jersey number, so the pinned column says who the row is. |
+| `emptyMessage` | string, **required**                 | A header with nothing under it and no explanation is never right.                                                                                                                                                       |
 
-There is no zebra axis. A `striped` prop existed and three of the four tables set it, but it was close to a no-op: its odd band was `bg-surface-inset`, which resolves `--surface-inset` from the nearest surface ancestor — `TableBody`'s own `surface-raised` — and `surface-raised` publishes `--surface-inset: --color-surface-raised`, the body colour. So odd rows matched the body and only the even rows tinted, in a blue drawn from the brand ramp rather than the neutral one. Row separation is the `divide-y` on `TableBody`, and only that.
+There is no zebra axis: rows are separated by the `divide-y` on `TableBody`, and only that. A stripe of `bg-surface-inset` would not show, because `TableBody` is `surface-raised`, the ceiling (see above).
 
 Column-level axes on `TableColumn<T>` — `numeric`, `divider`, `emphasis`, `width` and `from` — apply to the header cell **and** the body cells. `align`, `density`, `wrap`, `width`, `divider`, `numeric` and `from` are declared once in `variants.ts` and shared between `headVariants` and `cellVariants`, so a column's header and its body cells cannot drift apart. Styling a column through a `className` instead reaches only `<td>`, which is what leaves column-group rules stopping below the header row.
 
@@ -439,15 +395,15 @@ Column-level axes on `TableColumn<T>` — `numeric`, `divider`, `emphasis`, `wid
 
 **Columns of numbers set `numeric`, not `align`.** It applies `tabular-nums` and defaults the alignment to `right`. The first half matters more than it sounds: the UI font uses proportional digits, so `1` is narrower than `0` and a stat column is ragged down its own axis, shifting a pixel or two per row. Lining figures are what make a column of numbers read as a column, and the design system already relies on them in `MatchScore`, `StatValue` and `Stat`. An explicit `align` still wins, for the cases where a numeric column reads better centred — the box score's jersey `number` takes both, being an identifier rather than a quantity.
 
-**Row navigation is `getRowHref`, never an `onClick`.** A `<tr>` with an `onClick` is not focusable, has no role and has no key handler — the match-history tables were mouse-only. An `<a>` cannot wrap a `<tr>`, so the lead cell's content becomes a `Link` from `@/navigation` (locale-aware) whose `::after` stretches over the row: one tab stop per row, a focus ring around the whole row, and real link behaviour — Enter, middle-click, open-in-new-tab, a status-bar URL. Pass `getRowLabel` whenever the lead cell does not identify the row; a date does not. Row hover is derived from `getRowHref` rather than being its own prop, so a row cannot advertise a click it does not have.
+**Row navigation is `getRowHref`, never an `onClick`.** A `<tr>` with an `onClick` is not focusable, has no role and has no key handler, so the row would be mouse-only. An `<a>` cannot wrap a `<tr>`, so the lead cell's content becomes a `Link` from `@/navigation` (locale-aware) whose `::after` stretches over the row: one tab stop per row, a focus ring around the whole row, and real link behaviour — Enter, middle-click, open-in-new-tab, a status-bar URL. Pass `getRowLabel` whenever the lead cell does not identify the row; a date does not. Row hover is derived from `getRowHref` rather than being its own prop, so a row cannot advertise a click it does not have.
 
 `getRowHref` cannot be combined with `wrap={false}` or with `stickyLead`, and **the props type enforces it** — `DataTableProps` is a union of a navigating variant and a plain one, so either combination is a compile error. Both break the overlay the same way and both do it silently, leaving a working link that has quietly shrunk to the lead cell: `wrap={false}` puts `overflow-hidden` on every cell, which clips the overlay, and `stickyLead` makes the lead `<td>` a positioned element, so the overlay's `inset-0` resolves against that cell instead of the `relative` `<tr>`. The union is what holds this — a comment could not, since nothing would fail when someone wrote the combination.
 
-**The tables that cannot take a row link use `TableCellLink`.** Refusing `getRowHref` on the box score keeps a broken overlay out of the codebase, but it does not by itself make those rows reachable — the box score's player name was a `<button>` calling `router.push`, which is not navigation: no href, no status-bar URL, no middle-click, no open-in-new-tab, nothing for a crawler to follow. `TableCellLink` is the fallback, a real `Link` scoped to the one cell that identifies the row. It lives in the table module rather than at the call sites for the same reason `DataTable` takes no `className` — table link presentation is the module's to own. Its focus ring uses `ring-offset-1`, not the usual `2`: cells are as tight as `px-2 py-1.5` at `compact` density and the ring has to fit inside that padding, because `wrap={false}` puts `overflow-hidden` on the cell. Prefer `getRowHref` wherever the table can accept it; the whole row is the better target.
+**The tables that cannot take a row link use `TableCellLink`.** A table that refuses `getRowHref`, like the box score with its pinned lead column, still needs its rows reachable, and a `<button>` calling `router.push` is not navigation (see the link rule above). `TableCellLink` is the fallback, a real `Link` scoped to the one cell that identifies the row. It lives in the table module rather than at the call sites for the same reason `DataTable` takes no `className` — table link presentation is the module's to own. Its focus ring uses `ring-offset-1`, not the usual `2`: cells are as tight as `px-2 py-1.5` at `compact` density and the ring has to fit inside that padding, because `wrap={false}` puts `overflow-hidden` on the cell. Prefer `getRowHref` wherever the table can accept it; the whole row is the better target.
 
 **The header has no fill.** A mid-tone brand band behind the labels put them at 2.86:1 in the light theme, below the 4.5:1 AA needs for body text and below even the 3:1 large-text floor. It separates itself typographically instead: the shared `overline` token over the same hairline the rows use, with no local override — `overline` itself carries `text-text-body` (see below), which is 6.87:1 on surface-subtle and stays recessive against the cells' `text-text-emphasis`.
 
-**`overline` is `text-text-body`, and that is a contrast decision, not a taste one.** The variant is 12px semibold by definition, so it needs the full 4.5:1 — the large-text exemption starts at 18.66px bold or 24px. Its original `text-text-secondary` (#6b7280) is 4.39:1 on surface-subtle and 3.90:1 on surface-raised, so it failed on every Card in the app: `InfoBox`, `Stat`, `Footer`, the homepage section labels and the table headers alike. `text-text-body` (#4b5563) is 6.87:1 and 6.11:1 on those two surfaces and rises in the dark and high-contrast themes, where the token inverts. Because the colour lives on the variant, a consumer overriding it must beat `Text`'s own `<span>` — a colour on a parent element is merely inherited and loses, which is exactly why the table's old `headerClassName` prop was a no-op.
+**`overline` is `text-text-body`, and that is a contrast decision, not a taste one.** The variant is 12px semibold by definition, so it needs the full 4.5:1 — the large-text exemption starts at 18.66px bold or 24px. `text-text-secondary` (#6b7280) would be 4.39:1 on surface-subtle and 3.90:1 on surface-raised, below AA on every Card. `text-text-body` (#4b5563) is 6.87:1 and 6.11:1 on those two surfaces and rises in the dark and high-contrast themes, where the token inverts. Because the colour lives on the variant, a consumer overriding it must beat `Text`'s own `<span>`: a colour on a parent element is only inherited, and loses.
 
 **Wide tables get a scroll affordance and a pinned lead column, but no sticky header.** The affordance is the `.scroll-shadow-x` utility (`tailwind.config.js`): edge shadows that appear only while there is content past that edge, built from `background-attachment: local, local, scroll, scroll` — two covers painted in the container's background that scroll with the content and hide the shadow beneath them at either extreme. It is pure CSS on purpose, because `DataTable` renders inside server components and a JS overflow observer would push a `"use client"` boundary onto every table in the app.
 
@@ -538,15 +494,15 @@ The shot chart is always a client component — SVG rendering and D3 scaling req
 
 `src/frontend/package.json` declares `"sideEffects": ["*.css"]`. It is the assertion that no module in this application does work at import time except the stylesheets, and it is what lets webpack drop the parts of a barrel a route does not use.
 
-Without it, webpack falls back to analysing each module's source and treats any top-level call it cannot prove pure as a side effect — `cva(...)`, `createContext(...)`, a module-scope `new` — which describes most of the design system. Those modules were then kept in every bundle that reached them through a barrel, used or not. Declaring the field removed **448 kB of First Load JS across 23 routes**; the club, committee and league detail pages lost 100 kB each, which was the whole Axios client stack, `html-to-image`, and the shot-chart court constants on three routes that render entirely on the server.
+Without it, webpack falls back to analysing each module's source and treats any top-level call it cannot prove pure as a side effect — `cva(...)`, `createContext(...)`, a module-scope `new` — which describes most of the design system. Without the field, those modules would be kept in every bundle that reached them through a barrel, used or not.
 
 The maintenance rule this creates: **a module that genuinely runs work when imported must be listed in the array**, or it will be dropped from any bundle that does not use one of its exports. Today no module does. A polyfill, an analytics registration, or anything imported as a bare `import "./x"` for its effect alone is not safe, and adding one means adding it here.
 
 ### Barrels at the server/client boundary
 
-`sideEffects` only governs the client bundle. It does nothing for the step before it: when a **server** component imports a barrel, Next collects every `"use client"` module reachable through that barrel as a client reference of the page — before any tree shaking, so the ones the page never renders count too. A page that rendered one server-side `Grid` from `@/shared/components/primitives` shipped `Tabs` and `MultiSelect` to the browser for it.
+`sideEffects` only governs the client bundle. It does nothing for the step before it: when a **server** component imports a barrel, Next collects every `"use client"` module reachable through that barrel as a client reference of the page — before any tree shaking, so the ones the page never renders count too. A page that renders one server-side `Grid` from `@/shared/components/primitives` would ship `Tabs` and `MultiSelect` to the browser for it.
 
-`next.config.js` therefore lists every generated barrel in `experimental.optimizePackageImports`, which rewrites `import { Grid } from "@/shared/components/primitives"` to the file that defines `Grid` at build time. The list comes from `barrels.js`, which reads the root `barrelsby.json` — the same source `enforce-barrel-import` uses — so a new barrel directory is covered the moment it is generated. Turning it on removed **696 kB of First Load JS across 19 routes**: 51–64 kB on the map and on the club, committee, league, team, match and championship detail pages, 17–33 kB on the others. `/docs`, a client page that imports no barrel from the server, is within 1 kB of before.
+`next.config.js` therefore lists every generated barrel in `experimental.optimizePackageImports`, which rewrites `import { Grid } from "@/shared/components/primitives"` to the file that defines `Grid` at build time. The list comes from `barrels.js`, which reads the root `barrelsby.json` — the same source `enforce-barrel-import` uses — so a new barrel directory is covered the moment it is generated.
 
 Source code keeps importing from barrels; the rewrite is invisible to it. It relies on two things the codebase already guarantees: barrelsby barrels are pure `export *` lists, and `sideEffects` declares that importing a module does nothing.
 
@@ -566,19 +522,23 @@ Spec files are exempt: they run in Node, and `lib/services/api.spec.ts` deletes 
 
 ## Error handling
 
-Error handling is layered across three levels, matching the boundary at which the error can be meaningfully caught and recovered from.
+Errors are caught in three places, depending on where they happen.
 
-**Global rendering errors — `global-error.tsx`**
+**A failed server fetch: `withServerErrorState`**
 
-The root `global-error.tsx` catches errors that escape the entire React tree — typically crashes in the root layout. It renders outside any Next.js infrastructure, so it cannot use `useTranslations` or any layout component. It captures the error to Sentry and renders Next.js's built-in error page as a fallback.
+Every page that fetches server-side wraps its default export in `withServerErrorState` (`shared/components/feedback`). Its fetches run at the top of the page function, before any JSX is returned, so the wrapper's `try/catch` catches all of them. On an error it captures it to Sentry and renders `ServerErrorState`: a **200** with an error card and `noindex`, inside the chrome. `error.tsx` cannot do this: a throw during the server render of the shell reaches no `error.tsx`, because those boundaries are React class components and the server renderer never calls `getDerivedStateFromError`, so Next would answer with an empty document. A backend outage is still alerted on, by the blackbox probe against `/api/health`.
 
-**Route-level errors — `[locale]/(chrome)/error.tsx`**
+The page's `generateMetadata` runs as a separate function, so it is wrapped separately, in `withServerErrorMetadata` (`shared/utils`), which returns empty metadata on an error.
 
-Errors thrown by a page are caught here, with a closer boundary at `(chrome)/(public)/error.tsx` for the data pages and one at `(fullscreen)/error.tsx` for the map. Each has access to next-intl and renders inside its group's layout — the chrome survives the error — so the result is a styled error card with a translated message and a retry button (Next's `reset` prop), captured to Sentry via a `useEffect`.
+Inside the page, each fetch ends in `.catch(handleServerError)`. An `ApiError` with `statusCode === 404` calls Next's `notFound()`, which renders the nearest `not-found.tsx`. Any other error is logged with its `x-request-id` and re-thrown to the wrapper. Both wrappers call `unstable_rethrow` first, so the throws that `notFound()` and `redirect()` use to interrupt the render pass through.
 
-**Server-side 404s — `handleServerError`**
+**A client render error: `error.tsx`**
 
-Server components call `handleServerError(error)` in their catch blocks. If the error is an `ApiError` with `statusCode === 404`, it calls Next.js's `notFound()`, which triggers the nearest `not-found.tsx` boundary. Any other error is re-thrown, bubbling up to `error.tsx`. This means 404s produce proper not-found pages rather than generic error screens.
+Errors thrown while rendering on the client are caught by the nearest route boundary: `(chrome)/(public)/error.tsx` for the data pages, `(chrome)/error.tsx` for the site pages and home, `(fullscreen)/error.tsx` for the map. Each renders inside its group's layout, so the chrome stays, and shows a translated error card with a retry button (Next's `reset` prop). The error is captured to Sentry in a `useEffect`.
+
+**An error in the root layout: `global-error.tsx`**
+
+The root `global-error.tsx` catches errors that escape the whole React tree, typically a crash in the root layout. It renders outside any Next.js infrastructure, so it cannot use `useTranslations` or any layout component. It captures the error to Sentry and renders Next.js's built-in error page.
 
 **API error normalisation — `ApiError`**
 
