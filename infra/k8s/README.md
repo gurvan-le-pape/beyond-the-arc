@@ -124,7 +124,8 @@ root (root.yaml, applied by bootstrap.sh)
     ├── cnpg: the CloudNativePG operator chart (namespace cnpg-system)
     ├── barman-cloud: the Barman Cloud Plugin chart, CloudNativePG's backups to an object store (namespace cnpg-system)
     ├── database: database/<cluster>/, the PostgreSQL Cluster and, on production, its backups (namespace bta)
-    ├── app: app/lab/, backend, frontend, scheduler, the migration and the Ingress (namespace bta)
+    ├── app: app/<cluster>/, backend, frontend, scheduler, the migration and the Ingress (namespace bta)
+    ├── image-updater: Argo CD Image Updater, which moves app to main's newest images (namespace argocd)
     ├── cert-manager: the cert-manager chart, with its CRDs (namespace cert-manager)
     ├── sealed-secrets: the Sealed Secrets controller chart (namespace kube-system)
     ├── issuers: issuers/<cluster>/, the two ClusterIssuers and the sealed Cloudflare token
@@ -249,9 +250,29 @@ and a failed migration stops the sync with the running pods untouched. It runs o
 sync and has nothing to do when the schema is current. The frontend's init container
 waits for the backend's `/api/health`, which is compose's wait on a healthy backend.
 
-The images are the ones CI built, started and pushed for a commit of `main`, by digest
-(`app/lab/kustomization.yaml`); moving the lab to another commit is a commit changing the
-four digests. They are public on GHCR, so the cluster pulls them with no credential.
+The images are the ones CI built, started and pushed for a commit of `main`, tagged with
+its SHA. They are public on GHCR, so the cluster pulls them with no credential. Argo CD
+Image Updater (`apps/templates/image-updater.yaml`) moves both clusters to `main`'s newest
+images by itself: every two minutes it finds the most recently built of `main`'s commit
+tags, and writes the four images into the `app` Application, not into Git. Argo CD then
+syncs, the migration first, as its PreSync hook. The digests in `app/<cluster>/
+kustomization.yaml` are the floor a recreated `app` Application starts from, until the
+updater's next pass. `argocd app get app` shows the commit deployed, and the backend
+reports it to Sentry as its release (`SENTRY_RELEASE`, set in the image).
+
+- "Most recently built" is the image's creation date, which CI sets to the commit's
+  timestamp (`SOURCE_DATE_EPOCH`, `.github/actions/build-images`). Re-running an older
+  commit's pipeline therefore deploys nothing: a rollback is a revert merged on `main`.
+- It writes the tag, not the digest. A commit's tag is pushed once, by CI, for that
+  commit.
+- The migration's image is forced (`forceUpdate`), since its Job exists only during a
+  sync. Argo CD does not compare hooks, so a sync, and with it the migration, happens
+  when the backend, frontend or scheduler image moves, which is every `main` commit:
+  all four are rebuilt each time.
+
+Measured on the lab, 2026-11-28, from `main` at `c0740070`: the updater wrote the four
+images at 15:59:27 UTC, the migration ran until 16:00:00, and the three Deployments
+started on `c0740070` at 16:00:02.
 
 The application needs no Secret from outside the cluster. `DATABASE_URL` is the `uri`
 key of the `database-app` Secret that CloudNativePG writes for the `bta` role, so the
@@ -541,6 +562,7 @@ they place the platform's cost, not production's to the megabyte.
 | Helm | 4.3.2 | `Dockerfile` |
 | Argo CD | 3.6.3, chart 10.20.0 | `apps/values.yaml` (chart); `Dockerfile` (CLI, same release) |
 | CloudNativePG | 1.30.2, chart 0.29.2 | `apps/values.yaml` |
+| Argo CD Image Updater | v1.5.0, chart 1.5.0 | `apps/values.yaml` |
 | PostgreSQL | 18.7 (`minimal` image) | `database/base/cluster.yaml` (by digest) |
 | cert-manager | v1.21.3 (chart of the same version) | `apps/values.yaml` |
 | Sealed Secrets | 0.41.2, chart 2.22.0 | `apps/values.yaml` (chart); `Dockerfile` (kubeseal, same release) |

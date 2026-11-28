@@ -1,8 +1,7 @@
-# The application on bta-prod-k3s (the CX33), for the phase 5 rehearsal: the images
-# production's Compose stack runs on the CX23, by digest, so that the latency gate compares
-# the same code on both hosts, against the database restored from its backup. Moving it to
-# another commit is changing these four digests, with the CX23 on the same commit while
-# the gate runs.
+# The application on bta-prod-k3s (the CX33). Argo CD Image Updater keeps it on main's
+# newest images (../../apps/templates/image-updater.yaml); the digests below are only where
+# a recreated app Application starts from, until the updater's next pass. The backend's
+# Sentry release is its image's commit (SENTRY_RELEASE, set in docker/backend/Dockerfile).
 #
 # FRONTEND_URL is the rehearsal hostname (the backend's only CORS origin), which
 # ingress.yaml serves. SENTRY_ENVIRONMENT files the servers' errors as
@@ -20,7 +19,6 @@ configMapGenerator:
     literals:
       - FRONTEND_URL=https://rehearsal.beyondthearc.app
       - SENTRY_ENVIRONMENT=rehearsal
-      - SENTRY_RELEASE=2fe89b189b65cf4e1a95a1804b225109e6dcd2a8
 # The backend reports to Sentry here, as it does on the CX23: its DSN, sealed to this
 # cluster's key (backend-sentry.sealed.yaml).
 patches:
@@ -36,7 +34,7 @@ patches:
             secretKeyRef:
               name: backend-sentry
               key: dsn
-# main at 2fe89b18, deployed on the CX23 by run 46074468873.
+# main at 2fe89b18.
 images:
   - name: ghcr.io/gurvan-le-pape/beyond-the-arc/backend
     digest: sha256:05e3398bef85d8cecaf30fd430a7151424aeb50df0799e2bee597a7642f4b182
