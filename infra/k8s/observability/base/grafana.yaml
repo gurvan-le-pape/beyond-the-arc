@@ -6,7 +6,8 @@
 # The contact point still needs an address to provision, hence the placeholder.
 #
 # The admin password is the grafana-admin Secret, sealed (grafana-admin.sealed.yaml).
-# Reached by a port-forward: kubectl -n monitoring port-forward svc/grafana 3001:3000
+# Reached by a port-forward (kubectl -n monitoring port-forward svc/grafana 3001:3000), and
+# on production at grafana.beyondthearc.app (../production/grafana-ingress.yaml).
 apiVersion: apps/v1
 kind: Deployment
 metadata:

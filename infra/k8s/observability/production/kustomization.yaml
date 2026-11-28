@@ -1,7 +1,25 @@
-# Observability on bta-prod-k3s (the CX33): the base, and Grafana's admin password sealed to this
-# cluster's Sealed Secrets key.
+# Observability on bta-prod-k3s (the CX33): the base, Grafana's admin password sealed to
+# this cluster's Sealed Secrets key, and Grafana served at grafana.beyondthearc.app
+# (grafana-ingress.yaml) with the settings production's Compose gives it
+# (docker/docker-compose.prod.yml): its public URL, and a Secure session cookie.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../base
   - grafana-admin.sealed.yaml
+  - grafana-ingress.yaml
+patches:
+  - target:
+      kind: Deployment
+      name: grafana
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: GF_SERVER_ROOT_URL
+          value: https://grafana.beyondthearc.app
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: GF_SECURITY_COOKIE_SECURE
+          value: "true"
