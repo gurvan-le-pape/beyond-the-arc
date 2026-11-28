@@ -88,11 +88,12 @@ The deploy logs `deploy` into GHCR on every run, so no registry login is set up 
 
 **The Nginx site.** `/etc/nginx/sites-enabled/beyondthearc`, a symlink into the clone (see *Nginx* below). The `nginx` role links it only once the certificate the file names exists, since `nginx -t` rejects the file before that, and removes the link again if `nginx -t` fails.
 
-**SSH host key.** Not Ansible's job — it is how the CI side checks the server. The deploy pins the server's ed25519 host key in the `VPS_HOST_KEY` secret (see the comment in `.github/workflows/ci.yml`). A key copied from a first SSH connection is only as trustworthy as that connection, so compare it over a channel that is not SSH — the Hetzner console:
+**SSH host key.** Not Ansible's job — it is how the CI side checks the server. The deploy pins the server's ed25519 host key in the `VPS_HOST_KEY` secret (see the comment in `.github/workflows/ci.yml`). A key copied from a first SSH connection is only as trustworthy as that connection, so compare it over a channel that is not SSH, the Hetzner console. GitHub never shows a secret's value back, so the check is on the key before it is stored:
 
 ```bash
 ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub          # on the server, from the console
-glab variable get VPS_HOST_KEY | ssh-keygen -lf -          # locally
+printf '%s\n' "ssh-ed25519 AAAA…" | ssh-keygen -lf -      # locally, the key you are about to store
+gh secret set VPS_HOST_KEY --body "ssh-ed25519 AAAA…"      # then store it
 ```
 
 The two `SHA256:` fingerprints must match. A rebuilt server has a new host key, so `VPS_HOST_KEY` has to be replaced, and checked this way, before the first deploy.
@@ -118,7 +119,7 @@ From an empty Hetzner project to a serving site, in order. No data is restored: 
 6. **Certificate.** `certbot certonly --nginx -d beyondthearc.app -d www.beyondthearc.app -d grafana.beyondthearc.app`. The `nginx` authenticator answers the HTTP-01 challenge on port 80, through Cloudflare, and renews the certificate the same way. Not yet exercised on a rebuild: if validation fails because the challenge cannot reach the origin, set the three records to DNS-only and open port 80 to all in `firewall-1` for the issuance, then put both back.
 7. **Provision again.** The same command: it now links the Nginx site and reloads Nginx. A run with `--check --diff` must then report `changed=0` and no `WARNING`.
 8. **GitHub Actions secrets.** `VPS_HOST` (the new address) and `VPS_HOST_KEY` (the new host key, checked through the console as in *SSH host key* above). `VPS_USER`, `VPS_SSH_KEY`, `DEPLOY_REGISTRY_USER` and `DEPLOY_REGISTRY_TOKEN` stay as they are when the same key and token are reused.
-9. **Deploy.** Re-run the deploy of `main`'s latest pipeline (Operate → Environments → production). The `migrate` service creates the schema and seeds the static data; the scheduler starts generating matches. Check `https://beyondthearc.app/api/health`, Grafana through Access, and `certbot renew --dry-run`.
+9. **Deploy.** Re-run the **Deploy to VPS** job of `main`'s latest CI run (GitHub → Actions → CI). The `migrate` service creates the schema and seeds the static data; the scheduler starts generating matches. Check `https://beyondthearc.app/api/health`, Grafana through Access, and `certbot renew --dry-run`.
 
 ---
 
@@ -153,7 +154,7 @@ In production, the base and prod files are merged instead. The prod override rep
 
 A `Makefile` wraps these commands for convenience — `make up-dev`, `make up-prod`, `make down`, and so on.
 
-Every third-party image in the base file names an exact version (`postgres:18.7`, `grafana/grafana:13.0.13`, `prom/prometheus:v3.11.2`…), never `latest` or a bare major. The deploy pulls only the four application images, so a floating tag is not upgraded by deploys but by whichever later `pull` or server rebuild happens to run — a version nobody chose, at a time nobody picked. An upgrade is an MR that changes the tag; the deploy's `up -d` recreates the service on it. The CI's integration and boot-check Postgres use the same `postgres:18.7`, so tests run the version production does. Promtail is end-of-life upstream (superseded by Grafana Alloy) and stays pinned at its last 3.6 release until it is replaced.
+Every third-party image in the base file names an exact version (`postgres:18.7`, `grafana/grafana:13.0.13`, `prom/prometheus:v3.11.2`…), never `latest` or a bare major. The deploy pulls only the four application images, so a floating tag is not upgraded by deploys but by whichever later `pull` or server rebuild happens to run — a version nobody chose, at a time nobody picked. An upgrade is a pull request that changes the tag; the deploy's `up -d` recreates the service on it. The CI's integration and boot-check Postgres use the same `postgres:18.7`, so tests run the version production does. Promtail is end-of-life upstream (superseded by Grafana Alloy) and stays pinned at its last 3.6 release until it is replaced.
 
 ---
 
