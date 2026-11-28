@@ -1,9 +1,15 @@
-# rehearsal.beyondthearc.app through k3s's Traefik, routed as production's Nginx routes it:
-# /api to the backend, everything else to the frontend, with Nginx's security headers on
-# every response. The name is proxied by Cloudflare like production's (Terraform), whose
-# SSL mode is Full (strict): the certificate must be one Cloudflare trusts, so the issuer
-# is Let's Encrypt's production CA, by DNS-01. Kept in rehearsal-tls, renewed before it
-# expires. Port 80 redirects to 443 (../../traefik/).
+# The application through k3s's Traefik, routed as production's Nginx routes it on the
+# CX23: /api to the backend, everything else to the frontend, with Nginx's security headers
+# on every response. Three names, each proxied by Cloudflare (Terraform):
+#
+# - beyondthearc.app and www.beyondthearc.app, the site's own, served alike as Nginx
+#   serves them (no redirect between the two). Their DNS records point at the CX23 until
+#   the cutover; the certificate is issued beforehand, by DNS-01.
+# - rehearsal.beyondthearc.app, the phase 5 rehearsal's name, removed after the cutover.
+#
+# Cloudflare's SSL mode is Full (strict): the certificates must be ones Cloudflare trusts,
+# so the issuer is Let's Encrypt's production CA, by DNS-01, renewed by cert-manager before
+# they expire. Port 80 redirects to 443 (../../traefik/).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -17,9 +23,47 @@ spec:
   ingressClassName: traefik
   tls:
     - hosts:
+        - beyondthearc.app
+        - www.beyondthearc.app
+      secretName: beyondthearc-tls
+    - hosts:
         - rehearsal.beyondthearc.app
       secretName: rehearsal-tls
   rules:
+    - host: beyondthearc.app
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  name: http
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  name: http
+    - host: www.beyondthearc.app
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  name: http
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  name: http
     - host: rehearsal.beyondthearc.app
       http:
         paths:
