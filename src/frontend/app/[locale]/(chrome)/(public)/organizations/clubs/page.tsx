@@ -10,8 +10,6 @@ import type { LocalePageProps } from "@/shared/types";
 
 /**
  * Metadata for the clubs listing.
- *
- * Next calls this separately from the page, so a fetch failure here is not caught by the page's own error handling — hence the `withServerErrorMetadata` wrapper where one fetches.
  */
 export async function generateMetadata({
   params,
@@ -28,8 +26,7 @@ export async function generateMetadata({
 /**
  * The clubs listing.
  *
- * `params` is a Promise in Next 15 and is awaited here, so the feature
- * components below receive plain values. Fetches nothing server-side — `ClubDirectory` is a client component on TanStack Query — so this shell prerenders as static.
+ * Fetches nothing server-side — `ClubDirectory` is a client component on TanStack Query — so this shell prerenders as static.
  */
 export default async function ClubsPage({ params }: LocalePageProps) {
   const { locale } = await params;

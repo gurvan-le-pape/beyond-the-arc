@@ -12,8 +12,6 @@ import type { LocalePageProps } from "@/shared/types";
 
 /**
  * Metadata for the product page.
- *
- * Next calls this separately from the page, so a fetch failure here is not caught by the page's own error handling — hence the `withServerErrorMetadata` wrapper where one fetches.
  */
 export async function generateMetadata({
   params,
@@ -29,9 +27,6 @@ export async function generateMetadata({
 
 /**
  * The product page: the feature grid and the highlights beneath it.
- *
- * `params` is a Promise in Next 15 and is awaited here, so the feature
- * components below receive plain values.
  */
 export default async function ProductPage({ params }: LocalePageProps) {
   const { locale } = await params;

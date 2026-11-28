@@ -24,11 +24,10 @@ import {
 } from "@/shared/utils";
 
 /**
- * Pre-build list for player detail — always empty.
- *
- * Hundreds of thousands of licensed players. But the export must stay: returning `[]` is what
- * opts the route into ISR, and without it `dynamicParams` and `revalidate`
- * below are inert. See docs/frontend.md, "Rendering strategies".
+ * Pre-build list for player detail: always empty. Returning `[]` opts the
+ * route into ISR without pre-building it; without the export, `dynamicParams`
+ * and `revalidate` below are inert. See docs/frontend.md, "Rendering
+ * strategies".
  */
 export function generateStaticParams() {
   return [];

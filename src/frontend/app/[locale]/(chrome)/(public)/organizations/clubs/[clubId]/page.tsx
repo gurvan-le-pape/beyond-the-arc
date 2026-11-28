@@ -20,11 +20,10 @@ import {
 } from "@/shared/utils";
 
 /**
- * Pre-build list for club detail — always empty.
- *
- * Too many clubs (25,000+). But the export must stay: returning `[]` is what
- * opts the route into ISR, and without it `dynamicParams` and `revalidate`
- * below are inert. See docs/frontend.md, "Rendering strategies".
+ * Pre-build list for club detail: always empty. Returning `[]` opts the
+ * route into ISR without pre-building it; without the export, `dynamicParams`
+ * and `revalidate` below are inert. See docs/frontend.md, "Rendering
+ * strategies".
  */
 export function generateStaticParams() {
   return [];
