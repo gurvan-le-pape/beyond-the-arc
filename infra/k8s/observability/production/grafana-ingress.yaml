@@ -1,0 +1,43 @@
+# grafana.beyondthearc.app on bta-prod-k3s, as production's Nginx serves it on the CX23
+# (docker/nginx/beyondthearc.conf, its grafana block). The name stays behind Cloudflare
+# Access (Terraform, cloudflare/main.tf): a visitor proves an allowed address before
+# reaching Grafana's own login. The certificate is Let's Encrypt's production CA by
+# DNS-01, so it is issued before the name's DNS record points here, and the CX23's
+# "Grafana ACME" HTTP-01 bypass is not needed for it.
+#
+# Only the two headers Grafana does not send itself, as on the CX23: it already sends
+# X-Content-Type-Options and X-Frame-Options, and a second copy would duplicate them.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: grafana-headers
+spec:
+  headers:
+    customResponseHeaders:
+      Referrer-Policy: strict-origin-when-cross-origin
+      Strict-Transport-Security: max-age=31536000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: grafana
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-production
+    traefik.ingress.kubernetes.io/router.middlewares: monitoring-grafana-headers@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - grafana.beyondthearc.app
+      secretName: grafana-tls
+  rules:
+    - host: grafana.beyondthearc.app
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: grafana
+                port:
+                  name: http
