@@ -1,6 +1,6 @@
-# The application in the lab. The images are the ones CI built, started and pushed for a
-# main commit, named by digest as the production deploy names them; moving the lab to
-# another commit is changing these four digests.
+# The application in the lab. Argo CD Image Updater keeps it on main's newest images
+# (../../apps/templates/image-updater.yaml); these digests are only where a recreated
+# app Application starts from, until the updater's next pass.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: bta
