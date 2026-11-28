@@ -59,6 +59,12 @@ RUN npm ci --omit=dev --prefer-offline --no-audit --progress=false \
 COPY --from=build --chown=node:node /app/dist ./dist
 USER node
 EXPOSE 4000
+# The commit the image was built from, as the backend's Sentry release, so that a
+# Kubernetes deploy that moves the image moves the release with it. Compose sets
+# SENTRY_RELEASE itself, which takes precedence. Last, so it never invalidates a cached
+# layer.
+ARG GIT_SHA=dev
+ENV SENTRY_RELEASE=$GIT_SHA
 # --enable-source-maps is what makes the .map files emitted by tsconfig.build.json
 # do anything: Node does not apply them to Error.stack otherwise. Measured in this
 # image — without the flag a frame reads dist/common/pipes/parse-entity-id.pipe.js:31,
