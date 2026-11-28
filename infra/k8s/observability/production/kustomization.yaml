@@ -1,13 +1,17 @@
 # Observability on bta-prod-k3s (the CX33): the base, Grafana's admin password sealed to
 # this cluster's Sealed Secrets key, and Grafana served at grafana.beyondthearc.app
 # (grafana-ingress.yaml) with the settings production's Compose gives it
-# (docker/docker-compose.prod.yml): its public URL, and a Secure session cookie.
+# (docker/docker-compose.yml and .prod.yml): its public URL, a Secure session cookie, and
+# its alerts e-mailed through Gmail, as the CX23's are, with the address and app password
+# of grafana-smtp.sealed.yaml. Until the cutover the base's SMTP stays off, so the
+# rehearsal's alerts reached no one (CUTOVER.md, step 4).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../base
   - grafana-admin.sealed.yaml
   - grafana-ingress.yaml
+  - grafana-smtp.sealed.yaml
 patches:
   - target:
       kind: Deployment
@@ -23,3 +27,45 @@ patches:
         value:
           name: GF_SECURITY_COOKIE_SECURE
           value: "true"
+  # By name: env is merged by its name, so these replace the base's SMTP placeholders.
+  - target:
+      kind: Deployment
+      name: grafana
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: grafana
+      spec:
+        template:
+          spec:
+            containers:
+              - name: grafana
+                env:
+                  - name: GF_SMTP_ENABLED
+                    value: "true"
+                  - name: GF_SMTP_HOST
+                    value: smtp.gmail.com:587
+                  - name: GF_SMTP_USER
+                    valueFrom:
+                      secretKeyRef:
+                        name: grafana-smtp
+                        key: GMAIL_ADDRESS
+                  - name: GF_SMTP_FROM_ADDRESS
+                    valueFrom:
+                      secretKeyRef:
+                        name: grafana-smtp
+                        key: GMAIL_ADDRESS
+                  - name: GF_SMTP_PASSWORD
+                    valueFrom:
+                      secretKeyRef:
+                        name: grafana-smtp
+                        key: GMAIL_APP_PASSWORD
+                  # Read back by the contact point (docker/config/grafana/provisioning/
+                  # alerting/contact-points.yml) to address the notifications.
+                  - name: GMAIL_ADDRESS
+                    value: null
+                    valueFrom:
+                      secretKeyRef:
+                        name: grafana-smtp
+                        key: GMAIL_ADDRESS

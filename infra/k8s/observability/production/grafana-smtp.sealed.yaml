@@ -1,0 +1,24 @@
+# Grafana's alert e-mail on production's cluster: the Gmail address and app password the
+# CX23's Grafana sends with (GMAIL_ADDRESS, GMAIL_APP_PASSWORD in its .env). The plain
+# values are on the maintainer's machine only, in
+# ~/.config/bta-k8s/grafana-smtp-production.env (mode 600), copied from the CX23's .env
+# without being displayed. Sealed to bta-prod-k3s's key, as the grafana-smtp Secret in
+# monitoring, again like this:
+#   BTA_CLUSTER=production ./k.sh sh -c 'kubectl create secret generic grafana-smtp
+#     --namespace monitoring --from-env-file=/dev/stdin --dry-run=client -o json |
+#     kubeseal --format yaml' < ~/.config/bta-k8s/grafana-smtp-production.env
+---
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: grafana-smtp
+  namespace: monitoring
+spec:
+  encryptedData:
+    GMAIL_ADDRESS: AgBawBW9ZTYDIYpri8hN9XFxr1Ma/sdyNIX9aMUlQJLV21KhKOnSDw5MapDlu5p9WHqSmlCA+D5++kSNuISwVI4sfVwI3+9/Q4Hw3UYx0awCKZfv+oK/rNCk6eA9jRFFcpp8q+CKqa8a08Ho7SqB2usx5s/5K3cnwu00JYLhDOYfmtVFCDicdLjmY0Vk7EooTASgYJ3VEAgbiM3KyracwdeZwcncz3AbCV/Kz4RIE78i2aiqhbMyzx0Z15k3RrjPCdyPzhadCgQW2KXwVUm8Mw4y2Tcn3+VWfF1EG1l6Z/e/K6JrZmKF4TMMnVbitbJfon+sUop4EQFRzDQ++YRjzAbDRkdd8GHINx0qzr8XFqzGo/OIiI3bU5pbhYhXwNjJJhFf10AeM2heKCV7iV4T9yDS0aTVOu+cYO9gQ2Jb+1o1S+xNYsHzLFkLjqW4VugSHra3fHBNPMfE61Jf4RwR03lUVsQuTH0i2hIobzeuhceqbzvR1DYarLDwAFxxZoiW3g4F1SmK6zdpcev3kQwr7jwNDhz+kGp3E2XV28KlmIG1C/mJCzWf3V5S6flP5se26WgYOb0R9hKtuCDxJWVGpkhDUQVOqRBvz2GlNQUrlQGfNI2avoaLbOctHdmAHSuw3PIvfKMDrMmu95RBpzeCrbVSkeqbOr8Guna10SkrKgZARXcwRuKjci6UFa2oXvpot2/AE6g+TLOwrIzlt3qDPgGd9SY23V5sVLRx+7Lg6Q==
+    GMAIL_APP_PASSWORD: AgBPmvzsWqc0jPs5Qu9K8p/uQMcKU/AdI8LKHSHKSs1H/FWjOGqGkEZiHPAj0lsSE040sFlIETqdloc4mOwdnr64R/SFnXw+V+ZbC5o+hf/v4X1wZdbc7P8CLX8pk7yqudFEe0KQBiRXAYIXMbvbBjDKY3CFtuexk1KaqDfM8+WyGAtTPktt3b1lXvdgi6cLBha1N5cTEbd7kuZ5lVXWqWePYIJQe3OjHNlmgJ1WGgJ+Jus4jr4ddPRcLb7iHHsphvseTNPYjH0WM1sw4T6uGWE0hr6z6muYmjnV9V4F2TgS722dXYJ05LL1N6eIFMYstsM8wyWDJy8iD2Sz3ZPwoOP2CGmhgD4GUmTN3ztG0OH2aw4KAujU1Q7WYObS+VQun1byYA7jxi+Uvs3yCed6WmRc8/OtmnfsV1MWZsktLCbsIm92BcX8Iv0s+SZy9RVGM4J28VYXQ5DV3eWtCY80X20kVBbhLpX+s9hMCyr9A/KOiHXyaNyjDG5VFsJwgfeA6yjFpVOvNst0bxtq8hl/N3cQk0/TXNc7CElBwLeJehIKSO3DnJIuSxLTbpmcbBuRbajIExWpDCYI3gzaDGX/h0w37TSgiutOTPu3FvLukpd6rCy6A8hONCJBVCFcGuck/IH/EU9E5nP5lqRaeut/HwH+NBBOZtd3kip1BEM9xWoM/9g50EX03+2SB+jXI/1k7P5bT9wFx8zTBjJu1NyeQy1SaCs1
+  template:
+    metadata:
+      name: grafana-smtp
+      namespace: monitoring

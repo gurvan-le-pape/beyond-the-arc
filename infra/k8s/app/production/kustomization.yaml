@@ -3,9 +3,9 @@
 # a recreated app Application starts from, until the updater's next pass. The backend's
 # Sentry release is its image's commit (SENTRY_RELEASE, set in docker/backend/Dockerfile).
 #
-# FRONTEND_URL is the rehearsal hostname (the backend's only CORS origin), which
-# ingress.yaml serves. SENTRY_ENVIRONMENT files the servers' errors as
-# rehearsal, away from production's; the browser takes its environment from the hostname.
+# FRONTEND_URL is the site's own name (the backend's only CORS origin), and the servers'
+# errors file in Sentry as production, as on the CX23 until the cutover (CUTOVER.md,
+# step 4). The browser takes its environment from the hostname.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: bta
@@ -17,8 +17,8 @@ resources:
 configMapGenerator:
   - name: app
     literals:
-      - FRONTEND_URL=https://rehearsal.beyondthearc.app
-      - SENTRY_ENVIRONMENT=rehearsal
+      - FRONTEND_URL=https://beyondthearc.app
+      - SENTRY_ENVIRONMENT=production
 # The backend reports to Sentry here, as it does on the CX23: its DSN, sealed to this
 # cluster's key (backend-sentry.sealed.yaml).
 patches:
