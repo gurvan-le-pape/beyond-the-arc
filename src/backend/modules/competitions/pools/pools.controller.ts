@@ -15,7 +15,6 @@ import { RecentPoolResponseDto } from "./dto/pools.response.dto";
 import { PoolsService } from "./pools.service";
 
 /**
- * Controller handling pool-related endpoints.
  * Serves the pools that played the most recent round. A championship's own
  * pools come with it, from GET /championships/:id.
  */

@@ -29,7 +29,7 @@ export class HealthIndicatorDto {
  * `{ data: { status, info, error, details }, timestamp, path, statusCode }`.
  *
  * Declaring it as a DTO is what lets the envelope decorators describe these
- * three routes the same way as the other 31, instead of leaving Terminus's
+ * three routes the same way as every other route, instead of leaving Terminus's
  * unwrapped schema to contradict them.
  */
 export class HealthCheckResultDto {
@@ -70,11 +70,8 @@ export class HealthCheckResultDto {
 
 /**
  * The liveness probe's payload — it does not run Terminus indicators, it just
- * answers that the process is up.
- *
- * `/api/health/live` had no documented response body at all: no `@HealthCheck()`
- * to supply one and a bare `@ApiResponse({ status: 200, description })` with no
- * `type`, which produces a response with a `description` and no `content`.
+ * answers that the process is up. It is a DTO so the route documents a body:
+ * it has no `@HealthCheck()` to supply one.
  */
 export class LivenessResponseDto {
   @ApiProperty({

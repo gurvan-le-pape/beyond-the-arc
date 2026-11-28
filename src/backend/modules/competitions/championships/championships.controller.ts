@@ -19,27 +19,11 @@ import { ChampionshipsService } from "./championships.service";
 import { GetChampionshipsQueryDto } from "./dto/championships.query.dto";
 import { ChampionshipResponseDto } from "./dto/championships.response.dto";
 
-/**
- * Controller handling championship-related endpoints.
- * Provides access to divisions, regional, and departmental championships.
- */
 @ApiTags("championships")
 @Controller("championships")
 export class ChampionshipsController {
   constructor(private readonly championshipsService: ChampionshipsService) {}
 
-  /**
-   * Retrieve a single championship by its ID.
-   *
-   * No caching on this endpoint because championship details may change
-   * (scores, status, etc.)
-   *
-   * @param id - The championship ID
-   * @returns The championship details
-   *
-   * @example
-   * GET /championships/123
-   */
   @Get(":id")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -76,20 +60,6 @@ export class ChampionshipsController {
     return this.championshipsService.findChampionshipById(id);
   }
 
-  /**
-   * Retrieve championships with optional filters and pagination.
-   *
-   * @param query - Optional filter and pagination parameters
-   * @returns Paginated list of championships matching the criteria
-   *
-   * @example
-   * // All championships, first page
-   * GET /championships
-   *
-   * @example
-   * // Regional championships for league 1, filtered by category
-   * GET /championships?level=regional&leagueId=1&category=U18&page=1&limit=20
-   */
   @Get()
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))

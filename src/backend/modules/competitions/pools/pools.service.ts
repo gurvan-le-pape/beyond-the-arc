@@ -39,10 +39,6 @@ const rankIn = (order: readonly string[], value: string): number => {
   return index === -1 ? order.length : index;
 };
 
-/**
- * Fields to select from the pools table.
- * Single source of truth for consistent queries.
- */
 const POOL_SELECT = {
   id: true,
   letter: true,
@@ -50,18 +46,10 @@ const POOL_SELECT = {
   _count: { select: { teams: true } },
 } as const;
 
-/**
- * Type representing the Prisma pool select result.
- * This matches exactly what Prisma returns from the select query.
- */
 type PoolSelectResult = Prisma.PoolsGetPayload<{
   select: typeof POOL_SELECT;
 }>;
 
-/**
- * Service handling business logic for pools.
- * Encapsulates database access and domain logic.
- */
 @Injectable()
 export class PoolsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -147,20 +135,12 @@ export class PoolsService {
     }));
   }
 
-  /**
-   * Maps a Prisma pool entity to a response DTO.
-   * Centralizes the mapping logic and handles null values.
-   * The `satisfies` operator ensures compile-time type checking.
-   *
-   * @param pool - Prisma pool select result
-   * @returns PoolResponseDto
-   */
   private mapToDto(pool: PoolSelectResult): PoolResponseDto {
     return {
       id: pool.id,
       letter: pool.letter,
       championshipId: pool.championshipId,
       nbMatchdays: countMatchdays(pool._count.teams),
-    } satisfies PoolResponseDto; // TypeScript validates this matches
+    } satisfies PoolResponseDto;
   }
 }

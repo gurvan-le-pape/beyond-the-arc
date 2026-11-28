@@ -27,17 +27,6 @@ import { LeaderboardsService } from "./leaderboards.service";
 export class LeaderboardsController {
   constructor(private readonly leaderboardsService: LeaderboardsService) {}
 
-  /**
-   * Retrieve leaderboard entries for a specific pool.
-   *
-   * Moderate caching because standings can change with each match.
-   *
-   * @param poolId - The pool whose standings to return
-   * @returns Array of leaderboard entries sorted by points and point difference
-   *
-   * @example
-   * GET /pools/1/leaderboard
-   */
   @Get(":poolId/leaderboard")
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))

@@ -31,10 +31,6 @@ import type {
   TeamResponseDto,
 } from "./dto/teams.response.dto";
 
-/**
- * Fields to select from the teams table with full relations.
- * Single source of truth for consistent queries.
- */
 const TEAM_SELECT = {
   id: true,
   number: true,
@@ -81,9 +77,6 @@ const TEAM_SELECT = {
   },
 } as const;
 
-/**
- * Fields to select for team details with their roster.
- */
 const TEAM_DETAIL_SELECT = {
   ...TEAM_SELECT,
   players: {
@@ -100,9 +93,6 @@ const TEAM_DETAIL_SELECT = {
   },
 } as const;
 
-/**
- * Fields to select for match history queries.
- */
 const TEAM_MATCH_HISTORY_SELECT = {
   id: true,
   startsAt: true,
@@ -157,10 +147,6 @@ function teamMatchesWhere(teamId: number): Prisma.MatchesWhereInput {
   return { OR: [{ homeTeamId: teamId }, { awayTeamId: teamId }] };
 }
 
-/**
- * Service handling business logic for teams.
- * Encapsulates database access and domain logic.
- */
 @Injectable()
 export class TeamsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -269,9 +255,6 @@ export class TeamsService {
     };
   }
 
-  /**
-   * Maps a Prisma team entity to a response DTO.
-   */
   private mapToDto(entity: TeamSelectResult): TeamResponseDto {
     return {
       id: entity.id,

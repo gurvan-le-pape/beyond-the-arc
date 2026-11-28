@@ -22,26 +22,11 @@ import {
 } from "./dto/players.response.dto";
 import { PlayersService } from "./players.service";
 
-/**
- * Controller handling player-related endpoints.
- * Provides access to player data, filtering, and match history.
- */
 @ApiTags("players")
 @Controller("players")
 export class PlayersController {
   constructor(private readonly playersService: PlayersService) {}
 
-  /**
-   * Retrieve all players with optional filters and pagination.
-   *
-   * Moderate caching because player rosters change occasionally.
-   *
-   * @param query - Query parameters for filtering and pagination
-   * @returns Paginated list of players
-   *
-   * @example
-   * GET /players?level=regional&leagueId=1&category=U18&page=1&limit=20
-   */
   @Get()
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
@@ -72,17 +57,6 @@ export class PlayersController {
     return this.playersService.findAllPlayers(query);
   }
 
-  /**
-   * Retrieve a single player by ID with full details.
-   *
-   * No caching because player details may change frequently.
-   *
-   * @param id - The player ID
-   * @returns Player with full details including team
-   *
-   * @example
-   * GET /players/123
-   */
   @Get(":id")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -120,20 +94,6 @@ export class PlayersController {
     return this.playersService.findPlayerById(id);
   }
 
-  /**
-   * Retrieve match history for a specific player.
-   *
-   * Returns all matches the player has participated in with their statistics.
-   * Ordered by date (most recent first).
-   *
-   * No caching because match data changes frequently.
-   *
-   * @param id - The player ID
-   * @returns Array of match history entries
-   *
-   * @example
-   * GET /players/123/matches
-   */
   @Get(":id/matches")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

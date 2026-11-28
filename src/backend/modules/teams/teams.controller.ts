@@ -73,7 +73,7 @@ export class TeamsController {
   @ApiOperation({
     summary: "Get team match history",
     description:
-      "Retrieves all matches for a specific team with player statistics, ordered by date (most recent first)",
+      "Retrieves all matches for a specific team, ordered by date (most recent first)",
   })
   @ApiParam({ name: "id", description: "Team ID", type: Number, example: 1 })
   @ApiEnvelope(

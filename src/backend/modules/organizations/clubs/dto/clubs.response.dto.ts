@@ -99,7 +99,7 @@ export class TeamLeaderboardDto {
   })
   gamesForfeited!: number;
 
-  @ApiProperty({ description: "Goal difference", example: 45, type: Number })
+  @ApiProperty({ description: "Point difference", example: 45, type: Number })
   pointDifference!: number;
 
   @ApiProperty({ description: "Pool ID", example: 1, type: Number })
