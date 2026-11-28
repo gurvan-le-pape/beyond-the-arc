@@ -9,6 +9,13 @@
 #   server-side time the phase 5 latency gate compares with Nginx's upstream_response_time
 #   on the CX23 (docker/nginx/beyondthearc.conf). Request headers are dropped except the
 #   User-Agent, which tells the gate's k6 requests apart from visitors'.
+# - No client address in that log: ClientAddr, ClientHost, ClientPort and ClientUsername
+#   are dropped. The log goes to Loki, kept 31 days, and the application keeps visitors'
+#   addresses out of Loki on purpose (src/backend/common/utils/request-log.util.ts), so
+#   this log does too. They would not be the visitor's anyway: ServiceLB rewrites the
+#   source, so Traefik sees an address inside the cluster (10.42.0.1), and behind it a
+#   Cloudflare edge. Cloudflare's dashboard has visitors' addresses when an incident
+#   needs them (Security, Analytics).
 apiVersion: helm.cattle.io/v1
 kind: HelmChartConfig
 metadata:
@@ -28,6 +35,11 @@ spec:
       enabled: true
       format: json
       fields:
+        names:
+          ClientAddr: drop
+          ClientHost: drop
+          ClientPort: drop
+          ClientUsername: drop
         headers:
           defaultMode: drop
           names:
