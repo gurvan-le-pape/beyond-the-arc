@@ -23,7 +23,7 @@ import {
  *
  * One page per fixture, far too many to enumerate. But the export must stay: returning `[]` is what
  * opts the route into ISR, and without it `dynamicParams` and `revalidate`
- * below are inert. See docs/frontend.md, "What each route directive is for".
+ * below are inert. See docs/frontend.md, "Rendering strategies".
  */
 export function generateStaticParams() {
   return [];
