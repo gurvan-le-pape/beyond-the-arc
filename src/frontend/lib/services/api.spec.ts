@@ -1,8 +1,6 @@
 // src/frontend/lib/services/api.spec.ts
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { request } from "./api";
-
 /** A fetch that never answers, and rejects with the signal's reason on abort. */
 function hangingFetch() {
   return vi.fn(
@@ -16,16 +14,19 @@ function hangingFetch() {
 
 describe("request", () => {
   const { any, timeout } = AbortSignal;
+  let request: Awaited<ReturnType<typeof loadRequest>>;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     // Safari before 17.4 has neither; request must not depend on them.
     Reflect.deleteProperty(AbortSignal, "any");
     Reflect.deleteProperty(AbortSignal, "timeout");
+    request = await loadRequest("server");
   });
 
   afterEach(() => {
     Object.assign(AbortSignal, { any, timeout });
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
     vi.useRealTimers();
   });
 
@@ -279,5 +280,19 @@ describe("request — the HTTP contract", () => {
     const request = await loadRequest("server");
 
     await expect(request("/teams")).rejects.toBe(thrown);
+  });
+
+  it("names the missing variable instead of fetching when no URL is set", async () => {
+    const fetch = recordingFetch(() => Response.json({ data: [] }));
+    vi.stubGlobal("fetch", fetch);
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "");
+    vi.stubGlobal("window", globalThis);
+    const { request } = await import("./api");
+
+    await expect(request("/teams")).rejects.toThrow(
+      "NEXT_PUBLIC_API_URL is not set",
+    );
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

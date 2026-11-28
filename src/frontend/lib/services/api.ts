@@ -9,12 +9,14 @@ const isServer = typeof window === "undefined";
  * over the Docker network; the browser goes through its public URL.
  * `INTERNAL_API_URL` is not `NEXT_PUBLIC_`, so the browser bundle never sees it.
  *
- * The server URL has no default: the compose file sets it from `.env`, and a
- * hard-coded copy here would only hide a deployment that forgot to.
+ * Neither has a default: the compose file sets both from `.env`, and a
+ * hard-coded URL here would only hide a deployment that forgot to.
+ * `NEXT_PUBLIC_API_URL` is inlined into the browser bundle at build time.
  */
 const BASE_URL = isServer
   ? process.env.INTERNAL_API_URL
-  : process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+  : process.env.NEXT_PUBLIC_API_URL;
+const BASE_URL_NAME = isServer ? "INTERNAL_API_URL" : "NEXT_PUBLIC_API_URL";
 
 /**
  * Native fetch has no default timeout, so without this a hung backend would
@@ -91,6 +93,8 @@ export async function request<T>(
     signal,
   }: RequestOptions = {},
 ): Promise<T> {
+  if (!BASE_URL) throw new Error(`${BASE_URL_NAME} is not set`);
+
   const { signal: combined, release } = withTimeout(signal);
   try {
     let response: Response;
