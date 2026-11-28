@@ -231,7 +231,7 @@ Exposes per-container CPU, memory and OOM-kill metrics to Prometheus, labelled b
 
 Probes services that expose no metrics of their own, which is the only way they can be monitored at all: the frontend, the database and (were it ever added) the scheduler. Prometheus hands it a target per scrape and it reports `probe_success` — an HTTP GET for the frontend and the backend's `/api/health`, a TCP handshake for Postgres. Configuration is mounted from `docker/config/blackbox.yml`; no exposed port, scraped internally by service name.
 
-No resource limit, matching `node-exporter` — it holds no data and does one request per target per scrape interval. Measured cost: **41 series** against a 2,361-series head.
+No resource limit, matching `node-exporter` — it holds no data and does one request per target per scrape interval.
 
 ### sonarqube (separate compose file)
 

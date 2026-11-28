@@ -201,7 +201,7 @@ The `backend`, `node`, `cadvisor` and `prometheus` jobs above only cover service
 - **`follow_redirects: true`.** The frontend's `/` answers **307** to `/en` — the next-intl locale middleware — so a probe that does not follow scores a perfectly healthy frontend as down. Measured with it off: `probe_success 0`, `probe_http_status_code 307`. Following it also makes the probe measure what a visitor gets, a rendered page rather than a middleware hop.
 - **The backend is probed at `/api/health`, not `/metrics`.** That exercises the database ping, heap and disk indicators; `/metrics` exercises none of them.
 
-**Cost, measured rather than assumed**: the probes add **41 series** against a head of **2,361** — 1.7 %. Prometheus's own RSS is dominated by the Go runtime and query workload at this scale, not by series count.
+**Cost**: the probes add a few dozen series, a small share of the head (`count({job=~"blackbox.*"})` against `prometheus_tsdb_head_series`). Prometheus's own RSS is dominated by the Go runtime and query workload at this scale, not by series count.
 
 **Verified by killing the thing.** With `docker stop` on the frontend container, `probe_success{instance="http://frontend:3000/"}` went to **0** while **every `up` series stayed at 1** — which is precisely the gap this exists to close, demonstrated rather than argued. It returned to 1 on restart.
 
