@@ -2,7 +2,7 @@
 
 The k3s lab: the platform rehearsed on Kubernetes on the maintainer's machine, before it
 moves to `bta-prod-k3s` (the CX33, see `../ansible/README.md`). Production still runs on
-Docker Compose (`docs/infrastructure.md`).
+Docker Compose (`docs/infrastructure.md`); `CUTOVER.md` is how it moves, rehearsed.
 
 The lab is k3s in Docker, through k3d, shaped like the production host: one server node
 and no agent, capped at the CX33's 8 GB, with the k3s release the host will run
@@ -23,6 +23,7 @@ Traefik, ServiceLB, local-path storage and metrics-server, and its SQLite datast
 | `argocd/values.yaml` | the argo-cd chart's values, for the install and for every sync after it |
 | `database/` | the application's PostgreSQL, a CloudNativePG `Cluster` (`base/`), and production's backups to R2 (`production/`) |
 | `restore.sh` | restores the latest production backup into it |
+| `CUTOVER.md` | the runbook that moves production from the CX23 to the CX33, with its rehearsal's timings |
 | `restore-test-cnpg.sh` | restores production's CloudNativePG backups into a temporary Cluster, to a restore point, and compares it with production |
 | `sealed-secrets-key.sh` | backs up the Sealed Secrets controller's keys, encrypted, here and on R2 |
 | `app/` | the application: a Kustomize base and the lab overlay |
