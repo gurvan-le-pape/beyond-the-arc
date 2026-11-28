@@ -41,8 +41,12 @@ spec:
                   images:
                     - alias: backend
                       imageName: ghcr.io/gurvan-le-pape/beyond-the-arc/backend
+                    # The migration's PreSync Job exists only during a sync, so the updater
+                    # never sees its image running: forced, it moves with the others.
                     - alias: backend-migrate
                       imageName: ghcr.io/gurvan-le-pape/beyond-the-arc/backend-migrate
+                      commonUpdateSettings:
+                        forceUpdate: true
                     - alias: frontend
                       imageName: ghcr.io/gurvan-le-pape/beyond-the-arc/frontend
                     - alias: scheduler
