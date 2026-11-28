@@ -588,7 +588,7 @@ Every failed request throws an `ApiError`, on the server and in the browser alik
 
 ## Known limitations
 
-**Design token inconsistency.** The `(public)` data pages use the semantic token system consistently. The docs page uses raw Tailwind colour values: `CodeBlock` is `bg-gray-900` / `text-gray-100` in every theme, and the accordion uses `prose-gray`. This is called out in a comment as intentional, but it means that page is not fully covered by the token system.
+**Design token inconsistency.** The `(public)` data pages use the semantic token system consistently. The docs page's accordion uses Tailwind's `prose-gray` rather than a token, so that page is not fully covered by the token system.
 
 **No client-side error boundary below the route level.** Errors in client components are caught at the nearest route boundary, which covers the entire route. There are no finer-grained error boundaries around individual sections of a page, so a rendering error in one widget takes down the whole page rather than degrading gracefully.
 

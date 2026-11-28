@@ -123,7 +123,7 @@
   },
   "docs": {
     "title": "Documentation",
-    "intro": "Documentation couvrant l'installation, le modèle de données, la structure du projet et la référence de l'API.",
+    "intro": "Le modèle de données et la référence de l'API. Pour lancer le projet en local, voir le README sur GitHub.",
     "reset": "Réinitialiser",
     "quickLinks": {
       "github": "Dépôt GitHub",
@@ -136,21 +136,9 @@
       "swagger": "Swagger"
     },
     "sections": {
-      "gettingStarted": {
-        "title": "Démarrage",
-        "content": "Apprenez à configurer et exécuter le projet localement pour le développement."
-      },
       "database": {
         "title": "Schéma de base de données",
         "content": "Explorez le schéma complet de la base de données avec les relations entre entités, structures de tables et flux de données."
-      },
-      "structure": {
-        "title": "Structure du projet",
-        "content": "Comprenez l'organisation du code avec une séparation claire entre les modules frontend et backend."
-      },
-      "bestPractices": {
-        "title": "Bonnes pratiques",
-        "content": "Principes et modèles d'ingénierie clés mis en œuvre dans ce projet."
       }
     },
     "database": {
@@ -167,29 +155,6 @@
         "clubs": "Clubs, leurs comités et leur localisation",
         "matchEvents": "Actions de jeu et positions des tirs"
       }
-    },
-    "structure": {
-      "backend": "Structure du backend (NestJS)",
-      "backendCode": "modules/\n  competitions/\n    championships/\n    leaderboards/\n    pools/\n  health/\n  matches/\n  organizations/\n    clubs/\n    committees/\n    leagues/\n  players/\n  stats/\n  teams/\ncommon/              # Shared utilities, interceptors, decorators\nprisma/              # Prisma service, schema, migrations\n",
-      "backendModulesExplanation": "Modules de fonctionnalités (competitions, geography, matches, organizations, players, stats, teams) chacun avec son propre contrôleur, service et DTOs.",
-      "backendCommonExplanation": "Utilitaires partagés incluant constantes, décorateurs, filtres, intercepteurs, pipes et DTOs utilisés dans tous les modules.",
-      "backendPrismaExplanation": "Service Prisma, schéma et migrations de base de données.",
-      "frontend": "Structure du frontend (Next.js)",
-      "frontendCode": "app/                    # Next.js App Router (routing, layouts, pages)\n  [locale]/\n    (chrome)/             # Pages with the site header and footer\n      (public)/\n        championships/\n        matches/\n        organizations/\n          clubs/\n          committees/\n          leagues/\n        players/\n        search/\n        teams/\n      about/\n      architecture/\n      contact/\n      docs/\n      features/\n    (fullscreen)/         # Pages without the chrome\n      map/\nfeatures/               # Feature modules\n  charts/\n  competitions/\n    championships/\n    leaderboards/\n    pools/\n  geography/\n  matches/\n  organizations/\n    clubs/\n    committees/\n    leagues/\n  players/\n  search/\n  site/\n    architecture/\n    contact/\n    docs/\n  stats/\n  teams/\nshared/                 # Shared components, hooks, utils, types\nlib/                    # External integrations, providers, API clients\nstyles/                 # Global styles and themes\npublic/                 # Static assets\n",
-      "routingExplanation": "Tout le routage est géré dans app/ en utilisant les conventions Next.js App Router.",
-      "featurePrinciple": "Chaque fonctionnalité (ex : 'clubs') possède ses propres components, hooks, api, utils, constants, types et index.ts pour la modularité.",
-      "sharedExplanation": "Le code réutilisable (components, hooks, utils, types) se trouve dans shared/.",
-      "libExplanation": "Les bibliothèques externes, clients API et providers sont dans lib/.",
-      "stylesExplanation": "Les styles globaux et thèmes sont dans styles/.",
-      "publicExplanation": "Les fichiers statiques sont servis depuis public/."
-    },
-    "bestPractices": {
-      "modular": "Architecture modulaire avec principes de conception pilotée par le domaine",
-      "typeScript": "Développement type-safe avec TypeScript sur toute la pile",
-      "testing": "Modules backend testés unitairement avec Jest",
-      "documentation": "Documentation inline claire et spécifications API",
-      "gitWorkflow": "Workflow Git avec branches de fonctionnalités et pull requests",
-      "codeReview": "Processus de revue de code garantissant qualité et cohérence"
     }
   }
 }

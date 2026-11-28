@@ -123,7 +123,7 @@
   },
   "docs": {
     "title": "Documentation",
-    "intro": "Documentation covering setup, the data model, project structure, and the API reference.",
+    "intro": "The data model and the API reference. To run the project locally, see the README on GitHub.",
     "reset": "Reset",
     "quickLinks": {
       "github": "GitHub Repository",
@@ -136,21 +136,9 @@
       "swagger": "Swagger"
     },
     "sections": {
-      "gettingStarted": {
-        "title": "Getting started",
-        "content": "Learn how to set up and run the project locally for development."
-      },
       "database": {
         "title": "Database schema",
         "content": "Explore the complete database schema with entity relationships, table structures, and data flow."
-      },
-      "structure": {
-        "title": "Project structure",
-        "content": "Understand the organization of the codebase with clear separation between frontend and backend modules."
-      },
-      "bestPractices": {
-        "title": "Best practices",
-        "content": "Key engineering principles and patterns implemented throughout this project."
       }
     },
     "database": {
@@ -167,29 +155,6 @@
         "clubs": "Clubs, their committees and locations",
         "matchEvents": "Play-by-play events and shot locations"
       }
-    },
-    "structure": {
-      "backend": "Backend Structure (NestJS)",
-      "backendCode": "modules/\n  competitions/\n    championships/\n    leaderboards/\n    pools/\n  health/\n  matches/\n  organizations/\n    clubs/\n    committees/\n    leagues/\n  players/\n  stats/\n  teams/\ncommon/              # Shared utilities, interceptors, decorators\nprisma/              # Prisma service, schema, migrations\n",
-      "backendModulesExplanation": "Feature modules (competitions, geography, matches, organizations, players, stats, teams) each with their own controller, service, and DTOs.",
-      "backendCommonExplanation": "Shared utilities including constants, decorators, filters, interceptors, pipes, and DTOs used across all modules.",
-      "backendPrismaExplanation": "Prisma service, schema, and database migrations.",
-      "frontend": "Frontend Structure (Next.js)",
-      "frontendCode": "app/                    # Next.js App Router (routing, layouts, pages)\n  [locale]/\n    (chrome)/             # Pages with the site header and footer\n      (public)/\n        championships/\n        matches/\n        organizations/\n          clubs/\n          committees/\n          leagues/\n        players/\n        search/\n        teams/\n      about/\n      architecture/\n      contact/\n      docs/\n      features/\n    (fullscreen)/         # Pages without the chrome\n      map/\nfeatures/               # Feature modules\n  charts/\n  competitions/\n    championships/\n    leaderboards/\n    pools/\n  geography/\n  matches/\n  organizations/\n    clubs/\n    committees/\n    leagues/\n  players/\n  search/\n  site/\n    architecture/\n    contact/\n    docs/\n  stats/\n  teams/\nshared/                 # Shared components, hooks, utils, types\nlib/                    # External integrations, providers, API clients\nstyles/                 # Global styles and themes\npublic/                 # Static assets\n",
-      "routingExplanation": "All routing is handled in app/ using Next.js App Router conventions.",
-      "featurePrinciple": "Each feature (e.g. 'clubs') contains its own components, hooks, api, utils, constants, types, and index.ts for modularity.",
-      "sharedExplanation": "Reusable code (components, hooks, utils, types) lives in shared/.",
-      "libExplanation": "External libraries, API clients, and providers are in lib/.",
-      "stylesExplanation": "Global styles and themes are in styles/.",
-      "publicExplanation": "Static files are served from public/."
-    },
-    "bestPractices": {
-      "modular": "Modular architecture with domain-driven design principles",
-      "typeScript": "Type-safe development with TypeScript across the entire stack",
-      "testing": "Unit-tested backend modules with Jest",
-      "documentation": "Clear inline documentation and API specifications",
-      "gitWorkflow": "Git workflow with feature branches and pull requests",
-      "codeReview": "Code review process ensuring quality and consistency"
     }
   }
 }
