@@ -1,15 +1,12 @@
 // src/frontend/features/site/docs/components/docs-chapters/index.tsx
 "use client";
 
-import { BookOpen, Database, FolderTree, Lightbulb } from "lucide-react";
+import { Database } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DisclosureGroup } from "react-aria-components";
 
-import { BestPractices } from "./BestPractices";
 import { DataModel } from "./DataModel";
 import { DocsSectionAccordion } from "./DocsSectionAccordion";
-import { GettingStarted } from "./GettingStarted";
-import { ProjectStructure } from "./ProjectStructure";
 
 /**
  * The documentation's chapters, in display order, each with the component
@@ -18,28 +15,10 @@ import { ProjectStructure } from "./ProjectStructure";
  */
 const DOCS_CHAPTERS = [
   {
-    id: "getting-started",
-    icon: BookOpen,
-    titleKey: "docs.sections.gettingStarted.title",
-    Body: GettingStarted,
-  },
-  {
     id: "database",
     icon: Database,
     titleKey: "docs.sections.database.title",
     Body: DataModel,
-  },
-  {
-    id: "structure",
-    icon: FolderTree,
-    titleKey: "docs.sections.structure.title",
-    Body: ProjectStructure,
-  },
-  {
-    id: "best-practices",
-    icon: Lightbulb,
-    titleKey: "docs.sections.bestPractices.title",
-    Body: BestPractices,
   },
 ] as const;
 
