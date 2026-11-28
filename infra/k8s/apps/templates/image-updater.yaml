@@ -1,0 +1,61 @@
+# Argo CD Image Updater: deploys main's images to the application without a commit.
+# CI pushes the four images of every main commit to GHCR, tagged with the commit's SHA
+# (.github/workflows/ci.yml, images). Every two minutes the updater looks for the most
+# recently built tag of each, and writes it into the app Application (spec.source.kustomize
+# .images, the "argocd" write-back): Argo CD then syncs it, the migration's PreSync hook
+# first. Git keeps the overlay's pinned digests as the floor a recreated Application starts
+# from; root.yaml ignores the field the updater owns, so the root does not undo it.
+{{- if .Values.components.imageUpdater }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: image-updater
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://argoproj.github.io/argo-helm
+    chart: argocd-image-updater
+    targetRevision: {{ .Values.imageUpdater.chartVersion | quote }}
+    helm:
+      releaseName: argocd-image-updater
+      valuesObject:
+        extraArgs:
+          - --interval
+          - 2m
+        extraObjects:
+          - apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+            kind: ImageUpdater
+            metadata:
+              name: app
+              namespace: argocd
+            spec:
+              writeBackConfig:
+                method: argocd
+              applicationRefs:
+                - namePattern: app
+                  commonUpdateSettings:
+                    # The newest build among main's commit tags: 40 hex characters.
+                    updateStrategy: newest-build
+                    allowTags: "regexp:^[0-9a-f]{40}$"
+                  images:
+                    - alias: backend
+                      imageName: ghcr.io/gurvan-le-pape/beyond-the-arc/backend
+                    - alias: backend-migrate
+                      imageName: ghcr.io/gurvan-le-pape/beyond-the-arc/backend-migrate
+                    - alias: frontend
+                      imageName: ghcr.io/gurvan-le-pape/beyond-the-arc/frontend
+                    - alias: scheduler
+                      imageName: ghcr.io/gurvan-le-pape/beyond-the-arc/scheduler
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+      # The ImageUpdater is a kind this same chart's CRD defines.
+      - SkipDryRunOnMissingResource=true
+{{- end }}

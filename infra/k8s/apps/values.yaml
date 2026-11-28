@@ -13,6 +13,7 @@ components:
   barmanCloud: true
   database: true
   app: true
+  imageUpdater: true
   certManager: true
   issuers: true
   kubePrometheusStack: true
@@ -28,6 +29,10 @@ targetRevision: main
 # keeps. Its appVersion is the Argo CD release, which ../Dockerfile's CLI matches.
 argocd:
   chartVersion: 10.20.0
+
+# Argo CD Image Updater, which moves the app Application to main's newest images.
+imageUpdater:
+  chartVersion: 1.5.0
 
 # The CloudNativePG operator chart; its appVersion is the operator release.
 cnpg:
