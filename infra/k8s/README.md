@@ -279,9 +279,10 @@ infra/k8s/k.sh kubectl -n bta logs deploy/scheduler -f
 
 For a browser, `127.0.0.1 lab.beyondthearc.app` in the hosts file (on WSL, Windows'
 `C:\Windows\System32\drivers\etc\hosts`), then `https://lab.beyondthearc.app:8443/en`,
-past the warning for the staging certificate. Not yet as in production: plain HTTP is
-served rather than redirected, and the security headers Nginx adds (CSP, HSTS and the
-rest) are not set.
+past the warning for the staging certificate. As in production, plain HTTP is redirected
+to HTTPS (`traefik/helmchartconfig.yaml`) and every response carries the security headers
+Nginx sets, CSP and HSTS among them (the `security-headers` Middleware,
+`app/base/security-headers.yaml`).
 
 ## Certificates
 
