@@ -14,7 +14,14 @@ import { InjectPinoLogger, PinoLogger } from "nestjs-pino";
 import { from, lastValueFrom, Observable, of } from "rxjs";
 import { finalize, mergeMap, shareReplay } from "rxjs/operators";
 
-import { CacheDedupService } from "../services/cache-dedup.service";
+/**
+ * Upstream calls in flight, by cache key. Module scope, so every class
+ * `CacheInterceptor()` mints shares it: a request deduplicates against one
+ * reaching another route's interceptor instance. A key is present only while
+ * its call is in flight; `finalize` deletes it on completion, error and
+ * cancellation.
+ */
+const inFlightByKey = new Map<string, Promise<unknown>>();
 
 interface CacheInterceptorOptions {
   /**
@@ -40,11 +47,6 @@ export function CacheInterceptor(
       @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
       @InjectPinoLogger(MixinCacheInterceptor.name)
       private readonly logger: PinoLogger,
-      // Injected as a singleton so all mixin instances share one inFlight map.
-      // If dedup state lived here on the class, each module-scoped mixin
-      // instance would have its own map and stampede protection would silently
-      // break for concurrent requests routed to different instances.
-      private readonly dedup: CacheDedupService,
     ) {}
 
     async intercept(
@@ -73,13 +75,13 @@ export function CacheInterceptor(
       //
       // We return a *fresh* Observable wrapping the shared Promise, not the
       // original observable stream. This keeps concerns separate:
-      //   - `dedup` owns the upstream call (deduplicated data fetch)
+      //   - `inFlightByKey` owns the upstream call (deduplicated data fetch)
       //   - each caller gets its own Observable (independent stream lifecycle)
       //
       // Concretely: `from(promise)` emits the resolved value once and
       // completes, which is identical behaviour to what the primary caller's
       // `upstream$` produces for this JSON API use-case.
-      const existing = this.dedup.get(cacheKey);
+      const existing = inFlightByKey.get(cacheKey);
       if (existing) {
         this.logger.debug(
           { cacheKey, url, action: "cache.inflight" },
@@ -108,7 +110,7 @@ export function CacheInterceptor(
         // Keeping the delete here (rather than in mergeMap) means a thrown
         // error can never leave a stale rejected Promise poisoning the map.
         finalize(() => {
-          this.dedup.delete(cacheKey);
+          inFlightByKey.delete(cacheKey);
         }),
         shareReplay(1),
       );
@@ -125,7 +127,7 @@ export function CacheInterceptor(
       // still receive the real rejection through their own `from(inFlight)`
       // subscription.
       inFlight.catch(() => {});
-      this.dedup.set(cacheKey, inFlight);
+      inFlightByKey.set(cacheKey, inFlight);
 
       return upstream$;
     }
