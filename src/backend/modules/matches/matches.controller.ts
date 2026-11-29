@@ -1,10 +1,6 @@
 // src/backend/modules/matches/matches.controller.ts
 import { CACHE_TTL } from "@common/constants";
-import {
-  ApiEnvelope,
-  ApiEnvelopeList,
-  ApiEnvelopePage,
-} from "@common/decorators";
+import { ApiEnvelope, ApiEnvelopePage } from "@common/decorators";
 import { ApiErrorResponseDto, PaginatedResponseDto } from "@common/dto";
 import { CacheInterceptor } from "@common/interceptors";
 import { ParseEntityIdPipe } from "@common/pipes";
@@ -21,7 +17,6 @@ import { ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { GetMatchesQueryDto } from "./dto/matches.query.dto";
 import {
   MatchDetailResponseDto,
-  MatchEventDto,
   MatchPlayerStatsResponseDto,
   MatchResponseDto,
 } from "./dto/matches.response.dto";
@@ -110,40 +105,5 @@ export class MatchesController {
     @Param("matchId", ParseEntityIdPipe) matchId: number,
   ): Promise<MatchPlayerStatsResponseDto> {
     return this.matchesService.findPlayerMatchStatsByMatchId(matchId);
-  }
-
-  /**
-   * Retrieve match events for a specific match.
-   *
-   * Deliberately uncached: this is the live-match surface. The frontend match
-   * page revalidates at 60 s precisely because the event stream moves while a
-   * match is being generated, and a 5-minute cache here would serve a stale
-   * scoreboard for longer than the page's own window.
-   *
-   * @param matchId - The match ID
-   * @returns Array of match events ordered by occurredAt
-   */
-  @Get(":matchId/events")
-  @ApiOperation({
-    summary: "Get match events by match ID",
-    description:
-      "Retrieves all events (shots, fouls, etc.) for a specific match, ordered by timestamp",
-  })
-  @ApiParam({
-    name: "matchId",
-    description: "Match ID",
-    type: Number,
-    example: 1,
-  })
-  @ApiEnvelopeList(MatchEventDto, "Match events successfully retrieved")
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: "Invalid ID format",
-    type: ApiErrorResponseDto,
-  })
-  async getMatchEvents(
-    @Param("matchId", ParseEntityIdPipe) matchId: number,
-  ): Promise<MatchEventDto[]> {
-    return this.matchesService.findMatchEventsByMatchId(matchId);
   }
 }

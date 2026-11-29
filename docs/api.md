@@ -262,12 +262,13 @@ Each row is a team's record in the pool — games played, won, lost and forfeite
 
 ### Matches — `/api/matches`
 
-| Method | Path                             | Description                                     | Cached |
-| ------ | -------------------------------- | ----------------------------------------------- | ------ |
-| GET    | `/matches`                       | Paginated matches with filters                  | 5 min  |
-| GET    | `/matches/:matchId`              | Single match with full detail                   | No     |
-| GET    | `/matches/:matchId/player-stats` | Player statistics for a match, grouped by team  | No     |
-| GET    | `/matches/:matchId/events`       | All events for a match, ordered by `occurredAt` | No     |
+| Method | Path                             | Description                                    | Cached |
+| ------ | -------------------------------- | ---------------------------------------------- | ------ |
+| GET    | `/matches`                       | Paginated matches with filters                 | 5 min  |
+| GET    | `/matches/:matchId`              | Single match with full detail                  | No     |
+| GET    | `/matches/:matchId/player-stats` | Player statistics for a match, grouped by team | No     |
+
+A match's events come with its detail, as `matchEvents`, ordered by `occurredAt`; they have no endpoint of their own.
 
 `GET /matches` supports the most extensive filter set in the API: `level`, `division`, `committeeId`, `leagueId`, `category`, `gender`, `poolId`, `matchday`, `date` (YYYY-MM-DD), and `search` (club name). Default pagination: `page: 1`, `limit: 50`, max `limit: 100`.
 

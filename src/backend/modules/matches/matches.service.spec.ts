@@ -371,6 +371,76 @@ describe("MatchesService", () => {
       expect(result.matchEvents[0].period).toBe(1);
     });
 
+    /** The match's events, mapped, for a detail that has the given ones. */
+    async function eventsOf(matchEvents: unknown[]) {
+      mockPrismaService.client.matches.findUnique.mockResolvedValue({
+        ...mockMatchDetailResult,
+        matchEvents,
+      });
+      return (await service.findMatchById(1)).matchEvents;
+    }
+
+    it("names each player by the role their column holds for the event type", async () => {
+      const assister = {
+        ...mockMatchEventResult.player,
+        id: 2,
+        name: "Player Two",
+      };
+
+      const events = await eventsOf([
+        { ...mockMatchEventResult, otherPlayer: assister },
+        {
+          ...mockMatchEventResult,
+          eventType: "blocked_shot",
+          otherPlayer: assister,
+        },
+      ]);
+
+      expect(
+        events.map((e) => e.players.map((p) => [p.role, p.player.id])),
+      ).toEqual([
+        [
+          [Role.SHOOTER, 1],
+          [Role.ASSISTER, 2],
+        ],
+        [
+          [Role.BLOCKED, 1],
+          [Role.BLOCKER, 2],
+        ],
+      ]);
+    });
+
+    it("lists only the players an event has, and no location for a non-shot", async () => {
+      const events = await eventsOf([
+        mockMatchEventResult,
+        {
+          ...mockMatchEventResult,
+          eventType: "quarter_end",
+          shotX: null,
+          shotY: null,
+          player: null,
+        },
+      ]);
+
+      expect(events.map((e) => e.players.length)).toEqual([1, 0]);
+      expect(events[1].shotLocation).toBeNull();
+    });
+
+    it("gives each event its period, counted from the match's tip-off", async () => {
+      const events = await eventsOf([
+        {
+          ...mockMatchEventResult,
+          occurredAt: new Date("2024-02-05T19:10:01Z"),
+        },
+        {
+          ...mockMatchEventResult,
+          occurredAt: new Date("2024-02-05T19:40:01Z"),
+        },
+      ]);
+
+      expect(events.map((e) => e.period)).toEqual([2, 5]);
+    });
+
     it("should throw NotFoundException when match not found", async () => {
       mockPrismaService.client.matches.findUnique.mockResolvedValue(null);
 
@@ -501,111 +571,6 @@ describe("MatchesService", () => {
       await expect(service.findPlayerMatchStatsByMatchId(999)).rejects.toThrow(
         "Match with ID 999 not found",
       );
-    });
-  });
-
-  describe("findMatchEventsByMatchId", () => {
-    beforeEach(() => {
-      mockPrismaService.client.matches.findUnique.mockResolvedValue({
-        startsAt: new Date("2024-02-05T19:00:00Z"),
-      });
-    });
-
-    it("should return mapped match events with Decimal coordinates converted", async () => {
-      mockPrismaService.client.matchEvents.findMany.mockResolvedValue([
-        mockMatchEventResult,
-      ]);
-
-      const result = await service.findMatchEventsByMatchId(1);
-
-      expect(result).toHaveLength(1);
-      expect(result[0].id).toBe(1);
-      expect(result[0].eventType).toBe("made_layup");
-      expect(result[0].shotLocation?.x).toBe(5.5);
-      expect(result[0].shotLocation?.y).toBe(3.2);
-      expect(result[0].players[0].role).toBe("shooter");
-    });
-
-    it("names each player by the role their column holds for the event type", async () => {
-      const assister = {
-        ...mockMatchEventResult.player,
-        id: 2,
-        name: "Player Two",
-      };
-      mockPrismaService.client.matchEvents.findMany.mockResolvedValue([
-        { ...mockMatchEventResult, otherPlayer: assister },
-        {
-          ...mockMatchEventResult,
-          eventType: "blocked_shot",
-          otherPlayer: assister,
-        },
-      ]);
-
-      const result = await service.findMatchEventsByMatchId(1);
-
-      expect(
-        result.map((e) => e.players.map((p) => [p.role, p.player.id])),
-      ).toEqual([
-        [
-          [Role.SHOOTER, 1],
-          [Role.ASSISTER, 2],
-        ],
-        [
-          [Role.BLOCKED, 1],
-          [Role.BLOCKER, 2],
-        ],
-      ]);
-    });
-
-    it("lists only the players an event has", async () => {
-      mockPrismaService.client.matchEvents.findMany.mockResolvedValue([
-        mockMatchEventResult,
-        {
-          ...mockMatchEventResult,
-          eventType: "quarter_end",
-          shotX: null,
-          shotY: null,
-          player: null,
-        },
-      ]);
-
-      const result = await service.findMatchEventsByMatchId(1);
-
-      expect(result.map((e) => e.players.length)).toEqual([1, 0]);
-    });
-
-    it("should handle events with no shot location", async () => {
-      mockPrismaService.client.matchEvents.findMany.mockResolvedValue([
-        { ...mockMatchEventResult, shotX: null, shotY: null },
-      ]);
-
-      const result = await service.findMatchEventsByMatchId(1);
-
-      expect(result[0].shotLocation).toBeNull();
-    });
-
-    it("gives each event its period, counted from the match's tip-off", async () => {
-      mockPrismaService.client.matchEvents.findMany.mockResolvedValue([
-        {
-          ...mockMatchEventResult,
-          occurredAt: new Date("2024-02-05T19:10:01Z"),
-        },
-        {
-          ...mockMatchEventResult,
-          occurredAt: new Date("2024-02-05T19:40:01Z"),
-        },
-      ]);
-
-      const result = await service.findMatchEventsByMatchId(1);
-
-      expect(result.map((e) => e.period)).toEqual([2, 5]);
-    });
-
-    it("returns an empty list for an unknown match", async () => {
-      mockPrismaService.client.matches.findUnique.mockResolvedValue(null);
-      mockPrismaService.client.matchEvents.findMany.mockResolvedValue([]);
-
-      await expect(service.findMatchEventsByMatchId(999)).resolves.toEqual([]);
     });
   });
 
