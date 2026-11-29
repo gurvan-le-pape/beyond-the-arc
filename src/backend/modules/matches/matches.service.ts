@@ -110,8 +110,10 @@ const EVENT_PLAYER_SELECT = {
   team: {
     select: {
       id: true,
+      number: true,
       club: {
         select: {
+          id: true,
           name: true,
         },
       },
@@ -497,10 +499,7 @@ export class MatchesService {
                   id: player.id,
                   name: player.name,
                   number: player.number,
-                  team: {
-                    id: player.team.id,
-                    club: { name: player.team.club.name },
-                  },
+                  team: player.team,
                 },
               },
             ]

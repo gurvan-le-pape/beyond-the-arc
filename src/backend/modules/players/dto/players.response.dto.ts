@@ -5,6 +5,7 @@ import {
   PlayerSummaryDto,
   PoolRefDto,
   ReboundsDto,
+  TeamRefDto,
 } from "@common/dto";
 import { ApiProperty } from "@nestjs/swagger";
 
@@ -229,35 +230,6 @@ export class PlayerMatchStatsDto {
 }
 
 /**
- * Club reference embedded in a match-history team.
- */
-export class HistoryClubRefDto {
-  @ApiProperty({ description: "Club ID", example: 1, type: Number })
-  id!: number;
-
-  @ApiProperty({
-    description: "Club name",
-    example: "AS Monaco Basket",
-    type: String,
-  })
-  name!: string;
-}
-
-/**
- * Team reference embedded in a match-history entry.
- */
-export class HistoryTeamRefDto {
-  @ApiProperty({ description: "Team ID", example: 1, type: Number })
-  id!: number;
-
-  @ApiProperty({ description: "Team number", example: 1, type: Number })
-  number!: number;
-
-  @ApiProperty({ description: "Club information", type: HistoryClubRefDto })
-  club!: HistoryClubRefDto;
-}
-
-/**
  * Player identity and stats pair within a match-history entry.
  */
 export class PlayerMatchEntryDto {
@@ -291,15 +263,15 @@ export class MatchHistoryDto {
 
   @ApiProperty({
     description: "Home team information",
-    type: HistoryTeamRefDto,
+    type: TeamRefDto,
   })
-  homeTeam!: HistoryTeamRefDto;
+  homeTeam!: TeamRefDto;
 
   @ApiProperty({
     description: "Away team information",
-    type: HistoryTeamRefDto,
+    type: TeamRefDto,
   })
-  awayTeam!: HistoryTeamRefDto;
+  awayTeam!: TeamRefDto;
 
   @ApiProperty({
     description: "Where the match is in its lifecycle",

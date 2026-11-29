@@ -1,10 +1,12 @@
 // src/backend/modules/teams/dto/teams.response.dto.ts
 import { Category, Gender, MatchStatus } from "@common/constants";
-import { ClubRefDto, PlayerSummaryDto, PoolRefDto } from "@common/dto";
 import {
-  HistoryTeamRefDto,
-  PlayerCareerStatsDto,
-} from "@modules/players/dto/players.response.dto";
+  ClubRefDto,
+  PlayerSummaryDto,
+  PoolRefDto,
+  TeamRefDto,
+} from "@common/dto";
+import { PlayerCareerStatsDto } from "@modules/players/dto/players.response.dto";
 import { ApiProperty } from "@nestjs/swagger";
 
 /**
@@ -107,15 +109,15 @@ export class TeamMatchHistoryDto {
 
   @ApiProperty({
     description: "Home team information",
-    type: HistoryTeamRefDto,
+    type: TeamRefDto,
   })
-  homeTeam!: HistoryTeamRefDto;
+  homeTeam!: TeamRefDto;
 
   @ApiProperty({
     description: "Away team information",
-    type: HistoryTeamRefDto,
+    type: TeamRefDto,
   })
-  awayTeam!: HistoryTeamRefDto;
+  awayTeam!: TeamRefDto;
 
   @ApiProperty({
     description: "Where the match is in its lifecycle",

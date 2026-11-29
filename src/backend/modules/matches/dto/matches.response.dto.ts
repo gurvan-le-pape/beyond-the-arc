@@ -7,7 +7,7 @@ import {
   MatchStatus,
   Role,
 } from "@common/constants";
-import { PlayerSummaryDto, ReboundsDto } from "@common/dto";
+import { PlayerSummaryDto, ReboundsDto, TeamRefDto } from "@common/dto";
 import { ApiProperty } from "@nestjs/swagger";
 
 /**
@@ -295,43 +295,14 @@ export class PlayerStatsDto {
 }
 
 /**
- * Club name reference embedded in stats/event team info.
- */
-export class ClubNameRefDto {
-  @ApiProperty({ description: "Club ID", example: 1, type: Number })
-  id!: number;
-
-  @ApiProperty({
-    description: "Club name",
-    example: "AS Monaco Basket",
-    type: String,
-  })
-  name!: string;
-}
-
-/**
- * Team reference embedded in player match stats.
- */
-export class StatsTeamRefDto {
-  @ApiProperty({ description: "Team ID", example: 1, type: Number })
-  id!: number;
-
-  @ApiProperty({ description: "Team number", example: 1, type: Number })
-  number!: number;
-
-  @ApiProperty({ description: "Club information", type: ClubNameRefDto })
-  club!: ClubNameRefDto;
-}
-
-/**
  * Player information with team details.
  */
 export class PlayerWithTeamDto extends PlayerSummaryDto {
   @ApiProperty({
     description: "Team information",
-    type: StatsTeamRefDto,
+    type: TeamRefDto,
   })
-  team!: StatsTeamRefDto;
+  team!: TeamRefDto;
 }
 
 /**
@@ -483,29 +454,6 @@ export class MatchPlayerStatsResponseDto {
 }
 
 /**
- * Club name embedded in an event player's team.
- */
-export class EventClubNameDto {
-  @ApiProperty({
-    description: "Club name",
-    example: "AS Monaco Basket",
-    type: String,
-  })
-  name!: string;
-}
-
-/**
- * Team reference embedded in an event player.
- */
-export class EventPlayerTeamDto {
-  @ApiProperty({ description: "Team ID", example: 1, type: Number })
-  id!: number;
-
-  @ApiProperty({ description: "Club information", type: EventClubNameDto })
-  club!: EventClubNameDto;
-}
-
-/**
  * Player involved in a match event.
  */
 export class EventPlayerDto {
@@ -526,8 +474,8 @@ export class EventPlayerDto {
   })
   number!: number;
 
-  @ApiProperty({ description: "Team information", type: EventPlayerTeamDto })
-  team!: EventPlayerTeamDto;
+  @ApiProperty({ description: "Team information", type: TeamRefDto })
+  team!: TeamRefDto;
 }
 
 /**
