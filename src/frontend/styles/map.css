@@ -1,7 +1,7 @@
 /* MapLibre GL CSS overrides */
 
-/* Two classes, not one: maplibre-gl.css loads with the map's lazy chunk, after
-   this file, so an equal-specificity rule here would lose on source order. */
+/* Loaded with the map's lazy chunk, after maplibre-gl.css. Two classes, not
+   one, so these win on specificity rather than on the bundler's order. */
 .maplibregl-popup .maplibregl-popup-content {
   padding: 0;
   background: transparent;

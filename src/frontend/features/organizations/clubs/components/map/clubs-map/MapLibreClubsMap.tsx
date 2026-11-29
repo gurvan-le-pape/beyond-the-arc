@@ -2,6 +2,7 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
+import "@/styles/map.css";
 
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
