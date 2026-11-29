@@ -84,7 +84,7 @@ def generate(
 
     now = 0
     while True:
-        now += random.randint(*ROTATION_INTERVAL)  # noqa: S2245
+        now += random.randint(*ROTATION_INTERVAL)
         if now >= GAME_DURATION or not bench:
             break
 
@@ -93,7 +93,7 @@ def generate(
             on_court = now - stint_start[pid] if pid in stint_start else 0
             return played[pid] + on_court - target[pid] * now / GAME_DURATION
 
-        for _ in range(random.randint(1, 2)):  # noqa: S2245
+        for _ in range(random.randint(1, 2)):
             exiting = max(active, key=ahead)
             entering = min(bench, key=ahead)
             if ahead(entering) >= 0 or ahead(exiting) <= ahead(entering):

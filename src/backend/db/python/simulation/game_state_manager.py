@@ -17,7 +17,7 @@ class GameStateManager:
             raise ValueError(f"Probabilities for state '{self.current_state}' sum to zero.")
 
         normalized = {k: v / total for k, v in transitions.items()}
-        return random.choices(  # noqa: S2245
+        return random.choices(
             list(normalized.keys()),
             weights=list(normalized.values()),
             k=1,
@@ -30,7 +30,7 @@ class GameStateManager:
             return None
 
         def select_event(event_list):
-            selected = random.choices(  # noqa: S2245
+            selected = random.choices(
                 event_list,
                 weights=[e["odds"] for e in event_list],
                 k=1,

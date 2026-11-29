@@ -100,7 +100,7 @@ class SeasonGenerator:
         club_team_count: dict[int, int] = dict.fromkeys(club_ids, 0)
         entries: list[Entry] = []
         for _ in range(num_entries):
-            club_id = random.choice(club_ids)  # noqa: S2245
+            club_id = random.choice(club_ids)
             club_team_count[club_id] += 1
             entries.append((club_id, club_team_count[club_id]))
         return entries
@@ -119,7 +119,7 @@ class SeasonGenerator:
     ) -> None:
         teams_per_pool_per_division = compute_divisions_and_pools(len(entries))
         entries = list(entries)
-        random.shuffle(entries)  # noqa: S2245
+        random.shuffle(entries)
 
         position = 0
         for division, teams_per_pool in enumerate(teams_per_pool_per_division, start=1):
@@ -198,7 +198,7 @@ class SeasonGenerator:
         num_regional = math.ceil(0.2 * len(entries))
         remaining_slots = len(entries) - num_regional - len(always_departmental)
 
-        random.shuffle(candidates)  # noqa: S2245
+        random.shuffle(candidates)
         departmental = always_departmental + candidates[:remaining_slots]
         regional = candidates[remaining_slots:]
 

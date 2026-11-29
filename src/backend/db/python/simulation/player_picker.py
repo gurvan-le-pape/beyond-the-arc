@@ -41,7 +41,7 @@ def player_level(player_id: int) -> float:
     A player's level, fixed for as long as they exist: derived from their id
     rather than stored, so it needs no column and every match agrees on it.
     """
-    return random.Random(player_id).uniform(*PLAYER_LEVEL_RANGE)  # noqa: S2245
+    return random.Random(player_id).uniform(*PLAYER_LEVEL_RANGE)
 
 
 def pick(players: list[int], action: str, positions: dict[int, str]) -> int:
@@ -53,4 +53,4 @@ def pick(players: list[int], action: str, positions: dict[int, str]) -> int:
         * (player_level(player) if scale_by_level else 1.0)
         for player in players
     ]
-    return random.choices(players, weights=weights)[0]  # noqa: S2245
+    return random.choices(players, weights=weights)[0]
