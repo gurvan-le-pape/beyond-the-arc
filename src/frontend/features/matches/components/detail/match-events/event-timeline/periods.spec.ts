@@ -35,11 +35,19 @@ describe("groupByPeriod", () => {
 
 describe("scorePeriods", () => {
   it("gives each period its own points and the score at its end", () => {
-    const scores = scorePeriods(playsOf(EVENTS));
+    const scores = scorePeriods([
+      { period: 1, home: 2, away: 3 },
+      { period: 2, home: 0, away: 0 },
+      { period: 3, home: 2, away: 0 },
+    ]);
     expect(Object.fromEntries(scores)).toEqual({
       1: { home: 2, away: 3, homeTotal: 2, awayTotal: 3 },
       2: { home: 0, away: 0, homeTotal: 2, awayTotal: 3 },
       3: { home: 2, away: 0, homeTotal: 4, awayTotal: 3 },
     });
+  });
+
+  it("has no period for a match with none", () => {
+    expect(scorePeriods([]).size).toBe(0);
   });
 });

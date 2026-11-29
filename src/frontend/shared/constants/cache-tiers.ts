@@ -12,7 +12,6 @@ export const CACHE_TIERS = {
   nameSearch: { staleTime: MINUTE, gcTime: 2 * MINUTE },
   matches: { staleTime: 2 * MINUTE, gcTime: 5 * MINUTE },
   matchHistory: { staleTime: 2 * MINUTE, gcTime: 10 * MINUTE },
-  matchEvents: { staleTime: 5 * MINUTE, gcTime: 5 * MINUTE },
   entity: { staleTime: 5 * MINUTE, gcTime: 10 * MINUTE },
   leagues: { staleTime: 5 * MINUTE, gcTime: 15 * MINUTE },
   clubList: { staleTime: 24 * 60 * MINUTE, gcTime: 10 * MINUTE },

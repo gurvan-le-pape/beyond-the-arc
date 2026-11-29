@@ -4,7 +4,6 @@ import type { PaginatedResponse } from "@/shared/types";
 
 import type { Match } from "../types/Match";
 import type { MatchDetail } from "../types/MatchDetail";
-import type { MatchEvent } from "../types/MatchEvent";
 import type { MatchFilters } from "../types/MatchFilters";
 import type { MatchPlayerStatsResponse } from "../types/MatchPlayerStats";
 import type { Shot } from "../types/Shot";
@@ -62,20 +61,6 @@ export const matchesService = {
    */
   getByPoolId(poolId: number, signal?: AbortSignal): Promise<Match[]> {
     return request(`/pools/${poolId}/matches`, { revalidate, signal });
-  },
-
-  /**
-   * Every event of a match, in game order.
-   *
-   * @param matchId - the match whose events to fetch
-   * @param signal - TanStack Query's `queryFn` signal
-   * @returns the match's events — a 404 throws an `ApiError`
-   */
-  getEventsByMatchId(
-    matchId: number,
-    signal?: AbortSignal,
-  ): Promise<MatchEvent[]> {
-    return request(`/matches/${matchId}/events`, { revalidate, signal });
   },
 
   /**

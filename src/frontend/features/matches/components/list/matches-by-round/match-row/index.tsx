@@ -3,12 +3,10 @@
 
 import { useTranslations } from "next-intl";
 
-import { useMatchesPrefetch, useMatchEvents } from "@/features/matches/api";
 import type { Match } from "@/features/matches/types";
 import { matchupSide } from "@/features/matches/utils";
 import { Link } from "@/navigation";
 import { Matchup } from "@/shared/components/domain";
-import { ErrorMessage } from "@/shared/components/feedback";
 import { Badge } from "@/shared/components/primitives";
 import { MatchStatus } from "@/shared/constants";
 
@@ -30,26 +28,13 @@ interface MatchRowProps {
  * Controlled expansion — `expanded` and `onToggleExpand` belong to the parent,
  * which is what lets several rows stay open together.
  *
- * The events behind the expanded view are fetched lazily and prefetched on
- * hover, so opening a row that has already been pointed at is instant while a
- * list of collapsed rows costs nothing.
- *
  * The matchup links to the match page only once the match is played: before
  * that, the page has nothing to show. A forfeit was never played, so it has no
  * quarters to expand into: its F badge takes the button's place, which keeps
  * its scores in line with the other rows'.
  */
 export function MatchRow({ match, expanded, onToggleExpand }: MatchRowProps) {
-  const {
-    data: matchEvents,
-    isLoading: isLoadingEvents,
-    error: matchEventsError,
-    refetch: refetchMatchEvents,
-  } = useMatchEvents(match.id, { enabled: expanded });
-
-  const prefetch = useMatchesPrefetch();
   const tMatches = useTranslations("matches");
-  const tCommon = useTranslations("common");
 
   const { homeTeamScore, awayTeamScore } = match;
   const isPlayed = match.status === MatchStatus.COMPLETED;
@@ -94,24 +79,12 @@ export function MatchRow({ match, expanded, onToggleExpand }: MatchRowProps) {
           <ExpandButton
             expanded={expanded}
             onToggle={() => onToggleExpand(match.id)}
-            onMouseEnter={() => prefetch.events(match.id)}
           />
         )}
       </div>
       {expanded && !match.forfeit && (
         <div className="mt-3 animate-slide-down">
-          {matchEventsError ? (
-            <ErrorMessage
-              message={tCommon("errors.fetchMatchEvents")}
-              onRetry={refetchMatchEvents}
-            />
-          ) : (
-            <QuarterScoresTable
-              match={match}
-              matchEvents={matchEvents ?? []}
-              isLoadingEvents={isLoadingEvents}
-            />
-          )}
+          <QuarterScoresTable match={match} />
         </div>
       )}
     </li>

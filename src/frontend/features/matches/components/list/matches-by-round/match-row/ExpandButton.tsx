@@ -7,29 +7,16 @@ import { IconButton } from "@/shared/components/primitives";
 interface ExpandButtonProps {
   readonly expanded: boolean;
   readonly onToggle: () => void;
-  readonly onMouseEnter: () => void;
 }
 
-/**
- * The chevron that opens a match row's box score.
- *
- * `onMouseEnter` is separate from `onToggle` on purpose — it is the prefetch
- * trigger, warming the events query before the click. Wiring both to the same
- * handler loses the head start; omitting `onMouseEnter` makes every expand pay
- * the full round trip.
- */
-export function ExpandButton({
-  expanded,
-  onToggle,
-  onMouseEnter,
-}: ExpandButtonProps) {
+/** The chevron that opens a match row's box score. */
+export function ExpandButton({ expanded, onToggle }: ExpandButtonProps) {
   const tMatches = useTranslations("matches");
 
   return (
     <IconButton
       size="sm"
       onPress={onToggle}
-      onHoverStart={onMouseEnter}
       aria-expanded={expanded}
       label={
         expanded ? tMatches("hideMatchDetails") : tMatches("viewMatchDetails")

@@ -1,0 +1,74 @@
+// src/frontend/features/matches/components/list/matches-by-round/match-row/index.spec.tsx
+import { fireEvent, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { MatchStatus } from "@/shared/constants";
+import { renderWithIntl } from "@/testing/renderWithIntl";
+
+import { MatchRow } from "./index";
+import { playedMatch } from "./matchRowFixtures";
+
+describe("MatchRow", () => {
+  it("asks its parent to expand it when its chevron is pressed", () => {
+    const onToggleExpand = vi.fn();
+    renderWithIntl(
+      <MatchRow
+        match={playedMatch()}
+        expanded={false}
+        onToggleExpand={onToggleExpand}
+      />,
+    );
+
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    const chevron = screen.getByRole("button", { expanded: false });
+    fireEvent.click(chevron);
+    expect(onToggleExpand).toHaveBeenCalledWith(7);
+  });
+
+  it("shows the quarter scores from the match once expanded", () => {
+    renderWithIntl(
+      <MatchRow
+        match={playedMatch()}
+        expanded={true}
+        onToggleExpand={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("button", { expanded: true })).toBeInTheDocument();
+    expect(screen.getByRole("table")).toBeInTheDocument();
+    expect(screen.getByRole("link")).toHaveAttribute(
+      "href",
+      expect.stringContaining("/matches/7"),
+    );
+  });
+
+  it("has nothing to expand for a forfeit", () => {
+    renderWithIntl(
+      <MatchRow
+        match={playedMatch({ forfeit: true, periodScores: [] })}
+        expanded={true}
+        onToggleExpand={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  it("links to no match page before the match is played", () => {
+    renderWithIntl(
+      <MatchRow
+        match={playedMatch({
+          status: MatchStatus.SCHEDULED,
+          homeTeamScore: null,
+          awayTeamScore: null,
+          periodScores: [],
+        })}
+        expanded={false}
+        onToggleExpand={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+});

@@ -1271,6 +1271,23 @@ export interface components {
             /** @description Club information */
             club: components["schemas"]["MatchClubRefDto"];
         };
+        PeriodScoreDto: {
+            /**
+             * @description 1–4 for the quarters, 5 for the first overtime, 6 for the second, and so on
+             * @example 1
+             */
+            period: number;
+            /**
+             * @description Home team's points in the period
+             * @example 21
+             */
+            home: number;
+            /**
+             * @description Away team's points in the period
+             * @example 18
+             */
+            away: number;
+        };
         MatchResponseDto: {
             /**
              * @description Unique match identifier
@@ -1319,6 +1336,8 @@ export interface components {
              * @example false
              */
             overtime: boolean;
+            /** @description Each period's points, in order: Q1–Q4, then each overtime. Empty until the match is played, and for a forfeit. */
+            periodScores: components["schemas"]["PeriodScoreDto"][];
         };
         TeamRefDto: {
             /**
@@ -1455,6 +1474,8 @@ export interface components {
              * @example false
              */
             overtime: boolean;
+            /** @description Each period's points, in order: Q1–Q4, then each overtime. Empty until the match is played, and for a forfeit. */
+            periodScores: components["schemas"]["PeriodScoreDto"][];
             /** @description Match events */
             matchEvents: components["schemas"]["MatchEventDto"][];
         };

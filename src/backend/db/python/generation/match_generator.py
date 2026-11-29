@@ -9,8 +9,9 @@ Steps:
   2. Load players for both teams
   3. Generate playtime rotations and substitutions
   4. Run MatchSimulator
-  5. Persist all results: score and box score (per-player stats and
-     playtime, derived from the events), then the events themselves
+  5. Persist all results: score, period scores and box score (per-player
+     stats and playtime), the last two derived from the events, then the
+     events themselves
      (including substitutions and their players)
 """
 
@@ -28,6 +29,7 @@ from event_rules import (
     MISSED_SHOTS,
     OFFENSIVE_FOULS,
     SHOT_CATEGORY_STAT_PREFIX,
+    points_scored,
 )
 from generation.playtime_generator import generate as generate_playtime
 from simulation.match_simulator import GAME_DURATION, MatchSimulator
@@ -37,13 +39,17 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class SimulatedMatch:
-    """One simulated match, ready to persist. `box_score` is compute_box_score's shape."""
+    """
+    One simulated match, ready to persist. `box_score` is compute_box_score's
+    shape, `period_scores` compute_period_scores'.
+    """
 
     events: list[dict]
     home_score: int
     away_score: int
     overtime: bool
     box_score: dict[str, dict]
+    period_scores: tuple[list[int], list[int]]
 
 
 def draw_forfeit(level: str, rng: random.Random | None = None) -> str | None:
@@ -85,6 +91,7 @@ class MatchGenerator:
             result.overtime,
             forfeit=False,
             box_score=result.box_score,
+            period_scores=result.period_scores,
         )
         match_repository.insert_match_events_bulk(cursor, match.id, result.events)
 
@@ -94,7 +101,7 @@ class MatchGenerator:
     def _record_forfeit(cursor, match: ScheduledMatch, forfeiter: str) -> None:
         """
         A forfeited match is not played: FORFEIT_SCORE to 0 for the side that
-        showed up, no events, and a box score with no lines.
+        showed up, no events, no periods, and a box score with no lines.
         """
         home_score, away_score = (0, FORFEIT_SCORE) if forfeiter == "home" else (FORFEIT_SCORE, 0)
         match_repository.update_match_result(
@@ -105,6 +112,7 @@ class MatchGenerator:
             overtime=False,
             forfeit=True,
             box_score={},
+            period_scores=([], []),
         )
         logger.info(f"Match {match.id}: forfeited by the {forfeiter} team ({home_score}–{away_score}).")
 
@@ -151,6 +159,7 @@ class MatchGenerator:
             away_score=away_score,
             overtime=overtime,
             box_score=compute_box_score(home_playtimes, away_playtimes, match_events),
+            period_scores=compute_period_scores({player_id for player_id, _, _ in home_players}, match_events),
         )
 
 
@@ -283,3 +292,26 @@ def compute_box_score(
         }
         for player_id, player_stats in stats.items()
     }
+
+
+def compute_period_scores(home_ids: set[int], match_events: list[dict]) -> tuple[list[int], list[int]]:
+    """
+    Each period's points per side, home then away, one entry per period in
+    order: Q1–Q4, then each overtime. A period ends on its `quarter_end`, so
+    `match_events` must be in match order. A point goes to its shooter's side:
+    home if the shooter is in `home_ids`, away otherwise.
+    """
+    home: list[int] = []
+    away: list[int] = []
+    period = {"home": 0, "away": 0}
+    for event in match_events:
+        if event["event_type"] == "quarter_end":
+            home.append(period["home"])
+            away.append(period["away"])
+            period = {"home": 0, "away": 0}
+            continue
+        points = points_scored(event["event_type"])
+        if points:
+            side = "home" if event["player_roles"].get("shooter") in home_ids else "away"
+            period[side] += points
+    return home, away

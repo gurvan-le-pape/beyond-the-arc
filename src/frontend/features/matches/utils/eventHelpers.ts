@@ -91,50 +91,6 @@ export function pointsForEvent(eventType: string, style: EventStyle): number {
 }
 
 // ---------------------------------------------------------------------------
-// Quarter scores
-// ---------------------------------------------------------------------------
-
-export interface QuarterScores {
-  home: [number, number, number, number, number]; // Q1–Q4 + OT
-  away: [number, number, number, number, number];
-}
-
-/**
- * Computes per-quarter scores for both teams by bucketing scoring events by
- * the period the API assigns them.
- * Index 0–3 = Q1–Q4, index 4 = OT.
- *
- * @param events - every event in the match, scoring or not
- * @param homeTeamId - id used to attribute a scoring event to the home side
- * @param awayTeamId - id used to attribute a scoring event to the away side
- * @returns five-slot arrays per side: indices 0–3 are Q1–Q4 and index 4 is all overtime combined
- */
-export function computeQuarterScores(
-  events: MatchEvent[],
-  homeTeamId: number,
-  awayTeamId: number,
-): QuarterScores {
-  const home: [number, number, number, number, number] = [0, 0, 0, 0, 0];
-  const away: [number, number, number, number, number] = [0, 0, 0, 0, 0];
-
-  for (const event of events) {
-    const style = getEventStyle(event.eventType);
-    if (style.eventCategory !== EventCategory.MADE) continue;
-
-    const points = pointsForEvent(event.eventType, style);
-    if (points === 0) continue;
-
-    const idx = Math.min(event.period - 1, 4); // every overtime period shares index 4
-
-    const teamId = getTeamIdFromEvent(event);
-    if (teamId === homeTeamId) home[idx] += points;
-    else if (teamId === awayTeamId) away[idx] += points;
-  }
-
-  return { home, away };
-}
-
-// ---------------------------------------------------------------------------
 // Description tokenizer
 // ---------------------------------------------------------------------------
 

@@ -3,7 +3,11 @@
 
 import { useTranslations } from "next-intl";
 
-import type { MatchEvent, MatchTeamWithStats } from "@/features/matches/types";
+import type {
+  MatchDetail,
+  MatchEvent,
+  MatchTeamWithStats,
+} from "@/features/matches/types";
 import { getEventStyle } from "@/features/matches/utils";
 import { Section } from "@/shared/components/blocks";
 import { EmptyState } from "@/shared/components/feedback";
@@ -15,6 +19,7 @@ import { useMatchEvents } from "./useMatchEvents";
 
 interface MatchEventsProps {
   readonly events: MatchEvent[];
+  readonly periodScores: MatchDetail["periodScores"];
   readonly homeTeam: MatchTeamWithStats;
   readonly awayTeam: MatchTeamWithStats;
   readonly matchDate: Date | string;
@@ -27,6 +32,7 @@ interface MatchEventsProps {
  */
 export function MatchEvents({
   events,
+  periodScores,
   homeTeam,
   awayTeam,
   matchDate,
@@ -69,7 +75,7 @@ export function MatchEvents({
       </div>
 
       <EventTimeline
-        plays={plays}
+        periodScores={periodScores}
         shownPlays={shownPlays}
         latestFirst={filters.latestFirst}
         homeTeam={homeTeam}

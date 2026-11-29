@@ -108,10 +108,12 @@ def update_match_result(
     overtime: bool,
     forfeit: bool,
     box_score: dict[str, dict],
+    period_scores: tuple[list[int], list[int]],
 ) -> None:
     """
-    Complete a match that is being generated, with its box score (see
-    compute_box_score). Raises if it no longer is, so the caller's transaction
+    Complete a match that is being generated, with its box score and its
+    period scores, home then away (see compute_box_score and
+    compute_period_scores). Raises if it no longer is, so the caller's transaction
     rolls back rather than replacing a result and adding a second set of events
     to it.
     """
@@ -123,10 +125,12 @@ def update_match_result(
             overtime = %s,
             forfeit = %s,
             box_score = %s,
+            home_period_scores = %s,
+            away_period_scores = %s,
             status = 'completed'
         WHERE id = %s AND status = 'generating';
         """,
-        (home_score, away_score, overtime, forfeit, Jsonb(box_score), match_id),
+        (home_score, away_score, overtime, forfeit, Jsonb(box_score), *period_scores, match_id),
     )
     if cursor.rowcount != 1:
         raise RuntimeError(f"Match {match_id} is not generating; its result was not saved.")

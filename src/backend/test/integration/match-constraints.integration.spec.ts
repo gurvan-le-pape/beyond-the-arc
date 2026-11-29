@@ -88,6 +88,21 @@ describe("match constraints", () => {
       "matches_forfeit_result",
     ],
     ["overtime with no result", "overtime = true", "matches_flags_need_result"],
+    [
+      "period scores on a match that is not played",
+      "home_period_scores = '{20,18,22,20}', away_period_scores = '{10,20,20,20}'",
+      "matches_period_scores_shape",
+    ],
+    [
+      "period scores on a forfeit",
+      "home_team_score = 20, away_team_score = 0, forfeit = true, status = 'completed', box_score = '{}', home_period_scores = '{20}', away_period_scores = '{0}'",
+      "matches_period_scores_shape",
+    ],
+    [
+      "period scores for one side's periods only",
+      "home_team_score = 80, away_team_score = 70, status = 'completed', box_score = '{}', home_period_scores = '{20,20,20,20}', away_period_scores = '{35,35}'",
+      "matches_period_scores_shape",
+    ],
   ])("rejects %s on a match", async (_name, assignment, constraint) => {
     await expect(
       client.query(`UPDATE matches SET ${assignment} WHERE id = $1`, [match]),
@@ -104,6 +119,17 @@ describe("match constraints", () => {
               status = 'completed', box_score = '{}'
         WHERE id = $3`,
       [homeScore, awayScore, match],
+    );
+  });
+
+  it("accepts a played match's period scores", async () => {
+    await client.query(
+      `UPDATE matches
+          SET home_team_score = 80, away_team_score = 70, status = 'completed',
+              box_score = '{}', home_period_scores = '{20,20,20,20}',
+              away_period_scores = '{10,20,20,20}'
+        WHERE id = $1`,
+      [match],
     );
   });
 

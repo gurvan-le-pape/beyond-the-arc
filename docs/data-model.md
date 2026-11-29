@@ -80,6 +80,8 @@ A match references its home and away teams; its pool is the home team's. Scores 
 
 A completed match also carries its **box score**: `box_score`, a JSONB object keyed by player id, each value one player's stat line — sixteen counters (points, fouls, made and attempted shots by zone, free throws, assists, turnovers, rebounds, steals, blocks) and `playtime_intervals`, the player's stints on court as `[start, end]` pairs in seconds. The scheduler computes it once from the match's events and writes it with the result (`compute_box_score`). It denormalises what the events already say, so that a box score, a player's history or a team's season totals never scan events.
 
+It also carries its **period scores**: `home_period_scores` and `away_period_scores`, two integer arrays holding each side's points per period, Q1–Q4 then each overtime. The scheduler computes them from the events with the result (`compute_period_scores`), so a list of matches can show quarter scores without reading events. Both are empty for a match not yet played and for a forfeit.
+
 The JSON has no schema in the database beyond being an object. The backend reads every box score through one mapper, `parseBoxScore` in `common/utils/box-score.mapper.ts`, which rejects a line with a missing, extra or negative counter, or a malformed interval. Its spec parses the scheduler's `STAT_COLUMNS`, so the two sides cannot disagree on the keys. A player with no line did not play.
 
 The rules a match row obeys are CHECK constraints, so a scheduler bug is rejected at the write rather than stored:
@@ -87,6 +89,7 @@ The rules a match row obeys are CHECK constraints, so a scheduler bug is rejecte
 - `matches_status_check` — `status` is one of `scheduled`, `generating`, `completed`, `failed`.
 - `matches_scores_paired` and `matches_result_iff_completed` — a result is both scores and a box score, and a match has one exactly when it is `completed`.
 - `matches_box_score_is_object` — the box score is a JSON object.
+- `matches_period_scores_shape` — both sides have a score for the same periods, and only a played match (completed, not forfeited) has any.
 - `matches_scores_non_negative`, `matches_distinct_teams` — no negative score, no team playing itself.
 - `matches_flags_need_result` — `forfeit` and `overtime` are set only on a completed match.
 - `matches_forfeit_result` — a forfeited match was not played: it scores 20–0 for the side that turned up, and its box score is empty.

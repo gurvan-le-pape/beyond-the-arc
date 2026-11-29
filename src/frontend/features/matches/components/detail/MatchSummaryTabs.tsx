@@ -4,7 +4,11 @@
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
-import type { MatchEvent, MatchTeamWithStats } from "@/features/matches/types";
+import type {
+  MatchDetail,
+  MatchEvent,
+  MatchTeamWithStats,
+} from "@/features/matches/types";
 import { groupShotEventsByPlayer } from "@/features/matches/utils";
 import { Tab, TabList, TabPanel, Tabs } from "@/shared/components/primitives";
 
@@ -16,6 +20,7 @@ interface MatchSummaryTabsProps {
   readonly homeTeam: MatchTeamWithStats;
   readonly awayTeam: MatchTeamWithStats;
   readonly matchEvents: MatchEvent[];
+  readonly periodScores: MatchDetail["periodScores"];
   readonly matchDate: Date | string;
 }
 
@@ -28,6 +33,7 @@ export function MatchSummaryTabs({
   homeTeam,
   awayTeam,
   matchEvents,
+  periodScores,
   matchDate,
 }: MatchSummaryTabsProps) {
   const tMatches = useTranslations("matches");
@@ -101,6 +107,7 @@ export function MatchSummaryTabs({
       <TabPanel id="events">
         <MatchEvents
           events={matchEvents}
+          periodScores={periodScores}
           homeTeam={homeTeam}
           awayTeam={awayTeam}
           matchDate={matchDate}

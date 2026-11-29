@@ -87,6 +87,8 @@ describe("MatchesService", () => {
     homeTeamScore: 85,
     awayTeamScore: 72,
     forfeit: false,
+    homePeriodScores: [20, 25, 18, 22],
+    awayPeriodScores: [15, 20, 17, 20],
     homeTeam: {
       id: 1,
       number: 1,
@@ -153,6 +155,8 @@ describe("MatchesService", () => {
     homeTeamScore: 85,
     awayTeamScore: 72,
     forfeit: false,
+    homePeriodScores: [20, 25, 18, 22],
+    awayPeriodScores: [15, 20, 17, 20],
     homeTeam: {
       id: 1,
       number: 1,
@@ -245,6 +249,40 @@ describe("MatchesService", () => {
       expect(result.page).toBe(1);
       expect(result.limit).toBe(1);
       expect(result.totalPages).toBe(1);
+    });
+
+    it("pairs each period's home and away points, numbered from 1", async () => {
+      mockPrismaService.client.matches.findMany.mockResolvedValue([
+        mockMatchListResult,
+      ]);
+      mockPrismaService.client.matches.count.mockResolvedValue(1);
+
+      const result = await service.findAllMatches({ page: 1, limit: 1 });
+
+      expect(result.items[0].periodScores).toEqual([
+        { period: 1, home: 20, away: 15 },
+        { period: 2, home: 25, away: 20 },
+        { period: 3, home: 18, away: 17 },
+        { period: 4, home: 22, away: 20 },
+      ]);
+    });
+
+    it("sends no period scores for a match not yet played", async () => {
+      mockPrismaService.client.matches.findMany.mockResolvedValue([
+        {
+          ...mockMatchListResult,
+          status: "scheduled",
+          homeTeamScore: null,
+          awayTeamScore: null,
+          homePeriodScores: [],
+          awayPeriodScores: [],
+        },
+      ]);
+      mockPrismaService.client.matches.count.mockResolvedValue(1);
+
+      const result = await service.findAllMatches({ page: 1, limit: 1 });
+
+      expect(result.items[0].periodScores).toEqual([]);
     });
 
     it.each([

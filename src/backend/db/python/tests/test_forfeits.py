@@ -57,6 +57,6 @@ def test_a_forfeit_saves_the_score_and_nothing_else(monkeypatch, forfeiter, scor
     repository.update_match_result.assert_called_once()
     saved = repository.update_match_result.call_args
     assert saved.args[1:] == (7, *score)
-    assert saved.kwargs == {"overtime": False, "forfeit": True, "box_score": {}}
+    assert saved.kwargs == {"overtime": False, "forfeit": True, "box_score": {}, "period_scores": ([], [])}
     repository.insert_match_events_bulk.assert_not_called()
     simulator.simulate_match.assert_not_called()
