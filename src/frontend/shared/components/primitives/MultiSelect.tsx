@@ -9,6 +9,7 @@ import { cn } from "@/shared/utils";
 
 import { Text } from "../typography";
 import { DROPDOWN_PANEL, DROPDOWN_TRIGGER_BASE } from "./dropdownStyles";
+import { IconButton } from "./IconButton";
 import { SelectChevron } from "./SelectChevron";
 
 export interface MultiSelectColumn {
@@ -153,21 +154,15 @@ export function MultiSelect({
           <Dialog aria-label={label} className="p-4 focus-visible:outline-none">
             <div className="flex items-center justify-between mb-3">
               <Text variant="label">{label}</Text>
-              <button
+              {/* The Dialog's `close` slot closes the popover on press. */}
+              <IconButton
                 ref={closeRef}
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label={labels.close}
-                className={cn(
-                  "h-6 w-6 flex items-center justify-center rounded",
-                  "text-text-muted",
-                  "hover:text-text-heading",
-                  "hover:bg-surface-subtle",
-                  "transition-colors duration-150",
-                )}
+                slot="close"
+                size="xs"
+                label={labels.close}
               >
-                <X className="w-3.5 h-3.5" />
-              </button>
+                <X aria-hidden="true" />
+              </IconButton>
             </div>
 
             <div className="border-t border-divide mb-3" />

@@ -23,6 +23,8 @@ const iconButtonVariants = cva(
           "bg-on-solid-primary/10 text-on-solid-primary hover:bg-on-solid-primary/20",
       },
       size: {
+        // Inside a control or a chip: a field's clear, a popover's close.
+        xs: "h-6 w-6 [&_svg]:h-3.5 [&_svg]:w-3.5",
         sm: "h-8 w-8 [&_svg]:h-4 [&_svg]:w-4",
         md: "h-9 w-9 [&_svg]:h-5 [&_svg]:w-5",
         lg: "h-10 w-10 [&_svg]:h-5 [&_svg]:w-5",

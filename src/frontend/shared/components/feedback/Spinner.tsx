@@ -32,6 +32,8 @@ export function Spinner({ size = "md", className }: SpinnerProps) {
       className={cn("flex items-center justify-center", className)}
       aria-live="polite"
     >
+      {/* Its own SVG, not lucide's: lucide's loaders are spoked or a bare arc,
+          not this faint track with a bright quarter turning on it. */}
       <svg
         className={cn("animate-spin text-ink-primary", sizeClasses[size])}
         xmlns="http://www.w3.org/2000/svg"

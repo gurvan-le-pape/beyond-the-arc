@@ -8,6 +8,8 @@ import { UNSAFE_PortalProvider as AriaPortalProvider } from "react-aria";
 import { useModalDialog } from "@/shared/hooks";
 import { cn } from "@/shared/utils";
 
+import { IconButton } from "./IconButton";
+
 interface BottomSheetProps {
   readonly isOpen: boolean;
   readonly onClose: () => void;
@@ -135,14 +137,9 @@ export function BottomSheet({
         <span className="text-base font-semibold text-text-heading">
           {title}
         </span>
-        <button
-          type="button"
-          onClick={onClose}
-          className="p-1.5 rounded-button text-text-muted hover:bg-surface-subtle transition-colors"
-          aria-label={labels.close}
-        >
-          <X className="w-5 h-5" />
-        </button>
+        <IconButton label={labels.close} onPress={onClose}>
+          <X aria-hidden="true" />
+        </IconButton>
       </div>
 
       <div className="flex-1 overflow-y-auto px-5 py-4">

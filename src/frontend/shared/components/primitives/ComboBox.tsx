@@ -24,6 +24,7 @@ import {
   DROPDOWN_TRIGGER_BASE,
 } from "./dropdownStyles";
 import { FIELD_LABEL } from "./fieldStyles";
+import { IconButton } from "./IconButton";
 import { SelectChevron } from "./SelectChevron";
 
 /** A picker's value: an id, a code, or an enum member. */
@@ -196,14 +197,16 @@ export function ComboBox<V extends OptionValue>({
 
             <span className="absolute inset-y-0 right-0 flex items-center gap-1 pr-2">
               {value !== undefined && (
-                <button
-                  type="button"
-                  className="rounded p-1 text-text-muted hover:text-text-heading focus-ring"
-                  aria-label={labels.clear}
-                  onClick={() => pick(undefined)}
+                // slot={null}: outside the ComboBox's ButtonContext, which
+                // would make this a second trigger that opens the list.
+                <IconButton
+                  slot={null}
+                  size="xs"
+                  label={labels.clear}
+                  onPress={() => pick(undefined)}
                 >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
+                  <X aria-hidden="true" />
+                </IconButton>
               )}
               {browsable && (
                 <Button className="rounded p-1 focus-ring">
