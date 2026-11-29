@@ -11,9 +11,13 @@ import {
   aggregateCareerStats,
   buildChampionshipWhere,
   buildClubOrganizationWhere,
+  CLUB_REF_SELECT,
+  mapClubRef,
   mapPlayerSummary,
+  mapPoolRef,
   nameContains,
   parseBoxScoreLine,
+  POOL_REF_SELECT,
   resolvePagination,
 } from "@common/utils";
 import { Injectable, NotFoundException } from "@nestjs/common";
@@ -42,39 +46,8 @@ const PLAYER_SELECT = {
       id: true,
       number: true,
       clubId: true,
-      club: {
-        select: {
-          id: true,
-          name: true,
-          committee: {
-            select: {
-              id: true,
-              name: true,
-              league: {
-                select: {
-                  id: true,
-                  name: true,
-                },
-              },
-            },
-          },
-        },
-      },
-      pool: {
-        select: {
-          id: true,
-          letter: true,
-          championship: {
-            select: {
-              id: true,
-              category: true,
-              gender: true,
-              level: true,
-              division: true,
-            },
-          },
-        },
-      },
+      club: { select: CLUB_REF_SELECT },
+      pool: { select: POOL_REF_SELECT },
     },
   },
 } as const;
@@ -252,27 +225,8 @@ export class PlayersService {
         clubId: entity.team.clubId,
         category: entity.team.pool.championship.category as Category,
         gender: entity.team.pool.championship.gender as Gender,
-        club: {
-          id: entity.team.club.id,
-          name: entity.team.club.name,
-          committee: {
-            id: entity.team.club.committee.id,
-            name: entity.team.club.committee.name,
-            league: {
-              id: entity.team.club.committee.league.id,
-              name: entity.team.club.committee.league.name,
-            },
-          },
-        },
-        pool: {
-          id: entity.team.pool.id,
-          letter: entity.team.pool.letter,
-          championship: {
-            id: entity.team.pool.championship.id,
-            level: entity.team.pool.championship.level as CompetitionLevel,
-            division: entity.team.pool.championship.division,
-          },
-        },
+        club: mapClubRef(entity.team.club),
+        pool: mapPoolRef(entity.team.pool),
       },
     } satisfies PlayerResponseDto;
   }

@@ -10,9 +10,13 @@ import {
   aggregateCareerStats,
   buildChampionshipWhere,
   buildClubOrganizationWhere,
+  CLUB_REF_SELECT,
+  mapClubRef,
   mapPlayerSummary,
+  mapPoolRef,
   nameContains,
   parseBoxScore,
+  POOL_REF_SELECT,
   resolvePagination,
 } from "@common/utils";
 import { Injectable, NotFoundException } from "@nestjs/common";
@@ -36,40 +40,8 @@ const TEAM_SELECT = {
   number: true,
   clubId: true,
   poolId: true,
-  club: {
-    select: {
-      id: true,
-      name: true,
-      committee: {
-        select: {
-          id: true,
-          name: true,
-          league: {
-            select: {
-              id: true,
-              name: true,
-            },
-          },
-        },
-      },
-    },
-  },
-  pool: {
-    select: {
-      id: true,
-      letter: true,
-      championship: {
-        select: {
-          id: true,
-          seasonYear: true,
-          category: true,
-          gender: true,
-          level: true,
-          division: true,
-        },
-      },
-    },
-  },
+  club: { select: CLUB_REF_SELECT },
+  pool: { select: POOL_REF_SELECT },
   _count: {
     select: {
       players: true,
@@ -264,20 +236,8 @@ export class TeamsService {
       category: entity.pool.championship.category as Category,
       gender: entity.pool.championship.gender as Gender,
       poolId: entity.poolId,
-      club: {
-        id: entity.club.id,
-        name: entity.club.name,
-        committee: entity.club.committee,
-      },
-      pool: {
-        id: entity.pool.id,
-        letter: entity.pool.letter,
-        championship: {
-          id: entity.pool.championship.id,
-          level: entity.pool.championship.level as CompetitionLevel,
-          division: entity.pool.championship.division,
-        },
-      },
+      club: mapClubRef(entity.club),
+      pool: mapPoolRef(entity.pool),
       _count: {
         players: entity._count.players,
       },

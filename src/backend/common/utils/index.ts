@@ -13,6 +13,7 @@ export * from "./ffbb-links.util";
 export * from "./matchdays.util";
 export * from "./name-search.util";
 export * from "./openapi.util";
+export * from "./org-ref.mapper";
 export * from "./organization-filter.util";
 export * from "./pagination.util";
 export * from "./player-summary.mapper";
