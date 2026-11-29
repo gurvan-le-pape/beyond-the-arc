@@ -3,22 +3,15 @@
   "paths": {
     "/metrics": {
       "get": {
-        "operationId": "MetricsController_index",
+        "operationId": "PrometheusController_index",
         "parameters": [],
         "responses": {
           "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
+            "description": ""
           }
         },
         "tags": [
-          "Metrics"
+          "Prometheus"
         ]
       }
     },

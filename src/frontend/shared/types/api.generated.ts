@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["MetricsController_index"];
+        get: operations["PrometheusController_index"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2535,7 +2535,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    MetricsController_index: {
+    PrometheusController_index: {
         parameters: {
             query?: never;
             header?: never;
@@ -2548,9 +2548,7 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": string;
-                };
+                content?: never;
             };
         };
     };

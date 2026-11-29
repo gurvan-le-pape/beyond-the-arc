@@ -1,4 +1,5 @@
 // src/backend/common/interceptors/transform.interceptor.ts
+import { METRICS_PATH } from "@common/constants";
 import { ApiEnvelopeDto, ApiListMetaDto, ApiPageMetaDto } from "@common/dto";
 import {
   CallHandler,
@@ -6,10 +7,7 @@ import {
   Injectable,
   NestInterceptor,
 } from "@nestjs/common";
-import { Reflector } from "@nestjs/core";
 import { map, Observable } from "rxjs";
-
-import { SKIP_TRANSFORM_KEY } from "./skip-transform.interceptor";
 
 /**
  * What `generateMeta` can produce: always a `count`, plus the three pagination
@@ -47,29 +45,22 @@ export interface ApiResponse<T> extends ApiEnvelopeDto {
  * `meta: { count }`, and a paginated one `meta: { count, page, limit,
  * totalPages }`; a single object gets no `meta`.
  *
- * Registered globally through APP_INTERCEPTOR in app.module.ts, not with
- * `useGlobalInterceptors(new TransformInterceptor())`: the constructor takes a
- * Reflector, which only injection supplies.
+ * `/metrics` is the one exception: Prometheus reads a text format, and an
+ * envelope around it would be unparseable. Registered globally through
+ * APP_INTERCEPTOR in app.module.ts.
  */
 @Injectable()
 export class TransformInterceptor<T> implements NestInterceptor<
   T,
   ApiResponse<T>
 > {
-  constructor(private readonly reflector: Reflector) {}
-
   intercept(
     context: ExecutionContext,
     next: CallHandler,
   ): Observable<ApiResponse<T>> {
-    const skip = this.reflector.getAllAndOverride<boolean>(SKIP_TRANSFORM_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
-
-    if (skip) return next.handle();
-
     const request = context.switchToHttp().getRequest();
+    if (request.path === METRICS_PATH) return next.handle();
+
     const response = context.switchToHttp().getResponse();
 
     return next.handle().pipe(

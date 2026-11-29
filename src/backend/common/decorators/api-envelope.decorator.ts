@@ -29,9 +29,9 @@ type SchemaObject = NonNullable<
  * The three shapes a successful response can take, as decorators that document
  * the envelope `TransformInterceptor` actually sends.
  *
- * Every route under the global `/api` prefix is enveloped — `@SkipTransform`
- * is applied in exactly one place, `/metrics`, which is outside the prefix and
- * serves Prometheus text rather than JSON. So a 2xx on an `/api` route that is
+ * Every route under the global `/api` prefix is enveloped; `TransformInterceptor`
+ * skips only `/metrics`, which is outside the prefix and serves Prometheus text
+ * rather than JSON. So a 2xx on an `/api` route that is
  * *not* declared with one of these decorators is documenting a body the API
  * does not send.
  *

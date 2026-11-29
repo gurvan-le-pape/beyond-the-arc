@@ -1,6 +1,5 @@
 // src/backend/common/interceptors/transform.interceptor.spec.ts
 import type { CallHandler, ExecutionContext } from "@nestjs/common";
-import { Reflector } from "@nestjs/core";
 import { of } from "rxjs";
 
 import { TransformInterceptor } from "./transform.interceptor";
@@ -11,8 +10,7 @@ describe("TransformInterceptor", () => {
   let mockCallHandler: Partial<CallHandler>;
 
   beforeEach(() => {
-    const reflector = new Reflector();
-    interceptor = new TransformInterceptor(reflector);
+    interceptor = new TransformInterceptor();
 
     mockExecutionContext = {
       getHandler: jest.fn().mockReturnValue({}),

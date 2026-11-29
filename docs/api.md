@@ -94,7 +94,7 @@ All three shapes are described in `docs/openapi.json`, and therefore in the gene
 | `@ApiEnvelopeList(Dto, description)`     | array                                     | `{ count }`                          |
 | `@ApiEnvelopePage(ItemDto, description)` | `PaginatedResponseDto` with typed `items` | `{ count, page, limit, totalPages }` |
 
-**A new 200 on an `/api` route uses one of these, not a bare `@ApiResponse`.** `@SkipTransform` is applied in exactly one place — `/metrics`, which is outside the global prefix and serves Prometheus text — so every other route is enveloped, and a hand-written `@ApiResponse({ type: Dto })` documents a body the API does not send.
+**A new 200 on an `/api` route uses one of these, not a bare `@ApiResponse`.** `TransformInterceptor` skips exactly one path — `/metrics`, which is outside the global prefix and serves Prometheus text — so every other route is enveloped, and a hand-written `@ApiResponse({ type: Dto })` documents a body the API does not send.
 
 Note for the two `@HealthCheck()` routes: Terminus's decorator registers its own 200 and 503 schemas describing the bare health result as the whole body, and it outranks anything declared below it. They pass `swaggerDocumentation: false` (and must re-pass `noCache: true`, which the option object replaces rather than merges) so the envelope decorators are the only declaration.
 

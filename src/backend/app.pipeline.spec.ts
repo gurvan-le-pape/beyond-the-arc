@@ -105,13 +105,14 @@ describe("HTTP pipeline (composed)", () => {
     });
 
     it("does not wrap the metrics body in the envelope", async () => {
-      // `@SkipTransform` on the metrics controller, seen from outside: a
-      // Prometheus exposition body is a text format, and an envelope around it
-      // is unparseable to the scraper.
+      // `TransformInterceptor` skips METRICS_PATH: a Prometheus exposition
+      // body is a text format, and an envelope around it is unparseable to the
+      // scraper. Asserted on the raw text: the response is `text/plain`, so
+      // supertest leaves `res.body` empty and a wrapped body would still have
+      // no `data` property there.
       const res = await request(server).get(METRICS_PATH).expect(200);
 
-      expect(res.text).toContain("# HELP");
-      expect(res.body).not.toHaveProperty("data");
+      expect(res.text).toMatch(/^# HELP /);
     });
   });
 
