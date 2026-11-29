@@ -8,7 +8,7 @@ import { Suspense } from "react";
 import { useCommittees } from "@/features/organizations/committees/api";
 import { useLeagues } from "@/features/organizations/leagues/api";
 import { normalizeDepartmentCode } from "@/features/organizations/utils";
-import { EmptyState, Spinner } from "@/shared/components/feedback";
+import { EmptyState, LoadingBlock } from "@/shared/components/feedback";
 import { MapListLayout } from "@/shared/components/layout";
 import { PaginatedResults } from "@/shared/components/navigation";
 
@@ -105,13 +105,7 @@ function ClubDirectoryContent() {
  */
 export function ClubDirectory() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex justify-center items-center py-20">
-          <Spinner size="lg" />
-        </div>
-      }
-    >
+    <Suspense fallback={<LoadingBlock />}>
       <ClubDirectoryContent />
     </Suspense>
   );

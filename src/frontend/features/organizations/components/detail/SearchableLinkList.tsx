@@ -5,9 +5,9 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Section } from "@/shared/components/blocks";
+import { NoMatch } from "@/shared/components/feedback";
 import { SearchField } from "@/shared/components/forms";
 import { TextLink } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
 
 interface SearchableLinkListItem {
   id: number;
@@ -77,9 +77,7 @@ export function SearchableLinkList<T extends SearchableLinkListItem>({
         </div>
       )}
       {filteredItems.length === 0 ? (
-        <Text variant="caption" as="p">
-          {tCompetitions("noSearchResults", { search })}
-        </Text>
+        <NoMatch>{tCompetitions("noSearchResults", { search })}</NoMatch>
       ) : (
         <ul className="columns-1 gap-x-8 sm:columns-2 lg:columns-3 xl:columns-4">
           {filteredItems.map((item) => (

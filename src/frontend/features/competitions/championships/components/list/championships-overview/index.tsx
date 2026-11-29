@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { useChampionshipsFilterState } from "@/features/competitions/championships/hooks";
 import { useMapHighlight } from "@/features/organizations/hooks";
-import { ErrorMessage } from "@/shared/components/feedback";
+import { ErrorMessage, LoadingBlock } from "@/shared/components/feedback";
 import { MapListLayout } from "@/shared/components/layout";
 
 import { LEVEL_CONFIG } from "./levelConfig";
@@ -36,7 +36,7 @@ export function ChampionshipsOverview({ level }: ChampionshipsOverviewProps) {
     rowProps,
   } = useMapHighlight();
   const { filters, set } = useChampionshipsFilterState();
-  const { organisers, error, retry } = useOrganisers(level);
+  const { organisers, isLoading, error, retry } = useOrganisers(level);
 
   const selectedId = filters[config.param];
   const selected = organisers.find((o) => o.id === selectedId);
@@ -66,7 +66,8 @@ export function ChampionshipsOverview({ level }: ChampionshipsOverviewProps) {
         {error && (
           <ErrorMessage message={tCommon(config.fetchError)} onRetry={retry} />
         )}
-        {selectedId === undefined ? (
+        {selectedId === undefined && isLoading && <LoadingBlock />}
+        {selectedId === undefined && !isLoading && (
           <OrganiserPicker
             level={level}
             organisers={organisers}
@@ -76,7 +77,8 @@ export function ChampionshipsOverview({ level }: ChampionshipsOverviewProps) {
             hrefFor={hrefFor}
             onSelect={select}
           />
-        ) : (
+        )}
+        {selectedId !== undefined && (
           <OrganiserChampionships
             key={selectedId}
             level={level}

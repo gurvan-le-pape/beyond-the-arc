@@ -3,7 +3,7 @@
 
 import { useEffect } from "react";
 
-import { ErrorMessage, Spinner } from "@/shared/components/feedback";
+import { ErrorMessage, LoadingBlock } from "@/shared/components/feedback";
 import { Card } from "@/shared/components/primitives";
 import type { PaginatedResponse } from "@/shared/types";
 
@@ -70,11 +70,7 @@ export function PaginatedResults({
   }, [isPastLastPage, onPageChange]);
 
   if (isLoading || isPastLastPage) {
-    return (
-      <div className="flex justify-center items-center py-20">
-        <Spinner size="lg" />
-      </div>
-    );
+    return <LoadingBlock />;
   }
 
   if (error) {

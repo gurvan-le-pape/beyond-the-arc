@@ -8,6 +8,7 @@ import { ChoroplethMap } from "@/features/geography/components";
 import { FRANCE_FRAME } from "@/features/geography/constants";
 import { useMapHighlight } from "@/features/organizations/hooks";
 import { DEPARTMENT_SHAPES } from "@/features/organizations/utils";
+import { NoMatch } from "@/shared/components/feedback";
 import { SearchField } from "@/shared/components/forms";
 import { MapListLayout } from "@/shared/components/layout";
 
@@ -91,9 +92,7 @@ export function CommitteesOverview({
           ))}
         </div>
       ) : (
-        <p className="py-12 text-center text-text-secondary">
-          {t("committees.noMatch", { query: query.trim() })}
-        </p>
+        <NoMatch>{t("committees.noMatch", { query: query.trim() })}</NoMatch>
       )}
     </MapListLayout>
   );

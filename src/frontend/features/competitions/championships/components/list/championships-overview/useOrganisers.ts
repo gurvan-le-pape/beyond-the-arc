@@ -19,7 +19,8 @@ export type OrganiserLevel =
  * Both lookups run whatever the level, so switching tabs finds them cached.
  *
  * @param level - the tab's level
- * @returns the organisers, sorted, with the lookup's error and retry
+ * @returns the organisers, sorted, with whether the lookup is loading, its
+ *   error and retry
  */
 export function useOrganisers(level: OrganiserLevel) {
   const leaguesQuery = useLeagues();
@@ -32,6 +33,7 @@ export function useOrganisers(level: OrganiserLevel) {
       organisers: leagues
         .map(organiserFromLeague)
         .sort((a, b) => a.name.localeCompare(b.name)),
+      isLoading: leaguesQuery.isLoading,
       error: leaguesQuery.error,
       retry: leaguesQuery.refetch,
     };
@@ -43,6 +45,7 @@ export function useOrganisers(level: OrganiserLevel) {
         organiserFromCommittee(committee, regionOf.get(committee.leagueId)),
       )
       .sort((a, b) => compareDepartments(a.code, b.code)),
+    isLoading: committeesQuery.isLoading || leaguesQuery.isLoading,
     error: committeesQuery.error ?? leaguesQuery.error,
     retry: () =>
       Promise.all([committeesQuery.refetch(), leaguesQuery.refetch()]),

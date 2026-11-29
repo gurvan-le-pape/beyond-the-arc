@@ -8,7 +8,7 @@ import { useChampionships } from "@/features/competitions/championships/api";
 import {
   EmptyState,
   ErrorMessage,
-  Spinner,
+  LoadingBlock,
 } from "@/shared/components/feedback";
 import { CompetitionLevel } from "@/shared/constants";
 
@@ -32,11 +32,7 @@ export function NationalChampionships() {
   const championships = data?.items ?? [];
 
   if (isLoading) {
-    return (
-      <div className="flex justify-center py-20">
-        <Spinner size="lg" />
-      </div>
-    );
+    return <LoadingBlock />;
   }
   if (error) {
     return (

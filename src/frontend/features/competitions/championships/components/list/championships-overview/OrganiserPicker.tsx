@@ -7,6 +7,7 @@ import { useState } from "react";
 import type { MapHighlightRowProps } from "@/features/organizations/hooks";
 import type { Organiser } from "@/features/organizations/utils";
 import { matchesDepartment } from "@/features/organizations/utils";
+import { NoMatch } from "@/shared/components/feedback";
 import { SearchField } from "@/shared/components/forms";
 import { normalizeString } from "@/shared/utils";
 
@@ -64,7 +65,7 @@ export function OrganiserPicker({
           labels={{ clear: tCommon("clearSearch") }}
         />
       )}
-      {visible.length > 0 || organisers.length === 0 ? (
+      {visible.length > 0 && (
         <OrganiserList
           organisers={visible}
           tone={level}
@@ -73,10 +74,9 @@ export function OrganiserPicker({
           hrefFor={hrefFor}
           onSelect={onSelect}
         />
-      ) : (
-        <p className="py-12 text-center text-text-secondary">
-          {t("noMatch", { query: query.trim() })}
-        </p>
+      )}
+      {visible.length === 0 && organisers.length > 0 && (
+        <NoMatch>{t("noMatch", { query: query.trim() })}</NoMatch>
       )}
     </div>
   );
