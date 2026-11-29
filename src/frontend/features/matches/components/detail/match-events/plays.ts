@@ -1,10 +1,6 @@
 // src/frontend/features/matches/components/detail/match-events/plays.ts
 import type { MatchEvent } from "@/features/matches/types";
-import {
-  getEventStyle,
-  getTeamIdFromEvent,
-  pointsForEvent,
-} from "@/features/matches/utils";
+import { getEventStyle, getTeamIdFromEvent } from "@/features/matches/utils";
 import { EventCategory, EventType } from "@/shared/constants";
 
 /** How many periods a match has before overtime. */
@@ -82,14 +78,11 @@ export function scoreEvents(
   let awayScore = 0;
 
   return events.map((event) => {
-    const style = getEventStyle(event.eventType);
+    const { points } = getEventStyle(event.eventType);
     const teamId = getTeamIdFromEvent(event);
 
-    if (style.eventCategory === EventCategory.MADE) {
-      const points = pointsForEvent(event.eventType, style);
-      if (teamId === homeTeamId) homeScore += points;
-      else if (teamId === awayTeamId) awayScore += points;
-    }
+    if (teamId === homeTeamId) homeScore += points;
+    else if (teamId === awayTeamId) awayScore += points;
 
     return { ...event, homeScore, awayScore, teamId };
   });

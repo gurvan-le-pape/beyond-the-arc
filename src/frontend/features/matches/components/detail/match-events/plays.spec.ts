@@ -63,6 +63,23 @@ describe("scoreEvents", () => {
     ]);
   });
 
+  it("counts a free throw as 1 and a missed three as nothing", () => {
+    const scored = scoreEvents(
+      [
+        event(1, EventType.FREE_THROW_MADE, Role.SHOOTER, 10, HOME, 1),
+        event(2, EventType.MISSED_STEP_BACK_THREE, Role.SHOOTER, 20, AWAY, 1),
+        event(3, EventType.FREE_THROW_MISSED, Role.SHOOTER, 20, AWAY, 1),
+      ],
+      HOME,
+      AWAY,
+    );
+    expect(scored.map((e) => [e.homeScore, e.awayScore])).toEqual([
+      [1, 0],
+      [1, 0],
+      [1, 0],
+    ]);
+  });
+
   it("attributes each event to its team", () => {
     const scored = scoreEvents(EVENTS, HOME, AWAY);
     expect(scored.map((e) => e.teamId)).toEqual([HOME, AWAY, HOME, AWAY, HOME]);

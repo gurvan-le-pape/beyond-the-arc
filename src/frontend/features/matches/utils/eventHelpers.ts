@@ -30,6 +30,7 @@ export function getEventStyle(eventType: string): EventStyle {
   const base = configured ?? {
     icon: Circle,
     eventCategory: EventCategory.OTHER,
+    points: 0,
   };
 
   return { ...base, color: EVENT_CATEGORY_COLOR[base.eventCategory] };
@@ -69,25 +70,6 @@ export function getTeamIdFromEvent(event: MatchEvent): number | undefined {
     ).includes(p.role),
   );
   return primaryPlayer?.player.team.id;
-}
-
-// ---------------------------------------------------------------------------
-// Points calculation
-// ---------------------------------------------------------------------------
-
-/**
- * The point value implied by an event type.
- *
- * @param eventType - the raw event type
- * @param style - its resolved display config, whose category decides the two-point case
- * @returns 3, 2, 1 or 0 — a non-scoring event is 0, never negative
- */
-export function pointsForEvent(eventType: string, style: EventStyle): number {
-  if (eventType.includes("three") || eventType === EventType.THREE_POINT_AND_1)
-    return 3;
-  if (eventType.includes("free_throw")) return 1;
-  if (style.eventCategory === EventCategory.MADE) return 2;
-  return 0;
 }
 
 // ---------------------------------------------------------------------------
