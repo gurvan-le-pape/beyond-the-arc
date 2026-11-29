@@ -1,6 +1,5 @@
 // src/frontend/app/[locale]/layout.tsx
 import "@/styles/globals.css";
-import "@/styles/map.css";
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";

@@ -1,7 +1,4 @@
 // src/frontend/app/layout.tsx
-import "@/styles/globals.css";
-import "@/styles/map.css";
-
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -28,12 +25,9 @@ interface RootLayoutProps {
 }
 
 /**
- * The document shell: `<html>`, `<body>`, fonts, and the provider tree.
- *
- * Renders once for the whole app and persists across navigation, so anything
- * mounted here keeps its state for the session — which is what makes it the
- * right place for the query client and the theme, and the wrong place for
- * anything route-specific.
+ * Pass-through: the document (`<html>`, `<body>`, fonts, providers and the
+ * global stylesheet) lives in `[locale]/layout.tsx`. This exists for the
+ * default metadata, which also covers the routes Next renders itself.
  */
 export default function RootLayout({ children }: RootLayoutProps) {
   return children;
