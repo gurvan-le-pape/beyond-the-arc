@@ -6,11 +6,6 @@ import type { components } from "@/shared/types/api.generated";
  * `npm run typegen` after backend DTO changes — CI fails when
  * docs/openapi.json and api.generated.ts drift.
  */
-export type TeamMatchPlayerRef = components["schemas"]["PlayerSummaryDto"];
-
-export type TeamMatchHistoryTeamRef =
-  components["schemas"]["HistoryTeamRefDto"];
-
 export type TeamMatchHistory = components["schemas"]["TeamMatchHistoryDto"];
 
 /**
@@ -19,5 +14,3 @@ export type TeamMatchHistory = components["schemas"]["TeamMatchHistoryDto"];
  */
 export type TeamMatchHistoryResponse =
   components["schemas"]["TeamMatchHistoryResponseDto"];
-
-export type TeamSeasonStats = components["schemas"]["TeamSeasonStatsDto"];
