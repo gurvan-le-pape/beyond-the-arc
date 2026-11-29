@@ -12,20 +12,13 @@ import { clubsQueries } from "./clubsQueries";
  * Hook to fetch all clubs with optional filters and pagination.
  *
  * @param filters - Optional filter criteria
- * @param options - Additional query options
  * @returns React Query result with paginated clubs
  *
  * @example
  * const { data: clubs, isLoading } = useClubs({ committeeId: 123 });
  */
-export function useClubs(
-  filters?: ClubFilters,
-  options?: { enabled?: boolean },
-) {
-  return useQuery<ClubsPaginatedResponse, ApiError>({
-    ...clubsQueries.list(filters),
-    enabled: options?.enabled ?? true,
-  });
+export function useClubs(filters?: ClubFilters) {
+  return useQuery<ClubsPaginatedResponse, ApiError>(clubsQueries.list(filters));
 }
 
 /**

@@ -38,8 +38,6 @@ const INITIAL_VIEW = {
   longitude: 2.5,
   latitude: 46.8,
   zoom: 5.8,
-  pitch: 0,
-  bearing: 0,
 };
 
 interface MapLibreClubsMapProps {

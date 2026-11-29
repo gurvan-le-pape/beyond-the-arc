@@ -9,7 +9,6 @@ interface UseSearchReturn {
   query: string;
   setQuery: (query: string) => void;
   results: ClubBasic[];
-  isSearching: boolean;
   clearSearch: () => void;
 }
 
@@ -23,12 +22,10 @@ interface UseSearchReturn {
  *
  * @param clubs - every club, searched by name, city and zip code
  * @returns the query and its setter, the matching clubs (all of them while the
- *   query is blank), whether a query is typed, and a reset
+ *   query is blank), and a reset
  */
 export function useSearch(clubs: ClubBasic[]): UseSearchReturn {
   const [query, setQuery] = useState("");
-
-  const isSearching = query.length > 0;
 
   // Normalised once per club list, not once per keystroke.
   const searchIndex = useMemo(
@@ -64,7 +61,6 @@ export function useSearch(clubs: ClubBasic[]): UseSearchReturn {
     query,
     setQuery,
     results,
-    isSearching,
     clearSearch,
   };
 }
