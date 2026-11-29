@@ -10,7 +10,7 @@
  * @param criteria - The filter and search values, without pagination
  * @returns `true` when at least one criterion is set
  */
-export function hasCriteria(criteria: Record<string, unknown>): boolean {
+export function hasCriteria(criteria: object): boolean {
   return Object.values(criteria).some(
     (value) => value !== undefined && value !== "",
   );
