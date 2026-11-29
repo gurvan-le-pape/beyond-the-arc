@@ -43,7 +43,7 @@ export class MatchesController {
   async getMatches(
     @Query() query: GetMatchesQueryDto,
   ): Promise<PaginatedResponseDto<MatchResponseDto>> {
-    return this.matchesService.findAllMatches(query);
+    return this.matchesService.findMatches(query);
   }
 
   @Get(":matchId")

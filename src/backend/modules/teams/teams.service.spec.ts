@@ -72,7 +72,7 @@ describe("TeamsService", () => {
     jest.clearAllMocks();
   });
 
-  describe("findAllTeams", () => {
+  describe("findTeams", () => {
     it("should return paginated teams with metadata", async () => {
       // Arrange
       const mockTeams = [
@@ -112,7 +112,7 @@ describe("TeamsService", () => {
       mockPrismaService.client.teams.count.mockResolvedValue(1);
 
       // Act
-      const result = await service.findAllTeams({
+      const result = await service.findTeams({
         page: 1,
         limit: 50,
         clubId: 1,
@@ -138,7 +138,7 @@ describe("TeamsService", () => {
       mockPrismaService.client.teams.count.mockResolvedValue(150);
 
       // Act
-      const result = await service.findAllTeams({ page: 2, limit: 20 });
+      const result = await service.findTeams({ page: 2, limit: 20 });
 
       // Assert
       expect(result.total).toBe(150);
@@ -161,7 +161,7 @@ describe("TeamsService", () => {
       mockPrismaService.client.teams.count.mockResolvedValue(0);
 
       // Act
-      await service.findAllTeams({});
+      await service.findTeams({});
 
       // Assert
       expect(mockPrismaService.client.teams.findMany).toHaveBeenCalledWith(
@@ -178,7 +178,7 @@ describe("TeamsService", () => {
       mockPrismaService.client.teams.findMany.mockRejectedValue(dbError);
 
       // Act & Assert
-      await expect(service.findAllTeams()).rejects.toThrow(
+      await expect(service.findTeams()).rejects.toThrow(
         "Database connection failed",
       );
     });
@@ -381,7 +381,7 @@ describe("TeamsService", () => {
     });
 
     it("should apply number filter", async () => {
-      await service.findAllTeams({ number: 2 });
+      await service.findTeams({ number: 2 });
 
       expect(mockPrismaService.client.teams.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -391,7 +391,7 @@ describe("TeamsService", () => {
     });
 
     it("should apply category filter", async () => {
-      await service.findAllTeams({ category: "U18" });
+      await service.findTeams({ category: "U18" });
 
       expect(mockPrismaService.client.teams.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -403,7 +403,7 @@ describe("TeamsService", () => {
     });
 
     it("should apply gender filter", async () => {
-      await service.findAllTeams({ gender: "male" });
+      await service.findTeams({ gender: "male" });
 
       expect(mockPrismaService.client.teams.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -415,7 +415,7 @@ describe("TeamsService", () => {
     });
 
     it("should apply pool filter with level and division", async () => {
-      await service.findAllTeams({ level: "regional", division: 1 });
+      await service.findTeams({ level: "regional", division: 1 });
 
       expect(mockPrismaService.client.teams.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -432,7 +432,7 @@ describe("TeamsService", () => {
     });
 
     it("should filter by poolId and ignore the championship filters", async () => {
-      await service.findAllTeams({ poolId: 7, level: "regional", division: 1 });
+      await service.findTeams({ poolId: 7, level: "regional", division: 1 });
 
       expect(mockPrismaService.client.teams.findMany).toHaveBeenCalledWith(
         expect.objectContaining({ where: { poolId: 7 } }),
@@ -440,7 +440,7 @@ describe("TeamsService", () => {
     });
 
     it("should apply club filter with clubId", async () => {
-      await service.findAllTeams({ clubId: 5 });
+      await service.findTeams({ clubId: 5 });
 
       expect(mockPrismaService.client.teams.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -452,7 +452,7 @@ describe("TeamsService", () => {
     });
 
     it("should apply club filter with committeeId for departmental level", async () => {
-      await service.findAllTeams({
+      await service.findTeams({
         level: "departmental",
         committeeId: 3,
       });
@@ -467,7 +467,7 @@ describe("TeamsService", () => {
     });
 
     it("should apply club filter with leagueId for regional level", async () => {
-      await service.findAllTeams({ level: "regional", leagueId: 4 });
+      await service.findTeams({ level: "regional", leagueId: 4 });
 
       expect(mockPrismaService.client.teams.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -481,7 +481,7 @@ describe("TeamsService", () => {
     });
 
     it("should apply committeeId filter without a level param", async () => {
-      await service.findAllTeams({ committeeId: 3 });
+      await service.findTeams({ committeeId: 3 });
 
       expect(mockPrismaService.client.teams.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -493,7 +493,7 @@ describe("TeamsService", () => {
     });
 
     it("should apply club filter with search", async () => {
-      await service.findAllTeams({ search: "Paris" });
+      await service.findTeams({ search: "Paris" });
 
       expect(mockPrismaService.client.teams.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -541,7 +541,7 @@ describe("TeamsService", () => {
       ]);
       mockPrismaService.client.teams.count.mockResolvedValue(1);
 
-      const result = await service.findAllTeams({});
+      const result = await service.findTeams({});
 
       expect(result.items[0].pool).not.toBeNull();
       expect(result.items[0].pool?.letter).toBe("A");

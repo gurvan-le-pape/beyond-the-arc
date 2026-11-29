@@ -92,12 +92,12 @@ export class PlayersService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Retrieves all players with optional filters and pagination.
+   * Retrieves one page of the players matching the filters.
    *
    * @param filters - Optional filters and pagination params
    * @returns Paginated list of players
    */
-  async findAllPlayers(
+  async findPlayers(
     filters: GetPlayersQueryDto = {},
   ): Promise<PaginatedResponseDto<PlayerResponseDto>> {
     const { page, limit, skip } = resolvePagination(filters);

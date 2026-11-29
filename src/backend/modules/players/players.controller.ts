@@ -62,7 +62,7 @@ export class PlayersController {
   async getPlayers(
     @Query() query: GetPlayersQueryDto,
   ): Promise<PaginatedResponseDto<PlayerResponseDto>> {
-    return this.playersService.findAllPlayers(query);
+    return this.playersService.findPlayers(query);
   }
 
   @Get(":id")
