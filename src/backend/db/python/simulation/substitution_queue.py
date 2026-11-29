@@ -1,9 +1,6 @@
 """
-SubQueue
-
-Tracks active players from a sorted substitution event queue.
-Built once per team per match — O(n log n) — then advanced incrementally
-during simulation — O(1) per tick.
+Which players are on court at a given second: a sorted queue of enter/exit
+events, built once per team per match and advanced as the clock runs.
 """
 
 

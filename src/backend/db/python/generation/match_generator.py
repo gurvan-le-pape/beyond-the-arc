@@ -4,12 +4,12 @@ MatchGenerator
 Simulates and persists a single match that has reached its starts_at time.
 Called by the Scheduler for each due match.
 
-Responsibilities:
-  0. Draw whether one of the teams forfeits, and if so record only that
-  1. Load players for both teams
-  2. Generate playtime rotations and substitutions
-  3. Run MatchSimulator
-  4. Persist all results: score and box score (per-player stats and
+Steps:
+  1. Draw whether one of the teams forfeits, and if so record only that
+  2. Load players for both teams
+  3. Generate playtime rotations and substitutions
+  4. Run MatchSimulator
+  5. Persist all results: score and box score (per-player stats and
      playtime, derived from the events), then the events themselves
      (including substitutions and their players)
 """

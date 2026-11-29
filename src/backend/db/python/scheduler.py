@@ -1,11 +1,8 @@
 """
-Scheduler
+Scheduler: sets up seasons and simulates due matches.
 
-Uses ProcessPoolExecutor instead of ThreadPoolExecutor so each worker gets
-its own Python process and GIL — removing the CPU bottleneck from the
-simulation loop.
-
-Each worker process initializes its own DB connection pool on first use.
+Simulation is CPU-bound, so matches run in a process pool, one GIL per
+worker. Each worker opens its own DB connection pool on first use.
 """
 
 import json
@@ -26,7 +23,7 @@ from simulation.match_simulator import MatchSimulator
 logger = logging.getLogger(__name__)
 
 POLL_INTERVAL_SECONDS = 60
-MAX_WORKERS = 8  # true parallel processes
+MAX_WORKERS = 8
 
 
 # ---------------------------------------------------------------------------
