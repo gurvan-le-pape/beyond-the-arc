@@ -1,6 +1,5 @@
 // src/backend/app.module.ts
 import { CACHE_MAX_ENTRIES, CACHE_TTL, METRICS_PATH } from "@common/constants";
-import { MetricsController } from "@common/controllers/metrics.controller";
 import { AllExceptionsFilter } from "@common/filters";
 import {
   HttpMetricsInterceptor,
@@ -69,7 +68,6 @@ import { PrismaModule } from "prisma/prisma.module";
     PrometheusModule.register({
       defaultMetrics: { enabled: true },
       path: METRICS_PATH,
-      controller: MetricsController,
     }),
     CacheModule.register({
       isGlobal: true,

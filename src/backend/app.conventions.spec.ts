@@ -552,9 +552,8 @@ describe("API conventions", () => {
   });
 
   it("every 2xx on an /api route is documented as the response envelope", () => {
-    // `TransformInterceptor` wraps every route under the global prefix, and
-    // `@SkipTransform` is applied in exactly one place — `/metrics`, which is
-    // outside the prefix and serves Prometheus text. So a 2xx documented as a
+    // `TransformInterceptor` wraps every route but `/metrics`, which is outside
+    // the prefix and serves Prometheus text. So a 2xx documented as a
     // bare DTO describes a body the API does not send. A hand-written
     // `@ApiResponse({ type: Dto })` would undo the convention for one route,
     // and the document would still look plausible.
