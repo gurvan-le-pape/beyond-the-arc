@@ -89,7 +89,7 @@ export class ClubsController {
   @ApiOperation({
     summary: "Get club by ID",
     description:
-      "Retrieves detailed information about a specific club including all teams, pools, and leaderboard data",
+      "Retrieves detailed information about a specific club including all teams, pools, and each team's standing",
   })
   @ApiParam({
     name: "id",

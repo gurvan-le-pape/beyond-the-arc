@@ -1,4 +1,4 @@
-// src/backend/modules/competitions/leaderboards/recent-form.ts
+// src/backend/modules/competitions/pools/recent-form.ts
 
 /** One game's outcome for one team. */
 export const FormResult = { WIN: "W", LOSS: "L", FORFEIT: "F" } as const;

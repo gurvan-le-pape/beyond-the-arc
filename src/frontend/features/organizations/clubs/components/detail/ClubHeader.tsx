@@ -24,16 +24,13 @@ export function ClubHeader({ club, committee }: ClubHeaderProps) {
   const championshipCount = new Set(
     club.teams.map((team) => team.pool.championship.id),
   ).size;
-  const won = club.teams.reduce(
-    (sum, team) => sum + team.leaderboard.gamesWon,
-    0,
-  );
+  const won = club.teams.reduce((sum, team) => sum + team.standing.gamesWon, 0);
   const lost = club.teams.reduce(
-    (sum, team) => sum + team.leaderboard.gamesLost,
+    (sum, team) => sum + team.standing.gamesLost,
     0,
   );
   const forfeited = club.teams.reduce(
-    (sum, team) => sum + team.leaderboard.gamesForfeited,
+    (sum, team) => sum + team.standing.gamesForfeited,
     0,
   );
 

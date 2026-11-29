@@ -4,7 +4,7 @@ import { request, ServerRevalidate } from "@/lib/services/api";
 import type { Leaderboard } from "../types/Leaderboard";
 
 /**
- * A pool's standings, `/pools/:id/leaderboard`. Rendered on the server
+ * A pool's standings, `/pools/:id/standings`. Rendered on the server
  * only — the pool switch is a `?pool=` navigation, not a query. Failures throw
  * an `ApiError`; see `request`.
  */
@@ -19,7 +19,7 @@ export const leaderboardsService = {
    * @returns the standings rows, which move as the scheduler plays matches
    */
   getByPoolId(poolId: number): Promise<Leaderboard[]> {
-    return request(`/pools/${poolId}/leaderboard`, {
+    return request(`/pools/${poolId}/standings`, {
       revalidate: ServerRevalidate.LIVE,
     });
   },

@@ -61,9 +61,9 @@ export class ClubBasicResponseDto {
 }
 
 /**
- * Leaderboard information for a team.
+ * A team's row in its pool's standings.
  */
-export class TeamLeaderboardDto {
+export class TeamStandingDto {
   @ApiProperty({
     description: "Position in pool standings",
     example: 1,
@@ -129,7 +129,7 @@ export class ChampionshipInfoDto {
 }
 
 /**
- * Pool information with championship and leaderboard.
+ * Pool information with championship.
  */
 export class PoolInfoDto {
   @ApiProperty({ description: "Pool ID", example: 1, type: Number })
@@ -180,10 +180,10 @@ export class TeamInfoDto {
   pool!: PoolInfoDto;
 
   @ApiProperty({
-    description: "Team leaderboard stats",
-    type: TeamLeaderboardDto,
+    description: "The team's row in its pool's standings",
+    type: TeamStandingDto,
   })
-  leaderboard!: TeamLeaderboardDto;
+  standing!: TeamStandingDto;
 }
 
 /**

@@ -1,7 +1,7 @@
 // src/backend/test/integration/list-queries.integration.spec.ts
 import { Category, CompetitionLevel, Gender } from "@common/constants";
 import { ChampionshipsService } from "@modules/competitions/championships/championships.service";
-import { LeaderboardsService } from "@modules/competitions/leaderboards/leaderboards.service";
+import { PoolsService } from "@modules/competitions/pools/pools.service";
 import { MatchesService } from "@modules/matches/matches.service";
 import { ClubsService } from "@modules/organizations/clubs/clubs.service";
 import { PlayersService } from "@modules/players/players.service";
@@ -308,12 +308,12 @@ describe("list queries", () => {
     });
   });
 
-  describe("LeaderboardsService.findLeaderboardsByPoolId", () => {
+  describe("PoolsService.findStandings", () => {
     it("ranks the pool's teams from its matches, with each team's form", async () => {
-      const service = new LeaderboardsService(prisma);
+      const service = new PoolsService(prisma);
       const [first, second, third] = regional.teamIds;
 
-      const entries = await service.findLeaderboardsByPoolId(regional.poolId);
+      const entries = await service.findStandings(regional.poolId);
 
       expect(
         entries.map(({ teamId, rank, points }) => ({ teamId, rank, points })),
@@ -327,7 +327,7 @@ describe("list queries", () => {
     });
 
     it("counts only completed matches, and a forfeit as the loser's", async () => {
-      const service = new LeaderboardsService(prisma);
+      const service = new PoolsService(prisma);
       const standings = await createPool(client, {
         level: "regional",
         category: "U13",
@@ -351,7 +351,7 @@ describe("list queries", () => {
       }
       await completeMatch(client, await insert(second, first), 0, 20, true);
 
-      const entries = await service.findLeaderboardsByPoolId(standings.poolId);
+      const entries = await service.findStandings(standings.poolId);
 
       expect(
         entries.map(({ teamId, gamesPlayed, gamesForfeited, points }) => ({

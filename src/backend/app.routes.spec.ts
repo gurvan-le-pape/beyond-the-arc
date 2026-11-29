@@ -13,7 +13,6 @@ import request from "supertest";
 
 import { AppModule } from "./app.module";
 import { ChampionshipsService } from "./modules/competitions/championships/championships.service";
-import { LeaderboardsService } from "./modules/competitions/leaderboards/leaderboards.service";
 import { PoolsService } from "./modules/competitions/pools/pools.service";
 import { MatchesService } from "./modules/matches/matches.service";
 import { ClubsService } from "./modules/organizations/clubs/clubs.service";
@@ -56,9 +55,9 @@ const ROUTES: readonly RouteCase[] = [
     args: [expect.objectContaining({ leagueId: 4 })],
   },
   {
-    url: "/api/pools/7/leaderboard",
-    service: LeaderboardsService,
-    method: "findLeaderboardsByPoolId",
+    url: "/api/pools/7/standings",
+    service: PoolsService,
+    method: "findStandings",
     args: [7],
   },
   {

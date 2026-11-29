@@ -318,7 +318,7 @@ describe("ClubsService", () => {
           "https://competitions.ffbb.com/ligues/sud/comites/0013/clubs/sud0013011",
       });
       // Behind team 2 on points, ahead of team 3 on point difference.
-      expect(result.teams[0].leaderboard).toEqual({
+      expect(result.teams[0].standing).toEqual({
         rank: 2,
         poolSize: 4,
         points: 3,
@@ -341,7 +341,7 @@ describe("ClubsService", () => {
 
       const result = await service.findClubById(1);
 
-      expect(result.teams[0].leaderboard?.rank).toBe(1);
+      expect(result.teams[0].standing?.rank).toBe(1);
     });
 
     it("should read every pool of the club in one query each", async () => {
@@ -388,7 +388,7 @@ describe("ClubsService", () => {
       const result = await service.findClubById(1);
 
       expect(result.teams).toHaveLength(1);
-      expect(result.teams[0].leaderboard?.gamesPlayed).toBe(1);
+      expect(result.teams[0].standing?.gamesPlayed).toBe(1);
     });
 
     it("should handle club with no teams", async () => {

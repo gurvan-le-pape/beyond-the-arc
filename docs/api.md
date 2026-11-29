@@ -245,16 +245,16 @@ Leagues are the top level of the French basketball hierarchy. The list is stable
 | Method | Path                         | Description                                      | Cached |
 | ------ | ---------------------------- | ------------------------------------------------ | ------ |
 | GET    | `/pools/recent`              | Up to 10 pools that played the most recent round | 60 sec |
-| GET    | `/pools/:poolId/leaderboard` | A pool's standings                               | 5 min  |
+| GET    | `/pools/:poolId/standings`   | A pool's standings                               | 5 min  |
 | GET    | `/pools/:poolId/matches`     | All matches of a pool, unpaginated, by date      | 5 min  |
 
 A championship's pools come with it: `GET /championships/:id` lists each one's `id`, `letter` and `nbMatchdays`, by letter.
 
-A pool's standings and matches sit under it. Their handlers live in the leaderboards and matches modules, which own the queries; only the URL is under `pools`. An unknown pool returns an empty list for both. The paginated, filterable list of matches stays `GET /matches?poolId=`.
+Every `/pools` route is served by `PoolsController`: each URL prefix has one controller, while each service keeps the queries on its own tables. A pool's matches are a matches query, so that handler calls `MatchesService`, which the matches module exports. An unknown pool returns an empty list for both standings and matches. The paginated, filterable list of matches stays `GET /matches?poolId=`.
 
 ---
 
-### Standings — `/api/pools/:poolId/leaderboard`
+### Standings — `/api/pools/:poolId/standings`
 
 Each row is a team's record in the pool — games played, won, lost and forfeited, points for and against, and competition points (2 for a win, 1 for a loss, 0 for a forfeit) — with its rank and recent form. Nothing stores the standings: `computeStandings` (`common/utils/standings.util.ts`) builds them from the pool's teams and completed matches on each request, sorted by competition points, then point difference. Tied teams share a rank. A club's detail ranks its teams with the same function.
 
@@ -287,7 +287,7 @@ A match's events come with its detail, as `matchEvents`, ordered by `occurredAt`
 
 `GET /teams` filters by `poolId`; the teams filters take their division and pool options from `GET /championships`, like the matches filters. The team number is typed, so it has no options endpoint.
 
-The shot endpoints (`/teams/:id/shots`, `/players/:id/shots`) return every shot with its coordinates and whether it went in, and feed the shot charts on team and player pages. Their handlers live in the matches module, which owns the event query. The team one is uncached on purpose: a season of team shots (~60 KB) exceeds the per-entry size the bounded cache was sized for.
+The shot endpoints (`/teams/:id/shots`, `/players/:id/shots`) return every shot with its coordinates and whether it went in, and feed the shot charts on team and player pages. They are served by `TeamsController` and `PlayersController`, which call `MatchesService` for the event query. The team one is uncached on purpose: a season of team shots (~60 KB) exceeds the per-entry size the bounded cache was sized for.
 
 ---
 

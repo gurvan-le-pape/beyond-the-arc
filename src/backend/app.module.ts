@@ -14,7 +14,6 @@ import {
   serializeResponseLog,
 } from "@common/utils";
 import { ChampionshipsModule } from "@modules/competitions/championships/championships.module";
-import { LeaderboardsModule } from "@modules/competitions/leaderboards/leaderboards.module";
 import { PoolsModule } from "@modules/competitions/pools/pools.module";
 import { HealthModule } from "@modules/health/health.module";
 import { MatchesModule } from "@modules/matches/matches.module";
@@ -90,7 +89,6 @@ import { PrismaModule } from "prisma/prisma.module";
     CommitteesModule,
     LeaguesModule,
     ChampionshipsModule,
-    LeaderboardsModule,
     PoolsModule,
     MatchesModule,
     PlayersModule,
