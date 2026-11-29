@@ -23,17 +23,7 @@ interface CardLinkProps {
   readonly external?: boolean;
   /** A file to save rather than a page to open: a plain anchor with `download`. */
   readonly download?: boolean;
-  readonly clickable?: never;
   readonly onClick?: never;
-  readonly heading?: never;
-}
-
-/** A card that runs an action in place. */
-interface CardActionProps {
-  readonly href?: undefined;
-  readonly external?: never;
-  readonly download?: never;
-  readonly clickable: true;
   readonly heading?: never;
 }
 
@@ -42,7 +32,6 @@ interface CardStaticProps {
   readonly href?: undefined;
   readonly external?: never;
   readonly download?: never;
-  readonly clickable?: false;
   /**
    * The card's title, drawn as an `h2` above the content. Every headed card
    * takes its heading from here, so they share one look.
@@ -50,9 +39,6 @@ interface CardStaticProps {
   readonly heading?: ReactNode;
 }
 
-/**
- * Card variants
- */
 const cardVariants = cva(
   "rounded-card border transition-all duration-200 focus-ring",
   {
@@ -63,9 +49,6 @@ const cardVariants = cva(
         // The page's header card, and nothing else. The one filled card on a
         // page is what marks it as the page's identity.
         header: "surface-subtle border-divide shadow-card",
-        ghost: "bg-transparent border-transparent",
-        // Empty — allows full custom styling via className
-        custom: "",
       },
       padding: {
         none: "p-0",
@@ -73,7 +56,7 @@ const cardVariants = cva(
         md: "p-6",
         lg: "p-8",
       },
-      // A card that goes or does something fills and lifts on hover: at rest
+      // A card that goes somewhere fills and lifts on hover: at rest
       // it is as flat as the content around it. `motion-safe`: no movement
       // for a reader who asked the system for less.
       clickable: {
@@ -89,8 +72,7 @@ const cardVariants = cva(
   },
 );
 
-export type CardProps = CardBaseProps &
-  (CardLinkProps | CardActionProps | CardStaticProps);
+export type CardProps = CardBaseProps & (CardLinkProps | CardStaticProps);
 
 /**
  * Card — a bordered block of content.
@@ -100,26 +82,21 @@ export type CardProps = CardBaseProps &
  * `ChampionshipHeader`, `MatchHero`). Every other card sits flat on the page
  * with a border, so the header is the one grey block that says whose page this
  * is. Fills elsewhere belong to what floats over the page or takes input —
- * dropdowns, modals, inputs — and to a clickable card on hover.
+ * dropdowns, modals, inputs — and to a linked card on hover.
  *
- * A card that goes somewhere takes `href` and renders as a link. A card that
- * *does* something takes `clickable` and renders as a <button>. Never attach an
- * onClick to a plain <div>, and never use `clickable` for navigation: a button
- * has no href, so it gives no status-bar URL, no middle-click, no
- * open-in-new-tab and nothing for a crawler to follow. The props type keeps the
- * two apart.
+ * A card that goes somewhere takes `href` and renders as a link; the props
+ * type rejects an `onClick`, because navigation is a link, never a handler.
+ * There is no button mode: no card runs an action in place.
  *
  * @example
  * <Card padding="lg">…</Card>
  * <Card padding="lg" heading={t("title")}>…</Card>
  * <Card href={`/players/${id}`}>…</Card>
- * <Card clickable onClick={() => setExpanded(true)}>…</Card>
  */
 export const Card = ({
   className,
   variant,
   padding,
-  clickable,
   href,
   external,
   download,
@@ -169,23 +146,10 @@ export const Card = ({
     );
   }
 
-  if (clickable) {
-    return (
-      <button
-        ref={ref as React.Ref<HTMLButtonElement>}
-        type="button"
-        className={cn(cardVariants({ variant, padding, clickable, className }))}
-        {...(props as HTMLAttributes<HTMLButtonElement>)}
-      >
-        {children}
-      </button>
-    );
-  }
-
   return (
     <div
       ref={ref as React.Ref<HTMLDivElement>}
-      className={cn(cardVariants({ variant, padding, clickable, className }))}
+      className={cn(cardVariants({ variant, padding, className }))}
       {...(props as HTMLAttributes<HTMLDivElement>)}
     >
       {heading && (
