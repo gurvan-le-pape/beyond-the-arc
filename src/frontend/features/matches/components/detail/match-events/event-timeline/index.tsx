@@ -4,7 +4,11 @@
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
-import type { EventStyle, MatchTeam } from "@/features/matches/types";
+import type {
+  EventStyle,
+  MatchDetail,
+  MatchTeam,
+} from "@/features/matches/types";
 import { Text } from "@/shared/components/typography";
 
 import type { Play, PlayReveal } from "../plays";
@@ -13,8 +17,8 @@ import { PeriodSection } from "./PeriodSection";
 import { TimelineLegend } from "./TimelineLegend";
 
 interface EventTimelineProps {
-  /** Every play of the match, in match order, whatever is filtered out. */
-  readonly plays: readonly Play[];
+  /** The match's points per period, which head the period sections. */
+  readonly periodScores: MatchDetail["periodScores"];
   /** The plays the filters keep, in display order. */
   readonly shownPlays: readonly Play[];
   /** The plays run newest first. */
@@ -32,12 +36,12 @@ interface EventTimelineProps {
  *
  * The team of an event is carried by colour (the home and away roles) in a
  * stripe on every row, so the legend above is what ties a colour to a team.
- * The period scores come from every play, not from the shown ones, so a
- * header keeps the period's real score whatever is filtered out, and
- * filtering the last period out does not promote another one to "final".
+ * The period scores are the match's, not the shown plays', so a header keeps
+ * the period's real score whatever is filtered out, and filtering the last
+ * period out does not promote another one to "final".
  */
 export function EventTimeline({
-  plays,
+  periodScores: matchPeriodScores,
   shownPlays,
   latestFirst,
   homeTeam,
@@ -47,7 +51,10 @@ export function EventTimeline({
 }: EventTimelineProps) {
   const tMatches = useTranslations("matches");
   const periods = useMemo(() => groupByPeriod(shownPlays), [shownPlays]);
-  const periodScores = useMemo(() => scorePeriods(plays), [plays]);
+  const periodScores = useMemo(
+    () => scorePeriods(matchPeriodScores),
+    [matchPeriodScores],
+  );
   const lastPeriod = Math.max(...periodScores.keys());
 
   return (

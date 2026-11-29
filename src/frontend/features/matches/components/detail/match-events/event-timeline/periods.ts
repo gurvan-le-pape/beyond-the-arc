@@ -1,4 +1,6 @@
 // src/frontend/features/matches/components/detail/match-events/event-timeline/periods.ts
+import type { MatchDetail } from "@/features/matches/types";
+
 import type { Play } from "../plays";
 
 /** One period's run of the plays the timeline shows, in display order. */
@@ -35,26 +37,21 @@ export interface PeriodScore {
 }
 
 /**
- * Each period's score, from the whole match rather than a filtered subset.
+ * Each period's score with the running total at its buzzer, keyed by period.
  *
- * @param plays - every play of the match, in match order
- * @returns the score of each period that has a play, keyed by its 1-based number
+ * @param periodScores - the match's points per period, in order, as the API sends them
+ * @returns the score of each period, keyed by its 1-based number
  */
-export function scorePeriods(plays: readonly Play[]): Map<number, PeriodScore> {
-  // The last play of a period carries the score at its buzzer.
-  const totals = new Map<number, Play>();
-  for (const play of plays) totals.set(play.period, play);
-
+export function scorePeriods(
+  periodScores: MatchDetail["periodScores"],
+): Map<number, PeriodScore> {
   const scores = new Map<number, PeriodScore>();
-  let previous = { homeScore: 0, awayScore: 0 };
-  for (const [period, last] of [...totals].sort(([a], [b]) => a - b)) {
-    scores.set(period, {
-      home: last.homeScore - previous.homeScore,
-      away: last.awayScore - previous.awayScore,
-      homeTotal: last.homeScore,
-      awayTotal: last.awayScore,
-    });
-    previous = last;
+  let homeTotal = 0;
+  let awayTotal = 0;
+  for (const { period, home, away } of periodScores) {
+    homeTotal += home;
+    awayTotal += away;
+    scores.set(period, { home, away, homeTotal, awayTotal });
   }
   return scores;
 }

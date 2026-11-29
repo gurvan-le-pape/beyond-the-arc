@@ -177,7 +177,6 @@
     "fetchChampionships": "Failed to fetch championships.",
     "fetchLeagueOrCommittee": "Failed to fetch leagues or committees.",
     "fetchLeagues": "Failed to fetch leagues.",
-    "fetchMatchEvents": "Failed to fetch match events.",
     "fetchMatches": "Failed to fetch matches.",
     "fetchPlayers": "Failed to fetch players.",
     "fetchTeams": "Failed to fetch teams.",

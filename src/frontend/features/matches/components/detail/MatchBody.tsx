@@ -31,6 +31,7 @@ export function MatchBody({ match, homeTeam, awayTeam }: MatchBodyProps) {
           homeTeam={homeTeam}
           awayTeam={awayTeam}
           matchEvents={match.matchEvents}
+          periodScores={match.periodScores}
           matchDate={match.startsAt}
         />
       );

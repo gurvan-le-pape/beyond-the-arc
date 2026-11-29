@@ -112,6 +112,33 @@ export class MatchTeamRefDto {
 }
 
 /**
+ * One period's points per side.
+ */
+export class PeriodScoreDto {
+  @ApiProperty({
+    description:
+      "1–4 for the quarters, 5 for the first overtime, 6 for the second, and so on",
+    example: 1,
+    type: Number,
+  })
+  period!: number;
+
+  @ApiProperty({
+    description: "Home team's points in the period",
+    example: 21,
+    type: Number,
+  })
+  home!: number;
+
+  @ApiProperty({
+    description: "Away team's points in the period",
+    example: 18,
+    type: Number,
+  })
+  away!: number;
+}
+
+/**
  * Response DTO for a match entity (list view).
  */
 export class MatchResponseDto {
@@ -190,6 +217,13 @@ export class MatchResponseDto {
     type: Boolean,
   })
   overtime!: boolean;
+
+  @ApiProperty({
+    description:
+      "Each period's points, in order: Q1–Q4, then each overtime. Empty until the match is played, and for a forfeit.",
+    type: [PeriodScoreDto],
+  })
+  periodScores!: PeriodScoreDto[];
 }
 
 /**

@@ -136,17 +136,17 @@ export function usePlayerMatches(id: number, options?: { enabled?: boolean }) {
 
 Components import hooks, never query options or services directly.
 
-**Prefetch utilities** — a feature's queries file can also export an `xPrefetch` object of functions that warm the cache from a hover or focus handler, before the user asks for the data. `matchesQueries.ts` has the one in use:
+**Prefetch utilities** — a feature's queries file can also export an `xPrefetch` object of functions that warm the cache from a hover or focus handler, before the user asks for the data:
 
 ```typescript
-export const matchesPrefetch = {
-  events: (queryClient: QueryClient) => (matchId: number) => {
-    queryClient.prefetchQuery(matchesQueries.events(matchId)).catch(() => {});
+export const xPrefetch = {
+  detail: (queryClient: QueryClient) => (id: number) => {
+    queryClient.prefetchQuery(xQueries.detail(id)).catch(() => {});
   },
 };
 ```
 
-`useMatchesPrefetch` binds it to the `QueryClient` for the match card's expand button, so the box score is usually cached by the time the row opens.
+No feature has one today.
 
 **Hooks and prefetchers exist where a client component calls them.** A detail page fetches on the server by calling the service method bare, so it needs no `useX(id)` hook, and a feature carries no prefetcher until a handler wants one. Adding either later is a few lines over a service method that is already there.
 
@@ -163,7 +163,6 @@ a genuinely new answer to "how often does this change?":
 | Name-search results (players, clubs; the header's quick search)    | `nameSearch`   | 1 min       | 2 min    | A result set is consulted once and rarely returned to                                                               |
 | Matches — list                                                     | `matches`      | 2 min       | 5 min    | The scheduler writes results continuously                                                                           |
 | Match history of one player                                        | `matchHistory` | 2 min       | 10 min   | Same volatility as matches, kept as long as other player data                                                       |
-| Match events                                                       | `matchEvents`  | 5 min       | 5 min    | Immutable once the match has ended                                                                                  |
 | Entity metadata — championships, players, teams, clubs, committees | `entity`       | 5 min       | 10 min   | Changes rarely within a session                                                                                     |
 | Leagues                                                            | `leagues`      | 5 min       | 15 min   | Reference data, loaded early and reused across features                                                             |
 | The full club list (`/clubs/all`)                                  | `clubList`     | 24 h        | 10 min   | Only a static-data refresh moves it, and the server half caches it for the same 24 h (`ServerRevalidate.REFERENCE`) |

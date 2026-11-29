@@ -151,13 +151,13 @@ The database does not reject a duplicate championship (see [Championships](./dat
 
 ### Sequence
 
-1. **Draw a forfeit** — before anything else, `draw_forfeit` decides whether one side forfeits, at the rate `FORFEIT_ODDS` sets for the championship's level. A forfeited match is not played: it is written as 20–0 to the side that turned up (`FORFEIT_SCORE`), with `forfeit = true`, no events and an empty box score, and generation stops there.
+1. **Draw a forfeit** — before anything else, `draw_forfeit` decides whether one side forfeits, at the rate `FORFEIT_ODDS` sets for the championship's level. A forfeited match is not played: it is written as 20–0 to the side that turned up (`FORFEIT_SCORE`), with `forfeit = true`, no events, no period scores and an empty box score, and generation stops there.
 2. **Load players** — fetch home and away players from the database.
 3. **Generate playtime** — `playtime_generator.generate()` assigns each player a sequence of on-court intervals (5 players active at a time, rotated via substitutions throughout the 40-minute game).
 4. **Simulate** — `MatchSimulator` runs the full match event by event, in four quarters. Every substitution becomes its own `substitution` event naming the player leaving and the player coming on.
 5. **Overtime** — if the score is level at the final buzzer, the fives on court play five-minute overtime periods until it is not. Draws do not exist in basketball, and `no_draws_allowed` rejects one.
-6. **Box score** — `compute_box_score` tallies each player's counters from the events and adds their playtime intervals, into one object keyed by player id.
-7. **Persist** — the result (scores, overtime, forfeit flag, box score) in one `UPDATE` of the match, then the events in one batched insert, each with its shot location and its players.
+6. **Box score** — `compute_box_score` tallies each player's counters from the events and adds their playtime intervals, into one object keyed by player id. `compute_period_scores` adds up each side's points per period, closing a period on each `quarter_end`.
+7. **Persist** — the result (scores, overtime, forfeit flag, box score, period scores) in one `UPDATE` of the match, then the events in one batched insert, each with its shot location and its players.
 
 The entire persist step runs within a single transaction. The caller (`Scheduler`) commits on success or rolls back and marks the match `failed` on error.
 

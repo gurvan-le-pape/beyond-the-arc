@@ -37,6 +37,13 @@ SHOT_CATEGORY_STAT_PREFIX = {
     "two_ext": "two_points_ext",
 }
 
+def points_scored(event_type: str) -> int:
+    """The points an event puts on the board: a made shot's value, 1 for a made free throw, else 0."""
+    if event_type in MADE_SHOTS:
+        return MADE_SHOTS[event_type][1]
+    return 1 if event_type == "free_throw_made" else 0
+
+
 # Pure shooting-foul event types -> number of free throws awarded.
 SHOOTING_FOUL_FREE_THROWS = {
     "3_point_shooting_foul": 3,

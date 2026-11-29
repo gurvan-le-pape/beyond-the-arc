@@ -42,15 +42,25 @@ def test_a_transition_reports_a_match_that_has_moved_on():
 def test_a_result_is_only_saved_on_a_generating_match():
     cursor = cursor_updating(1)
 
-    match_repository.update_match_result(cursor, 7, 80, 70, False, False, {})
+    match_repository.update_match_result(cursor, 7, 80, 70, False, False, {}, ([], []))
 
     assert "status = 'generating'" in cursor.execute.call_args.args[0]
+
+
+def test_a_result_saves_the_period_scores_home_then_away():
+    cursor = cursor_updating(1)
+
+    match_repository.update_match_result(cursor, 7, 5, 3, False, False, {}, ([2, 3], [1, 2]))
+
+    sql, params = cursor.execute.call_args.args
+    assert "home_period_scores = %s,\n            away_period_scores = %s" in sql
+    assert params[5:] == ([2, 3], [1, 2], 7)
 
 
 def test_saving_a_result_on_a_match_that_has_moved_on_raises():
     cursor = cursor_updating(0)
     with pytest.raises(RuntimeError, match="Match 7"):
-        match_repository.update_match_result(cursor, 7, 80, 70, False, False, {})
+        match_repository.update_match_result(cursor, 7, 80, 70, False, False, {}, ([], []))
 
 
 @pytest.fixture

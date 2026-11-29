@@ -101,6 +101,8 @@ const MATCH_LIST_SELECT = {
   awayTeamScore: true,
   forfeit: true,
   overtime: true,
+  homePeriodScores: true,
+  awayPeriodScores: true,
 } as const;
 
 /** What an event's `players` entry shows of a player. */
@@ -418,6 +420,12 @@ export class MatchesService {
       awayTeamScore: match.awayTeamScore,
       forfeit: match.forfeit,
       overtime: match.overtime,
+      // The scheduler writes both sides' periods together.
+      periodScores: match.homePeriodScores.map((home, i) => ({
+        period: i + 1,
+        home,
+        away: match.awayPeriodScores[i],
+      })),
       pool: {
         id: pool.id,
         letter: pool.letter,
