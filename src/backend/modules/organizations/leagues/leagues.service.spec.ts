@@ -1,5 +1,4 @@
 // src/backend/modules/organizations/leagues/leagues.service.spec.ts
-import { CacheDedupService } from "@common/services/cache-dedup.service";
 import { NotFoundException } from "@nestjs/common";
 import type { TestingModule } from "@nestjs/testing";
 import { Test } from "@nestjs/testing";
@@ -40,7 +39,6 @@ describe("LeaguesService", () => {
           provide: PrismaService,
           useValue: mockPrismaService,
         },
-        CacheDedupService,
       ],
     }).compile();
 

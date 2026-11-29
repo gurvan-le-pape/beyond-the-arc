@@ -1,5 +1,4 @@
 // src/backend/app.module.ts
-import { CommonModule } from "@common/common.module";
 import { CACHE_MAX_ENTRIES, CACHE_TTL, METRICS_PATH } from "@common/constants";
 import { MetricsController } from "@common/controllers/metrics.controller";
 import { AllExceptionsFilter } from "@common/filters";
@@ -90,7 +89,6 @@ import { PrismaModule } from "prisma/prisma.module";
       ],
     }),
     ClubsModule,
-    CommonModule,
     CommitteesModule,
     LeaguesModule,
     ChampionshipsModule,

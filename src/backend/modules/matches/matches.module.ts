@@ -1,5 +1,4 @@
 // src/backend/modules/matches/matches.module.ts
-import { CommonModule } from "@common/common.module";
 import { Module } from "@nestjs/common";
 import { PrismaModule } from "prisma/prisma.module";
 
@@ -10,7 +9,7 @@ import { PoolMatchesController } from "./pool-matches.controller";
 import { TeamShotsController } from "./team-shots.controller";
 
 @Module({
-  imports: [PrismaModule, CommonModule],
+  imports: [PrismaModule],
   controllers: [
     MatchesController,
     PoolMatchesController,

@@ -1,6 +1,5 @@
 // src/backend/modules/matches/matches.service.spec.ts
 import { Role } from "@common/constants";
-import { CacheDedupService } from "@common/services/cache-dedup.service";
 import { NotFoundException } from "@nestjs/common";
 import type { TestingModule } from "@nestjs/testing";
 import { Test } from "@nestjs/testing";
@@ -220,7 +219,6 @@ describe("MatchesService", () => {
           provide: PrismaService,
           useValue: mockPrismaService,
         },
-        CacheDedupService,
       ],
     }).compile();
 

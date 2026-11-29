@@ -1,5 +1,4 @@
 // src/backend/modules/organizations/committees/committees.service.spec.ts
-import { CacheDedupService } from "@common/services/cache-dedup.service";
 import { NotFoundException } from "@nestjs/common";
 import type { TestingModule } from "@nestjs/testing";
 import { Test } from "@nestjs/testing";
@@ -33,7 +32,6 @@ describe("CommitteesService", () => {
           provide: PrismaService,
           useValue: mockPrismaService,
         },
-        CacheDedupService,
       ],
     }).compile();
 

@@ -1,6 +1,5 @@
 // src/backend/modules/competitions/championships/championships.service.spec.ts
 import { CompetitionLevel } from "@common/constants";
-import { CacheDedupService } from "@common/services/cache-dedup.service";
 import { NotFoundException } from "@nestjs/common";
 import type { TestingModule } from "@nestjs/testing";
 import { Test } from "@nestjs/testing";
@@ -50,7 +49,6 @@ describe("ChampionshipsService", () => {
       providers: [
         ChampionshipsService,
         { provide: PrismaService, useValue: mockPrismaService },
-        CacheDedupService,
       ],
     }).compile();
 

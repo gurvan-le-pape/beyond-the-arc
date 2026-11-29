@@ -3,8 +3,6 @@ import type { CallHandler, ExecutionContext } from "@nestjs/common";
 import type { Subscriber } from "rxjs";
 import { from, lastValueFrom, Observable, of, throwError } from "rxjs";
 
-import { CacheDedupService } from "../services/cache-dedup.service";
-
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -48,7 +46,6 @@ function makeLogger() {
 function makeInterceptor(
   options: { ttl?: number } = {},
   cacheManager = makeCacheManager(),
-  dedup = new CacheDedupService(),
 ) {
   // Import inline to pick up the module under test without circular issues.
 
@@ -58,42 +55,9 @@ function makeInterceptor(
   // Bypass NestJS DI by constructing directly.
   const logger = makeLogger();
 
-  const instance = new MixinClass(cacheManager, logger as any, dedup);
-  return { instance, cacheManager, logger, dedup };
+  const instance = new MixinClass(cacheManager, logger as any);
+  return { instance, cacheManager, logger };
 }
-
-// ---------------------------------------------------------------------------
-// CacheDedupService unit tests
-// ---------------------------------------------------------------------------
-
-describe("CacheDedupService", () => {
-  let service: CacheDedupService;
-
-  beforeEach(() => {
-    service = new CacheDedupService();
-  });
-
-  it("returns undefined for an unknown key", () => {
-    expect(service.get("missing")).toBeUndefined();
-  });
-
-  it("stores and retrieves a promise", async () => {
-    const p = Promise.resolve(42);
-    service.set("k", p);
-    expect(service.get("k")).toBe(p);
-    await expect(service.get("k")).resolves.toBe(42);
-  });
-
-  it("delete removes the key", () => {
-    service.set("k", Promise.resolve(1));
-    service.delete("k");
-    expect(service.get("k")).toBeUndefined();
-  });
-
-  it("delete is a no-op for non-existent keys", () => {
-    expect(() => service.delete("ghost")).not.toThrow();
-  });
-});
 
 // ---------------------------------------------------------------------------
 // CacheInterceptor unit tests
@@ -195,14 +159,13 @@ describe("CacheInterceptor", () => {
   });
 
   // -------------------------------------------------------------------------
-  // Stampede prevention (in-flight dedup via singleton CacheDedupService)
+  // Stampede prevention (in-flight dedup through the module-scoped map)
   // -------------------------------------------------------------------------
 
   describe("stampede prevention", () => {
     it("fires the upstream handler only once for concurrent requests to the same URL", async () => {
-      const dedup = new CacheDedupService();
       const cacheManager = makeCacheManager();
-      const { instance } = makeInterceptor({}, cacheManager, dedup);
+      const { instance } = makeInterceptor({}, cacheManager);
 
       // Simulate a slow upstream response
       let resolve!: (v: unknown) => void;
@@ -243,26 +206,32 @@ describe("CacheInterceptor", () => {
     });
 
     it("cleans up the in-flight entry after the upstream resolves", async () => {
-      const dedup = new CacheDedupService();
-      const { instance } = makeInterceptor({}, makeCacheManager(), dedup);
-      const obs$ = await instance.intercept(
-        makeContext("/cleanup"),
-        makeCallHandler(),
+      // The cache misses both times, so a second request after the first has
+      // settled must reach the upstream again rather than reuse a stale entry.
+      const cacheManager = makeCacheManager();
+      cacheManager.get.mockResolvedValue(undefined);
+      const { instance } = makeInterceptor({}, cacheManager);
+      const handler = makeCallHandler();
+
+      await lastValueFrom(
+        await instance.intercept(makeContext("/cleanup"), handler),
       );
-      await lastValueFrom(obs$);
-      // After the observable completes, finalize should have fired
-      expect(dedup.get("cache:/cleanup")).toBeUndefined();
+      await lastValueFrom(
+        await instance.intercept(makeContext("/cleanup"), handler),
+      );
+
+      expect(handler.handle).toHaveBeenCalledTimes(2);
     });
 
     it("shared dedup state across two interceptor instances (simulates mixin multi-instantiation)", async () => {
-      // Dedup state has to be a shared singleton: with an inFlight map per
-      // interceptor instance, concurrent requests reaching *different*
-      // instances both miss the dedup check and fire duplicate upstream calls.
-      const dedup = new CacheDedupService(); // shared singleton
+      // Each makeInterceptor call mints a new mixin class, as two modules
+      // registering CacheInterceptor() do. The in-flight map must be shared
+      // across them, or concurrent requests reaching *different* instances
+      // both miss the dedup check and fire duplicate upstream calls.
       const cacheManager = makeCacheManager();
 
-      const { instance: instance1 } = makeInterceptor({}, cacheManager, dedup);
-      const { instance: instance2 } = makeInterceptor({}, cacheManager, dedup);
+      const { instance: instance1 } = makeInterceptor({}, cacheManager);
+      const { instance: instance2 } = makeInterceptor({}, cacheManager);
 
       let resolve!: (v: unknown) => void;
       const upstreamPromise = new Promise((r) => {
@@ -281,7 +250,7 @@ describe("CacheInterceptor", () => {
       resolve({ ok: true });
       await Promise.all([p1, p2]);
 
-      // With a shared dedup service, the upstream is called exactly once
+      // With the shared map, the upstream is called exactly once
       // even though the two requests hit different interceptor instances.
       expect(handler.handle).toHaveBeenCalledTimes(1);
     });
@@ -299,13 +268,19 @@ describe("CacheInterceptor", () => {
     }
 
     it("propagates the error to the caller and cleans the dedup map", async () => {
-      const { instance, dedup } = makeInterceptor();
-      const obs$ = await instance.intercept(
-        makeContext("/error"),
-        makeErrorHandler(),
-      );
-      await expect(lastValueFrom(obs$)).rejects.toThrow("upstream boom");
-      expect(dedup.get("cache:/error")).toBeUndefined();
+      const { instance } = makeInterceptor();
+      const failing = makeErrorHandler();
+      await expect(
+        lastValueFrom(await instance.intercept(makeContext("/error"), failing)),
+      ).rejects.toThrow("upstream boom");
+
+      // A failed call must not stay in flight: the next request reaches the
+      // upstream instead of joining the old rejection.
+      const retry = makeCallHandler({ recovered: true });
+      await expect(
+        lastValueFrom(await instance.intercept(makeContext("/error"), retry)),
+      ).resolves.toEqual({ recovered: true });
+      expect(retry.handle).toHaveBeenCalledTimes(1);
     });
 
     it("does not leave an unhandled rejection from the dedup promise", async () => {
@@ -335,9 +310,8 @@ describe("CacheInterceptor", () => {
     });
 
     it("delivers the error to a late joiner of the in-flight request", async () => {
-      const dedup = new CacheDedupService();
       const cacheManager = makeCacheManager();
-      const { instance } = makeInterceptor({}, cacheManager, dedup);
+      const { instance } = makeInterceptor({}, cacheManager);
 
       let reject!: (e: unknown) => void;
       const upstreamPromise = new Promise((_, r) => {
