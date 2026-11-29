@@ -74,8 +74,7 @@ class EventGenerator:
             y = max(0.0, y)
 
         else:
-            x = random.uniform(0, COURT_WIDTH)
-            y = random.uniform(0, THREE_PT_MAX_Y)
+            raise ValueError(f"unknown shot category: {category!r}")
 
         return {"x": round(x, 2), "y": round(y, 2)}
     

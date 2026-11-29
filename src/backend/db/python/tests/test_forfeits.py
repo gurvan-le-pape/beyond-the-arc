@@ -50,7 +50,7 @@ def test_a_forfeit_saves_the_score_and_nothing_else(monkeypatch, forfeiter, scor
     monkeypatch.setattr(match_generator, "team_repository", MagicMock())
     monkeypatch.setattr(match_generator, "draw_forfeit", lambda level: forfeiter)
     simulator = MagicMock()
-    match = ScheduledMatch(7, 1, 1, 2, datetime(2026, 11, 8, tzinfo=UTC), "departmental")
+    match = ScheduledMatch(7, 1, 2, datetime(2026, 11, 8, tzinfo=UTC), "departmental")
 
     MatchGenerator(simulator).generate(MagicMock(), match)
 

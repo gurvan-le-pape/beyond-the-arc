@@ -73,8 +73,7 @@ def insert_players(cursor: psycopg.Cursor, rows: list[tuple]) -> None:
     cursor.executemany(
         """
         INSERT INTO players (name, number, position, height_cm, weight_kg, birthdate, team_id)
-        VALUES (%s, %s, %s, %s, %s, %s, %s)
-        ON CONFLICT (team_id, number) DO NOTHING;
+        VALUES (%s, %s, %s, %s, %s, %s, %s);
         """,
         rows,
     )
