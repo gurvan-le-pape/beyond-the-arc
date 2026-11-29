@@ -4,15 +4,13 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 
 /**
- * Writes `styles/palette.css`, the Radix Colors scales as `R G B` channel
- * triplets, and `styles/roles.css`, the colour roles solved from them. Run
- * with `npm run palette` after changing the scale list, `styles/tones.json`,
- * a surface colour in `globals.css`, or the `@radix-ui/colors` version.
+ * Writes `styles/roles.css`, the colour roles solved from the Radix Colors
+ * scales. Run with `npm run palette` after changing the scale list,
+ * `styles/tones.json`, a surface colour in `globals.css`, or the
+ * `@radix-ui/colors` version.
  *
- * Radix ships its scales as hex. The roles in `globals.css` are channel
- * triplets so that Tailwind can apply an opacity (`bg-primary/40`), and a role
- * can only point at a primitive of the same form — hence this conversion
- * rather than importing Radix's own CSS.
+ * Radix ships its scales as hex. Each role is written as an `R G B` channel
+ * triplet so that Tailwind can apply an opacity (`bg-solid-primary/40`).
  *
  * Each scale has twelve steps with a fixed use, the same in every scale and in
  * both themes: 1–2 backgrounds, 3–5 component fills (rest, hover, pressed),
@@ -31,50 +29,6 @@ const radix = require("@radix-ui/colors") as Record<
   string,
   Record<string, string>
 >;
-
-/**
- * The scales in use, and the hue each one stands for. Only scales a role
- * points at belong here: every scale is 24 custom properties on every page.
- */
-const SCALES = [
-  "slate", // neutrals: surfaces, borders, text
-  "indigo", // brand
-  "grass", // brand secondary
-  "green", // success, made shot
-  "red", // error
-  "crimson", // missed shot
-  "amber", // warning, matches
-  "cyan", // info
-  "sky", // men's teams, division
-  "pink", // women's teams
-  "iris", // national level
-  "teal", // regional level
-  "yellow", // departmental level, foul
-  "violet", // clubs
-  "orange", // pool, turnover
-  "jade", // players
-  "purple", // teams
-  "plum", // rebound
-  "blue", // substitution, home side
-] as const;
-
-function channels(hex: string): string {
-  const value = Number.parseInt(hex.slice(1), 16);
-  return [(value >> 16) & 255, (value >> 8) & 255, value & 255].join(" ");
-}
-
-function block(selector: string, suffix: "" | "Dark"): string {
-  const lines = SCALES.flatMap((scale) => {
-    const steps = radix[`${scale}${suffix}`];
-    if (!steps) throw new Error(`@radix-ui/colors has no "${scale}${suffix}"`);
-    return Array.from({ length: 12 }, (_, i) => {
-      const step = i + 1;
-      const hex = steps[scale + step];
-      return `  --${scale}-${step}: ${channels(hex)};`;
-    });
-  });
-  return `${selector} {\n${lines.join("\n")}\n}\n`;
-}
 
 // ─── Roles ───────────────────────────────────────────────────────────────────
 
@@ -121,7 +75,8 @@ const THEME_SELECTOR: Record<Theme, string> = {
   [HIGH_CONTRAST]: ".high-contrast",
 };
 
-type Scale = (typeof SCALES)[number];
+/** A Radix scale name, such as `indigo`. */
+type Scale = string;
 
 const tones = JSON.parse(
   readFileSync(join(import.meta.dirname, "..", "styles", "tones.json"), "utf8"),
@@ -152,7 +107,9 @@ function contrast(a: Rgb, b: Rgb): number {
 }
 
 function step(scale: string, theme: Theme, n: number): Rgb {
-  const steps = radix[theme === "light" ? scale : `${scale}Dark`];
+  const name = theme === "light" ? scale : `${scale}Dark`;
+  const steps = radix[name];
+  if (!steps) throw new Error(`@radix-ui/colors has no "${name}" scale`);
   return rgb(steps[scale + n]);
 }
 
@@ -307,12 +264,6 @@ const banner = [
   "",
 ];
 
-const css = [
-  ...banner,
-  block(":root", ""),
-  block(".dark,\n.high-contrast", "Dark"),
-].join("\n");
-
 const roles = [
   ...banner,
   rolesBlock("light"),
@@ -321,8 +272,7 @@ const roles = [
 ].join("\n");
 
 const stylesDir = join(import.meta.dirname, "..", "styles");
-writeFileSync(join(stylesDir, "palette.css"), css);
 writeFileSync(join(stylesDir, "roles.css"), roles);
 console.log(
-  `Wrote ${SCALES.length} scales and ${Object.keys(tones).length} tones to ${stylesDir}`,
+  `Wrote ${Object.keys(tones).length} tones to ${stylesDir}/roles.css`,
 );

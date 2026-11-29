@@ -280,13 +280,12 @@ Every number on screen goes through next-intl's formatter, so the locale picks t
 
 ## Design system
 
-### Colour: palette, roles, neutrals
+### Colour: roles and neutrals
 
-Components never name a colour. They name a **role** — what the colour is for — and the role resolves per theme. There are three layers, each in its own file:
+Components never name a colour. They name a **role** — what the colour is for — and the role resolves per theme. There are two layers, each in its own file:
 
 | Layer                   | File                             | What it holds                                                                                                                                                                                                                                                                                                                                                  |
 | ----------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Palette                 | `styles/palette.css` (generated) | The Radix Colors scales the app draws from, twelve steps each, light and dark, as `R G B` channel triplets. Nothing references it directly.                                                                                                                                                                                                                    |
 | Roles                   | `styles/roles.css` (generated)   | For every **tone** of `styles/tones.json` — brand (`primary`, `secondary`), status (`success`, `error`, `warning`, `info`), gender (`male`, `female`), level (`national`, `regional`, `departmental`), entities (`clubs`, `players`, `teams`, `matches`, `category`, `division`, `pool`, `position-g/f/c`) and sides (`home`, `away`) — seven roles per theme. |
 | Neutrals and fixed sets | `styles/globals.css`             | Surfaces, `divide`, the text scale, the shot-chart court, and the match-event label colours.                                                                                                                                                                                                                                                                   |
 
