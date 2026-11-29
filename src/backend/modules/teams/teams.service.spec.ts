@@ -105,7 +105,6 @@ describe("TeamsService", () => {
               division: 1,
             },
           },
-          _count: { players: 12 },
         },
       ];
 
@@ -122,7 +121,11 @@ describe("TeamsService", () => {
       // Assert
       expect(result.items).toHaveLength(1);
       expect(result.items[0].id).toBe(1);
-      expect(result.items[0]._count.players).toBe(12);
+      // Prisma's relation counts are not part of the response, nor queried.
+      expect(result.items[0]).not.toHaveProperty("_count");
+      expect(
+        mockPrismaService.client.teams.findMany.mock.calls[0][0].select,
+      ).not.toHaveProperty("_count");
       expect(result.total).toBe(1);
       expect(result.page).toBe(1);
       expect(result.limit).toBe(50);
@@ -213,7 +216,6 @@ describe("TeamsService", () => {
             division: 1,
           },
         },
-        _count: { players: 12 },
         players: [],
       };
 
@@ -225,8 +227,8 @@ describe("TeamsService", () => {
 
       // Assert
       expect(result.id).toBe(1);
-      expect(result._count.players).toBe(12);
       expect(result.players).toEqual([]);
+      expect(result).not.toHaveProperty("_count");
       expect(mockPrismaService.client.teams.findUnique).toHaveBeenCalledWith({
         where: { id: 1 },
         select: expect.any(Object),
@@ -256,7 +258,6 @@ describe("TeamsService", () => {
             division: 1,
           },
         },
-        _count: { players: 2 },
         players: [
           { id: 1, name: "Scorer", number: 4, position: "PG", teamId: 1 },
           { id: 2, name: "Bench", number: 5, position: "C", teamId: 1 },
@@ -536,7 +537,6 @@ describe("TeamsService", () => {
               division: 1,
             },
           },
-          _count: { players: 5 },
         },
       ]);
       mockPrismaService.client.teams.count.mockResolvedValue(1);

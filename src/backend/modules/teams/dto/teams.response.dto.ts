@@ -10,14 +10,6 @@ import { PlayerCareerStatsDto } from "@modules/players/dto/players.response.dto"
 import { ApiProperty } from "@nestjs/swagger";
 
 /**
- * Relation counts embedded in a team response.
- */
-export class TeamCountDto {
-  @ApiProperty({ description: "Player count", example: 12, type: Number })
-  players!: number;
-}
-
-/**
  * Response DTO for a team entity.
  */
 export class TeamResponseDto {
@@ -81,12 +73,6 @@ export class TeamResponseDto {
     type: PoolRefDto,
   })
   pool!: PoolRefDto;
-
-  @ApiProperty({
-    description: "Relation counts",
-    type: TeamCountDto,
-  })
-  _count!: TeamCountDto;
 }
 
 /**
