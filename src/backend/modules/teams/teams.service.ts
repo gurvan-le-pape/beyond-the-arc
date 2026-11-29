@@ -39,11 +39,6 @@ const TEAM_SELECT = {
   poolId: true,
   club: { select: CLUB_REF_SELECT },
   pool: { select: POOL_REF_SELECT },
-  _count: {
-    select: {
-      players: true,
-    },
-  },
 } as const;
 
 const TEAM_DETAIL_SELECT = {
@@ -233,9 +228,6 @@ export class TeamsService {
       poolId: entity.poolId,
       club: mapClubRef(entity.club),
       pool: mapPoolRef(entity.pool),
-      _count: {
-        players: entity._count.players,
-      },
     } satisfies TeamResponseDto;
   }
 

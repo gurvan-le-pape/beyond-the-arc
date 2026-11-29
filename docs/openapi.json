@@ -5151,19 +5151,6 @@
           "career"
         ]
       },
-      "TeamCountDto": {
-        "type": "object",
-        "properties": {
-          "players": {
-            "type": "number",
-            "description": "Player count",
-            "example": 12
-          }
-        },
-        "required": [
-          "players"
-        ]
-      },
       "TeamResponseDto": {
         "type": "object",
         "properties": {
@@ -5229,14 +5216,6 @@
                 "$ref": "#/components/schemas/PoolRefDto"
               }
             ]
-          },
-          "_count": {
-            "description": "Relation counts",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/TeamCountDto"
-              }
-            ]
           }
         },
         "required": [
@@ -5248,8 +5227,7 @@
           "gender",
           "poolId",
           "club",
-          "pool",
-          "_count"
+          "pool"
         ]
       },
       "TeamRosterPlayerDto": {
@@ -5474,14 +5452,6 @@
               }
             ]
           },
-          "_count": {
-            "description": "Relation counts",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/TeamCountDto"
-              }
-            ]
-          },
           "players": {
             "description": "Team players",
             "type": "array",
@@ -5508,7 +5478,6 @@
           "poolId",
           "club",
           "pool",
-          "_count",
           "players",
           "seasonStats"
         ]

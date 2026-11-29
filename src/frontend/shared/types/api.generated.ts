@@ -2128,13 +2128,6 @@ export interface components {
             /** @description Aggregated career totals and per-game averages */
             career: components["schemas"]["PlayerCareerStatsDto"];
         };
-        TeamCountDto: {
-            /**
-             * @description Player count
-             * @example 12
-             */
-            players: number;
-        };
         TeamResponseDto: {
             /**
              * @description Unique team identifier
@@ -2177,8 +2170,6 @@ export interface components {
             club: components["schemas"]["ClubRefDto"];
             /** @description Pool information */
             pool: components["schemas"]["PoolRefDto"];
-            /** @description Relation counts */
-            _count: components["schemas"]["TeamCountDto"];
         };
         TeamRosterPlayerDto: {
             /**
@@ -2334,8 +2325,6 @@ export interface components {
             club: components["schemas"]["ClubRefDto"];
             /** @description Pool information */
             pool: components["schemas"]["PoolRefDto"];
-            /** @description Relation counts */
-            _count: components["schemas"]["TeamCountDto"];
             /** @description Team players */
             players: components["schemas"]["TeamRosterPlayerDto"][];
             /** @description Aggregated season totals and per-game averages */
