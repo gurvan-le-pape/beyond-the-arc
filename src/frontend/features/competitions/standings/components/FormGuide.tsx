@@ -1,7 +1,7 @@
-// src/frontend/features/competitions/leaderboards/components/FormGuide.tsx
+// src/frontend/features/competitions/standings/components/FormGuide.tsx
 import { useTranslations } from "next-intl";
 
-import type { Leaderboard } from "@/features/competitions/leaderboards/types";
+import type { StandingRow } from "@/features/competitions/standings/types";
 import { cn } from "@/shared/utils";
 
 const RESULTS = {
@@ -24,7 +24,7 @@ const RESULTS = {
 
 interface FormGuideProps {
   /** Oldest first, as the API sends it. */
-  readonly games: Leaderboard["form"];
+  readonly games: StandingRow["form"];
 }
 
 /**

@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { championshipsService } from "@/features/competitions/championships/api";
-import { leaderboardsService } from "@/features/competitions/leaderboards/api";
 import { poolsService } from "@/features/competitions/pools/api";
+import { standingsService } from "@/features/competitions/standings/api";
 import { matchesService } from "@/features/matches/api";
 import {
   ClubsMapTeaser,
@@ -56,14 +56,14 @@ async function Home() {
   const latestRound = featuredPool
     ? await Promise.all([
         championshipsService.getById(featuredPool.championshipId),
-        leaderboardsService.getByPoolId(featuredPool.id),
+        standingsService.getByPoolId(featuredPool.id),
         matchesService.getByPoolId(featuredPool.id),
       ])
-        .then(([championship, leaderboard, matches]) => ({
+        .then(([championship, standings, matches]) => ({
           championship,
           pool: featuredPool,
           matches,
-          leaderboard,
+          standings,
         }))
         .catch(handleServerError)
     : null;

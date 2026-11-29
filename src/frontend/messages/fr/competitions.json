@@ -31,8 +31,8 @@
     "forfeitAbbr": "F",
     "none": "Aucun match joué"
   },
-  "leaderboardTitle": "Classement",
-  "leaderboardEmpty": "Aucun classement disponible pour le moment",
+  "standingsTitle": "Classement",
+  "standingsEmpty": "Aucun classement disponible pour le moment",
   "championshipsSectionTitle": "Championnats",
   "matchDetails": {
     "teamHeader": "Équipe",

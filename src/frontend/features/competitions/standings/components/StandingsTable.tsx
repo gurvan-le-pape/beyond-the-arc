@@ -1,15 +1,15 @@
-// src/frontend/features/competitions/leaderboards/components/LeaderboardTable.tsx
+// src/frontend/features/competitions/standings/components/StandingsTable.tsx
 import { useFormatter, useTranslations } from "next-intl";
 
-import type { Leaderboard } from "@/features/competitions/leaderboards/types";
+import type { StandingRow } from "@/features/competitions/standings/types";
 import { Section } from "@/shared/components/blocks";
 import { DataTable, type TableColumn } from "@/shared/components/table";
 import { formatTeamName } from "@/shared/utils";
 
 import { FormGuide } from "./FormGuide";
 
-interface LeaderboardTableProps {
-  readonly leaderboards: Leaderboard[];
+interface StandingsTableProps {
+  readonly standings: StandingRow[];
   /**
    * `full` is the pool's table, every column. `summary` is a glance at it
    * beside other content: rank, team, record, point difference and points,
@@ -29,11 +29,11 @@ interface LeaderboardTableProps {
  * belong to the page around it; marking this `"use client"` to hold one would
  * undo that.
  */
-export function LeaderboardTable({
-  leaderboards,
+export function StandingsTable({
+  standings,
   variant = "full",
   action,
-}: LeaderboardTableProps) {
+}: StandingsTableProps) {
   const tCommon = useTranslations("common");
   const tCompetitions = useTranslations("competitions");
   const format = useFormatter();
@@ -52,7 +52,7 @@ export function LeaderboardTable({
   const signed = (value: number) =>
     format.number(value, { signDisplay: "exceptZero" });
 
-  const rankColumn: TableColumn<Leaderboard> = {
+  const rankColumn: TableColumn<StandingRow> = {
     key: "rank",
     header: tCommon("table.rank"),
     numeric: true,
@@ -60,14 +60,14 @@ export function LeaderboardTable({
     emphasis: true,
   };
 
-  const teamColumn: TableColumn<Leaderboard> = {
+  const teamColumn: TableColumn<StandingRow> = {
     key: "team",
     header: tCommon("table.team"),
     align: "left",
     render: (row) => formatTeamName(row.clubName, row.teamNumber),
   };
 
-  const summaryColumns: TableColumn<Leaderboard>[] = [
+  const summaryColumns: TableColumn<StandingRow>[] = [
     rankColumn,
     {
       key: "team",
@@ -109,7 +109,7 @@ export function LeaderboardTable({
     },
   ];
 
-  const fullColumns: TableColumn<Leaderboard>[] = [
+  const fullColumns: TableColumn<StandingRow>[] = [
     rankColumn,
     teamColumn,
     {
@@ -181,15 +181,15 @@ export function LeaderboardTable({
   ];
 
   return (
-    <Section title={tCompetitions("leaderboardTitle")} action={action}>
+    <Section title={tCompetitions("standingsTitle")} action={action}>
       <DataTable
         columns={variant === "summary" ? summaryColumns : fullColumns}
-        rows={leaderboards}
+        rows={standings}
         getRowKey={(row) => row.teamId}
         getRowHref={(row) => `/teams/${row.teamId}`}
         getRowLabel={(row) => formatTeamName(row.clubName, row.teamNumber)}
         density="cozy"
-        emptyMessage={tCompetitions("leaderboardEmpty")}
+        emptyMessage={tCompetitions("standingsEmpty")}
       />
     </Section>
   );

@@ -7,9 +7,9 @@ import {
   buildChampionshipHeading,
   buildChampionshipOrganizer,
 } from "@/features/competitions/championships/utils";
-import { LeaderboardTable } from "@/features/competitions/leaderboards/components";
-import type { Leaderboard } from "@/features/competitions/leaderboards/types";
 import type { RecentPool } from "@/features/competitions/pools/types";
+import { StandingsTable } from "@/features/competitions/standings/components";
+import type { StandingRow } from "@/features/competitions/standings/types";
 import type { Match } from "@/features/matches/types";
 import { TextLink } from "@/shared/components/primitives";
 import { Text } from "@/shared/components/typography";
@@ -27,7 +27,7 @@ interface LatestRoundProps {
   readonly pool: RecentPool;
   /** Every match of the pool; the section keeps the round's played ones. */
   readonly matches: Match[];
-  readonly leaderboard: Leaderboard[];
+  readonly standings: StandingRow[];
 }
 
 /**
@@ -43,7 +43,7 @@ export function LatestRound({
   championship,
   pool,
   matches,
-  leaderboard,
+  standings,
 }: LatestRoundProps) {
   const t = useTranslations("home.latestRound");
   const tHome = useTranslations("home");
@@ -109,8 +109,8 @@ export function LatestRound({
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <RoundResults matches={roundResults} action={onward(t("allResults"))} />
 
-        <LeaderboardTable
-          leaderboards={leaderboard.slice(0, STANDINGS_PREVIEW_ROWS)}
+        <StandingsTable
+          standings={standings.slice(0, STANDINGS_PREVIEW_ROWS)}
           variant="summary"
           action={onward(t("fullStandings"))}
         />

@@ -10,7 +10,7 @@
 
 Key features include:
 
-- Championship pages with leaderboards, pools, and match results
+- Championship pages with standings, pools, and match results
 - Player and team profile pages with shot charts
 - Match pages with detailed statistics
 - A global search across teams, players, and matches
@@ -86,7 +86,7 @@ The frontend is a Next.js 15 app using the App Router with a `[locale]` dynamic 
 
 ```
 (public)/
-├── championships/[championshipId]   # Leaderboards, pools, results
+├── championships/[championshipId]   # Standings, pools, results
 ├── matches/[matchId]                # Match detail and stats
 ├── organizations/
 │   ├── clubs/[clubId]
