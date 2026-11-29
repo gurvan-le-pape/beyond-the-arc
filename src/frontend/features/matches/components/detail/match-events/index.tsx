@@ -45,7 +45,7 @@ export function MatchEvents({
       <Section title={tMatches("matchEvents.title")}>
         <EmptyState
           title={tCommon("noData")}
-          message={tMatches("matchEvents.noEvents")}
+          description={tMatches("matchEvents.noEvents")}
         />
       </Section>
     );

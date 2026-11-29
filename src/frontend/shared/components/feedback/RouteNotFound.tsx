@@ -13,10 +13,9 @@ import { ErrorCard } from "./ErrorCard";
  *
  * **A client component on purpose.** Next renders a not-found boundary while
  * generating a route's static shell, so it runs in a static context, where
- * `getTranslations()` falls back to `headers()` and throws. The first version
- * of this UI was an async server component and took every route carrying
- * `revalidate` down with it — a 500 on each detail page, whether or not the id
- * existed. `useTranslations` reads from the provider and needs no request.
+ * `getTranslations()` falls back to `headers()` and throws: as an async server
+ * component it would 500 every route carrying `revalidate`. `useTranslations`
+ * reads from the provider and needs no request.
  *
  * Each route group still needs its own `not-found.tsx` pointing here: Next only
  * applies the nearest one, and sibling groups do not share boundaries.

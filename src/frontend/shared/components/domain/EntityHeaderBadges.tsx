@@ -50,8 +50,7 @@ export function EntityHeaderBadges({
         </Badge>
       )}
 
-      {/* Guarded on `division`, not on `championship`: division is optional,
-          and the literal this replaced rendered "Div undefined" without it. */}
+      {/* Guarded on `division`, not on `championship`: division is optional. */}
       {championship?.division !== undefined && (
         <Badge variant="division" size="sm">
           {tCompetitions("divisionWithValue", {
