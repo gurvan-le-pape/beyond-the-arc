@@ -1,12 +1,15 @@
-// src/frontend/shared/components/forms/fieldStyles.ts
+// src/frontend/shared/components/primitives/fieldStyles.ts
 
-/** The box of a text field: a `TextField` or a `SearchField`. */
-export const FIELD_INPUT =
+/**
+ * The box of every form control: the input of a `TextField`, `SearchField`,
+ * `NumberField` or `ComboBox`, and the button of a `Select` or `MultiSelect`.
+ */
+export const FIELD_BOX =
   "h-9 w-full rounded-input border border-divide bg-surface-inset px-4 text-sm text-text-heading " +
   "placeholder:text-text-secondary focus-ring focus:border-solid-primary " +
   "disabled:cursor-not-allowed disabled:opacity-50 transition-colors duration-200";
 
-/** A field's visible label, above it. */
+/** A control's visible label, above it. Add `sr-only` to hide it visually. */
 export const FIELD_LABEL = "mb-2 block text-sm font-medium text-text-emphasis";
 
 /** An icon at the start of a field: decorative, click-through. */

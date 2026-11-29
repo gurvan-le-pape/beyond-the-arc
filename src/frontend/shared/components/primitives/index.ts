@@ -11,6 +11,7 @@ export * from "./Card";
 export * from "./ComboBox";
 export * from "./Dot";
 export * from "./dropdownStyles";
+export * from "./fieldStyles";
 export * from "./Grid";
 export * from "./IconButton";
 export * from "./ImageWithFallback";
