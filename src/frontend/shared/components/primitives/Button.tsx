@@ -11,10 +11,9 @@ import {
 import { cn } from "@/shared/utils";
 
 // Narrow path, not the `../feedback` barrel: that barrel re-exports
-// `EmptyState`, which imports this file, so the barrel form closes a runtime
-// import cycle (Button → feedback/index → EmptyState → Button) and drags the
-// whole feedback + layout graph in behind it. `EmptyState.tsx` already writes
-// the narrow form in the other direction.
+// `ErrorCard` and `ErrorMessage`, which import this file, so the barrel form
+// closes a runtime import cycle (Button → feedback/index → ErrorCard → Button)
+// and drags the whole feedback + layout graph in behind it.
 import { Spinner } from "../feedback/Spinner";
 import { buttonVariants } from "./buttonStyles";
 

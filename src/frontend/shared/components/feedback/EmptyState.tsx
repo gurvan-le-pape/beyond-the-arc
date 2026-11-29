@@ -3,26 +3,20 @@ import { type HTMLAttributes, type ReactNode } from "react";
 
 import { cn } from "@/shared/utils";
 
-import { Button } from "../primitives/Button";
 import { Text } from "../typography";
 
 interface EmptyStateProps extends HTMLAttributes<HTMLDivElement> {
   icon?: ReactNode;
   title: string;
   description?: string;
-  action?: {
-    label: string;
-    onClick: () => void;
-  };
   ref?: React.Ref<HTMLDivElement>;
 }
 
-/** The placeholder shown when there is no data, with an optional icon, description and action. */
+/** The placeholder shown when there is no data, with an optional icon and description. */
 export const EmptyState = ({
   icon,
   title,
   description,
-  action,
   className,
   ref,
   ...props
@@ -47,12 +41,6 @@ export const EmptyState = ({
         <Text variant="caption" as="p" className="mb-6 max-w-md">
           {description}
         </Text>
-      )}
-
-      {action && (
-        <Button onPress={action.onClick} variant="outline">
-          {action.label}
-        </Button>
       )}
     </div>
   );
