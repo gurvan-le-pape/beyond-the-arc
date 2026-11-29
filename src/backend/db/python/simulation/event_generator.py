@@ -3,8 +3,11 @@ import random
 import logging
 
 from event_rules import (
+    AND_ONES,
     BALL_HANDLER_TURNOVERS,
     BLOCKED_SHOT_CATEGORY_WEIGHTS,
+    DEFENSIVE_FOULS,
+    FIELD_GOALS_MADE,
     MADE_SHOTS,
     MISSED_SHOTS,
     OFFENSIVE_FOULS,
@@ -91,31 +94,23 @@ class EventGenerator:
         return build(event_type, offensive, defensive)
 
     def _detail_builders(self):
-        """Event type -> the method that builds its details.
-
-        Listed in precedence order: an and-one is also a key of MADE_SHOTS, and
-        the first entry naming a type is the one that handles it.
-        """
+        """Event type -> the method that builds its details. The groups are disjoint."""
         groups = [
-            (["3_point_and_1", "2_point_ext_and_1", "2_point_int_and_1"], self._and_one),
+            (AND_ONES, self._and_one),
             (SHOOTING_FOUL_CATEGORY, self._shooting_foul),
             (["steal"], self._steal),
             (["blocked_shot"], self._blocked_shot),
             (OFFENSIVE_FOULS, self._offensive_foul),
-            (["blocking_foul", "pushing_foul", "reaching_foul"], self._defensive_foul),
+            (DEFENSIVE_FOULS, self._defensive_foul),
             (["technical_foul"], self._technical_foul),
             (["inbound"], self._inbound),
             (["offensive_rebound", "defensive_rebound"], self._rebound),
             (["free_throw_made", "free_throw_missed"], self._free_throw),
             (BALL_HANDLER_TURNOVERS, self._ball_handler_turnover),
-            ([t for t in MADE_SHOTS if t.startswith("made_")], self._made_shot),
-            ([t for t in MISSED_SHOTS if t.startswith("missed_")], self._missed_shot),
+            (FIELD_GOALS_MADE, self._made_shot),
+            (MISSED_SHOTS, self._missed_shot),
         ]
-        builders = {}
-        for event_types, build in groups:
-            for event_type in event_types:
-                builders.setdefault(event_type, build)
-        return builders
+        return {event_type: build for event_types, build in groups for event_type in event_types}
 
     @staticmethod
     def _details(event_type, player_roles, **extra):

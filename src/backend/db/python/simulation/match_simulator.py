@@ -3,7 +3,16 @@
 import random
 from datetime import timedelta
 
-from event_rules import AND_ONE_FREE_THROWS, MADE_SHOTS, MISSED_SHOTS, SHOOTING_FOUL_FREE_THROWS
+from event_rules import (
+    AND_ONE_FREE_THROWS,
+    DEFENSIVE_FOULS,
+    FIELD_GOALS_MADE,
+    MADE_SHOTS,
+    MISSED_SHOTS,
+    POSSESSION_CHANGES,
+    SHOOTING_FOUL_FREE_THROWS,
+    SHOOTING_FOULS,
+)
 from simulation.game_state_manager import GameStateManager
 from simulation.event_generator import EventGenerator
 from simulation.substitution_queue import SubQueue
@@ -19,13 +28,6 @@ QUARTERS = 4
 GAME_DURATION = QUARTER_LENGTH * QUARTERS
 OVERTIME_LENGTH = 300  # 5 minutes in seconds
 
-# Events after which the other team has the ball, on a fresh shot clock.
-POSSESSION_CHANGES = {
-    "traveling", "carrying", "double_dribble", "bad_pass", "steal",
-    "shot_clock_violation", "offensive_foul",
-    "defensive_rebound", "charging_foul", "illegal_screen",
-}
-SHOOTING_FOULS = set(SHOOTING_FOUL_FREE_THROWS) | set(AND_ONE_FREE_THROWS)
 
 
 class _Match:
@@ -209,14 +211,14 @@ class MatchSimulator:
 
     def _update_shot_clock(self, match, event_type, last_ft_made, next_state):
         """Apply an event's effect on possession and the shot clock; return the next state."""
-        if event_type in POSSESSION_CHANGES or event_type.startswith("made_"):
+        if event_type in POSSESSION_CHANGES or event_type in FIELD_GOALS_MADE:
             match.turn_over()
         elif event_type in MISSED_SHOTS:
             # The ball hit the rim: the rebound decides the next clock.
             match.shot_clock = SHOT_CLOCK
         elif event_type == "offensive_rebound":
             match.shot_clock = SHOT_CLOCK_AFTER_OFFENSIVE_REBOUND
-        elif event_type in ["blocking_foul", "pushing_foul", "reaching_foul"]:
+        elif event_type in DEFENSIVE_FOULS:
             match.shot_clock = max(SHOT_CLOCK_AFTER_OFFENSIVE_REBOUND, match.shot_clock)
         elif event_type in ("technical_foul", "inbound"):
             match.shot_clock = SHOT_CLOCK

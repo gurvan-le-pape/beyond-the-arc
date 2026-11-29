@@ -1,5 +1,6 @@
 """Foul and turnover attribution, one event at a time."""
 
+from event_rules import DEFENSIVE_FOULS
 from generation.match_generator import compute_box_score
 from simulation.event_generator import EventGenerator
 
@@ -30,7 +31,7 @@ def test_a_steal_is_the_victims_turnover():
 
 
 def test_being_fouled_is_not_a_turnover():
-    for foul in ("blocking_foul", "pushing_foul", "reaching_foul"):
+    for foul in sorted(DEFENSIVE_FOULS):
         event = {"event_type": foul, "player_roles": {"fouler": DEFENDER, "victim": ATTACKER}}
 
         assert turnovers_by_player(event) == {ATTACKER: 0, DEFENDER: 0}, foul
@@ -59,7 +60,7 @@ def test_an_offensive_foul_is_committed_by_an_attacker():
 
 
 def test_a_defensive_foul_is_committed_by_a_defender():
-    for foul in ("blocking_foul", "pushing_foul", "reaching_foul"):
+    for foul in sorted(DEFENSIVE_FOULS):
         event = generate(foul)
 
         assert event["player_roles"] == {"fouler": DEFENDER, "victim": ATTACKER}, foul
