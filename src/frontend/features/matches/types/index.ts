@@ -4,12 +4,10 @@
  */
 
 export * from "./EventStyle";
-export * from "./EventWithScore";
 export * from "./Match";
 export * from "./MatchDetail";
 export * from "./MatchEvent";
 export * from "./MatchFilters";
-export * from "./MatchParticipant";
 export * from "./MatchPlayerStats";
 export * from "./MatchPoolRef";
 export * from "./MatchTeam";
