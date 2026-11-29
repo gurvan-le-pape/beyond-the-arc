@@ -2,17 +2,12 @@
 // Utility to bin shots into zones and compute stats for each zone
 
 import type { ZoneStats } from "@/features/shot-chart/types";
+import type { ShotEvent } from "@/shared/types";
 
 // Usage: const stats = binShotsByZones(shots, zones)
 export interface Zone {
   key: string;
   contains: (x: number, y: number) => boolean;
-}
-
-export interface Shot {
-  x: number;
-  y: number;
-  made: boolean;
 }
 
 /**
@@ -27,7 +22,7 @@ export interface Shot {
  * @returns made/missed/total per zone key — a zone with no shots is present with zeros, not absent
  */
 export function binShotsByZones(
-  shots: Shot[],
+  shots: ShotEvent[],
   zones: Zone[],
 ): Record<string, ZoneStats> {
   const stats: Record<string, ZoneStats> = {};

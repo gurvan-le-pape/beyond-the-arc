@@ -50,3 +50,20 @@ export const EventType = {
 
 export const EVENT_TYPE_LIST = Object.values(EventType);
 export type EventType = (typeof EVENT_TYPE_LIST)[number];
+
+/**
+ * The event types that score from the field: the made shots and the
+ * and-ones. The same set as `MADE_SHOTS` in the scheduler's
+ * `db/python/event_rules.py`, which its spec reads.
+ */
+export const MADE_SHOT_TYPES: ReadonlySet<EventType> = new Set<EventType>([
+  EventType.MADE_LAYUP,
+  EventType.MADE_DUNK,
+  EventType.MADE_FADEAWAY,
+  EventType.MADE_PULL_UP_JUMP_SHOT,
+  EventType.MADE_CATCH_AND_SHOOT_THREE,
+  EventType.MADE_STEP_BACK_THREE,
+  EventType.THREE_POINT_AND_1,
+  EventType.TWO_POINT_EXT_AND_1,
+  EventType.TWO_POINT_INT_AND_1,
+]);
