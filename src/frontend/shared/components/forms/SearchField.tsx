@@ -9,7 +9,11 @@ import {
   SearchField as AriaSearchField,
 } from "react-aria-components";
 
-import { FIELD_BOX, FIELD_ICON, FIELD_LABEL } from "@/shared/components/primitives";
+import {
+  FIELD_BOX,
+  FIELD_ICON,
+  FIELD_LABEL,
+} from "@/shared/components/primitives";
 import { cn } from "@/shared/utils";
 
 /** A search box is named by a visible label, or failing that an `aria-label`. */
