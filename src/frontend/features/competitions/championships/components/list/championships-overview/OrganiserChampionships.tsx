@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { useChampionships } from "@/features/competitions/championships/api";
 import type { Championship } from "@/features/competitions/championships/types";
 import type { Organiser } from "@/features/organizations/utils";
-import { ErrorMessage, Spinner } from "@/shared/components/feedback";
+import { ErrorMessage, LoadingBlock } from "@/shared/components/feedback";
 import { Button } from "@/shared/components/primitives";
 
 import { ChampionshipMatrix } from "../../ChampionshipMatrix";
@@ -90,11 +90,7 @@ export function OrganiserChampionships({
         <Summary organiser={organiser} championships={data?.items} />
       </div>
 
-      {isLoading && (
-        <div className="flex justify-center py-12">
-          <Spinner size="lg" />
-        </div>
-      )}
+      {isLoading && <LoadingBlock />}
       {error && (
         <ErrorMessage
           message={tCommon("errors.fetchChampionships")}
