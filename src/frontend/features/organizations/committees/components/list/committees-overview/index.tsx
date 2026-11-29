@@ -46,24 +46,24 @@ export function CommitteesOverview({
 
   return (
     <MapListLayout
+      hideMapBelowLg
+      controls={
+        <SearchField
+          label={t("committees.searchLabel")}
+          placeholder={t("committees.searchPlaceholder")}
+          value={query}
+          onChange={(value) => {
+            // A row the search removes never fires its mouse-leave.
+            setHighlighted(null);
+            setQuery(value);
+          }}
+          onClear={() => setQuery("")}
+          labels={{ clear: tCommon("clearSearch") }}
+        />
+      }
       map={
-        <div className="space-y-4">
-          <SearchField
-            label={t("committees.searchLabel")}
-            placeholder={t("committees.searchPlaceholder")}
-            value={query}
-            onChange={(value) => {
-              // A row the search removes never fires its mouse-leave.
-              setHighlighted(null);
-              setQuery(value);
-            }}
-            onClear={() => setQuery("")}
-            labels={{ clear: tCommon("clearSearch") }}
-          />
-          {/* Below md, 96 departments are too small to tap: the search and the
-            list do the job there. */}
+        <>
           <ChoroplethMap
-            className="hidden md:block"
             shapes={DEPARTMENT_SHAPES}
             frame={FRANCE_FRAME}
             data={data}
@@ -72,10 +72,10 @@ export function CommitteesOverview({
             onHighlight={setHighlighted}
             muted={muted}
           />
-          <p className="hidden md:block text-center text-sm text-text-secondary">
+          <p className="mt-3 text-center text-sm text-text-secondary">
             {t("committees.mapCaption")}
           </p>
-        </div>
+        </>
       }
     >
       {groups.length > 0 ? (

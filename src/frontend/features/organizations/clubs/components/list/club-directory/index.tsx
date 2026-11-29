@@ -9,6 +9,7 @@ import { useCommittees } from "@/features/organizations/committees/api";
 import { useLeagues } from "@/features/organizations/leagues/api";
 import { normalizeDepartmentCode } from "@/features/organizations/utils";
 import { EmptyState, Spinner } from "@/shared/components/feedback";
+import { MapListLayout } from "@/shared/components/layout";
 import { PaginatedResults } from "@/shared/components/navigation";
 
 import { useClubs } from "../../../api";
@@ -47,18 +48,18 @@ function ClubDirectoryContent() {
   const clubs: ClubBasic[] = query.data?.items ?? [];
 
   return (
-    <div className="grid gap-6 lg:gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-start">
-      {/* The finding column: search, location filters and the map that
-          drives them, kept in view while the results scroll. */}
-      <div className="lg:sticky lg:top-24 space-y-6">
-        <ClubsFilters filters={filters} set={set} />
+    <MapListLayout
+      hideMapBelowLg
+      split="wide-list"
+      controls={<ClubsFilters filters={filters} set={set} />}
+      map={
         <DepartmentFilterMap
           committees={committees}
           filters={filters}
           set={set}
         />
-      </div>
-
+      }
+    >
       <div className="space-y-4">
         {/* Polite: a new count is read once typing settles, not per keystroke. */}
         <p
@@ -89,7 +90,7 @@ function ClubDirectoryContent() {
           <ClubsTable clubs={clubs} places={places} />
         </PaginatedResults>
       </div>
-    </div>
+    </MapListLayout>
   );
 }
 
