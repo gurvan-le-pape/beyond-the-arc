@@ -3,19 +3,11 @@ import { ApiProperty } from "@nestjs/swagger";
 
 /**
  * The error body every failed request receives, produced by
- * `AllExceptionsFilter` and — from here — described in `docs/openapi.json`.
+ * `AllExceptionsFilter`, and described in `docs/openapi.json` from here, so
+ * the frontend's error type is generated rather than hand-written.
  *
- * It exists because the one payload a client cannot avoid interpreting was the
- * one with no type. 45 error responses were documented by example alone, which
- * `openapi-typescript` renders as `unknown` (or `never` where there was no
- * `content` at all), so the frontend's only typing of an error body was two
- * unchecked `as Partial<ApiErrorResponse>` casts against a hand-written
- * interface.
- *
- * `error` is derived from the HTTP status, not from the exception class —
- * `"Not Found"`, not `"NotFoundException"`. Twenty-four documented examples
- * claimed the class name, so a client branching on the documented value would
- * have written a condition that can never be true.
+ * `error` is derived from the HTTP status, not from the exception class:
+ * `"Not Found"`, not `"NotFoundException"`.
  *
  * The dev-only `details` field (stack and cause, added by the filter when
  * `NODE_ENV === "development"`) is deliberately absent: this documents the

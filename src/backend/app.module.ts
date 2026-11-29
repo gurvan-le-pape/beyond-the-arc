@@ -49,36 +49,20 @@ import { PrismaModule } from "prisma/prisma.module";
           process.env.NODE_ENV === "production"
             ? undefined
             : { target: "pino-pretty", options: { colorize: true } },
-        // An explicit header allowlist, not a redact list. pino-http's default
-        // `req` serializer emits every header plus remoteAddress/remotePort,
-        // which behind Cloudflare + Nginx means the visitor's IP in every line
-        // for Loki's 31-day retention — see request-log.util.ts for why the
-        // allowlist replaces `redact` rather than extending it.
-        // `res` keeps the status only — see serializeResponseLog.
+        // A header allowlist, not a redact list, so no visitor IP reaches the
+        // logs; see request-log.util.ts. `res` keeps the status only.
         serializers: { req: serializeRequestLog, res: serializeResponseLog },
-        // Emit the level as its label ("warn") rather than pino's numeric code
-        // (40). Loki's level detection only recognises a level *string*, so
-        // with the numeric default every backend line arrives as
-        // detected_level="unknown": the log panel renders them uncoloured and
-        // `| json | level="error"` matches nothing (`level=50` is required).
-        // pino-pretty is unaffected — it renders and colours both forms
-        // identically.
+        // The level as its label ("warn"), not pino's number (40): Loki only
+        // detects a level string, so `| json | level="error"` needs it.
         formatters: { level: (label) => ({ level: label }) },
-        // Log every request except Prometheus scraping this service. Each
-        // scrape emits a full request line including the header block, and at
-        // a 15s interval that is a constant ~5 MB/day of Loki's 31-day
-        // retention spent on the monitoring stack watching itself.
+        // Every request except Prometheus scraping /metrics every 15 s.
         autoLogging: {
           ignore: (req) => req.url?.split("?")[0] === METRICS_PATH,
         },
-        // Also the only place the id is written back to the caller — see
-        // resolveRequestId for why it hangs off genReqId rather than an
-        // interceptor.
+        // Also writes the id back to the caller; see resolveRequestId.
         genReqId: (req, res) => resolveRequestId(req, res),
-        // One line per request, failed or not. The exception filters do not
-        // log: they attach their fields (and a 5xx's real exception) to the
-        // response, and these two put them on this completion line at the
-        // right level — see attachFailureLog in request-log.util.ts.
+        // One line per request, failed or not: the exception filters attach
+        // their fields to the response and these log them at the right level.
         customLogLevel: requestLogLevel,
         customProps: failureLogProps,
       },
@@ -89,8 +73,8 @@ import { PrismaModule } from "prisma/prisma.module";
       controller: MetricsController,
     }),
     CacheModule.register({
-      isGlobal: true, // Makes it available everywhere
-      ttl: CACHE_TTL.MODERATE_DATA, // Default TTL in milliseconds (5 minutes)
+      isGlobal: true,
+      ttl: CACHE_TTL.MODERATE_DATA,
       // The ceiling has to be expressed as a store. `max` on this object is
       // silently discarded: with no `stores` supplied, @nestjs/cache-manager@3
       // forwards only ttl/refreshThreshold/nonBlocking to createCache(), which

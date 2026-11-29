@@ -26,8 +26,7 @@ import {
  *
  * The values are the contract, not decoration: the check below compares them
  * against the enum the decorator actually names. Only properties that exist on
- * a query DTO belong here — `position`, `role` and `eventType` were listed and
- * matched none, so half the map asserted nothing.
+ * a query DTO belong here; an entry that matches none asserts nothing.
  */
 const ENUM_PROPS: Record<string, readonly string[]> = {
   category: CATEGORY_LIST,
@@ -408,10 +407,7 @@ describe("API conventions", () => {
     // the controller does not merely duplicate it: @nestjs/swagger merges the
     // explicit parameter over the reflected one key by key, so the decorator
     // silently wins on every field it sets and the DTO's own `example` and
-    // `enum` stop reaching the document. That is how `gender` came to be
-    // published with `example: "M"` against an enum of `male`/`female`, and
-    // how two endpoints published a two-member `level` enum for a DTO that
-    // accepts three.
+    // `enum` stop reaching the document.
     expect(offenders).toEqual([]);
   });
 
@@ -523,12 +519,9 @@ describe("API conventions", () => {
     //
     // Comparing the two documents is what makes that visible: this one is
     // built without the plugin, the committed one with it. A property nullable
-    // there and not here is relying on inference. Three were, when this test
-    // was written (`MatchHistoryDto.homeTeamScore`, `.awayTeamScore`,
-    // `TeamInfoDto.leaderboard`) — each sitting beside a sibling that did
-    // declare it.
-    // `createOpenApiDocument`, the same call main.ts makes — a locally built
-    // DocumentBuilder here would be another copy of the config #529 removed.
+    // there and not here is relying on inference.
+    // `createOpenApiDocument`, the same call main.ts makes, so the config has
+    // one declaration.
     const document = createOpenApiDocument(app);
 
     const declared = nullableProps(document.components?.schemas ?? {});
@@ -543,16 +536,10 @@ describe("API conventions", () => {
   });
 
   it("every documented path carries the global /api prefix, except /metrics", () => {
-    // The guard `api-contract 1` did not have. That row shipped a one-line
-    // fix — the generator was missing `setGlobalPrefix` — but nothing would
-    // notice it going missing again, because the `contracts` CI job regenerates the
-    // document and diffs it against the committed one: both sides come from
-    // the generator, so they agree with each other while disagreeing with the
-    // deployed app. Production was the only witness.
-    //
-    // #529 removed the duplication that caused it; this is what would catch a
-    // recurrence. `/metrics` is excluded from the prefix by `applyApiPrefix`
-    // and so is excluded here — the one path that must *not* be prefixed.
+    // The `contracts` CI job cannot catch a missing prefix: it diffs the
+    // generator's output against a snapshot of the same generator's output.
+    // `/metrics` is excluded from the prefix by `applyApiPrefix`, so it is the
+    // one path that must *not* be prefixed.
     const documented = documentedPaths();
     expect(documented.length).toBeGreaterThan(1);
 
@@ -568,12 +555,9 @@ describe("API conventions", () => {
     // `TransformInterceptor` wraps every route under the global prefix, and
     // `@SkipTransform` is applied in exactly one place — `/metrics`, which is
     // outside the prefix and serves Prometheus text. So a 2xx documented as a
-    // bare DTO describes a body the API does not send, which is what all 34 of
-    // them did before #523.
-    //
-    // The guard #523 deferred: nothing stopped one hand-written
-    // `@ApiResponse({ type: Dto })` from undoing the convention for a route,
-    // silently, because the document would still look plausible.
+    // bare DTO describes a body the API does not send. A hand-written
+    // `@ApiResponse({ type: Dto })` would undo the convention for one route,
+    // and the document would still look plausible.
     const offenders = successResponses().filter(
       ({ path, schema }) =>
         path !== METRICS_PATH && !JSON.stringify(schema).includes(ENVELOPE_REF),
@@ -585,9 +569,8 @@ describe("API conventions", () => {
   });
 
   it("only by-id endpoints declare a 404; list endpoints return an empty array", () => {
-    // The half of the convention neither spec checked. It is checkable now
-    // only because #523 made the response *shape* explicit in the document —
-    // a 200 carrying `ApiListMetaDto` or `ApiPageMetaDto` is a list, and a
+    // The response shape is explicit in the document: a 200 carrying
+    // `ApiListMetaDto` or `ApiPageMetaDto` is a list, and a
     // list has nothing to 404 on: an unknown id yields the same empty array
     // as a real id with no rows.
     //

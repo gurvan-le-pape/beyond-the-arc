@@ -3,17 +3,8 @@ import { ApiProperty } from "@nestjs/swagger";
 
 /**
  * The envelope every successful response is wrapped in by
- * `TransformInterceptor`, and — from here — described in `docs/openapi.json`.
- *
- * It exists because the document described the *unwrapped* payload while the
- * API has never sent one. A client reading the contract for `/api/leagues` was
- * told to expect `LeagueResponseDto[]`; what arrives is
- * `{ data: LeagueResponseDto[], meta: { count }, timestamp, path, statusCode }`.
- * The envelope was not undocumented so much as documented where nothing reads
- * it: 16 responses carried a `schema` key as a *sibling* of `content`, a
- * position the OpenAPI spec does not define and `openapi-typescript` drops, so
- * the only description of the wrapper never reached a generated type or the
- * rendered Swagger UI.
+ * `TransformInterceptor`, and described in `docs/openapi.json` from here, so
+ * the document and the generated types describe the body the API sends.
  *
  * `data` is deliberately not a property here. Its type is what varies per
  * endpoint, and a generic type parameter does not survive serialization into
@@ -80,8 +71,7 @@ export class ApiListMetaDto {
  * a computed `totalPages` out of the payload but not the total item count,
  * which lives inside `data` instead (`PaginatedResponseDto.total`). `count` is
  * the length of the current page, not the size of the result set — the two
- * differ on every page but the last, and calling both "count" in one document
- * is the kind of thing this row exists to stop.
+ * differ on every page but the last.
  */
 export class ApiPageMetaDto {
   @ApiProperty({

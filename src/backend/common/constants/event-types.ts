@@ -1,7 +1,7 @@
 // src/backend/common/constants/event-types.ts
 
 /**
- * Match event types. Must stay in sync with the check_event_type CHECK
+ * Match event types. Must stay in sync with the match_events_event_type_check
  * constraint in prisma/migrations/0_init/migration.sql — the database is
  * the source of truth for the allowed values.
  */

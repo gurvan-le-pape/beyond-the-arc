@@ -25,9 +25,6 @@ import { AppModule } from "./app.module";
  * The seam is `PrismaService`, and nothing below it: no database, no fixtures,
  * no migrations. Everything above it is the real wiring, including the module
  * graph, so this also fails if a provider stops resolving.
- *
- * Two of the defects this tier is aimed at have already happened — the cache
- * key collision (#467) and the metrics error path (#469).
  */
 describe("HTTP pipeline (composed)", () => {
   let app: INestApplication;
@@ -201,7 +198,7 @@ describe("HTTP pipeline (composed)", () => {
     });
 
     it("rejects an id past the int4 ceiling with 400, and accepts the ceiling", async () => {
-      // `ParseEntityIdPipe`'s upper bound (#443). Without it the value reaches
+      // `ParseEntityIdPipe`'s upper bound. Without it the value reaches
       // Prisma and comes back as a 500 plus a Sentry event, from an anonymous
       // GET. The boundary value is asserted alongside it so a fencepost error
       // in the bound cannot pass.

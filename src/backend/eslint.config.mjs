@@ -47,12 +47,8 @@ export default [
       // Recommended additional rules
       "@typescript-eslint/no-floating-promises": "error",
       "@typescript-eslint/no-misused-promises": "error",
-      // `error`, not `warn`: `lint:fix` runs organize-imports-cli, which rewrites
-      // a value-position type import into `import type` — so at `warn` the two
-      // commands disagreed and the tree could never be stably clean. `lint`
-      // reported 0 errors on a file `lint:fix` then rewrote, and nothing
-      // rejected either state. Asserting it here is what makes the fixer's
-      // transformation visible to the gate.
+      // `error`, not `warn`: `lint:fix` rewrites type imports to `import type`,
+      // so at `warn` a tree `lint` passes would still change under `lint:fix`.
       "@typescript-eslint/consistent-type-imports": "error",
       "promise/prefer-top-level-await": "off",
       eqeqeq: ["error", "always"],
@@ -66,10 +62,8 @@ export default [
       "sonarjs/no-small-switch": "warn",
       "sonarjs/prefer-immediate-return": "warn",
 
-      // Custom rules. `error`, matching the frontend: these are the repo's own
-      // conventions, and CI runs `npm run lint` without `--max-warnings`, so a
-      // warning here can never block a merge — which made CLAUDE.md's "violations
-      // fail lint/CI" false on this side. Vendor rules stay `warn`.
+      // Custom rules are `error`, matching the frontend: CI runs `npm run lint`
+      // without `--max-warnings`, so a warning never blocks a merge.
       "local-rules/enforce-file-path-comment": "error",
       "local-rules/enforce-barrel-import": "error",
     },

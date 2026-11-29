@@ -39,7 +39,7 @@ describe("ParseEntityIdPipe", () => {
     );
   });
 
-  it("still rejects a non-numeric id, as ParseIntPipe did", async () => {
+  it("rejects a non-numeric id", async () => {
     await expect(pipe.transform("abc", metadata)).rejects.toBeInstanceOf(
       BadRequestException,
     );

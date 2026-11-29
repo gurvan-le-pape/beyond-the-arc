@@ -22,13 +22,10 @@ import { AppModule } from "../app.module";
 async function generate(): Promise<void> {
   const app = await NestFactory.create(AppModule, { logger: false });
 
-  // The same two calls main.ts makes, from the same module — not a copy of
-  // them. The prefix is part of the contract, not a deployment detail: without
-  // it every `paths` key here is missing the `/api` the deployed API serves,
-  // and the document describes 34 routes that do not exist. That was
-  // `api-contract 1`, and the reason it went unnoticed is that the `contracts` CI job
-  // cannot see it — both sides of its diff come from this script, so they
-  // agree with each other while disagreeing with production.
+  // The same two calls main.ts makes, from the same module. The prefix is
+  // part of the contract: without it every path lacks the `/api` the deployed
+  // API serves, and the `contracts` CI job cannot notice, since both sides of
+  // its diff come from this script.
   applyApiPrefix(app);
   const document = createOpenApiDocument(app);
 

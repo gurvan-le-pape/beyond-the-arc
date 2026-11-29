@@ -19,21 +19,14 @@ async function bootstrap() {
   // Use Pino as the application logger
   app.useLogger(app.get(Logger));
 
-  // Enable CORS for the frontend. No `credentials`: the API has no auth, sets
-  // no cookies and reads no Authorization header, so a credentialed contract
-  // would be claiming a trust relationship that does not exist.
-  // `exposedHeaders` is what lets a browser read the correlation id off a
-  // response. It changes nothing in production, where Nginx serves the app and
-  // the API under one origin and no CORS rule applies — it exists so the
-  // header is readable in dev, the one configuration where the browser really
-  // is cross-origin (page on :3000, API on :4000). Without it the id would
-  // work in production and silently read `null` on localhost, which is where
-  // anyone would be debugging.
+  // No `credentials`: the API has no auth and sets no cookies. In production
+  // the site and the API share one origin; CORS matters in dev (page on
+  // :3000, API on :4000), where `exposedHeaders` lets the browser read the
+  // correlation id.
   app.enableCors({
     origin: resolveCorsOrigins(),
-    // The API is read-only: every route is a GET. Content-Type is the one
-    // request header to grant, because the axios client sets it on every
-    // request; there is no Authorization to accept.
+    // The API is read-only: every route is a GET, and there is no
+    // Authorization to accept. The frontend sends no Content-Type on a GET.
     methods: "GET",
     allowedHeaders: ["Content-Type"],
     exposedHeaders: [REQUEST_ID_HEADER],
@@ -43,11 +36,8 @@ async function bootstrap() {
   // the stack to anyone probing it, and no use to a client.
   app.getHttpAdapter().getInstance().disable("x-powered-by");
 
-  // The global prefix and the ValidationPipe. Extracted so app.pipeline.spec.ts
-  // exercises this pipeline rather than a second declaration of it — see
-  // app-bootstrap.util.ts. `createOpenApiDocument` is shared with
-  // scripts/generate-openapi.ts for the same class of reason, and still needs
-  // the prefix already applied, which configureApp does first.
+  // The global prefix and the ValidationPipe, shared with app.pipeline.spec.ts.
+  // The OpenAPI document needs the prefix applied first.
   configureApp(app);
   const document = createOpenApiDocument(app);
 
