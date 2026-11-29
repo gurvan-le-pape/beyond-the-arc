@@ -10,7 +10,7 @@ import {
   PlayerHeader,
   PlayerMatchHistoryTable,
 } from "@/features/players/components";
-import { PlayerShotChart } from "@/features/shot-chart/components";
+import { SeasonShotChart } from "@/features/shot-chart/components";
 import { PerGameStatsPanel } from "@/features/stats/components";
 import { withServerErrorState } from "@/shared/components/feedback";
 import { PageLayout } from "@/shared/components/layout";
@@ -108,7 +108,7 @@ async function PlayerDetailPage({
           /players/{id}/matches response is already on screen above. */}
       <PlayerComparison player={player} careerStats={career} />
 
-      <PlayerShotChart
+      <SeasonShotChart
         shots={transformToShotEvents(shots)}
         title={tPlayers("playerDetail.shotchartTitle")}
         description={tPlayers("playerDetail.shotchartDescription")}
