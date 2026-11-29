@@ -81,6 +81,23 @@ describe("describeEvent", () => {
     expect(describeEvent(event("steal", { stealer: "Fa" }))).toBeNull();
   });
 
+  it("describes a missed field goal by its shooter", () => {
+    expect(describeEvent(event("missed_dunk", { shooter: "Ana" }))).toEqual({
+      key: "shotMissed",
+      values: { shooter: "Ana" },
+    });
+  });
+
+  it("gives a made free throw and an and-one their own sentences", () => {
+    expect(
+      describeEvent(event("free_throw_made", { shooter: "Ana" }))?.key,
+    ).toBe("freeThrowMade");
+    expect(
+      describeEvent(event("3_point_and_1", { shooter: "Ana", fouler: "Cy" }))
+        ?.key,
+    ).toBe("andOne");
+  });
+
   it("returns null for a type it does not know", () => {
     expect(describeEvent(event("alley_oop", { shooter: "Ana" }))).toBeNull();
   });

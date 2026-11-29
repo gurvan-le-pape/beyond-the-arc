@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { MatchEvent } from "@/features/matches/types";
 import { EventType, Role } from "@/shared/constants";
 
-import { getTeamIdFromEvent } from "./eventHelpers";
+import { getEventStyle, getTeamIdFromEvent } from "./eventHelpers";
 
 const HOME = 1;
 const AWAY = 2;
@@ -47,5 +47,22 @@ describe("getTeamIdFromEvent", () => {
     expect(getTeamIdFromEvent(event(EventType.QUARTER_END, []))).toBe(
       undefined,
     );
+  });
+});
+
+describe("getEventStyle", () => {
+  it.each([
+    [EventType.MADE_STEP_BACK_THREE, 3],
+    [EventType.THREE_POINT_AND_1, 3],
+    [EventType.MADE_LAYUP, 2],
+    [EventType.TWO_POINT_INT_AND_1, 2],
+    [EventType.FREE_THROW_MADE, 1],
+    // Named like scoring events, but they score nothing.
+    [EventType.MISSED_STEP_BACK_THREE, 0],
+    [EventType.FREE_THROW_MISSED, 0],
+    [EventType.THREE_POINT_SHOOTING_FOUL, 0],
+    ["alley_oop", 0],
+  ])("gives %s %i points", (eventType, points) => {
+    expect(getEventStyle(eventType).points).toBe(points);
   });
 });

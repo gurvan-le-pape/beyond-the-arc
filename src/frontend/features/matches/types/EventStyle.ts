@@ -21,4 +21,6 @@ export interface EventStyle {
    */
   labelKey?: EventLabelKey;
   eventCategory: EventCategory;
+  /** The points the event scores: a made shot's value, 1 for a made free throw, else 0. */
+  points: 0 | 1 | 2 | 3;
 }

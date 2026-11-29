@@ -1,6 +1,8 @@
 // src/frontend/features/matches/utils/eventDescription.ts
 import type { MatchEvent } from "@/features/matches/types";
-import { EventType, Role } from "@/shared/constants";
+import { EventCategory, EventType, Role } from "@/shared/constants";
+
+import { getEventStyle } from "./eventHelpers";
 
 /** A message under `matches.matchEvents.descriptions`. */
 export type EventDescriptionKey =
@@ -41,7 +43,7 @@ const FOULER_ON_VICTIM = { fouler: Role.FOULER, victim: Role.VICTIM };
 const FOULER_ON_SHOOTER = { fouler: Role.FOULER, shooter: Role.SHOOTER };
 
 /** Every event type with a sentence, except the made and missed shots. */
-const SENTENCES: Readonly<Record<string, Sentence>> = {
+const SENTENCES: Readonly<Partial<Record<string, Sentence>>> = {
   [EventType.FREE_THROW_MADE]: { key: "freeThrowMade", roles: SHOOTER },
   [EventType.FREE_THROW_MISSED]: { key: "freeThrowMissed", roles: SHOOTER },
   [EventType.THREE_POINT_AND_1]: { key: "andOne", roles: FOULER_ON_SHOOTER },
@@ -99,22 +101,32 @@ const SENTENCES: Readonly<Record<string, Sentence>> = {
   [EventType.SHOT_CLOCK_VIOLATION]: { key: "shotClock", roles: {} },
 };
 
+/**
+ * The sentence for an event: its own, or a field goal's, made or missed, by
+ * its category. Free throws and and-ones are made or missed too, so their own
+ * sentences come first.
+ *
+ * @param eventType - the raw event type
+ * @param assisted - whether the event names an assister
+ * @returns the sentence, or `undefined` for a type that has none
+ */
 function sentenceFor(
   eventType: string,
   assisted: boolean,
 ): Sentence | undefined {
-  if (eventType.startsWith("made_")) {
-    return assisted
-      ? {
-          key: "shotMadeAssisted",
-          roles: { ...SHOOTER, assister: Role.ASSISTER },
-        }
-      : { key: "shotMade", roles: SHOOTER };
-  }
-  if (eventType.startsWith("missed_")) {
+  const own = SENTENCES[eventType];
+  if (own) return own;
+  const { eventCategory } = getEventStyle(eventType);
+  if (eventCategory === EventCategory.MISS) {
     return { key: "shotMissed", roles: SHOOTER };
   }
-  return SENTENCES[eventType];
+  if (eventCategory !== EventCategory.MADE) return undefined;
+  return assisted
+    ? {
+        key: "shotMadeAssisted",
+        roles: { ...SHOOTER, assister: Role.ASSISTER },
+      }
+    : { key: "shotMade", roles: SHOOTER };
 }
 
 /**
