@@ -1,6 +1,7 @@
 // src/frontend/features/teams/hooks/useTeamsFilterState.ts
 "use client";
 
+import type { TeamFilters } from "@/features/teams/types";
 import {
   CATEGORY_LIST,
   COMPETITION_LEVEL_LIST,
@@ -49,3 +50,26 @@ export function useTeamsFilterState() {
 export type TeamsFilterValues = ReturnType<
   typeof useTeamsFilterState
 >["filters"];
+
+/**
+ * The teams list's filters as the API names its query parameters: the URL's
+ * short names (`club`, `committee`, …) become the API's (`clubId`,
+ * `committeeId`, …). The mapping sits beside the codecs so that a filter added
+ * to one is added to the other.
+ *
+ * @param filters - the filter values from `useTeamsFilterState`
+ * @returns the API filters, without pagination
+ */
+export function toTeamsApiFilters(filters: TeamsFilterValues): TeamFilters {
+  return {
+    clubId: filters.club,
+    number: filters.number,
+    category: filters.category,
+    gender: filters.gender,
+    level: filters.level,
+    committeeId: filters.committee,
+    leagueId: filters.league,
+    division: filters.division,
+    poolId: filters.pool,
+  };
+}

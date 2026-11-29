@@ -88,11 +88,11 @@ export function PaginatedResults({
         <Pagination
           pagination={data}
           pageSize={pageSize}
-          setPageSize={(size) => {
+          onPageSizeChange={(size) => {
             onPageSizeChange(size);
             onPageChange(1);
           }}
-          setPageIndex={(index) => onPageChange(index + 1)}
+          onPageChange={onPageChange}
           label={itemLabel}
         />
       )}
