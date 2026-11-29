@@ -18,6 +18,9 @@ const iconButtonVariants = cva(
           "text-text-body hover:bg-surface-inset hover:text-text-heading aria-expanded:bg-surface-inset",
         outline:
           "border border-divide surface-raised text-text-muted hover:bg-tint-primary hover:text-ink-primary",
+        // Beside `Button variant="control"`, as pagination's arrows sit beside its pages.
+        control:
+          "border border-divide surface-subtle text-text-emphasis hover:bg-surface-inset",
         // On a `bg-solid-*` fill, such as a modal's coloured header.
         onSolid:
           "bg-on-solid-primary/10 text-on-solid-primary hover:bg-on-solid-primary/20",
