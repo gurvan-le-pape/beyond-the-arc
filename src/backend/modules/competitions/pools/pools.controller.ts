@@ -2,13 +2,7 @@
 import { CACHE_TTL } from "@common/constants";
 import { ApiEnvelopeList } from "@common/decorators";
 import { CacheInterceptor } from "@common/interceptors";
-import {
-  Controller,
-  Get,
-  HttpCode,
-  HttpStatus,
-  UseInterceptors,
-} from "@nestjs/common";
+import { Controller, Get, UseInterceptors } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 
 import { RecentPoolResponseDto } from "./dto/pools.response.dto";
@@ -32,7 +26,6 @@ export class PoolsController {
    * @returns Up to 10 pools with the matchday they played, most prominent first
    */
   @Get("recent")
-  @HttpCode(HttpStatus.OK)
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.DYNAMIC_DATA }))
   @ApiOperation({
     summary: "Get pools that played the most recent round",

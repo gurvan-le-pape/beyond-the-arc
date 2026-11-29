@@ -11,7 +11,6 @@ import { ParseEntityIdPipe } from "@common/pipes";
 import {
   Controller,
   Get,
-  HttpCode,
   HttpStatus,
   Param,
   Query,
@@ -34,7 +33,6 @@ export class MatchesController {
   constructor(private readonly matchesService: MatchesService) {}
 
   @Get()
-  @HttpCode(HttpStatus.OK)
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
   @ApiOperation({
     summary: "Get all matches with filters",
@@ -54,7 +52,6 @@ export class MatchesController {
   }
 
   @Get(":matchId")
-  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Get match by ID",
     description:
@@ -84,7 +81,6 @@ export class MatchesController {
   }
 
   @Get(":matchId/player-stats")
-  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Get player stats for a match",
     description:
@@ -128,7 +124,6 @@ export class MatchesController {
    * @returns Array of match events ordered by occurredAt
    */
   @Get(":matchId/events")
-  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Get match events by match ID",
     description:

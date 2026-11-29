@@ -7,7 +7,6 @@ import { ParseEntityIdPipe } from "@common/pipes";
 import {
   Controller,
   Get,
-  HttpCode,
   HttpStatus,
   Param,
   UseInterceptors,
@@ -28,7 +27,6 @@ export class LeaderboardsController {
   constructor(private readonly leaderboardsService: LeaderboardsService) {}
 
   @Get(":poolId/leaderboard")
-  @HttpCode(HttpStatus.OK)
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
   @ApiOperation({
     summary: "Get a pool's standings",

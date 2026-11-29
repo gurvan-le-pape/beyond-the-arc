@@ -7,7 +7,6 @@ import { ParseEntityIdPipe } from "@common/pipes";
 import {
   Controller,
   Get,
-  HttpCode,
   HttpStatus,
   Param,
   UseInterceptors,
@@ -23,7 +22,6 @@ export class LeaguesController {
   constructor(private readonly leaguesService: LeaguesService) {}
 
   @Get()
-  @HttpCode(HttpStatus.OK)
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.STATIC_DATA }))
   @ApiOperation({
     summary: "Get all regional leagues",
@@ -51,7 +49,6 @@ export class LeaguesController {
   }
 
   @Get(":id")
-  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Get league by ID",
     description:

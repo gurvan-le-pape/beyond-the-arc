@@ -7,7 +7,6 @@ import { ParseEntityIdPipe } from "@common/pipes";
 import {
   Controller,
   Get,
-  HttpCode,
   HttpStatus,
   Param,
   UseInterceptors,
@@ -38,7 +37,6 @@ export class PlayerShotsController {
    * @returns The player's shots, location and type
    */
   @Get(":playerId/shots")
-  @HttpCode(HttpStatus.OK)
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
   @ApiOperation({
     summary: "Get a player's shots",
