@@ -4,18 +4,13 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import type {
-  MatchTeam,
-  MatchTeamWithStats,
-  Shot,
-} from "@/features/matches/types";
-import { transformToShotEvents } from "@/features/matches/utils";
+import type { MatchTeam, MatchTeamWithStats } from "@/features/matches/types";
 import { ShotModal } from "@/features/shot-chart/components";
 import { Section } from "@/shared/components/blocks";
 import { TextLink } from "@/shared/components/primitives";
 import { DataTable } from "@/shared/components/table";
 import { Text } from "@/shared/components/typography";
-import type { NamedEntity } from "@/shared/types";
+import type { NamedEntity, ShotEvent } from "@/shared/types";
 
 import { usePlayerStatColumns } from "./usePlayerStatColumns";
 
@@ -23,7 +18,7 @@ interface PlayerMatchStatsProps {
   readonly team: MatchTeamWithStats;
   readonly isHomeTeam: boolean;
   readonly opponent: MatchTeam;
-  readonly playerShots: Record<number, Shot[]>;
+  readonly playerShots: Record<number, ShotEvent[]>;
 }
 
 /**
@@ -41,8 +36,7 @@ export function PlayerMatchStats({
   const tCommon = useTranslations("common");
   const tMatches = useTranslations("matches");
 
-  const getPlayerShots = (playerId: number) =>
-    transformToShotEvents(playerShots[playerId] ?? []);
+  const getPlayerShots = (playerId: number) => playerShots[playerId] ?? [];
 
   const columns = usePlayerStatColumns(setModalPlayer);
 

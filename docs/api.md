@@ -286,7 +286,7 @@ Each row is a team's record in the pool — games played, won, lost and forfeite
 
 `GET /teams` filters by `poolId`; the teams filters take their division and pool options from `GET /championships`, like the matches filters. The team number is typed, so it has no options endpoint.
 
-The shot endpoints (`/teams/:id/shots`, `/players/:id/shots`) return every shot with its coordinates and event type, and feed the shot charts on team and player pages. Their handlers live in the matches module, which owns the event query. The team one is uncached on purpose: a season of team shots (~60 KB) exceeds the per-entry size the bounded cache was sized for.
+The shot endpoints (`/teams/:id/shots`, `/players/:id/shots`) return every shot with its coordinates and whether it went in, and feed the shot charts on team and player pages. Their handlers live in the matches module, which owns the event query. The team one is uncached on purpose: a season of team shots (~60 KB) exceeds the per-entry size the bounded cache was sized for.
 
 ---
 

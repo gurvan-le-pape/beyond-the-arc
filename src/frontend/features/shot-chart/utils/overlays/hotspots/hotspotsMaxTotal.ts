@@ -1,5 +1,7 @@
 // src/frontend/features/shot-chart/utils/overlays/hotspots/hotspotsMaxTotal.ts
-import { binShotsByZones, type Shot, type Zone } from "./binShotsByZones";
+import type { ShotEvent } from "@/shared/types";
+
+import { binShotsByZones, type Zone } from "./binShotsByZones";
 import { getAboveWingZones } from "./zones/shotZonesAboveWing";
 import { getApexStripeZone } from "./zones/shotZonesApexStripe";
 import { getArcZones } from "./zones/shotZonesArc";
@@ -28,7 +30,7 @@ const ALL_ZONE_GETTERS: (() => Zone[])[] = [
  * @param shots - the shots on the chart
  * @returns the highest per-zone total, never below 1 so an empty chart still has a usable domain
  */
-export function hotspotsMaxTotal(shots: Shot[]): number {
+export function hotspotsMaxTotal(shots: ShotEvent[]): number {
   const zones = ALL_ZONE_GETTERS.flatMap((getter) => getter());
   const stats = binShotsByZones(shots, zones);
   return Math.max(1, ...Object.values(stats).map((s) => s.total));

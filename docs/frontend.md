@@ -50,7 +50,7 @@ const [player, matchHistory, shots] = await Promise.all([
 ]).catch(handleServerError);
 ```
 
-The season shot chart (`SeasonShotChart`) receives its points this way: the page maps `shots` through `transformToShotEvents` and passes the result as `shots`.
+The season shot chart (`SeasonShotChart`) receives its points this way: the page passes `shots` straight through, since the API's shots already carry `made`.
 
 There is no `HydrationBoundary` prefetching in the app: server-owned data reaches components as props, not through a dehydrated cache.
 
@@ -480,7 +480,7 @@ Zones with curved boundaries (anything adjacent to the three-point arc) use a `g
 
 ### Rendering context
 
-The shot chart is always a client component — SVG rendering and D3 scaling require DOM dimensions. The chart takes plain `ShotEvent` points (`x`, `y`, `made`, from `shared/types`) and knows nothing about match events, so `shot-chart` imports from no other feature. Callers turn the API's shots into points with `transformToShotEvents` from `features/matches/utils`, which reads made-or-missed from the event taxonomy; that keeps the transformation testable independently of the SVG rendering. Tooltip positioning is handled by `getTooltipPosition.ts`, which keeps the tooltip within the SVG bounds regardless of where on the court the user hovers.
+The shot chart is always a client component — SVG rendering and D3 scaling require DOM dimensions. The chart takes plain `ShotEvent` points (`x`, `y`, `made`, from `shared/types`) and knows nothing about match events, so `shot-chart` imports from no other feature. The team and player shot endpoints return those points as they are, `made` decided on the backend (`MADE_SHOT_TYPES`); a match's shots come from its events, which `groupShotEventsByPlayer` reduces to points by the event config's category. Tooltip positioning is handled by `getTooltipPosition.ts`, which keeps the tooltip within the SVG bounds regardless of where on the court the user hovers.
 
 ---
 

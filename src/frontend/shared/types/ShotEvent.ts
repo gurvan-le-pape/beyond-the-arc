@@ -1,7 +1,10 @@
 // src/frontend/shared/types/ShotEvent.ts
+import type { components } from "./api.generated";
 
 /**
- * A shot, positioned in half-court metres.
+ * A shot, positioned in half-court metres, and whether it went in: the
+ * backend's `ShotDto`, which the team and player shot endpoints return and a
+ * match's events are reduced to (`groupShotEventsByPlayer`).
  *
  * The frame: the origin is the baseline corner, `x` runs across the court's
  * 15 m width and `y` from the baseline towards half-court over 14 m. The
@@ -12,10 +15,4 @@
  * the less important half, since a coordinate means nothing without its origin
  * and no suffix can carry that.
  */
-export interface ShotEvent {
-  /** Metres across the court from the baseline corner, 0–15. */
-  x: number;
-  /** Metres from the baseline towards half-court, 0–14. */
-  y: number;
-  made: boolean;
-}
+export type ShotEvent = components["schemas"]["ShotDto"];

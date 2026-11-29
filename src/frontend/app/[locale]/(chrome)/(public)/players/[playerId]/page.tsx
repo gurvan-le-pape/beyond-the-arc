@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { matchesService } from "@/features/matches/api";
-import { transformToShotEvents } from "@/features/matches/utils";
 import { playersService } from "@/features/players/api";
 import {
   PlayerComparison,
@@ -107,7 +106,7 @@ async function PlayerDetailPage({
       <PlayerComparison player={player} />
 
       <SeasonShotChart
-        shots={transformToShotEvents(shots)}
+        shots={shots}
         title={tPlayers("playerDetail.shotchartTitle")}
         description={tPlayers("playerDetail.shotchartDescription")}
       />

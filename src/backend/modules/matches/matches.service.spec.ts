@@ -617,14 +617,14 @@ describe("MatchesService", () => {
   };
 
   describe("findShotsByTeamId", () => {
-    it("should return each shot as its location and type, nothing else", async () => {
+    it("should return each shot as its location and whether it went in, nothing else", async () => {
       mockPrismaService.client.matchEvents.findMany.mockResolvedValue([
         mockShotResult,
       ]);
 
       const result = await service.findShotsByTeamId(1);
 
-      expect(result).toEqual([{ x: 5.5, y: 3.2, eventType: "made_layup" }]);
+      expect(result).toEqual([{ x: 5.5, y: 3.2, made: true }]);
     });
 
     it("should scope the query to the team's own matches", async () => {
@@ -647,6 +647,21 @@ describe("MatchesService", () => {
       expect(mockPrismaService.client.matches.findMany).not.toHaveBeenCalled();
     });
 
+    it.each([
+      ["2_point_int_and_1", true],
+      ["missed_step_back_three", false],
+      ["blocked_shot", false],
+      ["3_point_shooting_foul", false],
+    ])("should count a %s as made: %s", async (eventType, made) => {
+      mockPrismaService.client.matchEvents.findMany.mockResolvedValue([
+        { ...mockShotResult, eventType },
+      ]);
+
+      const [shot] = await service.findShotsByTeamId(1);
+
+      expect(shot.made).toBe(made);
+    });
+
     it("should return empty array when the team has no shots", async () => {
       mockPrismaService.client.matchEvents.findMany.mockResolvedValue([]);
 
@@ -657,14 +672,14 @@ describe("MatchesService", () => {
   });
 
   describe("findShotsByPlayerId", () => {
-    it("should return each shot as its location and type, nothing else", async () => {
+    it("should return each shot as its location and whether it went in, nothing else", async () => {
       mockPrismaService.client.matchEvents.findMany.mockResolvedValue([
         mockShotResult,
       ]);
 
       const result = await service.findShotsByPlayerId(1);
 
-      expect(result).toEqual([{ x: 5.5, y: 3.2, eventType: "made_layup" }]);
+      expect(result).toEqual([{ x: 5.5, y: 3.2, made: true }]);
     });
 
     it("should only match events where the player took the shot", async () => {

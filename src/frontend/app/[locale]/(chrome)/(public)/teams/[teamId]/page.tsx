@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { matchesService } from "@/features/matches/api";
-import { transformToShotEvents } from "@/features/matches/utils";
 import { SeasonShotChart } from "@/features/shot-chart/components";
 import { PerGameStatsPanel } from "@/features/stats/components";
 import { teamsService } from "@/features/teams/api";
@@ -107,7 +106,7 @@ async function TeamDetailPage({ params }: LocalePageProps<{ teamId: string }>) {
       <TeamMatches team={team} matches={matchHistory.matches} />
 
       <SeasonShotChart
-        shots={transformToShotEvents(shots)}
+        shots={shots}
         title={t("teamDetail.shotchartTitle")}
         description={t("teamDetail.shotchartDescription")}
       />

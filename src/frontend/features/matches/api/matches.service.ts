@@ -1,12 +1,11 @@
 // src/frontend/features/matches/api/matches.service.ts
 import { request, ServerRevalidate } from "@/lib/services/api";
-import type { PaginatedResponse } from "@/shared/types";
+import type { PaginatedResponse, ShotEvent } from "@/shared/types";
 
 import type { Match } from "../types/Match";
 import type { MatchDetail } from "../types/MatchDetail";
 import type { MatchFilters } from "../types/MatchFilters";
 import type { MatchPlayerStatsResponse } from "../types/MatchPlayerStats";
-import type { Shot } from "../types/Shot";
 
 /** Everything here is written by the match scheduler. */
 const revalidate = ServerRevalidate.LIVE;
@@ -70,7 +69,7 @@ export const matchesService = {
    * @param signal - TanStack Query's `queryFn` signal
    * @returns the team's shots: location and event type
    */
-  getShotsByTeamId(teamId: number, signal?: AbortSignal): Promise<Shot[]> {
+  getShotsByTeamId(teamId: number, signal?: AbortSignal): Promise<ShotEvent[]> {
     return request(`/teams/${teamId}/shots`, { revalidate, signal });
   },
 
@@ -81,7 +80,10 @@ export const matchesService = {
    * @param signal - TanStack Query's `queryFn` signal
    * @returns the player's shots: location and event type
    */
-  getShotsByPlayerId(playerId: number, signal?: AbortSignal): Promise<Shot[]> {
+  getShotsByPlayerId(
+    playerId: number,
+    signal?: AbortSignal,
+  ): Promise<ShotEvent[]> {
     return request(`/players/${playerId}/shots`, { revalidate, signal });
   },
 

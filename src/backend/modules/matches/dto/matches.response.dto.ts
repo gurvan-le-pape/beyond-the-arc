@@ -471,7 +471,7 @@ export class ShotLocationDto {
 
 /**
  * One shot on a team's or player's season shot chart: where it was taken and
- * what kind of attempt it was. The chart needs nothing else, so this carries
+ * whether it went in. The chart needs nothing else, so this carries
  * nothing else — not the event's players or clubs, which made the full event
  * ~470 bytes against ~55 for this.
  *
@@ -493,11 +493,12 @@ export class ShotDto {
   y!: number;
 
   @ApiProperty({
-    description: "Event type of the attempt (made, missed, blocked, and-1)",
-    example: EventType.MADE_LAYUP,
-    enum: EventType,
+    description:
+      "Whether the shot went in: a made shot or an and-one. A missed, blocked or fouled attempt is not.",
+    example: true,
+    type: Boolean,
   })
-  eventType!: EventType;
+  made!: boolean;
 }
 
 /**

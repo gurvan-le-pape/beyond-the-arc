@@ -6,6 +6,7 @@ import {
   EVENT_PLAYER_ROLES,
   EventType,
   Gender,
+  MADE_SHOT_TYPES,
   MatchStatus,
 } from "@common/constants";
 import { PaginatedResponseDto } from "@common/dto";
@@ -176,7 +177,7 @@ const BOX_SCORE_PLAYER_SELECT = {
   },
 } as const;
 
-/** What a shot chart reads of a shot event: its type and location. */
+/** What a shot chart reads of a shot event: its type, for `made`, and location. */
 const SHOT_SELECT = {
   eventType: true,
   shotX: true,
@@ -400,7 +401,7 @@ export class MatchesService {
       {
         x: event.shotX.toNumber(),
         y: event.shotY.toNumber(),
-        eventType: event.eventType as EventType,
+        made: MADE_SHOT_TYPES.has(event.eventType as EventType),
       },
     ];
   }
