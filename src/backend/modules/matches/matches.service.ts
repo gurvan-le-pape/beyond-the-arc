@@ -18,6 +18,7 @@ import {
   nameContains,
   parseBoxScore,
   resolvePagination,
+  toPage,
 } from "@common/utils";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { fromZonedTime } from "date-fns-tz";
@@ -246,13 +247,11 @@ export class MatchesService {
       this.prisma.client.matches.count({ where }),
     ]);
 
-    return {
-      items: matches.map((m) => this.mapMatchToDto(m)),
+    return toPage(
+      matches.map((m) => this.mapMatchToDto(m)),
       total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-    };
+      { page, limit },
+    );
   }
 
   async findMatchById(matchId: number): Promise<MatchDetailResponseDto> {
