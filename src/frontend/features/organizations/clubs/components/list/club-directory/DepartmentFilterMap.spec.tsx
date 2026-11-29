@@ -27,7 +27,7 @@ describe("DepartmentFilterMap", () => {
     renderWithIntl(
       <DepartmentFilterMap
         committees={COMMITTEES}
-        filters={{ league: 2, committee: 10 }}
+        filters={{ q: undefined, league: 2, committee: 10 }}
         set={vi.fn()}
       />,
     );
