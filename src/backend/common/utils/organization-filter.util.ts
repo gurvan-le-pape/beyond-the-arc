@@ -46,3 +46,12 @@ export function andWhere<W extends object>(
   if (present.length === 1) return present[0];
   return { AND: present } as unknown as W;
 }
+
+/**
+ * `where` itself, or undefined when it names no filter. A relation filter is
+ * attached only when one of its filters was given: `{ club: {} }` would still
+ * make Prisma join the relation.
+ */
+export function nonEmpty<W extends object>(where: W): W | undefined {
+  return Object.keys(where).length > 0 ? where : undefined;
+}

@@ -8,10 +8,11 @@ import {
 import { PaginatedResponseDto } from "@common/dto";
 import {
   aggregateCareerStats,
-  buildChampionshipWhere,
   buildClubOrganizationWhere,
+  buildPoolScopeWhere,
   mapPlayerSummary,
   nameContains,
+  nonEmpty,
   parseBoxScore,
   resolvePagination,
 } from "@common/utils";
@@ -335,32 +336,6 @@ export class TeamsService {
     } satisfies TeamMatchHistoryDto;
   }
 
-  private buildPoolFilter(
-    filters: GetTeamsQueryDto,
-  ): Prisma.PoolsWhereInput | undefined {
-    // A pool id already fixes the championship.
-    if (filters.poolId) return undefined;
-
-    const championship = buildChampionshipWhere(filters);
-    return championship ? { championship } : undefined;
-  }
-
-  private buildClubFilter(
-    filters: GetTeamsQueryDto,
-  ): Prisma.ClubsWhereInput | undefined {
-    const clubWhere: Prisma.ClubsWhereInput = {
-      ...buildClubOrganizationWhere(filters),
-    };
-
-    if (filters.clubId) clubWhere.id = filters.clubId;
-
-    if (filters.search) {
-      clubWhere.name = nameContains(filters.search);
-    }
-
-    return Object.keys(clubWhere).length > 0 ? clubWhere : undefined;
-  }
-
   /**
    * Builds the Prisma where clause from filters.
    *
@@ -368,18 +343,16 @@ export class TeamsService {
    * @returns Prisma where clause
    */
   private buildWhereClause(filters: GetTeamsQueryDto): Prisma.TeamsWhereInput {
-    const where: Prisma.TeamsWhereInput = {};
+    const club = nonEmpty<Prisma.ClubsWhereInput>({
+      ...buildClubOrganizationWhere(filters),
+      ...(filters.clubId ? { id: filters.clubId } : {}),
+      ...(filters.search ? { name: nameContains(filters.search) } : {}),
+    });
 
-    if (filters.poolId) where.poolId = filters.poolId;
-
-    const poolFilter = this.buildPoolFilter(filters);
-    if (poolFilter) where.pool = poolFilter;
-
-    const clubFilter = this.buildClubFilter(filters);
-    if (clubFilter) where.club = clubFilter;
-
-    if (filters.number !== undefined) where.number = filters.number;
-
-    return where;
+    return {
+      ...buildPoolScopeWhere(filters),
+      ...(club ? { club } : {}),
+      ...(filters.number !== undefined ? { number: filters.number } : {}),
+    };
   }
 }

@@ -187,9 +187,7 @@ export class ChampionshipsService {
   private buildWhereClause(
     filters: GetChampionshipsQueryDto,
   ): Prisma.ChampionshipsWhereInput {
-    const scope: Prisma.ChampionshipsWhereInput = {
-      ...buildChampionshipWhere(filters),
-    };
+    const scope = buildChampionshipWhere(filters) ?? {};
     const club = buildClubOrganizationWhere(filters);
     if (!club) return scope;
 
