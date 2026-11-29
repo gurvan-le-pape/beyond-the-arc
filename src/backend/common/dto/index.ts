@@ -16,3 +16,4 @@ export * from "./domain/league-ref.dto";
 export * from "./domain/player-summary.dto";
 export * from "./domain/pool-ref.dto";
 export * from "./domain/rebounds.dto";
+export * from "./domain/team-ref.dto";
