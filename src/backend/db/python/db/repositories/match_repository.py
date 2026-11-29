@@ -15,7 +15,6 @@ from event_rules import EVENT_PLAYER_ROLES
 @dataclass
 class ScheduledMatch:
     id: int
-    matchday: int
     home_team_id: int
     away_team_id: int
     starts_at: datetime
@@ -47,7 +46,7 @@ def fetch_due_matches(cursor: psycopg.Cursor) -> list[ScheduledMatch]:
     """Fetch all matches that are due but not yet generated, with their championship's level."""
     cursor.execute(
         """
-        SELECT m.id, m.matchday, m.home_team_id, m.away_team_id, m.starts_at, c.level
+        SELECT m.id, m.home_team_id, m.away_team_id, m.starts_at, c.level
         FROM matches m
         JOIN teams t ON t.id = m.home_team_id
         JOIN pools p ON p.id = t.pool_id
@@ -59,11 +58,10 @@ def fetch_due_matches(cursor: psycopg.Cursor) -> list[ScheduledMatch]:
     return [
         ScheduledMatch(
             id=row[0],
-            matchday=row[1],
-            home_team_id=row[2],
-            away_team_id=row[3],
-            starts_at=row[4],
-            level=row[5],
+            home_team_id=row[1],
+            away_team_id=row[2],
+            starts_at=row[3],
+            level=row[4],
         )
         for row in cursor.fetchall()
     ]
@@ -155,10 +153,9 @@ def insert_match_events_bulk(
     cursor: psycopg.Cursor,
     match_id: int,
     events: list[dict],
-) -> list[int]:
+) -> None:
     """
-    Insert all match events and return their IDs in insertion order.
-    Uses a single INSERT ... VALUES (...) RETURNING for deterministic ID ordering.
+    Insert all of a match's events in one multi-row INSERT.
     A shot carries its location; any other event has neither coordinate. An
     event's players go in the columns EVENT_PLAYER_ROLES names for its type.
     """
@@ -177,15 +174,13 @@ def insert_match_events_bulk(
         ))
 
     if not rows:
-        return []
+        return
 
     placeholders = ",".join(["(%s,%s,%s,%s,%s,%s,%s)"] * len(rows))
     flat = [val for row in rows for val in row]
     cursor.execute(
         "INSERT INTO match_events "
         "(match_id, event_type, occurred_at, shot_x, shot_y, player_id, other_player_id) "
-        f"VALUES {placeholders} RETURNING id",
+        f"VALUES {placeholders}",
         flat,
     )
-
-    return [row[0] for row in cursor.fetchall()]

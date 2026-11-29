@@ -25,12 +25,6 @@ SLOT_OPTIONS: list[tuple[int, int, int]] = [
 ]
 
 
-def get_first_weekend_of_week(iso_week: int, year: int) -> datetime:
-    """Return the Saturday of the given ISO week number as a date."""
-    # ISO week Monday = weekday 1; Saturday = weekday 6
-    return datetime.fromisocalendar(year, iso_week, 6)
-
-
 def compute_matchday_datetime(season_start_week: int, season_start_year: int, matchday: int, pool_id: int) -> datetime:
     """
     Compute the scheduled datetime (UTC) for a given matchday.

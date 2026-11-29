@@ -12,6 +12,8 @@ GENDERS = ["male", "female"]
 FORFEIT_ODDS = {
     "departmental": 0.015,
     "regional": 0.005,
+    # The schema accepts national championships, but the season generator
+    # creates none; tests.season_sample still reports this rate.
     "national": 0.001,
 }
 # A forfeit is recorded as this score for the team that showed up, to 0.
