@@ -85,21 +85,21 @@ export class LeaderboardResponseDto {
   gamesForfeited!: number;
 
   @ApiProperty({
-    description: "Total goals scored",
+    description: "Total points scored",
     example: 645,
     type: Number,
   })
   pointsFor!: number;
 
   @ApiProperty({
-    description: "Total goals conceded",
+    description: "Total points conceded",
     example: 580,
     type: Number,
   })
   pointsAgainst!: number;
 
   @ApiProperty({
-    description: "Goal difference (pointsFor - pointsAgainst)",
+    description: "Point difference (pointsFor - pointsAgainst)",
     example: 65,
     type: Number,
   })

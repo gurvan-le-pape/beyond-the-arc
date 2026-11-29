@@ -6,18 +6,6 @@ import { PrismaModule } from "prisma/prisma.module";
 import { PoolsController } from "./pools.controller";
 import { PoolsService } from "./pools.service";
 
-/**
- * Pools module providing endpoints for pool data.
- *
- * Features:
- * - Pool retrieval by championship ID
- * - Individual pool lookup
- * - Automatic sorting by letter
- *
- * Architecture:
- * - Global interceptors/filters are registered in app.module.ts, NOT here
- * - CacheInterceptor: Per-route caching (applied in controller with @UseInterceptors)
- */
 @Module({
   imports: [PrismaModule, CommonModule],
   controllers: [PoolsController],

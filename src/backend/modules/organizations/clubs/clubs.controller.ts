@@ -26,26 +26,11 @@ import {
   ClubDetailedResponseDto,
 } from "./dto/clubs.response.dto";
 
-/**
- * Controller handling club-related endpoints.
- * Provides access to club statistics, filtering, and detailed information.
- */
 @ApiTags("clubs")
 @Controller("clubs")
 export class ClubsController {
   constructor(private readonly clubsService: ClubsService) {}
 
-  /**
-   * Retrieve all clubs without any filtering.
-   * Used for map initialization where all club coordinates are needed at once.
-   *
-   * Cached, as club data changes occasionally.
-   *
-   * @returns Flat array of all clubs
-   *
-   * @example
-   * GET /clubs/all
-   */
   @Get("all")
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
@@ -64,27 +49,13 @@ export class ClubsController {
     return this.clubsService.findAllClubs();
   }
 
-  /**
-   * Retrieve clubs with optional filtering and pagination.
-   *
-   * Supports filtering by competition level, committee, league, category, gender,
-   * and name search. Results are paginated (default: page 1, limit 50).
-   * Cached, as club lists change occasionally.
-   *
-   * @param query - Query parameters for filtering and pagination
-   * @returns Paginated list of clubs matching the filters
-   *
-   * @example
-   * GET /clubs?level=regional&leagueId=1&category=U18&gender=male&page=1&limit=50
-   * GET /clubs?search=monaco&committeeId=1
-   */
   @Get()
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
   @ApiOperation({
     summary: "Get clubs with filters and pagination",
     description:
-      "Retrieves clubs filtered by competition level, committee, league, category, gender, and name search. Supports pagination via page and limit parameters. Results are cached for 5 minutes.",
+      "Retrieves clubs filtered by competition level, committee, league and name search. Supports pagination via page and limit parameters. Results are cached for 5 minutes.",
   })
   @ApiEnvelopePage(
     ClubBasicResponseDto,
@@ -117,18 +88,6 @@ export class ClubsController {
     return this.clubsService.findClubsByFilters(query);
   }
 
-  /**
-   * Retrieve a single club by its ID with detailed information.
-   *
-   * No caching on this endpoint because club details may change.
-   * Includes full team information with pool, championship, and leaderboard data.
-   *
-   * @param id - The club ID
-   * @returns Detailed club information
-   *
-   * @example
-   * GET /clubs/1
-   */
   @Get(":id")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

@@ -17,25 +17,11 @@ import { ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { LeagueResponseDto } from "./dto/leagues.response.dto";
 import { LeaguesService } from "./leagues.service";
 
-/**
- * Controller handling league-related endpoints.
- * Provides access to regional leagues information.
- */
 @ApiTags("leagues")
 @Controller("leagues")
 export class LeaguesController {
   constructor(private readonly leaguesService: LeaguesService) {}
 
-  /**
-   * Retrieve all regional leagues.
-   *
-   * This endpoint is CACHED because leagues rarely change.
-   *
-   * @returns Array of league objects with id and name
-   *
-   * @example
-   * GET /leagues
-   */
   @Get()
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.STATIC_DATA }))
@@ -64,17 +50,6 @@ export class LeaguesController {
     return this.leaguesService.findAllLeagues();
   }
 
-  /**
-   * Retrieve a single league by its ID.
-   *
-   * No caching on this endpoint to ensure fresh data.
-   *
-   * @param id - The league ID
-   * @returns The league details
-   *
-   * @example
-   * GET /leagues/1
-   */
   @Get(":id")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -84,7 +59,7 @@ export class LeaguesController {
   })
   @ApiParam({
     name: "id",
-    description: "League regionale ID",
+    description: "League ID",
     type: Number,
     example: 1,
   })

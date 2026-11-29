@@ -22,27 +22,11 @@ import {
   CommitteeResponseDto,
 } from "./dto/committees.response.dto";
 
-/**
- * Controller handling committee-related endpoints.
- * Provides access to departmental committees and their information.
- */
 @ApiTags("committees")
 @Controller("committees")
 export class CommitteesController {
   constructor(private readonly committeesService: CommitteesService) {}
 
-  /**
-   * Retrieve committees, optionally filtered by league.
-   *
-   * Moderate caching because committees lists change
-   * occasionally but not frequently.
-   *
-   * @param query - Query parameters containing optional leagueId
-   * @returns Array of committees matching the criteria
-   *
-   * @example
-   * GET /committees?leagueId=1
-   */
   @Get()
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
@@ -77,17 +61,6 @@ export class CommitteesController {
     return this.committeesService.findAllCommittees();
   }
 
-  /**
-   * Retrieve a single committee by its ID.
-   *
-   * No caching on this endpoint to ensure fresh data.
-   *
-   * @param id - The committee ID
-   * @returns The committee and every one of its clubs
-   *
-   * @example
-   * GET /committees/1
-   */
   @Get(":id")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

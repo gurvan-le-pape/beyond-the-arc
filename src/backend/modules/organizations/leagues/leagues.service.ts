@@ -6,10 +6,6 @@ import { PrismaService } from "prisma/prisma.service";
 import { Prisma } from "../../../prisma/generated/prisma/client";
 import { LeagueResponseDto } from "./dto/leagues.response.dto";
 
-/**
- * Fields to select from the leagues table.
- * Single source of truth for consistent queries.
- */
 const LEAGUE_SELECT = {
   id: true,
   name: true,
@@ -29,25 +25,16 @@ const LEAGUE_SELECT = {
   },
 } as const;
 
-/**
- * Type representing the Prisma league select result.
- * This matches exactly what Prisma returns from the select query.
- */
 type LeagueSelectResult = Prisma.LeaguesGetPayload<{
   select: typeof LEAGUE_SELECT;
 }>;
 
-/**
- * Service handling business logic for leagues regionales.
- * Encapsulates database access and domain logic.
- */
 @Injectable()
 export class LeaguesService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
    * Retrieves all regional leagues.
-   * Results are typically cached at the controller level.
    *
    * @returns Array of league DTOs
    */
@@ -80,14 +67,6 @@ export class LeaguesService {
     return this.mapToDto(league);
   }
 
-  /**
-   * Maps a Prisma league entity to a response DTO.
-   * Centralizes the mapping logic and handles null values.
-   * The `satisfies` operator ensures compile-time type checking.
-   *
-   * @param league - Prisma league select result
-   * @returns LeagueResponseDto
-   */
   private mapToDto(league: LeagueSelectResult): LeagueResponseDto {
     const clubCount = league.committees.reduce(
       (sum, c) => sum + c._count.clubs,
@@ -103,6 +82,6 @@ export class LeaguesService {
       ffbbUrl: ffbbLeagueUrl(
         league.committees.find((c) => c.clubs.length)?.clubs[0].code ?? null,
       ),
-    } satisfies LeagueResponseDto; // TypeScript validates this matches
+    } satisfies LeagueResponseDto;
   }
 }

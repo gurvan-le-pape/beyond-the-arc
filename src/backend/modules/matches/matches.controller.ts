@@ -28,26 +28,11 @@ import {
 } from "./dto/matches.response.dto";
 import { MatchesService } from "./matches.service";
 
-/**
- * Controller handling match-related endpoints.
- * Provides access to match data, player statistics, and match events.
- */
 @ApiTags("matches")
 @Controller("matches")
 export class MatchesController {
   constructor(private readonly matchesService: MatchesService) {}
 
-  /**
-   * Retrieve all matches with optional filters and pagination.
-   *
-   * This endpoint supports extensive filtering by level, division, category,
-   * gender, pool, championship, matchday, date, and club name search.
-   *
-   * Moderate caching because match data changes occasionally.
-   *
-   * @param query - Query parameters for filtering and pagination
-   * @returns Paginated list of matches
-   */
   @Get()
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
@@ -68,14 +53,6 @@ export class MatchesController {
     return this.matchesService.findAllMatches(query);
   }
 
-  /**
-   * Retrieve a single match by ID with full details.
-   *
-   * No caching because match details (like events) may change frequently.
-   *
-   * @param matchId - The match ID
-   * @returns Match with full details including events
-   */
   @Get(":matchId")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -106,14 +83,6 @@ export class MatchesController {
     return this.matchesService.findMatchById(matchId);
   }
 
-  /**
-   * Retrieve player statistics for a specific match.
-   *
-   * No caching because player stats may be updated after the match.
-   *
-   * @param matchId - The match ID
-   * @returns Player statistics grouped by team
-   */
   @Get(":matchId/player-stats")
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

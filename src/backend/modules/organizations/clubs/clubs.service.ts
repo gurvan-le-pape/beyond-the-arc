@@ -21,7 +21,6 @@ import {
 } from "./dto/clubs.response.dto";
 
 /**
- * Fields to select from the clubs table for basic view.
  * Used for map initialization and paginated list endpoints.
  * Note: latitude and longitude are inferred as Prisma.Decimal by Prisma.
  */
@@ -41,7 +40,6 @@ type ClubBasicSelectResult = Prisma.ClubsGetPayload<{
 }>;
 
 /**
- * Fields to select from the clubs table for detailed view: the club and its
  * teams with their pool and championship. Standings are read separately, a
  * whole pool at a time, since a rank depends on the pool's other teams.
  */
@@ -88,10 +86,6 @@ type RankedStanding = ReturnType<typeof computeStandings>[number] & {
   poolSize: number;
 };
 
-/**
- * Service handling business logic for clubs.
- * Encapsulates database access and domain logic.
- */
 @Injectable()
 export class ClubsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -113,7 +107,7 @@ export class ClubsService {
 
   /**
    * Finds clubs based on various filters.
-   * Supports filtering by competition level, committee, league, category, and gender.
+   * Supports filtering by competition level, committee, league and name search.
    *
    * @param filters - Filter criteria
    * @returns Array of clubs matching the filters

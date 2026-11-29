@@ -6,17 +6,6 @@ import { PrismaModule } from "prisma/prisma.module";
 import { LeaderboardsController } from "./leaderboards.controller";
 import { LeaderboardsService } from "./leaderboards.service";
 
-/**
- * Leaderboards module providing endpoints for pool standings and rankings.
- *
- * Features:
- * - A pool's standings at /pools/:poolId/leaderboard
- * - Automatic sorting by points and point difference
- *
- * Architecture:
- * - Global interceptors/filters are registered in app.module.ts, NOT here
- * - CacheInterceptor: Per-route caching (applied in controller with @UseInterceptors)
- */
 @Module({
   imports: [PrismaModule, CommonModule],
   controllers: [LeaderboardsController],

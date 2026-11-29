@@ -78,7 +78,7 @@
     },
     "/api/clubs": {
       "get": {
-        "description": "Retrieves clubs filtered by competition level, committee, league, category, gender, and name search. Supports pagination via page and limit parameters. Results are cached for 5 minutes.",
+        "description": "Retrieves clubs filtered by competition level, committee, league and name search. Supports pagination via page and limit parameters. Results are cached for 5 minutes.",
         "operationId": "ClubsController_getClubs",
         "parameters": [
           {
@@ -543,7 +543,7 @@
             "name": "id",
             "required": true,
             "in": "path",
-            "description": "League regionale ID",
+            "description": "League ID",
             "schema": {
               "example": 1,
               "type": "number"
@@ -2220,7 +2220,7 @@
     },
     "/api/teams/{id}/matches": {
       "get": {
-        "description": "Retrieves all matches for a specific team with player statistics, ordered by date (most recent first)",
+        "description": "Retrieves all matches for a specific team, ordered by date (most recent first)",
         "operationId": "TeamsController_getTeamMatchHistory",
         "parameters": [
           {
@@ -2805,7 +2805,7 @@
           },
           "pointDifference": {
             "type": "number",
-            "description": "Goal difference",
+            "description": "Point difference",
             "example": 45
           },
           "poolId": {
@@ -3377,17 +3377,17 @@
           },
           "pointsFor": {
             "type": "number",
-            "description": "Total goals scored",
+            "description": "Total points scored",
             "example": 645
           },
           "pointsAgainst": {
             "type": "number",
-            "description": "Total goals conceded",
+            "description": "Total points conceded",
             "example": 580
           },
           "pointDifference": {
             "type": "number",
-            "description": "Goal difference (pointsFor - pointsAgainst)",
+            "description": "Point difference (pointsFor - pointsAgainst)",
             "example": 65
           },
           "form": {
@@ -3888,7 +3888,7 @@
           },
           "occurredAt": {
             "type": "string",
-            "description": "Instant the event occurred, as an ISO 8601 UTC timestamp — not an offset from the start of the match. The team and player event endpoints return events from many matches in one response, so there is no single match start to be relative to; compute elapsed time against the match's own `startsAt`.",
+            "description": "Instant the event occurred, as an ISO 8601 UTC timestamp — not an offset from the start of the match; compute elapsed time against the match's own `startsAt`.",
             "example": "2024-02-05T19:02:00.000Z"
           },
           "period": {

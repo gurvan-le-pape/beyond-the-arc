@@ -28,10 +28,6 @@ import type {
   PlayerResponseDto,
 } from "./dto/players.response.dto";
 
-/**
- * Fields to select from the players table with full relations.
- * Single source of truth for consistent queries.
- */
 const PLAYER_SELECT = {
   id: true,
   name: true,
@@ -121,10 +117,6 @@ type PlayerSelectResult = Prisma.PlayersGetPayload<{
   select: typeof PLAYER_SELECT;
 }>;
 
-/**
- * Service handling business logic for players.
- * Encapsulates database access and domain logic.
- */
 @Injectable()
 export class PlayersService {
   constructor(private readonly prisma: PrismaService) {}
@@ -241,12 +233,6 @@ export class PlayersService {
     };
   }
 
-  /**
-   * Maps a Prisma player entity to a response DTO.
-   *
-   * @param entity - Prisma player select result
-   * @returns PlayerResponseDto
-   */
   private mapToDto(entity: PlayerSelectResult): PlayerResponseDto {
     return {
       id: entity.id,

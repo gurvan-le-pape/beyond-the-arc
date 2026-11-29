@@ -15,10 +15,6 @@ import { Prisma } from "../../../prisma/generated/prisma/client";
 import type { GetChampionshipsQueryDto } from "./dto/championships.query.dto";
 import { ChampionshipResponseDto } from "./dto/championships.response.dto";
 
-/**
- * Fields to select from the championships table.
- * Single source of truth for consistent queries.
- */
 const CHAMPIONSHIP_SELECT = {
   id: true,
   category: true,
@@ -58,10 +54,6 @@ const CHAMPIONSHIP_SELECT = {
   },
 } as const;
 
-/**
- * Type representing the Prisma championship select result.
- * This matches exactly what Prisma returns from the select query.
- */
 type ChampionshipSelectResult = Prisma.ChampionshipsGetPayload<{
   select: typeof CHAMPIONSHIP_SELECT;
 }>;
@@ -120,10 +112,6 @@ function resolveOrganiser(
   };
 }
 
-/**
- * Service handling business logic for championships.
- * Encapsulates database access and domain logic.
- */
 @Injectable()
 export class ChampionshipsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -216,14 +204,6 @@ export class ChampionshipsService {
     );
   }
 
-  /**
-   * Maps a Prisma championship entity to a response DTO.
-   * Centralizes the mapping logic and handles null values.
-   * The `satisfies` operator ensures compile-time type checking.
-   *
-   * @param entity - Prisma championship select result
-   * @returns ChampionshipResponseDto
-   */
   private mapToDto(entity: ChampionshipSelectResult): ChampionshipResponseDto {
     return {
       id: entity.id,
@@ -241,6 +221,6 @@ export class ChampionshipsService {
         letter: p.letter,
         nbMatchdays: countMatchdays(p._count.teams),
       })),
-    } satisfies ChampionshipResponseDto; // TypeScript validates this matches
+    } satisfies ChampionshipResponseDto;
   }
 }

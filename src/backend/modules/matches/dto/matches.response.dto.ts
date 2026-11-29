@@ -353,8 +353,8 @@ export class PlayerWithStatsDto {
 
 /**
  * Aggregated team totals for a single match. Made/attempted are pre-formatted
- * "made/attempted" strings and percentages are "NN%" strings (or "N/A" when
- * there were no attempts); counting stats are raw numbers.
+ * "made/attempted" strings, percentages are numbers out of 100 (null when
+ * there were no attempts), and counting stats are raw numbers.
  */
 export class TeamMatchStatsDto {
   @ApiProperty({
@@ -623,7 +623,7 @@ export class MatchEventDto {
 
   @ApiProperty({
     description:
-      "Instant the event occurred, as an ISO 8601 UTC timestamp — not an offset from the start of the match. The team and player event endpoints return events from many matches in one response, so there is no single match start to be relative to; compute elapsed time against the match's own `startsAt`.",
+      "Instant the event occurred, as an ISO 8601 UTC timestamp — not an offset from the start of the match; compute elapsed time against the match's own `startsAt`.",
     example: "2024-02-05T19:02:00.000Z",
     type: String,
   })

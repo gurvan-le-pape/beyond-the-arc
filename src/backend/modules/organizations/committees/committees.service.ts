@@ -9,10 +9,6 @@ import {
   CommitteeResponseDto,
 } from "./dto/committees.response.dto";
 
-/**
- * Fields to select from the committees table.
- * Single source of truth for consistent queries.
- */
 const COMMITTEE_SELECT = {
   id: true,
   name: true,
@@ -29,18 +25,10 @@ const COMMITTEE_SELECT = {
   },
 } as const;
 
-/**
- * Type representing the Prisma committee select result.
- * This matches exactly what Prisma returns from the select query.
- */
 type CommitteeSelectResult = Prisma.CommitteesGetPayload<{
   select: typeof COMMITTEE_SELECT;
 }>;
 
-/**
- * Service handling business logic for committees.
- * Encapsulates database access and domain logic.
- */
 @Injectable()
 export class CommitteesService {
   constructor(private readonly prisma: PrismaService) {}
@@ -109,14 +97,6 @@ export class CommitteesService {
     return { ...this.mapToDto(committee), clubs };
   }
 
-  /**
-   * Maps a Prisma committee entity to a response DTO.
-   * Centralizes the mapping logic and handles null values.
-   * The `satisfies` operator ensures compile-time type checking.
-   *
-   * @param committee - Prisma committee select result
-   * @returns CommitteeResponseDto
-   */
   private mapToDto(committee: CommitteeSelectResult): CommitteeResponseDto {
     return {
       id: committee.id,
