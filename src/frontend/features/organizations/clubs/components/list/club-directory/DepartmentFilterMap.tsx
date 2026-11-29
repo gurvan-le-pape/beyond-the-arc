@@ -27,9 +27,7 @@ interface DepartmentFilterMapProps extends FilterProps<ClubsFilterValues> {
  *
  * Departments outside the selected league or committee fade, and the selected
  * one stays outlined. The league and committee selects remain the keyboard and
- * screen-reader path to the same filter; the map is a pointer shortcut, and is
- * left out below lg, where it would sit above the results instead of beside
- * them.
+ * screen-reader path to the same filter; the map is a pointer shortcut.
  */
 export function DepartmentFilterMap({
   committees,
@@ -65,7 +63,7 @@ export function DepartmentFilterMap({
   return (
     // Capped so the filters, once they grow chips, and the map still fit a
     // laptop screen together.
-    <div className="hidden lg:block space-y-2 max-w-72 mx-auto">
+    <div className="space-y-2 max-w-72 mx-auto">
       <ChoroplethMap
         shapes={DEPARTMENT_SHAPES}
         frame={FRANCE_FRAME}
