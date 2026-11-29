@@ -7,6 +7,7 @@ import {
   buildClubOrganizationWhere,
   countMatchdays,
   resolvePagination,
+  toPage,
 } from "@common/utils";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "prisma/prisma.service";
@@ -139,13 +140,11 @@ export class ChampionshipsService {
       this.prisma.client.championships.count({ where }),
     ]);
 
-    return {
-      items: championships.map((c) => this.mapToDto(c)),
+    return toPage(
+      championships.map((c) => this.mapToDto(c)),
       total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-    };
+      { page, limit },
+    );
   }
 
   /**
@@ -187,9 +186,7 @@ export class ChampionshipsService {
   private buildWhereClause(
     filters: GetChampionshipsQueryDto,
   ): Prisma.ChampionshipsWhereInput {
-    const scope: Prisma.ChampionshipsWhereInput = {
-      ...buildChampionshipWhere(filters),
-    };
+    const scope = buildChampionshipWhere(filters) ?? {};
     const club = buildClubOrganizationWhere(filters);
     if (!club) return scope;
 

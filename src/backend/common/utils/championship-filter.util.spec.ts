@@ -1,7 +1,10 @@
 // src/backend/common/utils/championship-filter.util.spec.ts
 import { Category, CompetitionLevel, Gender } from "@common/constants";
 
-import { buildChampionshipWhere } from "./championship-filter.util";
+import {
+  buildChampionshipWhere,
+  buildPoolScopeWhere,
+} from "./championship-filter.util";
 
 describe("buildChampionshipWhere", () => {
   it("returns undefined when no filter is provided", () => {
@@ -34,5 +37,23 @@ describe("buildChampionshipWhere", () => {
     const filters = { division: 1, poolId: 9, search: "bas" };
 
     expect(buildChampionshipWhere(filters)).toStrictEqual({ division: 1 });
+  });
+});
+
+describe("buildPoolScopeWhere", () => {
+  it("scopes to the pool alone when poolId is given", () => {
+    expect(
+      buildPoolScopeWhere({ poolId: 11, level: CompetitionLevel.REGIONAL }),
+    ).toEqual({ poolId: 11 });
+  });
+
+  it("scopes to the championship's pools otherwise", () => {
+    expect(buildPoolScopeWhere({ gender: Gender.FEMALE })).toEqual({
+      pool: { championship: { gender: Gender.FEMALE } },
+    });
+  });
+
+  it("is undefined with neither", () => {
+    expect(buildPoolScopeWhere({})).toBeUndefined();
   });
 });

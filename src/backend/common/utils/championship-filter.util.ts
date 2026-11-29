@@ -1,6 +1,8 @@
 // src/backend/common/utils/championship-filter.util.ts
 import type { Category, CompetitionLevel, Gender } from "@common/constants";
 
+import { nonEmpty } from "./organization-filter.util";
+
 /**
  * Query params selecting championships by what they are rather than by id.
  */
@@ -22,12 +24,29 @@ export interface ChampionshipScopeFilters {
 export function buildChampionshipWhere(
   filters: ChampionshipScopeFilters,
 ): ChampionshipScopeFilters | undefined {
-  const where: ChampionshipScopeFilters = {};
+  return nonEmpty({
+    ...(filters.level ? { level: filters.level } : {}),
+    ...(filters.division ? { division: filters.division } : {}),
+    ...(filters.category ? { category: filters.category } : {}),
+    ...(filters.gender ? { gender: filters.gender } : {}),
+  });
+}
 
-  if (filters.level) where.level = filters.level;
-  if (filters.division) where.division = filters.division;
-  if (filters.category) where.category = filters.category;
-  if (filters.gender) where.gender = filters.gender;
-
-  return Object.keys(where).length > 0 ? where : undefined;
+/**
+ * Where fragment scoping teams to a pool: the pool itself when `poolId` is
+ * given, since a pool fixes its championship, or else the pools of the
+ * championships the other filters select.
+ *
+ * @returns `{ poolId }`, `{ pool: { championship } }`, or undefined when
+ *   neither applies
+ */
+export function buildPoolScopeWhere(
+  filters: ChampionshipScopeFilters & { poolId?: number },
+):
+  | { poolId: number }
+  | { pool: { championship: ChampionshipScopeFilters } }
+  | undefined {
+  if (filters.poolId) return { poolId: filters.poolId };
+  const championship = buildChampionshipWhere(filters);
+  return championship ? { pool: { championship } } : undefined;
 }

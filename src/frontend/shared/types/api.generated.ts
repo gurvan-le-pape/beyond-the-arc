@@ -906,7 +906,7 @@ export interface components {
              */
             ffbbUrl: string | null;
         };
-        CommitteeClubDto: {
+        ClubNameRefDto: {
             /**
              * @description Club ID
              * @example 1
@@ -914,7 +914,7 @@ export interface components {
             id: number;
             /**
              * @description Club name
-             * @example BOURG BASKET
+             * @example AS Monaco Basket
              */
             name: string;
         };
@@ -952,7 +952,7 @@ export interface components {
              */
             ffbbUrl: string | null;
             /** @description Every club of the committee, by name */
-            clubs: components["schemas"]["CommitteeClubDto"][];
+            clubs: components["schemas"]["ClubNameRefDto"][];
         };
         RegionDto: {
             /**
@@ -1320,21 +1320,19 @@ export interface components {
              */
             overtime: boolean;
         };
-        EventClubNameDto: {
-            /**
-             * @description Club name
-             * @example AS Monaco Basket
-             */
-            name: string;
-        };
-        EventPlayerTeamDto: {
+        TeamRefDto: {
             /**
              * @description Team ID
              * @example 1
              */
             id: number;
+            /**
+             * @description Team number
+             * @example 1
+             */
+            number: number;
             /** @description Club information */
-            club: components["schemas"]["EventClubNameDto"];
+            club: components["schemas"]["ClubNameRefDto"];
         };
         EventPlayerDto: {
             /**
@@ -1353,7 +1351,7 @@ export interface components {
              */
             number: number;
             /** @description Team information */
-            team: components["schemas"]["EventPlayerTeamDto"];
+            team: components["schemas"]["TeamRefDto"];
         };
         MatchEventPlayerDto: {
             /**
@@ -1460,32 +1458,6 @@ export interface components {
             /** @description Match events */
             matchEvents: components["schemas"]["MatchEventDto"][];
         };
-        ClubNameRefDto: {
-            /**
-             * @description Club ID
-             * @example 1
-             */
-            id: number;
-            /**
-             * @description Club name
-             * @example AS Monaco Basket
-             */
-            name: string;
-        };
-        StatsTeamRefDto: {
-            /**
-             * @description Team ID
-             * @example 1
-             */
-            id: number;
-            /**
-             * @description Team number
-             * @example 1
-             */
-            number: number;
-            /** @description Club information */
-            club: components["schemas"]["ClubNameRefDto"];
-        };
         PlayerWithTeamDto: {
             /**
              * @description Player ID
@@ -1514,7 +1486,7 @@ export interface components {
              */
             teamId: number;
             /** @description Team information */
-            team: components["schemas"]["StatsTeamRefDto"];
+            team: components["schemas"]["TeamRefDto"];
         };
         ReboundsDto: {
             /**
@@ -1607,11 +1579,6 @@ export interface components {
              */
             blocks: number;
             /**
-             * @description Total time on court, in seconds
-             * @example 1200
-             */
-            playtimeSeconds: number;
-            /**
              * @description Intervals the player was on court, as [start, end] pairs of seconds from tip-off
              * @example [
              *       [
@@ -1625,6 +1592,11 @@ export interface components {
              *     ]
              */
             playtimeIntervals: number[][];
+            /**
+             * @description Total time on court, in seconds
+             * @example 1200
+             */
+            playtimeSeconds: number;
         };
         PlayerWithStatsDto: {
             /** @description Player information */
@@ -1896,32 +1868,6 @@ export interface components {
             /** @description Team information */
             team: components["schemas"]["PlayerTeamDto"];
         };
-        HistoryClubRefDto: {
-            /**
-             * @description Club ID
-             * @example 1
-             */
-            id: number;
-            /**
-             * @description Club name
-             * @example AS Monaco Basket
-             */
-            name: string;
-        };
-        HistoryTeamRefDto: {
-            /**
-             * @description Team ID
-             * @example 1
-             */
-            id: number;
-            /**
-             * @description Team number
-             * @example 1
-             */
-            number: number;
-            /** @description Club information */
-            club: components["schemas"]["HistoryClubRefDto"];
-        };
         PlayerSummaryDto: {
             /**
              * @description Player ID
@@ -1950,7 +1896,7 @@ export interface components {
              */
             teamId: number;
         };
-        PlayerMatchStatsDto: {
+        BoxScoreLineDto: {
             /**
              * @description Points scored
              * @example 15
@@ -2042,7 +1988,7 @@ export interface components {
             /** @description Player information */
             player: components["schemas"]["PlayerSummaryDto"];
             /** @description Player statistics for this match */
-            stats: components["schemas"]["PlayerMatchStatsDto"];
+            stats: components["schemas"]["BoxScoreLineDto"];
         };
         MatchHistoryDto: {
             /**
@@ -2056,9 +2002,9 @@ export interface components {
              */
             startsAt: string;
             /** @description Home team information */
-            homeTeam: components["schemas"]["HistoryTeamRefDto"];
+            homeTeam: components["schemas"]["TeamRefDto"];
             /** @description Away team information */
-            awayTeam: components["schemas"]["HistoryTeamRefDto"];
+            awayTeam: components["schemas"]["TeamRefDto"];
             /**
              * @description Where the match is in its lifecycle
              * @example completed
@@ -2386,9 +2332,9 @@ export interface components {
              */
             startsAt: string;
             /** @description Home team information */
-            homeTeam: components["schemas"]["HistoryTeamRefDto"];
+            homeTeam: components["schemas"]["TeamRefDto"];
             /** @description Away team information */
-            awayTeam: components["schemas"]["HistoryTeamRefDto"];
+            awayTeam: components["schemas"]["TeamRefDto"];
             /**
              * @description Where the match is in its lifecycle
              * @example completed

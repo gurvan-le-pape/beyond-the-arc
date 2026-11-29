@@ -223,7 +223,7 @@ All database access in the pipeline is handled by three repository modules (`mat
 
 A connection pool (`psycopg.pool.ConnectionPool`) is initialised once per worker process at startup. Each worker process manages its own pool — no sharing across processes.
 
-A match's events go in as a single multi-row `INSERT INTO ... VALUES (...), (...)`. Other bulk inserts use `executemany` — with `returning=True` for teams, whose ids the players and the schedule need. The box score goes in as one JSONB value (`psycopg.types.json.Jsonb`) on the match's result update.
+Bulk inserts — scheduled matches, teams, players and a match's events — use `executemany`, which psycopg 3 pipelines; teams pass `returning=True`, because the players and the schedule need their ids. The box score goes in as one JSONB value (`psycopg.types.json.Jsonb`) on the match's result update.
 
 ---
 

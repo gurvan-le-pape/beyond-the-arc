@@ -2,6 +2,7 @@
 import {
   andWhere,
   buildClubOrganizationWhere,
+  nonEmpty,
 } from "./organization-filter.util";
 
 describe("buildClubOrganizationWhere", () => {
@@ -48,5 +49,16 @@ describe("andWhere", () => {
     expect(andWhere({ OR: [{ a: 1 }] }, { OR: [{ b: 2 }] })).toEqual({
       AND: [{ OR: [{ a: 1 }] }, { OR: [{ b: 2 }] }],
     });
+  });
+});
+
+describe("nonEmpty", () => {
+  it("returns a where naming a filter", () => {
+    const where = { committeeId: 7 };
+    expect(nonEmpty(where)).toBe(where);
+  });
+
+  it("is undefined for an empty where", () => {
+    expect(nonEmpty({})).toBeUndefined();
   });
 });

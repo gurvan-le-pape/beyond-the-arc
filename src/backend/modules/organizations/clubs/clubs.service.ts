@@ -9,6 +9,7 @@ import {
   nameContains,
   resolvePagination,
   STANDING_MATCH_SELECT,
+  toPage,
 } from "@common/utils";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "prisma/prisma.service";
@@ -117,17 +118,12 @@ export class ClubsService {
   ): Promise<PaginatedResponseDto<ClubBasicResponseDto>> {
     const { page, limit, skip } = resolvePagination(filters);
 
-    // Build where clause for clubs
+    const championship = buildChampionshipWhere({ level: filters.level });
     const where: Prisma.ClubsWhereInput = {
       ...buildClubOrganizationWhere(filters),
+      ...(filters.search ? { name: nameContains(filters.search) } : {}),
+      ...(championship ? { teams: { some: { pool: { championship } } } } : {}),
     };
-
-    if (filters.search) {
-      where.name = nameContains(filters.search);
-    }
-
-    const championship = buildChampionshipWhere({ level: filters.level });
-    if (championship) where.teams = { some: { pool: { championship } } };
 
     const [clubs, total] = await Promise.all([
       this.prisma.client.clubs.findMany({
@@ -140,13 +136,11 @@ export class ClubsService {
       this.prisma.client.clubs.count({ where }),
     ]);
 
-    return {
-      items: clubs.map((club) => this.mapToBasicDto(club)),
+    return toPage(
+      clubs.map((club) => this.mapToBasicDto(club)),
       total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-    };
+      { page, limit },
+    );
   }
 
   /**

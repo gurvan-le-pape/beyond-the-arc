@@ -227,7 +227,7 @@ readonly tickYs: number[];
 <path d={arc()({ startAngle: -Math.PI / 2, … })} />
 ```
 
-A comment that documents the *child's* internals belongs in the child, not at the call site. `{/* Player Shot Chart Hotspots */}` over `<PlayerShotChart />` names a `ChartType` the page never passes and cannot see; it goes stale the moment the child changes, and the page has no say in it.
+A comment that documents the *child's* internals belongs in the child, not at the call site. `{/* Player Shot Chart Hotspots */}` over `<SeasonShotChart />` names a `ChartType` the page never passes and cannot see; it goes stale the moment the child changes, and the page has no say in it.
 
 ### What always earns a comment
 

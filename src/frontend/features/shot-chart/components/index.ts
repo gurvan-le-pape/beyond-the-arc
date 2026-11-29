@@ -29,6 +29,5 @@ export * from "./overlays/ScatterOverlay";
 export * from "./overlays/TooltipContent";
 export * from "./overlays/ZoneStatLabel";
 export * from "./shot-chart/index";
-export * from "./variants/PlayerShotChart";
+export * from "./variants/SeasonShotChart";
 export * from "./variants/ShotModal";
-export * from "./variants/TeamShotChart";

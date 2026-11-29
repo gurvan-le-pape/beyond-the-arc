@@ -3,16 +3,18 @@ import { Category, Gender, MatchStatus } from "@common/constants";
 import { PaginatedResponseDto } from "@common/dto";
 import {
   aggregateCareerStats,
-  buildChampionshipWhere,
   buildClubOrganizationWhere,
+  buildPoolScopeWhere,
   CLUB_REF_SELECT,
   mapClubRef,
   mapPlayerSummary,
   mapPoolRef,
   nameContains,
+  nonEmpty,
   parseBoxScore,
   POOL_REF_SELECT,
   resolvePagination,
+  toPage,
 } from "@common/utils";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "prisma/prisma.service";
@@ -141,13 +143,11 @@ export class TeamsService {
       this.prisma.client.teams.count({ where }),
     ]);
 
-    return {
-      items: teams.map((t) => this.mapToDto(t)),
+    return toPage(
+      teams.map((t) => this.mapToDto(t)),
       total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-    };
+      { page, limit },
+    );
   }
 
   /**
@@ -290,32 +290,6 @@ export class TeamsService {
     } satisfies TeamMatchHistoryDto;
   }
 
-  private buildPoolFilter(
-    filters: GetTeamsQueryDto,
-  ): Prisma.PoolsWhereInput | undefined {
-    // A pool id already fixes the championship.
-    if (filters.poolId) return undefined;
-
-    const championship = buildChampionshipWhere(filters);
-    return championship ? { championship } : undefined;
-  }
-
-  private buildClubFilter(
-    filters: GetTeamsQueryDto,
-  ): Prisma.ClubsWhereInput | undefined {
-    const clubWhere: Prisma.ClubsWhereInput = {
-      ...buildClubOrganizationWhere(filters),
-    };
-
-    if (filters.clubId) clubWhere.id = filters.clubId;
-
-    if (filters.search) {
-      clubWhere.name = nameContains(filters.search);
-    }
-
-    return Object.keys(clubWhere).length > 0 ? clubWhere : undefined;
-  }
-
   /**
    * Builds the Prisma where clause from filters.
    *
@@ -323,18 +297,16 @@ export class TeamsService {
    * @returns Prisma where clause
    */
   private buildWhereClause(filters: GetTeamsQueryDto): Prisma.TeamsWhereInput {
-    const where: Prisma.TeamsWhereInput = {};
+    const club = nonEmpty<Prisma.ClubsWhereInput>({
+      ...buildClubOrganizationWhere(filters),
+      ...(filters.clubId ? { id: filters.clubId } : {}),
+      ...(filters.search ? { name: nameContains(filters.search) } : {}),
+    });
 
-    if (filters.poolId) where.poolId = filters.poolId;
-
-    const poolFilter = this.buildPoolFilter(filters);
-    if (poolFilter) where.pool = poolFilter;
-
-    const clubFilter = this.buildClubFilter(filters);
-    if (clubFilter) where.club = clubFilter;
-
-    if (filters.number !== undefined) where.number = filters.number;
-
-    return where;
+    return {
+      ...buildPoolScopeWhere(filters),
+      ...(club ? { club } : {}),
+      ...(filters.number !== undefined ? { number: filters.number } : {}),
+    };
   }
 }

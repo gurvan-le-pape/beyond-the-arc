@@ -1,19 +1,11 @@
 // src/frontend/shared/components/primitives/dropdownStyles.ts
+import { FIELD_BOX } from "./fieldStyles";
 
 /**
- * The trigger of every picker (Select, ComboBox, MultiSelect): the button, or
- * the input of an autocomplete. Room on the right for the chevron.
+ * The trigger of every picker (Select, ComboBox, MultiSelect): the field box,
+ * with room on the right for the chevron.
  */
-export const DROPDOWN_TRIGGER_BASE = [
-  "h-9 w-full px-4 pr-9 text-sm",
-  "rounded-input border border-divide bg-surface-inset text-text-heading",
-  "focus-ring focus:border-solid-primary",
-  "disabled:opacity-50 disabled:cursor-not-allowed",
-  "transition-colors duration-200",
-].join(" ");
-
-/** A picker's label, above its trigger. */
-export const DROPDOWN_LABEL = "text-sm font-medium text-text-emphasis";
+export const DROPDOWN_TRIGGER_BASE = `${FIELD_BOX} pr-9`;
 
 /**
  * The floating panel of a React Aria picker: as wide as its trigger, opening

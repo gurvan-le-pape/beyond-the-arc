@@ -3014,7 +3014,7 @@
           "ffbbUrl"
         ]
       },
-      "CommitteeClubDto": {
+      "ClubNameRefDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -3025,7 +3025,7 @@
           "name": {
             "type": "string",
             "description": "Club name",
-            "example": "BOURG BASKET"
+            "example": "AS Monaco Basket"
           }
         },
         "required": [
@@ -3080,7 +3080,7 @@
             "description": "Every club of the committee, by name",
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CommitteeClubDto"
+              "$ref": "#/components/schemas/ClubNameRefDto"
             }
           }
         },
@@ -3701,20 +3701,7 @@
           "overtime"
         ]
       },
-      "EventClubNameDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "Club name",
-            "example": "AS Monaco Basket"
-          }
-        },
-        "required": [
-          "name"
-        ]
-      },
-      "EventPlayerTeamDto": {
+      "TeamRefDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -3722,17 +3709,23 @@
             "description": "Team ID",
             "example": 1
           },
+          "number": {
+            "type": "number",
+            "description": "Team number",
+            "example": 1
+          },
           "club": {
             "description": "Club information",
             "allOf": [
               {
-                "$ref": "#/components/schemas/EventClubNameDto"
+                "$ref": "#/components/schemas/ClubNameRefDto"
               }
             ]
           }
         },
         "required": [
           "id",
+          "number",
           "club"
         ]
       },
@@ -3758,7 +3751,7 @@
             "description": "Team information",
             "allOf": [
               {
-                "$ref": "#/components/schemas/EventPlayerTeamDto"
+                "$ref": "#/components/schemas/TeamRefDto"
               }
             ]
           }
@@ -4020,53 +4013,6 @@
           "matchEvents"
         ]
       },
-      "ClubNameRefDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "description": "Club ID",
-            "example": 1
-          },
-          "name": {
-            "type": "string",
-            "description": "Club name",
-            "example": "AS Monaco Basket"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ]
-      },
-      "StatsTeamRefDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "description": "Team ID",
-            "example": 1
-          },
-          "number": {
-            "type": "number",
-            "description": "Team number",
-            "example": 1
-          },
-          "club": {
-            "description": "Club information",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ClubNameRefDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "number",
-          "club"
-        ]
-      },
       "PlayerWithTeamDto": {
         "type": "object",
         "properties": {
@@ -4106,7 +4052,7 @@
             "description": "Team information",
             "allOf": [
               {
-                "$ref": "#/components/schemas/StatsTeamRefDto"
+                "$ref": "#/components/schemas/TeamRefDto"
               }
             ]
           }
@@ -4226,11 +4172,6 @@
             "description": "Blocks",
             "example": 1
           },
-          "playtimeSeconds": {
-            "type": "number",
-            "description": "Total time on court, in seconds",
-            "example": 1200
-          },
           "playtimeIntervals": {
             "type": "array",
             "description": "Intervals the player was on court, as [start, end] pairs of seconds from tip-off",
@@ -4250,6 +4191,11 @@
                 "type": "number"
               }
             }
+          },
+          "playtimeSeconds": {
+            "type": "number",
+            "description": "Total time on court, in seconds",
+            "example": 1200
           }
         },
         "required": [
@@ -4268,8 +4214,8 @@
           "rebounds",
           "steals",
           "blocks",
-          "playtimeSeconds",
-          "playtimeIntervals"
+          "playtimeIntervals",
+          "playtimeSeconds"
         ]
       },
       "PlayerWithStatsDto": {
@@ -4781,53 +4727,6 @@
           "team"
         ]
       },
-      "HistoryClubRefDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "description": "Club ID",
-            "example": 1
-          },
-          "name": {
-            "type": "string",
-            "description": "Club name",
-            "example": "AS Monaco Basket"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ]
-      },
-      "HistoryTeamRefDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "description": "Team ID",
-            "example": 1
-          },
-          "number": {
-            "type": "number",
-            "description": "Team number",
-            "example": 1
-          },
-          "club": {
-            "description": "Club information",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/HistoryClubRefDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "number",
-          "club"
-        ]
-      },
       "PlayerSummaryDto": {
         "type": "object",
         "properties": {
@@ -4872,7 +4771,7 @@
           "teamId"
         ]
       },
-      "PlayerMatchStatsDto": {
+      "BoxScoreLineDto": {
         "type": "object",
         "properties": {
           "points": {
@@ -5008,7 +4907,7 @@
             "description": "Player statistics for this match",
             "allOf": [
               {
-                "$ref": "#/components/schemas/PlayerMatchStatsDto"
+                "$ref": "#/components/schemas/BoxScoreLineDto"
               }
             ]
           }
@@ -5035,7 +4934,7 @@
             "description": "Home team information",
             "allOf": [
               {
-                "$ref": "#/components/schemas/HistoryTeamRefDto"
+                "$ref": "#/components/schemas/TeamRefDto"
               }
             ]
           },
@@ -5043,7 +4942,7 @@
             "description": "Away team information",
             "allOf": [
               {
-                "$ref": "#/components/schemas/HistoryTeamRefDto"
+                "$ref": "#/components/schemas/TeamRefDto"
               }
             ]
           },
@@ -5590,7 +5489,7 @@
             "description": "Home team information",
             "allOf": [
               {
-                "$ref": "#/components/schemas/HistoryTeamRefDto"
+                "$ref": "#/components/schemas/TeamRefDto"
               }
             ]
           },
@@ -5598,7 +5497,7 @@
             "description": "Away team information",
             "allOf": [
               {
-                "$ref": "#/components/schemas/HistoryTeamRefDto"
+                "$ref": "#/components/schemas/TeamRefDto"
               }
             ]
           },
