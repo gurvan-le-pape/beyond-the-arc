@@ -1,4 +1,4 @@
-include .env
+-include .env
 
 DOCKER_COMPOSE=docker/docker-compose.yml
 DOCKER_COMPOSE_DEV=docker/docker-compose.dev.yml
