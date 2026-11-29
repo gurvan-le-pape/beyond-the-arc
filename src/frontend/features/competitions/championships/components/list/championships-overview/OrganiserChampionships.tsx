@@ -6,12 +6,13 @@ import { useTranslations } from "next-intl";
 
 import { useChampionships } from "@/features/competitions/championships/api";
 import type { Championship } from "@/features/competitions/championships/types";
+import type { Organiser } from "@/features/organizations/utils";
 import { ErrorMessage, Spinner } from "@/shared/components/feedback";
 import { Button } from "@/shared/components/primitives";
 
 import { ChampionshipMatrix } from "../../ChampionshipMatrix";
 import { LEVEL_CONFIG } from "./levelConfig";
-import type { Organiser, OrganiserLevel } from "./useOrganisers";
+import type { OrganiserLevel } from "./useOrganisers";
 
 // Every organiser runs at most 48 championships, so one page holds them all.
 const ALL = 100;

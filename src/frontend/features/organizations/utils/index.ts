@@ -7,4 +7,5 @@ export * from "./departmentShapes";
 export * from "./distinctOfficialName";
 export * from "./namesMatch";
 export * from "./normalizeDepartmentCode";
+export * from "./organiser";
 export * from "./regionShapeCode";

@@ -2,6 +2,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 
 import { CountBar } from "@/features/organizations/components";
+import type { MapHighlightRowProps } from "@/features/organizations/hooks";
 import { distinctOfficialName } from "@/features/organizations/utils";
 import { Link } from "@/navigation";
 import { ImageWithFallback } from "@/shared/components/primitives";
@@ -14,7 +15,8 @@ interface LeagueRowProps {
   /** The largest club count in the list, which fills the bar. */
   readonly maxClubs: number;
   readonly active: boolean;
-  readonly onActivate: (active: boolean) => void;
+  /** The hover and focus handlers that light up its region, from `useMapHighlight`. */
+  readonly highlightProps: MapHighlightRowProps;
 }
 
 /**
@@ -26,7 +28,7 @@ export function LeagueRow({
   league,
   maxClubs,
   active,
-  onActivate,
+  highlightProps,
 }: LeagueRowProps) {
   const t = useTranslations("organizations");
   const format = useFormatter();
@@ -39,10 +41,7 @@ export function LeagueRow({
     <li>
       <Link
         href={`/organizations/leagues/${league.id}`}
-        onMouseEnter={() => onActivate(true)}
-        onMouseLeave={() => onActivate(false)}
-        onFocus={() => onActivate(true)}
-        onBlur={() => onActivate(false)}
+        {...highlightProps}
         className={cn(
           "flex items-center gap-4 px-4 py-3 transition-colors focus-ring-inset",
           active && "bg-tint-regional",

@@ -1,8 +1,8 @@
 // src/frontend/features/competitions/championships/components/list/championships-overview/OrganiserList.tsx
+import type { MapHighlightRowProps } from "@/features/organizations/hooks";
+import type { Organiser } from "@/features/organizations/utils";
 import { Link } from "@/navigation";
 import { cn, onPlainClick } from "@/shared/utils";
-
-import type { Organiser } from "./useOrganisers";
 
 const ACTIVE = {
   regional: "bg-tint-regional",
@@ -14,7 +14,8 @@ interface OrganiserLinkProps {
   readonly tone: keyof typeof ACTIVE;
   /** The shape code the map is pointing at, lit up here too. */
   readonly highlighted: string | null;
-  readonly onHighlight: (code: string | null) => void;
+  /** The hover and focus handlers that light up a shape, from `useMapHighlight`. */
+  readonly rowProps: (code: string | undefined) => MapHighlightRowProps;
   readonly hrefFor: (id: number) => string;
   readonly onSelect: (id: number) => void;
 }
@@ -24,7 +25,7 @@ function OrganiserLink({
   organiser,
   tone,
   highlighted,
-  onHighlight,
+  rowProps,
   hrefFor,
   onSelect,
 }: OrganiserLinkProps) {
@@ -33,10 +34,7 @@ function OrganiserLink({
     <Link
       href={hrefFor(organiser.id)}
       onClick={onPlainClick(() => onSelect(organiser.id))}
-      onMouseEnter={() => onHighlight(code)}
-      onMouseLeave={() => onHighlight(null)}
-      onFocus={() => onHighlight(code)}
-      onBlur={() => onHighlight(null)}
+      {...rowProps(organiser.code)}
       className={cn(
         "flex items-baseline gap-3 rounded-md px-3 py-1.5 text-text-heading transition-colors focus-ring",
         code !== null && code === highlighted && ACTIVE[tone],

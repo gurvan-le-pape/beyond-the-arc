@@ -10,14 +10,11 @@ import { FRANCE_FRAME } from "@/features/geography/constants";
 import type { Committee } from "@/features/organizations/committees/types";
 import {
   DEPARTMENT_SHAPES,
-  normalizeDepartmentCode,
+  departmentCode,
 } from "@/features/organizations/utils";
 import type { FilterProps } from "@/shared/hooks";
 
 import type { ClubsFilterValues } from "./useClubsFilterState";
-
-const codeOf = (committee: Committee) =>
-  normalizeDepartmentCode(committee.department.code);
 
 interface DepartmentFilterMapProps extends FilterProps<ClubsFilterValues> {
   readonly committees: readonly Committee[];
@@ -43,14 +40,14 @@ export function DepartmentFilterMap({
   const format = useFormatter();
   const [hovered, setHovered] = useState<string | null>(null);
 
-  const byCode = new Map(committees.map((c) => [codeOf(c), c]));
+  const byCode = new Map(committees.map((c) => [departmentCode(c), c]));
   const data: Record<string, ChoroplethDatum> = Object.fromEntries(
     committees.map((c) => [
-      codeOf(c),
+      departmentCode(c),
       {
         value: c.clubCount,
         href: `/organizations/clubs?league=${c.leagueId}&committee=${c.id}`,
-        label: `${c.department.name} (${codeOf(c)}), ${format.number(c.clubCount)} ${t("header.clubs", { count: c.clubCount })}`,
+        label: `${c.department.name} (${departmentCode(c)}), ${format.number(c.clubCount)} ${t("header.clubs", { count: c.clubCount })}`,
       },
     ]),
   );
@@ -61,7 +58,7 @@ export function DepartmentFilterMap({
           (filters.league !== undefined && c.leagueId !== filters.league) ||
           (filters.committee !== undefined && c.id !== filters.committee),
       )
-      .map(codeOf),
+      .map(departmentCode),
   );
   const selected = committees.find((c) => c.id === filters.committee);
 
@@ -74,7 +71,7 @@ export function DepartmentFilterMap({
         frame={FRANCE_FRAME}
         data={data}
         tone="clubs"
-        highlighted={hovered ?? (selected ? codeOf(selected) : null)}
+        highlighted={hovered ?? (selected ? departmentCode(selected) : null)}
         onHighlight={setHovered}
         onSelect={(code) => {
           const committee = byCode.get(code);
