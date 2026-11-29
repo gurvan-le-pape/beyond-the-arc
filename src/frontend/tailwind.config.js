@@ -23,7 +23,7 @@ module.exports = {
       // -----------------------------------------------------------------------
       // COLORS
       //
-      // Every value is a CSS variable defined in globals.css.
+      // Every value is a CSS variable, defined in globals.css or roles.css.
       // The active theme class on <html> resolves variables automatically.
       // Components never need dark: or high-contrast: variants for these tokens.
       // Coloured tones are the paired roles at the end of this map; see the
@@ -280,11 +280,8 @@ module.exports = {
         //
         // These are `background-color` utilities and nothing else. There is no
         // `from-surface-inset` or `to-surface-own`, because a gradient stop is
-        // a different Tailwind mechanism — `--tw-gradient-from` and the stops
-        // chain, not `background-color`. Four components wrote those names and
-        // got no gradient at all: neither class exists, `--tw-gradient-stops`
-        // stayed unset, and the whole `background-image` was invalid. For a
-        // gradient over the surface context, read the variables directly:
+        // a different Tailwind mechanism. For a gradient over the surface
+        // context, read the variables directly:
         // `from-[var(--surface-inset)] to-[var(--surface-bg)]`.
         //
         // .ring-offset-surface   — focus ring offset matching the current surface
@@ -322,9 +319,8 @@ module.exports = {
         // top of that side's shadow and hides it. The two `scroll` shadows
         // stay pinned to the container. Scroll away from an edge and its cover
         // travels off, revealing the shadow. Each cover is solid across its
-        // first 14px, the shadow's whole width, and fades only past it: a
-        // cover that faded from its edge let part of the shadow through at
-        // rest, so every table showed both shadows with nothing to scroll.
+        // first 14px, the shadow's whole width, and fades only past it, so no
+        // shadow shows through when there is nothing to scroll.
         //
         // Reads --surface-bg from the nearest .surface-* ancestor, so it is
         // correct at any elevation, and --color-scroll-shadow, which flips per

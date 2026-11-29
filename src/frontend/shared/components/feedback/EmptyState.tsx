@@ -10,7 +10,6 @@ interface EmptyStateProps extends HTMLAttributes<HTMLDivElement> {
   icon?: ReactNode;
   title: string;
   description?: string;
-  message?: string; // kept for backward compatibility — prefer description
   action?: {
     label: string;
     onClick: () => void;
@@ -18,22 +17,16 @@ interface EmptyStateProps extends HTMLAttributes<HTMLDivElement> {
   ref?: React.Ref<HTMLDivElement>;
 }
 
-/**
- * EmptyState component for when there's no data to display
- * Can be used with or without icon, description, and action button
- */
+/** The placeholder shown when there is no data, with an optional icon, description and action. */
 export const EmptyState = ({
   icon,
   title,
-  message,
   description,
   action,
   className,
   ref,
   ...props
 }: EmptyStateProps) => {
-  const descriptionText = description || message;
-
   return (
     <div
       ref={ref}
@@ -50,9 +43,9 @@ export const EmptyState = ({
         {title}
       </Text>
 
-      {descriptionText && (
+      {description && (
         <Text variant="caption" as="p" className="mb-6 max-w-md">
-          {descriptionText}
+          {description}
         </Text>
       )}
 
@@ -64,7 +57,3 @@ export const EmptyState = ({
     </div>
   );
 };
-
-/**
- * Simple text-only empty state (for backward compatibility)
- */

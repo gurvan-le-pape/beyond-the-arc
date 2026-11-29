@@ -1,10 +1,6 @@
 // src/frontend/shared/utils/positionVariant.ts
 import { Position } from "@/shared/constants";
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
 /**
  * Picks the badge variant for a player's listed position.
  *

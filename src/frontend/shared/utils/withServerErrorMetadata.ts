@@ -6,7 +6,7 @@ import { unstable_rethrow } from "next/navigation";
  * Wraps a page's `generateMetadata` so a failed fetch inside it falls back to
  * the root layout's metadata instead of throwing out of the render.
  *
- * Seven of this app's pages fetch in `generateMetadata` — a detail page has no
+ * Detail pages fetch in `generateMetadata`, since a page has no
  * title until it knows what it is showing. That function runs separately from
  * the page component, so `withServerErrorState` cannot catch it, and a throw
  * there produces the same empty 500 document the page wrapper exists to

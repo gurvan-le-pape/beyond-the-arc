@@ -15,7 +15,7 @@ import { ServerErrorState } from "./ServerErrorState";
  * document. A plain `try/catch` inside the page function *does* work, because
  * every one of this app's server fetches is awaited at the top of the page
  * before any JSX is returned — so catching there catches all of them. This
- * wrapper is that `try/catch`, written once instead of twelve times.
+ * wrapper is that `try/catch`, written once.
  *
  * The trade-off it accepts, decided deliberately: the response is **200** with
  * a rendered error card rather than 500 with a blank body. A crawler is
