@@ -4,26 +4,22 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import type { MapHighlightRowProps } from "@/features/organizations/hooks";
+import type { Organiser } from "@/features/organizations/utils";
+import { matchesDepartment } from "@/features/organizations/utils";
 import { SearchField } from "@/shared/components/forms";
 import { normalizeString } from "@/shared/utils";
 
 import { LEVEL_CONFIG } from "./levelConfig";
 import { OrganiserList } from "./OrganiserList";
-import type { Organiser, OrganiserLevel } from "./useOrganisers";
-
-// A department's number exactly, or part of its name, accents and case aside.
-function matches(organiser: Organiser, folded: string): boolean {
-  return (
-    organiser.code?.toLowerCase() === folded.replace(/^0+/, "") ||
-    normalizeString(organiser.name).includes(folded)
-  );
-}
+import type { OrganiserLevel } from "./useOrganisers";
 
 interface OrganiserPickerProps {
   readonly level: OrganiserLevel;
   readonly organisers: readonly Organiser[];
   readonly highlighted: string | null;
   readonly onHighlight: (code: string | null) => void;
+  readonly rowProps: (code: string | undefined) => MapHighlightRowProps;
   readonly hrefFor: (id: number) => string;
   readonly onSelect: (id: number) => void;
 }
@@ -38,6 +34,7 @@ export function OrganiserPicker({
   organisers,
   highlighted,
   onHighlight,
+  rowProps,
   hrefFor,
   onSelect,
 }: OrganiserPickerProps) {
@@ -47,7 +44,7 @@ export function OrganiserPicker({
   const searchable = level === "departmental";
   const folded = normalizeString(query.trim());
   const visible = folded
-    ? organisers.filter((o) => matches(o, folded))
+    ? organisers.filter((o) => matchesDepartment(o, folded))
     : organisers;
 
   return (
@@ -72,7 +69,7 @@ export function OrganiserPicker({
           organisers={visible}
           tone={level}
           highlighted={highlighted}
-          onHighlight={onHighlight}
+          rowProps={rowProps}
           hrefFor={hrefFor}
           onSelect={onSelect}
         />

@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { ChoroplethMap } from "@/features/geography/components";
 import { FRANCE_FRAME } from "@/features/geography/constants";
+import { useMapHighlight } from "@/features/organizations/hooks";
 import { DEPARTMENT_SHAPES } from "@/features/organizations/utils";
 import { SearchField } from "@/shared/components/forms";
 import { MapListLayout } from "@/shared/components/layout";
@@ -36,7 +37,7 @@ export function CommitteesOverview({
   const t = useTranslations("organizations");
   const tCommon = useTranslations("common");
   const [query, setQuery] = useState("");
-  const [highlighted, setHighlighted] = useState<string | null>(null);
+  const { highlighted, setHighlighted, rowProps } = useMapHighlight();
   const { groups, data, muted, maxClubs } = useCommitteesOverview(
     committees,
     regionNames,
@@ -85,7 +86,7 @@ export function CommitteesOverview({
               {...group}
               maxClubs={maxClubs}
               highlighted={highlighted}
-              onHighlight={setHighlighted}
+              rowProps={rowProps}
             />
           ))}
         </div>

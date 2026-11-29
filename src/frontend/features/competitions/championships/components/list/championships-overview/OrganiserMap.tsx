@@ -6,9 +6,10 @@ import { useTranslations } from "next-intl";
 import type { ChoroplethDatum } from "@/features/geography/components";
 import { ChoroplethMap } from "@/features/geography/components";
 import { FRANCE_FRAME } from "@/features/geography/constants";
+import type { Organiser } from "@/features/organizations/utils";
 
 import { LEVEL_CONFIG } from "./levelConfig";
-import type { Organiser, OrganiserLevel } from "./useOrganisers";
+import type { OrganiserLevel } from "./useOrganisers";
 
 interface OrganiserMapProps {
   readonly level: OrganiserLevel;

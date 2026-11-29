@@ -5,3 +5,4 @@
 
 export * from "./useDropUnknownLocation";
 export * from "./useLocationOptions";
+export * from "./useMapHighlight";

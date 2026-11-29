@@ -2,9 +2,10 @@
 import { useFormatter, useTranslations } from "next-intl";
 
 import { CountBar } from "@/features/organizations/components";
+import type { MapHighlightRowProps } from "@/features/organizations/hooks";
 import {
+  departmentCode,
   distinctOfficialName,
-  normalizeDepartmentCode,
 } from "@/features/organizations/utils";
 import { Link } from "@/navigation";
 import { cn, formatCommitteeName } from "@/shared/utils";
@@ -19,7 +20,8 @@ interface CommitteeGroupProps {
   /** The largest club count across every group, so bars compare between them. */
   readonly maxClubs: number;
   readonly highlighted: string | null;
-  readonly onHighlight: (code: string | null) => void;
+  /** The hover and focus handlers that light up a shape, from `useMapHighlight`. */
+  readonly rowProps: (code: string) => MapHighlightRowProps;
 }
 
 /**
@@ -36,7 +38,7 @@ export function CommitteeGroup({
   committees,
   maxClubs,
   highlighted,
-  onHighlight,
+  rowProps,
 }: CommitteeGroupProps) {
   const t = useTranslations("organizations");
   const format = useFormatter();
@@ -60,7 +62,7 @@ export function CommitteeGroup({
 
       <ul className="divide-y divide-divide">
         {committees.map((committee) => {
-          const code = normalizeDepartmentCode(committee.department.code);
+          const code = departmentCode(committee);
           const officialName = distinctOfficialName(
             formatCommitteeName(committee.name),
             committee.department.name,
@@ -69,10 +71,7 @@ export function CommitteeGroup({
             <li key={committee.id}>
               <Link
                 href={`/organizations/committees/${committee.id}`}
-                onMouseEnter={() => onHighlight(code)}
-                onMouseLeave={() => onHighlight(null)}
-                onFocus={() => onHighlight(code)}
-                onBlur={() => onHighlight(null)}
+                {...rowProps(code)}
                 className={cn(
                   "grid grid-cols-[2rem_minmax(0,1fr)_7rem] items-center gap-3 px-4 py-2 text-sm transition-colors focus-ring-inset",
                   highlighted === code && "bg-tint-departmental",

@@ -2,10 +2,10 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useState } from "react";
 
 import { ChoroplethMap } from "@/features/geography/components";
 import { FRANCE_FRAME, FRANCE_REGIONS } from "@/features/geography/constants";
+import { useMapHighlight } from "@/features/organizations/hooks";
 import { regionShapeCode } from "@/features/organizations/utils";
 import { MapListLayout } from "@/shared/components/layout";
 
@@ -27,7 +27,7 @@ interface LeaguesOverviewProps {
 export function LeaguesOverview({ leagues }: LeaguesOverviewProps) {
   const t = useTranslations("organizations");
   const format = useFormatter();
-  const [highlighted, setHighlighted] = useState<string | null>(null);
+  const { highlighted, setHighlighted, rowProps } = useMapHighlight();
 
   const rows = leagues
     .map((league) => ({ league, code: regionShapeCode(league.region.name) }))
@@ -76,9 +76,7 @@ export function LeaguesOverview({ leagues }: LeaguesOverviewProps) {
             league={league}
             maxClubs={maxClubs}
             active={code !== undefined && code === highlighted}
-            onActivate={(active) =>
-              setHighlighted(active ? (code ?? null) : null)
-            }
+            highlightProps={rowProps(code)}
           />
         ))}
       </ol>

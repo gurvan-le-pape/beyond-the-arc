@@ -2,9 +2,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 
 import { useChampionshipsFilterState } from "@/features/competitions/championships/hooks";
+import { useMapHighlight } from "@/features/organizations/hooks";
 import { ErrorMessage } from "@/shared/components/feedback";
 import { MapListLayout } from "@/shared/components/layout";
 
@@ -30,7 +30,11 @@ interface ChampionshipsOverviewProps {
 export function ChampionshipsOverview({ level }: ChampionshipsOverviewProps) {
   const tCommon = useTranslations("common");
   const config = LEVEL_CONFIG[level];
-  const [hovered, setHovered] = useState<string | null>(null);
+  const {
+    highlighted: hovered,
+    setHighlighted: setHovered,
+    rowProps,
+  } = useMapHighlight();
   const { filters, set } = useChampionshipsFilterState();
   const { organisers, error, retry } = useOrganisers(level);
 
@@ -68,6 +72,7 @@ export function ChampionshipsOverview({ level }: ChampionshipsOverviewProps) {
             organisers={organisers}
             highlighted={hovered}
             onHighlight={setHovered}
+            rowProps={rowProps}
             hrefFor={hrefFor}
             onSelect={select}
           />
