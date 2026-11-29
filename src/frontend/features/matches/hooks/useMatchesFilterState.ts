@@ -1,6 +1,7 @@
 // src/frontend/features/matches/hooks/useMatchesFilterState.ts
 "use client";
 
+import type { MatchFilters } from "@/features/matches/types";
 import {
   CATEGORY_LIST,
   COMPETITION_LEVEL_LIST,
@@ -51,3 +52,29 @@ export function useMatchesFilterState() {
 export type MatchesFilterValues = ReturnType<
   typeof useMatchesFilterState
 >["filters"];
+
+/**
+ * The matches list's filters as the API names its query parameters: the URL's
+ * short names (`club`, `committee`, …) become the API's (`clubId`,
+ * `committeeId`, …). The mapping sits beside the codecs so that a filter added
+ * to one is added to the other.
+ *
+ * @param filters - the filter values from `useMatchesFilterState`
+ * @returns the API filters, without pagination
+ */
+export function toMatchesApiFilters(
+  filters: MatchesFilterValues,
+): MatchFilters {
+  return {
+    search: filters.q,
+    date: filters.date,
+    category: filters.category,
+    gender: filters.gender,
+    level: filters.level,
+    division: filters.division,
+    committeeId: filters.committee,
+    leagueId: filters.league,
+    poolId: filters.pool,
+    matchday: filters.matchday,
+  };
+}

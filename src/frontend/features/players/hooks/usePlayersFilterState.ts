@@ -1,6 +1,7 @@
 // src/frontend/features/players/hooks/usePlayersFilterState.ts
 "use client";
 
+import type { PlayerFilters } from "@/features/players/types";
 import {
   CATEGORY_LIST,
   COMPETITION_LEVEL_LIST,
@@ -45,3 +46,28 @@ export function usePlayersFilterState() {
 export type PlayersFilterValues = ReturnType<
   typeof usePlayersFilterState
 >["filters"];
+
+/**
+ * The players list's filters as the API names its query parameters: the URL's
+ * short names (`club`, `committee`, …) become the API's (`clubId`,
+ * `committeeId`, …). The mapping sits beside the codecs so that a filter added
+ * to one is added to the other.
+ *
+ * @param filters - the filter values from `usePlayersFilterState`
+ * @returns the API filters, without pagination
+ */
+export function toPlayersApiFilters(
+  filters: PlayersFilterValues,
+): PlayerFilters {
+  return {
+    search: filters.q,
+    clubId: filters.club,
+    category: filters.category,
+    gender: filters.gender,
+    number: filters.number,
+    teamNumber: filters.teamNumber,
+    level: filters.level,
+    committeeId: filters.committee,
+    leagueId: filters.league,
+  };
+}
