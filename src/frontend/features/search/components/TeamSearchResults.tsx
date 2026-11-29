@@ -1,90 +1,36 @@
 // src/frontend/features/search/components/TeamSearchResults.tsx
 "use client";
 
-import { Search, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { useTeams } from "@/features/teams/api";
 import { TeamCard, TeamsFilters } from "@/features/teams/components";
-import { useTeamsFilterState } from "@/features/teams/hooks";
-import type { Team } from "@/features/teams/types";
-import { LIST_ENTITY_CARD_GRID } from "@/shared/components/domain";
-import { EmptyState } from "@/shared/components/feedback";
-import { PaginatedResults } from "@/shared/components/navigation";
-import { hasCriteria } from "@/shared/utils";
+import { toTeamsApiFilters, useTeamsFilterState } from "@/features/teams/hooks";
 
-/**
- * The teams found by the search page, under their tab: its own filter panel,
- * results grid, and pagination.
- *
- * Takes no props and owns everything — filter state, the query, and the
- * loading, error, empty and paginated states via `PaginatedResults`.
- *
- * The three tabs are deliberately independent — each holds its own filter state,
- * so switching tabs does not carry one tab's filters into another.
- */
+import { SearchResultsTab } from "./SearchResultsTab";
+
+/** The search page's teams tab. */
 export function TeamSearchResults() {
-  const tTeams = useTranslations("teams");
+  const t = useTranslations("teams");
   const tCommon = useTranslations("common");
   const tSearch = useTranslations("search");
 
-  const { filters, set, page, pageSize, setPage, setPageSize, reset } =
-    useTeamsFilterState();
-
-  const criteria = {
-    clubId: filters.club,
-    number: filters.number,
-    category: filters.category,
-    gender: filters.gender,
-    level: filters.level,
-    committeeId: filters.committee,
-    leagueId: filters.league,
-    division: filters.division,
-    poolId: filters.pool,
-  };
-  // Nothing is listed until a filter narrows the 60k teams.
-  const searching = hasCriteria(criteria);
-
-  const query = useTeams(
-    { ...criteria, page, limit: pageSize },
-    { enabled: searching },
-  );
-
-  const teams: Team[] = query.data?.items ?? [];
-
   return (
-    <div className="space-y-6">
-      <TeamsFilters filters={filters} set={set} onReset={reset} />
-
-      <PaginatedResults
-        query={query}
-        errorMessage={tCommon("errors.fetchTeams")}
-        emptyState={
-          searching ? (
-            <EmptyState
-              icon={<Users className="w-16 h-16" />}
-              title={tCommon("emptyState.teams")}
-              description={tTeams("tryAdjustingFilters")}
-            />
-          ) : (
-            <EmptyState
-              icon={<Search className="w-16 h-16" />}
-              title={tSearch("prompt.title")}
-              description={tSearch("prompt.teams")}
-            />
-          )
-        }
-        pageSize={pageSize}
-        onPageSizeChange={setPageSize}
-        onPageChange={setPage}
-        itemLabel={tTeams("itemLabel", { count: query.data?.total ?? 0 })}
-      >
-        <div className={LIST_ENTITY_CARD_GRID}>
-          {teams.map((team) => (
-            <TeamCard key={team.id} team={team} />
-          ))}
-        </div>
-      </PaginatedResults>
-    </div>
+    <SearchResultsTab
+      state={useTeamsFilterState()}
+      toApiFilters={toTeamsApiFilters}
+      useList={useTeams}
+      Filters={TeamsFilters}
+      renderItem={(team) => <TeamCard key={team.id} team={team} />}
+      icon={<Users className="w-16 h-16" />}
+      messages={{
+        fetchError: tCommon("errors.fetchTeams"),
+        noResultsTitle: tCommon("emptyState.teams"),
+        noResultsDescription: t("tryAdjustingFilters"),
+        prompt: tSearch("prompt.teams"),
+        itemLabel: (count) => t("itemLabel", { count }),
+      }}
+    />
   );
 }
