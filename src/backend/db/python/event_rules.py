@@ -58,6 +58,14 @@ AND_ONE_FREE_THROWS = {
     "2_point_int_and_1": 1,
 }
 
+# A made shot is either a plain field goal or an and-one; both score, but only
+# an and-one also awards a free throw.
+AND_ONES = frozenset(AND_ONE_FREE_THROWS)
+FIELD_GOALS_MADE = frozenset(MADE_SHOTS) - AND_ONES
+
+# Every event that sends a shooter to the line: a foul on the shot, or an and-one.
+SHOOTING_FOULS = frozenset(SHOOTING_FOUL_FREE_THROWS) | AND_ONES
+
 # Turnovers charged to the event's ball handler (its `shooter` role). A steal is
 # charged to its `victim`, an offensive foul to its `fouler` (see
 # OFFENSIVE_FOULS), and `quarter_end` is nobody's turnover.
@@ -76,6 +84,17 @@ OFFENSIVE_FOULS = {
     "charging_foul",
     "illegal_screen",
 }
+
+# Non-shooting fouls by the defence: the offence keeps the ball, on at least
+# the offensive-rebound shot clock.
+DEFENSIVE_FOULS = frozenset({"blocking_foul", "pushing_foul", "reaching_foul"})
+
+# Events after which the other team has the ball, on a fresh shot clock: a
+# turnover of any kind, or the defence securing a rebound. (A made field goal
+# also hands the ball over; the simulator checks FIELD_GOALS_MADE beside this.)
+POSSESSION_CHANGES = (
+    frozenset(BALL_HANDLER_TURNOVERS) | {"steal"} | frozenset(OFFENSIVE_FOULS) | {"defensive_rebound"}
+)
 
 # A blocked shot's category, drawn with these weights: most blocks are on
 # shots at the rim, few on jump shots.

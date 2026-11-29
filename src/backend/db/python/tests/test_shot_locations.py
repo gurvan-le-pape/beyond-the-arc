@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from event_rules import MADE_SHOTS, MISSED_SHOTS, SHOT_CATEGORY_STAT_PREFIX
+from event_rules import AND_ONES, MADE_SHOTS, MISSED_SHOTS, SHOT_CATEGORY_STAT_PREFIX
 from generation.match_generator import STAT_COLUMNS, compute_box_score
 from simulation.event_generator import EventGenerator
 from tests.season_sample import build_generator, roster
@@ -41,7 +41,7 @@ def test_every_shot_has_a_location(sample_events):
     assert unplaced == set()
 
 
-@pytest.mark.parametrize("event_type", ["3_point_and_1", "2_point_ext_and_1", "2_point_int_and_1"])
+@pytest.mark.parametrize("event_type", sorted(AND_ONES))
 def test_an_and_one_is_placed_in_its_own_zone(event_type):
     category = MADE_SHOTS[event_type][0]
     for _ in range(50):
