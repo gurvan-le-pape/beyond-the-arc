@@ -1,5 +1,4 @@
 // src/frontend/features/players/components/detail/PlayerMatchHistoryTable.tsx
-// PlayerMatchHistoryTable.tsx
 "use client";
 
 import { useTranslations } from "next-intl";
@@ -31,7 +30,6 @@ export function PlayerMatchHistoryTable({
   matches,
   maxRows = 5,
 }: PlayerMatchHistoryTableProps) {
-  const tCommon = useTranslations("common");
   const tPlayers = useTranslations("players");
 
   const columns = usePlayerMatchHistoryColumns(player);
@@ -41,11 +39,6 @@ export function PlayerMatchHistoryTable({
       title={tPlayers("playerDetail.matchHistoryTitle")}
       matches={matches}
       columns={columns}
-      emptyMessage={tCommon("matchHistory.noMatches")}
-      showAllLabel={tCommon("matchHistory.seeAllMatches", {
-        count: matches.length,
-      })}
-      showLessLabel={tCommon("seeLess")}
       maxRows={maxRows}
       density="cozy"
     />
