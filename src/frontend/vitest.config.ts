@@ -37,7 +37,7 @@ export default defineConfig({
         "text-summary",
       ],
       include: ["app/**", "features/**", "lib/**", "shared/**"],
-      exclude: ["**/*.spec.*", "**/index.ts", "**/types/**", "**/*.d.ts"],
+      exclude: ["**/*.spec.*", "**/types/**", "**/*.d.ts"],
     },
     projects: [
       {
