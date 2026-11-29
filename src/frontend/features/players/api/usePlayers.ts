@@ -4,8 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import type { ApiError, PaginatedResponse } from "@/shared/types";
 
 import type { Player } from "../types/Player";
+import type { PlayerDetail } from "../types/PlayerDetail";
 import type { PlayerFilters } from "../types/PlayerFilters";
-import type { PlayerMatchHistoryResponse } from "../types/PlayerMatchHistory";
 import type { PlayerSearchFilters } from "../types/PlayerSearchFilters";
 import { playersQueries } from "./playersQueries";
 
@@ -30,22 +30,16 @@ export function usePlayers(
 }
 
 /**
- * Hook to fetch match history for a specific player.
- * Refreshes more aggressively than other player data
- * since results update throughout the week as fixtures are played.
+ * Hook to fetch one player with their season stats.
  *
  * @param id - The player ID
- * @param options - Additional query options
- * @returns React Query result with player match history
+ * @returns React Query result with the player
  *
  * @example
- * const { data: matches, isLoading } = usePlayerMatches(123);
+ * const { data: player, isLoading } = usePlayer(123);
  */
-export function usePlayerMatches(id: number, options?: { enabled?: boolean }) {
-  return useQuery<PlayerMatchHistoryResponse, ApiError>({
-    ...playersQueries.matches(id),
-    enabled: options?.enabled ?? !!id,
-  });
+export function usePlayer(id: number) {
+  return useQuery<PlayerDetail, ApiError>(playersQueries.detail(id));
 }
 
 /**

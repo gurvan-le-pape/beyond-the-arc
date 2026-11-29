@@ -101,7 +101,6 @@ export const playersKeys = {
   list: (filters?: PlayerFilters) => [...playersKeys.lists(), filters] as const,
   details: () => [...playersKeys.all, "detail"] as const,
   detail: (id: number) => [...playersKeys.details(), id] as const,
-  matches: (id: number) => [...playersKeys.detail(id), "matches"] as const,
 };
 ```
 
@@ -111,12 +110,11 @@ The hierarchy matters: invalidating `playersKeys.all` cascades to every players-
 
 ```typescript
 export const playersQueries = {
-  matches: (id: number) => ({
-    queryKey: playersKeys.matches(id),
+  detail: (id: number) => ({
+    queryKey: playersKeys.detail(id),
     queryFn: ({ signal }: QueryFunctionContext) =>
-      playersService.getMatches(id, signal),
-    ...PLAYERS_CONFIG,
-    staleTime: 2 * 60 * 1000,
+      playersService.getById(id, signal),
+    ...CACHE_TIERS.playerStats,
   }),
 };
 ```
@@ -126,11 +124,8 @@ This is the single source of truth for each query. `useQuery`, `prefetchQuery`, 
 **`usePlayers.ts`** — thin hooks that spread query options and expose a clean API to components:
 
 ```typescript
-export function usePlayerMatches(id: number, options?: { enabled?: boolean }) {
-  return useQuery<PlayerMatchHistoryResponse, ApiError>({
-    ...playersQueries.matches(id),
-    enabled: options?.enabled ?? !!id,
-  });
+export function usePlayer(id: number) {
+  return useQuery<PlayerDetail, ApiError>(playersQueries.detail(id));
 }
 ```
 
@@ -162,7 +157,7 @@ a genuinely new answer to "how often does this change?":
 | Anything that sets neither (`QueryClient` default)                 | —              | 1 min       | 5 min    | A floor, not a policy — every tier below states its own                                                             |
 | Name-search results (players, clubs; the header's quick search)    | `nameSearch`   | 1 min       | 2 min    | A result set is consulted once and rarely returned to                                                               |
 | Matches — list                                                     | `matches`      | 2 min       | 5 min    | The scheduler writes results continuously                                                                           |
-| Match history of one player                                        | `matchHistory` | 2 min       | 10 min   | Same volatility as matches, kept as long as other player data                                                       |
+| One player's detail, with their season stats                       | `playerStats`  | 2 min       | 10 min   | Changes with every match the player plays, kept as long as other player data                                        |
 | Entity metadata — championships, players, teams, clubs, committees | `entity`       | 5 min       | 10 min   | Changes rarely within a session                                                                                     |
 | Leagues                                                            | `leagues`      | 5 min       | 15 min   | Reference data, loaded early and reused across features                                                             |
 | The full club list (`/clubs/all`)                                  | `clubList`     | 24 h        | 10 min   | Only a static-data refresh moves it, and the server half caches it for the same 24 h (`ServerRevalidate.REFERENCE`) |

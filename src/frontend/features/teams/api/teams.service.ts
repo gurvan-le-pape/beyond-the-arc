@@ -54,7 +54,7 @@ export const teamsService = {
    *
    * @param teamId - the team whose history to fetch
    * @param signal - TanStack Query's `queryFn` signal
-   * @returns the history and its season totals
+   * @returns the history, newest first
    */
   getMatches(
     teamId: number,

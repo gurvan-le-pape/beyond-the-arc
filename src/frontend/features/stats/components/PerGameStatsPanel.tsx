@@ -54,16 +54,16 @@ const STAT_FIELDS = [
 }[];
 
 interface PerGameStatsPanelProps {
-  /** Season/career aggregate. A team's season stats are a superset of this. */
+  /** A season aggregate. A team's season stats are a superset of this. */
   readonly stats: PlayerCareerStats;
 }
 
 /**
- * A season or career per-game panel: games played, then the seven per-game
+ * A season per-game panel: games played, then the seven per-game
  * averages, as one strip of numbers under abbreviated labels. Each
  * abbreviation carries its full label as its title.
  *
- * Shared verbatim by player detail (career) and team detail (season) — both
+ * Shared verbatim by player detail and team detail — both
  * consume the same aggregate shape, so there is one panel, one field list and
  * one heading rather than a copy per feature.
  *

@@ -4,6 +4,7 @@
  */
 
 export * from "./Player";
+export * from "./PlayerDetail";
 export * from "./PlayerFilters";
 export * from "./PlayerMatchHistory";
 export * from "./PlayerSearchFilters";

@@ -3,6 +3,7 @@ import { request, ServerRevalidate } from "@/lib/services/api";
 import type { PaginatedResponse } from "@/shared/types";
 
 import type { Player } from "../types/Player";
+import type { PlayerDetail } from "../types/PlayerDetail";
 import type { PlayerFilters } from "../types/PlayerFilters";
 import type { PlayerMatchHistoryResponse } from "../types/PlayerMatchHistory";
 import type { PlayerSearchFilters } from "../types/PlayerSearchFilters";
@@ -39,11 +40,11 @@ export const playersService = {
    *
    * @param playerId - the player's id
    * @param signal - TanStack Query's `queryFn` signal
-   * @returns the player — a 404 throws an `ApiError`
+   * @returns the player with their season stats — a 404 throws an `ApiError`
    */
-  getById(playerId: number, signal?: AbortSignal): Promise<Player> {
+  getById(playerId: number, signal?: AbortSignal): Promise<PlayerDetail> {
     return request(`/players/${playerId}`, {
-      revalidate: ServerRevalidate.DEFAULT,
+      revalidate: ServerRevalidate.LIVE,
       signal,
     });
   },
@@ -53,7 +54,7 @@ export const playersService = {
    *
    * @param playerId - the player whose history to fetch
    * @param signal - TanStack Query's `queryFn` signal
-   * @returns the history and its season totals
+   * @returns the history, newest first
    */
   getMatches(
     playerId: number,
