@@ -13,6 +13,7 @@ import {
   buildClubOrganizationWhere,
   mapPlayerSummary,
   nameContains,
+  nonEmpty,
   parseBoxScoreLine,
   resolvePagination,
   toPage,
@@ -313,22 +314,6 @@ export class PlayersService {
     } satisfies MatchHistoryDto;
   }
 
-  private buildTeamFilter(filters: GetPlayersQueryDto): Prisma.TeamsWhereInput {
-    const teamWhere: Prisma.TeamsWhereInput = {};
-
-    const { level, category, gender } = filters;
-    const championship = buildChampionshipWhere({ level, category, gender });
-    if (championship) teamWhere.pool = { championship };
-
-    const clubWhere = buildClubOrganizationWhere(filters);
-    if (clubWhere) teamWhere.club = clubWhere;
-
-    if (filters.teamNumber) teamWhere.number = filters.teamNumber;
-    if (filters.clubId) teamWhere.clubId = filters.clubId;
-
-    return teamWhere;
-  }
-
   /**
    * Builds the Prisma where clause from filters.
    *
@@ -338,14 +323,19 @@ export class PlayersService {
   private buildWhereClause(
     filters: GetPlayersQueryDto,
   ): Prisma.PlayersWhereInput {
-    const where: Prisma.PlayersWhereInput = {};
+    const championship = buildChampionshipWhere(filters);
+    const club = buildClubOrganizationWhere(filters);
+    const team = nonEmpty<Prisma.TeamsWhereInput>({
+      ...(championship ? { pool: { championship } } : {}),
+      ...(club ? { club } : {}),
+      ...(filters.teamNumber ? { number: filters.teamNumber } : {}),
+      ...(filters.clubId ? { clubId: filters.clubId } : {}),
+    });
 
-    if (filters.search) where.name = nameContains(filters.search);
-    if (filters.number) where.number = filters.number;
-
-    const teamWhere = this.buildTeamFilter(filters);
-    if (Object.keys(teamWhere).length > 0) where.team = teamWhere;
-
-    return where;
+    return {
+      ...(filters.search ? { name: nameContains(filters.search) } : {}),
+      ...(filters.number ? { number: filters.number } : {}),
+      ...(team ? { team } : {}),
+    };
   }
 }

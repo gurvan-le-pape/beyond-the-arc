@@ -12,8 +12,8 @@ import { PaginatedResponseDto } from "@common/dto";
 import {
   andWhere,
   type BoxScoreLine,
-  buildChampionshipWhere,
   buildClubOrganizationWhere,
+  buildPoolScopeWhere,
   mapPlayerSummary,
   nameContains,
   parseBoxScore,
@@ -545,41 +545,6 @@ export class MatchesService {
     });
   }
 
-  private buildPoolFilter(
-    filters: GetMatchesQueryDto,
-  ): Prisma.PoolsWhereInput | undefined {
-    // A pool id already fixes the championship.
-    if (filters.poolId) return undefined;
-
-    const championship = buildChampionshipWhere(filters);
-    return championship ? { championship } : undefined;
-  }
-
-  /**
-   * A match's pool is its home team's, so every pool or championship filter
-   * goes through the home team.
-   */
-  private buildHomeTeamFilter(
-    filters: GetMatchesQueryDto,
-  ): Prisma.TeamsWhereInput | undefined {
-    const pool = this.buildPoolFilter(filters);
-    if (!filters.poolId && !pool) return undefined;
-
-    return {
-      ...(filters.poolId ? { poolId: filters.poolId } : {}),
-      ...(pool ? { pool } : {}),
-    };
-  }
-
-  private buildOrganizationFilter(
-    filters: GetMatchesQueryDto,
-  ): Prisma.MatchesWhereInput[] | undefined {
-    const club = buildClubOrganizationWhere(filters);
-    if (!club) return undefined;
-
-    return [{ homeTeam: { club } }, { awayTeam: { club } }];
-  }
-
   /**
    * The ids of the clubs whose name contains `search`, at most one per club in
    * the database (4,368 in production), so the list is a bounded set of bind
@@ -600,13 +565,6 @@ export class MatchesService {
     return clubs.map((club) => club.id);
   }
 
-  private buildSearchFilter(clubIds: number[]): Prisma.MatchesWhereInput[] {
-    return [
-      { homeTeam: { clubId: { in: clubIds } } },
-      { awayTeam: { clubId: { in: clubIds } } },
-    ];
-  }
-
   /**
    * Builds the Prisma where clause from filters.
    *
@@ -618,55 +576,63 @@ export class MatchesService {
     filters: GetMatchesQueryDto,
     searchClubIds?: number[],
   ): Prisma.MatchesWhereInput {
-    const where: Prisma.MatchesWhereInput = {};
+    const homeTeam = buildPoolScopeWhere(filters);
+    const club = buildClubOrganizationWhere(filters);
 
-    const homeTeamFilter = this.buildHomeTeamFilter(filters);
-    if (homeTeamFilter) where.homeTeam = homeTeamFilter;
-
-    const orgFilter = this.buildOrganizationFilter(filters);
-    const searchFilter = searchClubIds
-      ? this.buildSearchFilter(searchClubIds)
-      : undefined;
-
-    // Both are OR-groups over home/away team — andWhere AND-composes them
-    // instead of letting one overwrite the other on a shared OR key.
-    Object.assign(
-      where,
-      andWhere<Prisma.MatchesWhereInput>(
-        orgFilter ? { OR: orgFilter } : undefined,
-        searchFilter ? { OR: searchFilter } : undefined,
+    return {
+      // A match's pool is its home team's, so every pool or championship
+      // filter goes through the home team.
+      ...(homeTeam ? { homeTeam } : {}),
+      // Both are OR-groups over home/away team — andWhere AND-composes them
+      // instead of letting one overwrite the other on a shared OR key.
+      ...andWhere<Prisma.MatchesWhereInput>(
+        club
+          ? { OR: [{ homeTeam: { club } }, { awayTeam: { club } }] }
+          : undefined,
+        searchClubIds
+          ? {
+              OR: [
+                { homeTeam: { clubId: { in: searchClubIds } } },
+                { awayTeam: { clubId: { in: searchClubIds } } },
+              ],
+            }
+          : undefined,
       ),
-    );
+      ...(filters.matchday ? { matchday: filters.matchday } : {}),
+      ...(filters.date ? { startsAt: this.competitionDay(filters.date) } : {}),
+    };
+  }
 
-    if (filters.matchday) where.matchday = filters.matchday;
+  /**
+   * The instants of one competition day, as a `startsAt` range.
+   *
+   * Half-open [start of day, start of next day), both bounds built from the
+   * *string* overload of `fromZonedTime`, which never consults the process's
+   * ambient time zone. `new Date("2024-02-05T00:00:00")` would: with no zone
+   * designator it parses as ambient local time, and across all 418 IANA zones
+   * x 366 days of 2024 it slides an hour on 7 (zone, day) pairs — the days
+   * those zones spring forward at midnight, where 00:00 does not exist
+   * locally. `TZ=UTC` is pinned in every image and in Jest, but the bound must
+   * not depend on configuration.
+   *
+   * The upper bound is next-day midnight under `lt`: a bound at
+   * `23:59:59.999` would leave a match tipping off at exactly that instant
+   * outside its own date. It is a wall-clock instant rather than `start + 24h`
+   * because a Paris day is 23 hours on the last Sunday in March and 25 on the
+   * last in October.
+   *
+   * @param date - the day, as `YYYY-MM-DD` in the competition's time zone
+   */
+  private competitionDay(date: string): Prisma.DateTimeFilter {
+    const nextDay = new Date(`${date}T00:00:00Z`);
+    nextDay.setUTCDate(nextDay.getUTCDate() + 1);
 
-    if (filters.date) {
-      // Half-open [start of day, start of next day), both bounds built from
-      // the *string* overload of `fromZonedTime`, which never consults the
-      // process's ambient time zone. `new Date("2024-02-05T00:00:00")` would:
-      // with no zone designator it parses as ambient local time, and across
-      // all 418 IANA zones x 366 days of 2024 it slides an hour on 7 (zone,
-      // day) pairs — the days those zones spring forward at midnight, where
-      // 00:00 does not exist locally. `TZ=UTC` is pinned in every image and in
-      // Jest, but the bound must not depend on configuration.
-      //
-      // The upper bound is next-day midnight under `lt`: a bound at
-      // `23:59:59.999` would leave a match tipping off at exactly that instant
-      // outside its own date. It is a wall-clock instant rather than
-      // `start + 24h` because a Paris day is 23 hours on the last Sunday in
-      // March and 25 on the last in October.
-      const nextDay = new Date(`${filters.date}T00:00:00Z`);
-      nextDay.setUTCDate(nextDay.getUTCDate() + 1);
-
-      where.startsAt = {
-        gte: fromZonedTime(`${filters.date}T00:00:00`, COMPETITION_TIME_ZONE),
-        lt: fromZonedTime(
-          `${nextDay.toISOString().slice(0, 10)}T00:00:00`,
-          COMPETITION_TIME_ZONE,
-        ),
-      };
-    }
-
-    return where;
+    return {
+      gte: fromZonedTime(`${date}T00:00:00`, COMPETITION_TIME_ZONE),
+      lt: fromZonedTime(
+        `${nextDay.toISOString().slice(0, 10)}T00:00:00`,
+        COMPETITION_TIME_ZONE,
+      ),
+    };
   }
 }
