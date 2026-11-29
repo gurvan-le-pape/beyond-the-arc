@@ -126,17 +126,13 @@ export default [
       "simple-import-sort/exports": "error",
 
       // TypeScript rules
-      "@typescript-eslint/interface-name-prefix": "off",
-      "@typescript-eslint/explicit-function-return-type": "off",
-      "@typescript-eslint/explicit-module-boundary-types": "off",
-      "@typescript-eslint/no-explicit-any": "off",
       // TS handbook: "use `interface` until you need to use features from
       // `type`". Interfaces also extend more cheaply than intersections.
       "@typescript-eslint/consistent-type-definitions": ["error", "interface"],
 
       // Report unused variables
       "@typescript-eslint/no-unused-vars": [
-        "warn",
+        "error",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
 
@@ -150,20 +146,17 @@ export default [
       // rejected either state. Asserting it here is what makes the fixer's
       // transformation visible to the gate.
       "@typescript-eslint/consistent-type-imports": "error",
-      "promise/prefer-top-level-await": "off",
       eqeqeq: ["error", "always"],
-      "no-console": "warn",
+      "no-console": "error",
       "no-void": ["error", { allowAsStatement: false }],
 
       // SonarJS rules
       "sonarjs/cognitive-complexity": ["error", 15],
-      "sonarjs/no-duplicate-string": "warn", // ← Enable for source code
+      "sonarjs/no-duplicate-string": "error",
       "sonarjs/no-identical-functions": "error",
-      "sonarjs/no-small-switch": "warn",
       // Props are readonly — a component that mutates its own props is a bug
       // the type system can rule out. See docs/frontend-conventions.md#props.
       "sonarjs/prefer-read-only-props": "error",
-      "sonarjs/prefer-immediate-return": "warn",
 
       // Accessibility. The recommended set (34 rules, all "error") reports zero
       // findings on the current tree, so it costs nothing today and only ever
