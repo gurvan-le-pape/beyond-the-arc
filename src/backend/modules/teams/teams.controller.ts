@@ -7,7 +7,6 @@ import { ParseEntityIdPipe } from "@common/pipes";
 import {
   Controller,
   Get,
-  HttpCode,
   HttpStatus,
   Param,
   Query,
@@ -29,7 +28,6 @@ export class TeamsController {
   constructor(private readonly teamsService: TeamsService) {}
 
   @Get()
-  @HttpCode(HttpStatus.OK)
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
   @ApiOperation({
     summary: "Get all teams with filters",
@@ -44,7 +42,6 @@ export class TeamsController {
   }
 
   @Get(":id")
-  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Get team by ID",
     description:
@@ -69,7 +66,6 @@ export class TeamsController {
   }
 
   @Get(":id/matches")
-  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Get team match history",
     description:

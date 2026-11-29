@@ -7,7 +7,6 @@ import { ParseEntityIdPipe } from "@common/pipes";
 import {
   Controller,
   Get,
-  HttpCode,
   HttpStatus,
   Param,
   UseInterceptors,
@@ -29,7 +28,6 @@ export class PoolMatchesController {
   constructor(private readonly matchesService: MatchesService) {}
 
   @Get(":poolId/matches")
-  @HttpCode(HttpStatus.OK)
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
   @ApiOperation({
     summary: "Get a pool's matches",

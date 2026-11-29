@@ -2,7 +2,7 @@
 import { ApiEnvelopeList } from "@common/decorators";
 import { ApiErrorResponseDto } from "@common/dto";
 import { ParseEntityIdPipe } from "@common/pipes";
-import { Controller, Get, HttpCode, HttpStatus, Param } from "@nestjs/common";
+import { Controller, Get, HttpStatus, Param } from "@nestjs/common";
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
 
 import { ShotDto } from "./dto/matches.response.dto";
@@ -31,7 +31,6 @@ export class TeamShotsController {
    * @returns The team's shots, location and type
    */
   @Get(":teamId/shots")
-  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Get a team's shots",
     description:

@@ -11,7 +11,6 @@ import { ParseEntityIdPipe } from "@common/pipes";
 import {
   Controller,
   Get,
-  HttpCode,
   HttpStatus,
   Param,
   Query,
@@ -32,7 +31,6 @@ export class ClubsController {
   constructor(private readonly clubsService: ClubsService) {}
 
   @Get("all")
-  @HttpCode(HttpStatus.OK)
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
   @ApiOperation({
     summary: "Get all clubs without filtering",
@@ -50,7 +48,6 @@ export class ClubsController {
   }
 
   @Get()
-  @HttpCode(HttpStatus.OK)
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
   @ApiOperation({
     summary: "Get clubs with filters and pagination",
@@ -89,7 +86,6 @@ export class ClubsController {
   }
 
   @Get(":id")
-  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Get club by ID",
     description:
