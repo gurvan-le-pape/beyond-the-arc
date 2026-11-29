@@ -11,10 +11,6 @@ import { DataTable, type TableColumn } from "@/shared/components/table";
 import { MatchStatus } from "@/shared/constants";
 
 /**
- * Props for MatchHistoryTable.
- * Show/hide state is managed internally — consumers only need to provide labels.
- */
-/**
  * The shape every match-history row shares. The teams are needed for the row
  * link's accessible name — the lead cell is a date, which does not identify
  * a match.
@@ -29,9 +25,6 @@ interface MatchHistoryRow {
 interface MatchHistoryTableProps<T> {
   readonly matches: T[];
   readonly columns: TableColumn<T>[];
-  readonly emptyMessage: string;
-  readonly showAllLabel: string;
-  readonly showLessLabel: string;
   readonly maxRows?: number;
   readonly title?: string;
   /**
@@ -43,7 +36,9 @@ interface MatchHistoryTableProps<T> {
 }
 
 /**
- * Generic match history table with built-in expand/collapse.
+ * Generic match history table with built-in expand/collapse. Its empty
+ * message and show-all/show-less labels are the same everywhere, so it
+ * resolves them itself; the caller names the section.
  *
  * Accepts any match shape via the T generic — column rendering is fully
  * delegated to the caller via the columns prop, typically built with a
@@ -53,9 +48,6 @@ interface MatchHistoryTableProps<T> {
  * <MatchHistoryTable<TeamMatchHistory>
  *   matches={matches}
  *   columns={columns}
- *   emptyMessage="No matches found"
- *   showAllLabel="See all 12 matches"
- *   showLessLabel="See less"
  *   maxRows={5}
  *   title="Match history"
  * />
@@ -63,9 +55,6 @@ interface MatchHistoryTableProps<T> {
 export function MatchHistoryTable<T extends MatchHistoryRow>({
   matches,
   columns,
-  emptyMessage,
-  showAllLabel,
-  showLessLabel,
   maxRows = 5,
   title,
   density = "comfortable",
@@ -83,7 +72,7 @@ export function MatchHistoryTable<T extends MatchHistoryRow>({
         rows={displayedMatches}
         getRowKey={(match) => match.id}
         density={density}
-        emptyMessage={emptyMessage}
+        emptyMessage={tCommon("matchHistory.noMatches")}
         getRowHref={(match) =>
           match.status === MatchStatus.FAILED
             ? undefined
@@ -104,7 +93,11 @@ export function MatchHistoryTable<T extends MatchHistoryRow>({
             size="sm"
             onPress={() => setShowAll(!showAll)}
           >
-            {showAll ? showLessLabel : showAllLabel}
+            {showAll
+              ? tCommon("seeLess")
+              : tCommon("matchHistory.seeAllMatches", {
+                  count: matches.length,
+                })}
             {showAll ? (
               <ChevronUp className="ml-2 w-4 h-4" />
             ) : (

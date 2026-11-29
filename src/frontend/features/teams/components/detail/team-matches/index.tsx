@@ -1,9 +1,14 @@
 // src/frontend/features/teams/components/detail/team-matches/index.tsx
+"use client";
+
+import { useTranslations } from "next-intl";
+
+import { MatchHistoryTable } from "@/features/matches/components";
+
+import { useTeamMatchHistoryColumns } from "../../../hooks/useTeamMatchHistoryColumns";
 import type { Team } from "../../../types/Team";
 import type { TeamMatchHistory } from "../../../types/TeamMatchHistory";
 import { splitMatchHistory } from "../../../utils/splitMatchHistory";
-import { TeamMatchHistoryTable } from "./TeamMatchHistoryTable";
-import { TeamUpcomingMatchesTable } from "./TeamUpcomingMatchesTable";
 
 interface TeamMatchesProps {
   readonly team: Team;
@@ -12,17 +17,37 @@ interface TeamMatchesProps {
 }
 
 /**
- * A team's season in two sections: the matches it has played, then the ones
- * still to come, soonest first. The second renders nothing once the season
- * is over.
+ * A team's season in two sections: the matches it has played, with the final
+ * score, then up to three still to come, soonest first, in the same columns
+ * without the result. The second renders nothing once the season is over, so
+ * a finished season shows no empty section.
+ *
+ * `team` is not rendered — it gives the opponent column the id it needs to
+ * work out which side was this team.
  */
 export function TeamMatches({ team, matches }: TeamMatchesProps) {
+  const tTeams = useTranslations("teams");
   const { past, upcoming } = splitMatchHistory(matches);
+  const pastColumns = useTeamMatchHistoryColumns(team);
+  const upcomingColumns = useTeamMatchHistoryColumns(team, {
+    withResult: false,
+  });
 
   return (
     <>
-      <TeamMatchHistoryTable team={team} matches={past} />
-      <TeamUpcomingMatchesTable team={team} matches={upcoming} />
+      <MatchHistoryTable
+        title={tTeams("teamDetail.matchHistoryTitle")}
+        matches={past}
+        columns={pastColumns}
+      />
+      {upcoming.length > 0 && (
+        <MatchHistoryTable
+          title={tTeams("teamDetail.upcomingMatchesTitle")}
+          matches={upcoming}
+          columns={upcomingColumns}
+          maxRows={3}
+        />
+      )}
     </>
   );
 }
