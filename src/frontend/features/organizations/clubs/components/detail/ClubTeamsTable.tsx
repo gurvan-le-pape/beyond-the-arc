@@ -93,8 +93,7 @@ export function ClubTeamsTable({
       header: t("detail.teamColumns.rank"),
       numeric: true,
       width: "fit",
-      render: ({ leaderboard }) =>
-        `${leaderboard.rank} / ${leaderboard.poolSize}`,
+      render: ({ standing }) => `${standing.rank} / ${standing.poolSize}`,
     },
     {
       key: "record",
@@ -102,8 +101,8 @@ export function ClubTeamsTable({
       numeric: true,
       width: "fit",
       from: "sm",
-      render: ({ leaderboard }) =>
-        `${leaderboard.gamesWon}–${leaderboard.gamesLost}–${leaderboard.gamesForfeited}`,
+      render: ({ standing }) =>
+        `${standing.gamesWon}–${standing.gamesLost}–${standing.gamesForfeited}`,
     },
   ];
 

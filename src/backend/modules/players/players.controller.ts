@@ -1,9 +1,15 @@
 // src/backend/modules/players/players.controller.ts
 import { CACHE_TTL } from "@common/constants";
-import { ApiEnvelope, ApiEnvelopePage } from "@common/decorators";
+import {
+  ApiEnvelope,
+  ApiEnvelopeList,
+  ApiEnvelopePage,
+} from "@common/decorators";
 import { ApiErrorResponseDto, PaginatedResponseDto } from "@common/dto";
 import { CacheInterceptor } from "@common/interceptors";
 import { ParseEntityIdPipe } from "@common/pipes";
+import { ShotDto } from "@modules/matches/dto/matches.response.dto";
+import { MatchesService } from "@modules/matches/matches.service";
 import {
   Controller,
   Get,
@@ -25,7 +31,10 @@ import { PlayersService } from "./players.service";
 @ApiTags("players")
 @Controller("players")
 export class PlayersController {
-  constructor(private readonly playersService: PlayersService) {}
+  constructor(
+    private readonly playersService: PlayersService,
+    private readonly matchesService: MatchesService,
+  ) {}
 
   @Get()
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
@@ -129,5 +138,40 @@ export class PlayersController {
     @Param("id", ParseEntityIdPipe) id: number,
   ): Promise<PlayerMatchHistoryResponseDto> {
     return this.playersService.findPlayerMatchHistory(id);
+  }
+
+  /**
+   * Retrieve every shot a player took, for their season shot chart.
+   *
+   * Moderate caching: a finished match's shots never change, so the only
+   * staleness is a just-generated match reaching the chart up to one TTL late. A player's season is a few hundred shots at ~55 bytes each, well
+   * within the per-entry body CACHE_MAX_ENTRIES was sized against.
+   *
+   * @param playerId - The player ID
+   * @returns The player's shots, location and type
+   */
+  @Get(":playerId/shots")
+  @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
+  @ApiOperation({
+    summary: "Get a player's shots",
+    description:
+      "Retrieves every shot a specific player took, with its location and event type, across all their matches, blocked attempts included. Shots the player only assisted on are excluded. Results are cached for 5 minutes.",
+  })
+  @ApiParam({
+    name: "playerId",
+    description: "Player ID",
+    type: Number,
+    example: 1,
+  })
+  @ApiEnvelopeList(ShotDto, "Shots successfully retrieved")
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: "Invalid ID format",
+    type: ApiErrorResponseDto,
+  })
+  async getShotsByPlayerId(
+    @Param("playerId", ParseEntityIdPipe) playerId: number,
+  ): Promise<ShotDto[]> {
+    return this.matchesService.findShotsByPlayerId(playerId);
   }
 }

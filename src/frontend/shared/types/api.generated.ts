@@ -69,7 +69,7 @@ export interface paths {
         };
         /**
          * Get club by ID
-         * @description Retrieves detailed information about a specific club including all teams, pools, and leaderboard data
+         * @description Retrieves detailed information about a specific club including all teams, pools, and each team's standing
          */
         get: operations["ClubsController_getClubById"];
         put?: never;
@@ -200,26 +200,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/pools/{poolId}/leaderboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get a pool's standings
-         * @description Retrieves all leaderboard entries for a pool, sorted by points and point difference. An unknown pool returns an empty list. Results are cached for 5 minutes.
-         */
-        get: operations["LeaderboardsController_getLeaderboardsByPoolId"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/pools/recent": {
         parameters: {
             query?: never;
@@ -232,6 +212,46 @@ export interface paths {
          * @description Retrieves up to 10 pools with a completed match at the latest tip-off instant, ordered by level (national, regional, departmental), then category (Seniors, then U21 down to U11), then division, then pool ID. Returns an empty array before any match is completed. Results are cached for 1 minute.
          */
         get: operations["PoolsController_getRecentPools"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pools/{poolId}/standings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a pool's standings
+         * @description Retrieves one row per team of a pool, sorted by points and point difference. An unknown pool returns an empty list. Results are cached for 5 minutes.
+         */
+        get: operations["PoolsController_getStandings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pools/{poolId}/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a pool's matches
+         * @description Retrieves all matches of a pool without pagination, ordered by date ascending. An unknown pool returns an empty list.
+         */
+        get: operations["PoolsController_getMatchesByPoolId"];
         put?: never;
         post?: never;
         delete?: never;
@@ -300,66 +320,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/pools/{poolId}/matches": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get a pool's matches
-         * @description Retrieves all matches of a pool without pagination, ordered by date ascending. An unknown pool returns an empty list.
-         */
-        get: operations["PoolMatchesController_getMatchesByPoolId"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/teams/{teamId}/shots": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get a team's shots
-         * @description Retrieves every shot a specific team took, with its location and event type, across all their matches, blocked attempts included. Shots its players blocked or fouled are excluded.
-         */
-        get: operations["TeamShotsController_getShotsByTeamId"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/players/{playerId}/shots": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get a player's shots
-         * @description Retrieves every shot a specific player took, with its location and event type, across all their matches, blocked attempts included. Shots the player only assisted on are excluded. Results are cached for 5 minutes.
-         */
-        get: operations["PlayerShotsController_getShotsByPlayerId"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/players": {
         parameters: {
             query?: never;
@@ -420,6 +380,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/players/{playerId}/shots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a player's shots
+         * @description Retrieves every shot a specific player took, with its location and event type, across all their matches, blocked attempts included. Shots the player only assisted on are excluded. Results are cached for 5 minutes.
+         */
+        get: operations["PlayersController_getShotsByPlayerId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/teams": {
         parameters: {
             query?: never;
@@ -472,6 +452,26 @@ export interface paths {
          * @description Retrieves all matches for a specific team, ordered by date (most recent first)
          */
         get: operations["TeamsController_getTeamMatchHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teams/{teamId}/shots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a team's shots
+         * @description Retrieves every shot a specific team took, with its location and event type, across all their matches, blocked attempts included. Shots its players blocked or fouled are excluded.
+         */
+        get: operations["TeamsController_getShotsByTeamId"];
         put?: never;
         post?: never;
         delete?: never;
@@ -726,7 +726,7 @@ export interface components {
             /** @description Championship details */
             championship: components["schemas"]["ChampionshipInfoDto"];
         };
-        TeamLeaderboardDto: {
+        TeamStandingDto: {
             /**
              * @description Position in pool standings
              * @example 1
@@ -798,8 +798,8 @@ export interface components {
             gender: "male" | "female";
             /** @description Pool information */
             pool: components["schemas"]["PoolInfoDto"];
-            /** @description Team leaderboard stats */
-            leaderboard: components["schemas"]["TeamLeaderboardDto"];
+            /** @description The team's row in its pool's standings */
+            standing: components["schemas"]["TeamStandingDto"];
         };
         ClubDetailedResponseDto: {
             /**
@@ -1047,6 +1047,38 @@ export interface components {
             /** @description Pools in this championship */
             pools: components["schemas"]["ChampionshipPoolDto"][];
         };
+        RecentPoolResponseDto: {
+            /**
+             * @description Unique pool identifier
+             * @example 1
+             */
+            id: number;
+            /**
+             * @description Pool letter designation
+             * @example A
+             */
+            letter: string;
+            /**
+             * @description Associated championship ID
+             * @example 1
+             */
+            championshipId: number;
+            /**
+             * @description Number of matchdays in this pool
+             * @example 10
+             */
+            nbMatchdays: number;
+            /**
+             * @description Matchday this pool played in the most recent round
+             * @example 4
+             */
+            matchday: number;
+            /**
+             * @description Tip-off instant of the most recent round, as an ISO 8601 UTC timestamp
+             * @example 2026-10-17T20:00:00Z
+             */
+            playedAt: string;
+        };
         FormGameDto: {
             /**
              * @description The match
@@ -1060,7 +1092,7 @@ export interface components {
              */
             result: "W" | "L" | "F";
         };
-        LeaderboardResponseDto: {
+        StandingRowDto: {
             /**
              * @description Team ID
              * @example 5
@@ -1123,38 +1155,6 @@ export interface components {
             pointDifference: number;
             /** @description The team's last 5 games in the pool, oldest first. Shorter early in the season, empty before the team's first game. */
             form: components["schemas"]["FormGameDto"][];
-        };
-        RecentPoolResponseDto: {
-            /**
-             * @description Unique pool identifier
-             * @example 1
-             */
-            id: number;
-            /**
-             * @description Pool letter designation
-             * @example A
-             */
-            letter: string;
-            /**
-             * @description Associated championship ID
-             * @example 1
-             */
-            championshipId: number;
-            /**
-             * @description Number of matchdays in this pool
-             * @example 10
-             */
-            nbMatchdays: number;
-            /**
-             * @description Matchday this pool played in the most recent round
-             * @example 4
-             */
-            matchday: number;
-            /**
-             * @description Tip-off instant of the most recent round, as an ISO 8601 UTC timestamp
-             * @example 2026-10-17T20:00:00Z
-             */
-            playedAt: string;
         };
         MatchChampionshipRefDto: {
             /**
@@ -1700,23 +1700,6 @@ export interface components {
             /** @description Aggregated totals for the away team */
             awayTeamStats: components["schemas"]["TeamMatchStatsDto"];
         };
-        ShotDto: {
-            /**
-             * @description Metres across the court from the baseline corner (0–15)
-             * @example 5.5
-             */
-            x: number;
-            /**
-             * @description Metres from the baseline towards half-court (0–14)
-             * @example 3.2
-             */
-            y: number;
-            /**
-             * @description Whether the shot went in: a made shot or an and-one. A missed, blocked or fouled attempt is not.
-             * @example true
-             */
-            made: boolean;
-        };
         LeagueRefDto: {
             /**
              * @description League ID
@@ -2152,6 +2135,23 @@ export interface components {
         PlayerMatchHistoryResponseDto: {
             /** @description Match history entries, ordered by date (most recent first) */
             matches: components["schemas"]["MatchHistoryDto"][];
+        };
+        ShotDto: {
+            /**
+             * @description Metres across the court from the baseline corner (0–15)
+             * @example 5.5
+             */
+            x: number;
+            /**
+             * @description Metres from the baseline towards half-court (0–14)
+             * @example 3.2
+             */
+            y: number;
+            /**
+             * @description Whether the shot went in: a made shot or an and-one. A missed, blocked or fouled attempt is not.
+             * @example true
+             */
+            made: boolean;
         };
         TeamResponseDto: {
             /**
@@ -2998,41 +2998,6 @@ export interface operations {
             };
         };
     };
-    LeaderboardsController_getLeaderboardsByPoolId: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Pool ID */
-                poolId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description List of leaderboard entries successfully retrieved */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
-                        data: components["schemas"]["LeaderboardResponseDto"][];
-                        meta: components["schemas"]["ApiListMetaDto"];
-                    };
-                };
-            };
-            /** @description Invalid ID format */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
     PoolsController_getRecentPools: {
         parameters: {
             query?: never;
@@ -3052,6 +3017,76 @@ export interface operations {
                         data: components["schemas"]["RecentPoolResponseDto"][];
                         meta: components["schemas"]["ApiListMetaDto"];
                     };
+                };
+            };
+        };
+    };
+    PoolsController_getStandings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Pool ID */
+                poolId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Standings successfully retrieved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                        data: components["schemas"]["StandingRowDto"][];
+                        meta: components["schemas"]["ApiListMetaDto"];
+                    };
+                };
+            };
+            /** @description Invalid ID format */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PoolsController_getMatchesByPoolId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Pool ID */
+                poolId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Matches successfully retrieved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                        data: components["schemas"]["MatchResponseDto"][];
+                        meta: components["schemas"]["ApiListMetaDto"];
+                    };
+                };
+            };
+            /** @description Invalid ID format */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
         };
@@ -3192,111 +3227,6 @@ export interface operations {
             };
             /** @description Match not found */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
-    PoolMatchesController_getMatchesByPoolId: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Pool ID */
-                poolId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Matches successfully retrieved */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
-                        data: components["schemas"]["MatchResponseDto"][];
-                        meta: components["schemas"]["ApiListMetaDto"];
-                    };
-                };
-            };
-            /** @description Invalid ID format */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
-    TeamShotsController_getShotsByTeamId: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Team ID */
-                teamId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Shots successfully retrieved */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
-                        data: components["schemas"]["ShotDto"][];
-                        meta: components["schemas"]["ApiListMetaDto"];
-                    };
-                };
-            };
-            /** @description Invalid ID format */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
-    PlayerShotsController_getShotsByPlayerId: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Player ID */
-                playerId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Shots successfully retrieved */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
-                        data: components["schemas"]["ShotDto"][];
-                        meta: components["schemas"]["ApiListMetaDto"];
-                    };
-                };
-            };
-            /** @description Invalid ID format */
-            400: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3479,6 +3409,41 @@ export interface operations {
             };
         };
     };
+    PlayersController_getShotsByPlayerId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Player ID */
+                playerId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Shots successfully retrieved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                        data: components["schemas"]["ShotDto"][];
+                        meta: components["schemas"]["ApiListMetaDto"];
+                    };
+                };
+            };
+            /** @description Invalid ID format */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
     TeamsController_getTeams: {
         parameters: {
             query?: {
@@ -3606,6 +3571,41 @@ export interface operations {
             };
             /** @description Team not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TeamsController_getShotsByTeamId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Team ID */
+                teamId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Shots successfully retrieved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                        data: components["schemas"]["ShotDto"][];
+                        meta: components["schemas"]["ApiListMetaDto"];
+                    };
+                };
+            };
+            /** @description Invalid ID format */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1,6 +1,10 @@
 // src/backend/modules/competitions/pools/pools.service.ts
 import { Category, CompetitionLevel } from "@common/constants";
-import { countMatchdays } from "@common/utils";
+import {
+  computeStandings,
+  countMatchdays,
+  STANDING_MATCH_SELECT,
+} from "@common/utils";
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "prisma/prisma.service";
 
@@ -8,7 +12,9 @@ import { Prisma } from "../../../prisma/generated/prisma/client";
 import {
   PoolResponseDto,
   RecentPoolResponseDto,
+  StandingRowDto,
 } from "./dto/pools.response.dto";
+import { buildRecentForm } from "./recent-form";
 
 /** Most recent pools returned by {@link PoolsService.findRecentPools}. */
 const RECENT_POOLS_LIMIT = 10;
@@ -46,10 +52,21 @@ const POOL_SELECT = {
   _count: { select: { teams: true } },
 } as const;
 
+/** The fields of a team that a standings row shows. */
+const STANDING_TEAM_SELECT = {
+  id: true,
+  number: true,
+  club: { select: { name: true } },
+} as const;
+
 type PoolSelectResult = Prisma.PoolsGetPayload<{
   select: typeof POOL_SELECT;
 }>;
 
+/**
+ * Service for the pools of the latest round and each pool's standings, which
+ * are computed from its teams and completed matches on every request.
+ */
 @Injectable()
 export class PoolsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -133,6 +150,42 @@ export class PoolsService {
       matchday: matchdayByPool.get(id)!,
       playedAt,
     }));
+  }
+
+  /**
+   * Finds the standings of a pool, best first: by points, then point
+   * difference. Every team in the pool has a row, played or not.
+   *
+   * @param poolId - The pool ID
+   * @returns One row per team, empty for an unknown pool
+   */
+  async findStandings(poolId: number): Promise<StandingRowDto[]> {
+    const [teams, completedMatches] = await Promise.all([
+      this.prisma.client.teams.findMany({
+        where: { poolId },
+        select: STANDING_TEAM_SELECT,
+      }),
+      this.prisma.client.matches.findMany({
+        where: { homeTeam: { poolId }, status: "completed" },
+        select: { id: true, ...STANDING_MATCH_SELECT },
+        orderBy: { startsAt: "desc" },
+      }),
+    ]);
+    const teamById = new Map(teams.map((team) => [team.id, team]));
+    const formByTeam = buildRecentForm(completedMatches);
+
+    return computeStandings([...teamById.keys()], completedMatches).map(
+      (standing) => {
+        // Every row comes from a key of this map.
+        const team = teamById.get(standing.teamId)!;
+        return {
+          ...standing,
+          teamNumber: team.number,
+          clubName: team.club.name,
+          form: formByTeam.get(standing.teamId) ?? [],
+        } satisfies StandingRowDto;
+      },
+    );
   }
 
   private mapToDto(pool: PoolSelectResult): PoolResponseDto {

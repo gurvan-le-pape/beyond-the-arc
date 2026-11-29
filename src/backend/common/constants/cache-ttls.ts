@@ -17,7 +17,7 @@ export const CACHE_TTL = {
   /** 5 minutes - moderately changing data (championship lists, rosters) */
   MODERATE_DATA: 300_000,
 
-  /** 1 minute - frequently changing data (leaderboards, recent matches) */
+  /** 1 minute - frequently changing data (the latest round, the stats overview) */
   DYNAMIC_DATA: 60_000,
 
   /** 5 minutes - expensive computational queries (aggregations, statistics) */

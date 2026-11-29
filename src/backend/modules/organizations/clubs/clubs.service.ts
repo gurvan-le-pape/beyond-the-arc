@@ -271,7 +271,7 @@ export class ClubsService {
           },
         },
         // Every team of a pool has a row in its standings.
-        leaderboard: this.mapStanding(standings.get(team.id)!),
+        standing: this.mapStanding(standings.get(team.id)!),
       })),
     };
   }

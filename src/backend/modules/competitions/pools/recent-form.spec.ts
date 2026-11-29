@@ -1,4 +1,4 @@
-// src/backend/modules/competitions/leaderboards/recent-form.spec.ts
+// src/backend/modules/competitions/pools/recent-form.spec.ts
 import { buildRecentForm, type FormMatch } from "./recent-form";
 
 /** Just the W/L sequence of a team's form. */

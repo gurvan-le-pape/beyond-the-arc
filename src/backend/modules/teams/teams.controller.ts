@@ -1,9 +1,15 @@
 // src/backend/modules/teams/teams.controller.ts
 import { CACHE_TTL } from "@common/constants";
-import { ApiEnvelope, ApiEnvelopePage } from "@common/decorators";
+import {
+  ApiEnvelope,
+  ApiEnvelopeList,
+  ApiEnvelopePage,
+} from "@common/decorators";
 import { ApiErrorResponseDto, PaginatedResponseDto } from "@common/dto";
 import { CacheInterceptor } from "@common/interceptors";
 import { ParseEntityIdPipe } from "@common/pipes";
+import { ShotDto } from "@modules/matches/dto/matches.response.dto";
+import { MatchesService } from "@modules/matches/matches.service";
 import {
   Controller,
   Get,
@@ -25,7 +31,10 @@ import { TeamsService } from "./teams.service";
 @ApiTags("teams")
 @Controller("teams")
 export class TeamsController {
-  constructor(private readonly teamsService: TeamsService) {}
+  constructor(
+    private readonly teamsService: TeamsService,
+    private readonly matchesService: MatchesService,
+  ) {}
 
   @Get()
   @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
@@ -90,5 +99,41 @@ export class TeamsController {
     @Param("id", ParseEntityIdPipe) id: number,
   ): Promise<TeamMatchHistoryResponseDto> {
     return this.teamsService.findTeamMatchHistory(id);
+  }
+
+  /**
+   * Retrieve every shot a team took, for its season shot chart.
+   *
+   * Uncached, for size rather than freshness — a finished match's shots never
+   * change. A team takes ~50 shots a game, so a full season is ~1,100 shots,
+   * ~60 KB serialized: above the ~50 KB per-entry body CACHE_MAX_ENTRIES was
+   * sized against, and keyed by one of 60,168 teams, all reachable
+   * unauthenticated. See `common/constants/cache-max-entries.ts`.
+   *
+   * @param teamId - The team ID
+   * @returns The team's shots, location and type
+   */
+  @Get(":teamId/shots")
+  @ApiOperation({
+    summary: "Get a team's shots",
+    description:
+      "Retrieves every shot a specific team took, with its location and event type, across all their matches, blocked attempts included. Shots its players blocked or fouled are excluded.",
+  })
+  @ApiParam({
+    name: "teamId",
+    description: "Team ID",
+    type: Number,
+    example: 1,
+  })
+  @ApiEnvelopeList(ShotDto, "Shots successfully retrieved")
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: "Invalid ID format",
+    type: ApiErrorResponseDto,
+  })
+  async getShotsByTeamId(
+    @Param("teamId", ParseEntityIdPipe) teamId: number,
+  ): Promise<ShotDto[]> {
+    return this.matchesService.findShotsByTeamId(teamId);
   }
 }

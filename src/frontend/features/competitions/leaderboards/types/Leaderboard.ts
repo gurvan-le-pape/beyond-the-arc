@@ -6,4 +6,4 @@ import type { components } from "@/shared/types/api.generated";
  * Regenerate with `npm run typegen` after backend DTO changes —
  * CI fails when docs/openapi.json and api.generated.ts drift.
  */
-export type Leaderboard = components["schemas"]["LeaderboardResponseDto"];
+export type Leaderboard = components["schemas"]["StandingRowDto"];
