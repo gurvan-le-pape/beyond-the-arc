@@ -63,29 +63,27 @@ def _generate_worker(match: ScheduledMatch) -> None:
     if _match_generator is None:
         raise RuntimeError("_match_generator not initialised — was _worker_init called?")
 
-    with connection.get_pool().connection() as conn:
-        conn.autocommit = False
+    # Each `with pool.connection()` is one transaction: committed on a clean
+    # exit, rolled back on an exception. The `failed` write is a second one, so
+    # the generation's rollback cannot take it along.
+    try:
+        with connection.get_pool().connection() as conn, conn.cursor() as cursor:
+            _match_generator.generate(cursor, match)
+    except Exception:
+        logging.getLogger(__name__).exception(f"Match {match.id}: generation failed.")
         try:
-            with conn.cursor() as cursor:
-                _match_generator.generate(cursor, match)
-            conn.commit()
-        except Exception:
-            logging.getLogger(__name__).exception(f"Match {match.id}: generation failed.")
-            try:
-                conn.rollback()
-                with conn.cursor() as cursor:
-                    marked = match_repository.transition_match_status(
-                        cursor, match.id, "generating", "failed"
-                    )
-                conn.commit()
-                if not marked:
-                    logging.getLogger(__name__).warning(
-                        f"Match {match.id}: no longer generating, not marked failed."
-                    )
-            except Exception:
-                logging.getLogger(__name__).exception(
-                    f"Match {match.id}: failed to update status to 'failed'."
+            with connection.get_pool().connection() as conn, conn.cursor() as cursor:
+                marked = match_repository.transition_match_status(
+                    cursor, match.id, "generating", "failed"
                 )
+            if not marked:
+                logging.getLogger(__name__).warning(
+                    f"Match {match.id}: no longer generating, not marked failed."
+                )
+        except Exception:
+            logging.getLogger(__name__).exception(
+                f"Match {match.id}: failed to update status to 'failed'."
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -141,11 +139,8 @@ class Scheduler:
             time.sleep(1)
 
     def _recover_stuck_matches(self) -> None:
-        count = 0
-        with connection.get_pool().connection() as conn:
-            with conn.cursor() as cursor:
-                count = match_repository.reset_stuck_matches(cursor)
-            conn.commit()
+        with connection.get_pool().connection() as conn, conn.cursor() as cursor:
+            count = match_repository.reset_stuck_matches(cursor)
         if count:
             logger.warning(f"Reset {count} stuck 'generating' match(es) to 'scheduled'.")
 
@@ -153,17 +148,14 @@ class Scheduler:
         SeasonGenerator().run()
 
     def _poll(self) -> None:
-        due = []
-        with connection.get_pool().connection() as conn:
-            with conn.cursor() as cursor:
-                due = [
-                    match
-                    for match in match_repository.fetch_due_matches(cursor)
-                    if match_repository.transition_match_status(
-                        cursor, match.id, "scheduled", "generating"
-                    )
-                ]
-            conn.commit()
+        with connection.get_pool().connection() as conn, conn.cursor() as cursor:
+            due = [
+                match
+                for match in match_repository.fetch_due_matches(cursor)
+                if match_repository.transition_match_status(
+                    cursor, match.id, "scheduled", "generating"
+                )
+            ]
 
         for match in due:
             self.executor.submit(_generate_worker, match)

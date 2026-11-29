@@ -7,6 +7,7 @@ up for good. And setup runs before the scheduler starts polling, so no match
 would be generated.
 """
 
+from contextlib import contextmanager
 from unittest.mock import MagicMock
 
 import pytest
@@ -25,9 +26,21 @@ def season_generator(monkeypatch):
 def steps(season_generator, monkeypatch):
     """The connection and the setup steps, recorded in the order they are called."""
     calls = MagicMock()
-    pool = MagicMock()
-    pool.connection.return_value.__enter__.return_value = calls.conn
-    monkeypatch.setattr(season_generator.connection, "get_pool", lambda: pool)
+
+    class Pool:
+        """psycopg_pool's connection(): its `with conn:` commits on a clean
+        exit and rolls back on an exception."""
+
+        @contextmanager
+        def connection(self):
+            try:
+                yield calls.conn
+            except BaseException:
+                calls.conn.rollback()
+                raise
+            calls.conn.commit()
+
+    monkeypatch.setattr(season_generator.connection, "get_pool", Pool)
     repository = season_generator.team_repository
     monkeypatch.setattr(repository, "fetch_committee_ids_for_league", lambda _cursor, _league: [1])
     monkeypatch.setattr(repository, "fetch_club_ids_for_committee", lambda _cursor, _committee: [1, 2, 3])

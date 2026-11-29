@@ -59,33 +59,30 @@ class SeasonGenerator:
 
     def _setup_league(self, league_id: int) -> None:
         # One transaction for the whole league: a league with any team is skipped
-        # on restart, so an interrupted setup must leave nothing behind.
-        with connection.get_pool().connection() as conn:
-            conn.autocommit = False
-            try:
-                with conn.cursor() as cursor:
-                    clubs_by_committee = {
-                        committee_id: team_repository.fetch_club_ids_for_committee(cursor, committee_id)
-                        for committee_id in team_repository.fetch_committee_ids_for_league(cursor, league_id)
-                    }
-                    for gender in GENDERS:
-                        for category in CATEGORIES:
-                            regional: list[Entry] = []
-                            for committee_id, club_ids in clubs_by_committee.items():
-                                if not club_ids:
-                                    logger.warning(f"Committee {committee_id}: no clubs found, skipping.")
-                                    continue
-                                departmental, promoted = self._split_80_20(self._draw_entries(club_ids))
-                                self._create_championships(cursor, departmental, category, gender, "departmental")
-                                regional.extend(promoted)
-                            self._create_championships(cursor, regional, category, gender, "regional")
-                conn.commit()
-                logger.info(f"League {league_id}: championships, teams and schedule committed.")
-
-            except Exception:
-                conn.rollback()
-                logger.exception(f"League {league_id}: setup failed, rolled back.")
-                raise
+        # on restart, so an interrupted setup must leave nothing behind. The
+        # pool's connection() commits on a clean exit and rolls back on an
+        # exception.
+        try:
+            with connection.get_pool().connection() as conn, conn.cursor() as cursor:
+                clubs_by_committee = {
+                    committee_id: team_repository.fetch_club_ids_for_committee(cursor, committee_id)
+                    for committee_id in team_repository.fetch_committee_ids_for_league(cursor, league_id)
+                }
+                for gender in GENDERS:
+                    for category in CATEGORIES:
+                        regional: list[Entry] = []
+                        for committee_id, club_ids in clubs_by_committee.items():
+                            if not club_ids:
+                                logger.warning(f"Committee {committee_id}: no clubs found, skipping.")
+                                continue
+                            departmental, promoted = self._split_80_20(self._draw_entries(club_ids))
+                            self._create_championships(cursor, departmental, category, gender, "departmental")
+                            regional.extend(promoted)
+                        self._create_championships(cursor, regional, category, gender, "regional")
+        except Exception:
+            logger.exception(f"League {league_id}: setup failed, rolled back.")
+            raise
+        logger.info(f"League {league_id}: championships, teams and schedule committed.")
 
     # ------------------------------------------------------------------
     # Entries
