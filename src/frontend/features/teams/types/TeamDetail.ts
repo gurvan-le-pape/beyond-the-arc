@@ -8,8 +8,4 @@ import type { components } from "@/shared/types/api.generated";
  */
 export type TeamPlayerRef = components["schemas"]["TeamRosterPlayerDto"];
 
-export type TeamMatchClubRef = components["schemas"]["HistoryClubRefDto"];
-
-export type TeamMatchTeamRef = components["schemas"]["HistoryTeamRefDto"];
-
 export type TeamDetail = components["schemas"]["TeamDetailResponseDto"];

@@ -7,4 +7,3 @@ export * from "./Player";
 export * from "./PlayerFilters";
 export * from "./PlayerMatchHistory";
 export * from "./PlayerSearchFilters";
-export * from "./PlayerTeamRef";
