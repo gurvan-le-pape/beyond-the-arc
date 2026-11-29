@@ -127,7 +127,7 @@ interface FiltersShellProps {
    * inside the sheet.
    */
   readonly lead?: React.ReactNode;
-  readonly activeFilterCount: number;
+  /** One per active filter; their count is the sheet trigger's badge. */
   readonly chips: ActiveFilterChip[];
   readonly onReset: () => void;
   readonly title: string;
@@ -146,7 +146,6 @@ interface FiltersShellProps {
 export function FiltersShell({
   children,
   lead,
-  activeFilterCount,
   chips,
   onReset,
   title,
@@ -160,7 +159,7 @@ export function FiltersShell({
   if (!isDesktop) {
     const sheet = (
       <FiltersSheet
-        activeFilterCount={activeFilterCount}
+        activeFilterCount={chips.length}
         onReset={onReset}
         title={title}
       >
@@ -183,9 +182,7 @@ export function FiltersShell({
         <div className="space-y-5">
           {leadSlot}
           {children}
-          {activeFilterCount > 0 && (
-            <ActiveFilterChips chips={chips} onReset={onReset} />
-          )}
+          <ActiveFilterChips chips={chips} onReset={onReset} />
         </div>
       </Card>
     </div>

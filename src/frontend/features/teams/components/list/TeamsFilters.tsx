@@ -136,7 +136,6 @@ export function TeamsFilters({ filters, set, onReset }: TeamsFiltersProps) {
           onChange={(club, clubName) => set({ club, clubName })}
         />
       }
-      activeFilterCount={chips.length}
       chips={chips}
       onReset={onReset}
       title={tTeams("label")}

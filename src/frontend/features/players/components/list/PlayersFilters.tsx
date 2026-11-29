@@ -102,7 +102,6 @@ export function PlayersFilters({ filters, set, onReset }: PlayersFiltersProps) {
           onClear={() => set({ q: undefined })}
         />
       }
-      activeFilterCount={chips.length}
       chips={chips}
       onReset={onReset}
       title={tPlayers("label")}
