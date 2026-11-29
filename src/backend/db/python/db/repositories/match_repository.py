@@ -155,7 +155,7 @@ def insert_match_events_bulk(
     events: list[dict],
 ) -> None:
     """
-    Insert all of a match's events in one multi-row INSERT.
+    Insert all of a match's events.
     A shot carries its location; any other event has neither coordinate. An
     event's players go in the columns EVENT_PLAYER_ROLES names for its type.
     """
@@ -173,14 +173,11 @@ def insert_match_events_bulk(
             other_player_id,
         ))
 
-    if not rows:
-        return
-
-    placeholders = ",".join(["(%s,%s,%s,%s,%s,%s,%s)"] * len(rows))
-    flat = [val for row in rows for val in row]
-    cursor.execute(
-        "INSERT INTO match_events "
-        "(match_id, event_type, occurred_at, shot_x, shot_y, player_id, other_player_id) "
-        f"VALUES {placeholders}",
-        flat,
+    cursor.executemany(
+        """
+        INSERT INTO match_events
+            (match_id, event_type, occurred_at, shot_x, shot_y, player_id, other_player_id)
+        VALUES (%s, %s, %s, %s, %s, %s, %s)
+        """,
+        rows,
     )
