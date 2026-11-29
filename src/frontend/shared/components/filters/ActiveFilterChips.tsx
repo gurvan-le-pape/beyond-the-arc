@@ -2,7 +2,7 @@
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@/shared/components/primitives";
+import { Button, IconButton } from "@/shared/components/primitives";
 
 export interface ActiveFilterChip {
   key: string;
@@ -41,16 +41,17 @@ export function ActiveFilterChips({ chips, onReset }: ActiveFilterChipsProps) {
             className="inline-flex items-center gap-1.5 text-xs bg-surface-inset border border-divide rounded-full px-3 py-1 text-text-body"
           >
             {chip.label}
-            <button
-              type="button"
-              onClick={chip.onRemove}
-              className="text-text-muted hover:text-text-body transition-colors"
-              aria-label={tFilters("filters.removeFilter", {
-                label: chip.label,
-              })}
-            >
-              <X className="w-3 h-3" />
-            </button>
+            {/* The negative margins keep the chip as tall as its text. */}
+            <span className="-my-1 -mr-2 flex">
+              <IconButton
+                size="xs"
+                shape="circle"
+                label={tFilters("filters.removeFilter", { label: chip.label })}
+                onPress={chip.onRemove}
+              >
+                <X aria-hidden="true" />
+              </IconButton>
+            </span>
           </span>
         ))}
       </div>

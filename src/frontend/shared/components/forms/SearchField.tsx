@@ -1,6 +1,7 @@
 // src/frontend/shared/components/forms/SearchField.tsx
 "use client";
 
+import { Search, X } from "lucide-react";
 import type { ReactNode, Ref } from "react";
 import {
   Button,
@@ -44,44 +45,6 @@ interface SearchFieldOptions {
   readonly labels: { readonly clear: string };
 }
 
-function SearchIcon() {
-  return (
-    <svg
-      className="w-5 h-5"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-      />
-    </svg>
-  );
-}
-
-function ClearIcon() {
-  return (
-    <svg
-      className="w-5 h-5"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M6 18L18 6M6 6l12 12"
-      />
-    </svg>
-  );
-}
-
 export type SearchFieldProps = SearchFieldName & SearchFieldOptions;
 
 /**
@@ -121,7 +84,7 @@ export function SearchField({
       {label && <Label className={FIELD_LABEL}>{label}</Label>}
       <div className="relative">
         <div className={FIELD_ICON}>
-          <SearchIcon />
+          <Search className="h-5 w-5" aria-hidden="true" />
         </div>
         <AriaInput
           ref={ref}
@@ -137,7 +100,7 @@ export function SearchField({
             aria-label={labels.clear}
             className="cursor-pointer rounded-sm transition-colors hover:text-text-body group-data-[empty]:hidden"
           >
-            <ClearIcon />
+            <X className="h-5 w-5" aria-hidden="true" />
           </Button>
           {emptyHint && (
             <span className="hidden group-data-[empty]:inline-flex">
