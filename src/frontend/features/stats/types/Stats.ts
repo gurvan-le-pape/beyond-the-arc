@@ -6,7 +6,4 @@ import type { components } from "@/shared/types/api.generated";
  * Regenerate with `npm run typegen` after backend DTO changes —
  * CI fails when docs/openapi.json and api.generated.ts drift.
  */
-export type ChampionshipsByLevel =
-  components["schemas"]["ChampionshipsByLevelDto"];
-
 export type Stats = components["schemas"]["StatsResponseDto"];

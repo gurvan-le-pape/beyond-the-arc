@@ -4,8 +4,6 @@
  */
 
 export * from "./Team";
-export * from "./TeamClubRef";
 export * from "./TeamDetail";
 export * from "./TeamFilters";
 export * from "./TeamMatchHistory";
-export * from "./TeamPoolRef";
