@@ -247,11 +247,6 @@
       "count": 1
     }
   },
-  "shared/components/primitives/Card.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "shared/components/primitives/ComboBox.tsx": {
     "max-lines-per-function": {
       "count": 1
