@@ -111,7 +111,7 @@ class MatchSimulator:
         return match.events, match.score["home"], match.score["away"], buzzer
 
     def _tip_off(self, match, home_sub, away_sub):
-        tip_off_winner = random.choice(["home", "away"])  # noqa: S2245
+        tip_off_winner = random.choice(["home", "away"])
         match.possession = tip_off_winner
         match.tip_off_winner = tip_off_winner
         if not (home_sub.active and away_sub.active):
@@ -227,7 +227,7 @@ class MatchSimulator:
                 return "rebound"
             match.switch_possession()
             return "dead_ball"
-        elif event_type == "blocked_shot" and random.random() < 0.5:  # noqa: S2245
+        elif event_type == "blocked_shot" and random.random() < 0.5:
             match.turn_over()
         return next_state
 
@@ -240,7 +240,7 @@ class MatchSimulator:
         points = 0
         last_made = None
         for i in range(num_free_throws):
-            made = random.random() < 0.75  # noqa: S2245
+            made = random.random() < 0.75
             add_event({
                 "occurred_at": None,
                 "event_type": "free_throw_made" if made else "free_throw_missed",
@@ -264,10 +264,10 @@ class MatchSimulator:
         """
         if next_state == "possession":
             latest = max(1, possession_clock - 6)
-            return random.randint(min(10, latest), min(15, latest))  # noqa: S2245
+            return random.randint(min(10, latest), min(15, latest))
         elif next_state == "shot_attempt":
-            return random.randint(2, 5)  # noqa: S2245
+            return random.randint(2, 5)
         elif next_state == "rebound":
-            return random.randint(1, 3)  # noqa: S2245
+            return random.randint(1, 3)
         else:  # dead_ball
             return 0

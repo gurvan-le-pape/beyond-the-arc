@@ -48,15 +48,15 @@ class EventGenerator:
         THREE_PT_MAX_Y = BASELINE_TO_RIM + THREE_PT_RADIUS  # ~8.325
 
         if category == "two_int":
-            x = random.uniform(PAINT_LEFT, PAINT_RIGHT)  # noqa: S2245
-            y = random.uniform(BASELINE_TO_RIM, PAINT_HEIGHT)  # noqa: S2245
+            x = random.uniform(PAINT_LEFT, PAINT_RIGHT)
+            y = random.uniform(BASELINE_TO_RIM, PAINT_HEIGHT)
 
         elif category == "two_ext":
             # Midrange: outside paint but inside three-point arc
             for _ in range(100):
                 # Sample within the bounding box of the three-point arc
-                x = random.uniform(0, COURT_WIDTH)  # noqa: S2245
-                y = random.uniform(BASELINE_TO_RIM, THREE_PT_MAX_Y)  # noqa: S2245
+                x = random.uniform(0, COURT_WIDTH)
+                y = random.uniform(BASELINE_TO_RIM, THREE_PT_MAX_Y)
                 dist = math.hypot(x - RIM_X, y - BASELINE_TO_RIM)
                 in_three_pt_arc = dist < THREE_PT_RADIUS
                 in_paint = PAINT_LEFT <= x <= PAINT_RIGHT and y <= PAINT_HEIGHT
@@ -65,8 +65,8 @@ class EventGenerator:
 
         elif category == "three":
             # Sample angle from 0 to π (left to right, facing the basket from above)
-            angle = random.uniform(0, math.pi)  # noqa: S2245
-            r = random.uniform(THREE_PT_RADIUS, THREE_PT_RADIUS + 0.8)  # noqa: S2245
+            angle = random.uniform(0, math.pi)
+            r = random.uniform(THREE_PT_RADIUS, THREE_PT_RADIUS + 0.8)
             # angle=0 → right sideline, angle=π/2 → top of arc, angle=π → left sideline
             x = RIM_X + r * math.cos(math.pi - angle)
             y = BASELINE_TO_RIM + r * math.sin(angle)
@@ -74,8 +74,8 @@ class EventGenerator:
             y = max(0.0, y)
 
         else:
-            x = random.uniform(0, COURT_WIDTH)  # noqa: S2245
-            y = random.uniform(0, THREE_PT_MAX_Y)  # noqa: S2245
+            x = random.uniform(0, COURT_WIDTH)
+            y = random.uniform(0, THREE_PT_MAX_Y)
 
         return {"x": round(x, 2), "y": round(y, 2)}
     
@@ -142,7 +142,7 @@ class EventGenerator:
         return self._details(event_type, {"stealer": stealer, "victim": victim})
 
     def _blocked_shot(self, event_type, offensive, defensive):
-        category = random.choices(  # noqa: S2245
+        category = random.choices(
             list(BLOCKED_SHOT_CATEGORY_WEIGHTS),
             weights=list(BLOCKED_SHOT_CATEGORY_WEIGHTS.values()),
         )[0]
@@ -159,20 +159,20 @@ class EventGenerator:
 
     def _offensive_foul(self, event_type, offensive, defensive):
         fouler = self.pick(offensive, "foul")
-        victim = random.choice(defensive)  # noqa: S2245
+        victim = random.choice(defensive)
         return self._details(event_type, {"fouler": fouler, "victim": victim})
 
     def _defensive_foul(self, event_type, offensive, defensive):
         fouler = self.pick(defensive, "foul")
-        victim = random.choice(offensive)  # noqa: S2245
+        victim = random.choice(offensive)
         return self._details(event_type, {"fouler": fouler, "victim": victim})
 
     def _technical_foul(self, event_type, offensive, defensive):
-        player = random.choice(offensive + defensive)  # noqa: S2245
+        player = random.choice(offensive + defensive)
         return self._details(event_type, {"fouler": player})
 
     def _inbound(self, event_type, offensive, _defensive):
-        player = random.choice(offensive)  # noqa: S2245
+        player = random.choice(offensive)
         return self._details(event_type, {"shooter": player})
 
     def _rebound(self, event_type, offensive, defensive):
@@ -181,7 +181,7 @@ class EventGenerator:
         return self._details(event_type, {"rebounder": rebounder})
 
     def _free_throw(self, event_type, offensive, _defensive):
-        shooter = random.choice(offensive)  # noqa: S2245
+        shooter = random.choice(offensive)
         return self._details(event_type, {"shooter": shooter})
 
     def _ball_handler_turnover(self, event_type, offensive, _defensive):
@@ -192,7 +192,7 @@ class EventGenerator:
         shooter = self.pick(offensive, MADE_SHOTS[event_type][0])
         roles = {"shooter": shooter}
 
-        if random.random() < 0.6:  # noqa: S2245
+        if random.random() < 0.6:
             candidates = [p for p in offensive if p != shooter]
             if candidates:
                 assister = self.pick(candidates, "assist")

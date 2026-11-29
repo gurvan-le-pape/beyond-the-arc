@@ -29,8 +29,8 @@ def generate_roster_positions(size: int) -> list[str]:
     numbers say nothing about position.
     """
     positions = list(POSITIONS) * (size // len(POSITIONS))
-    positions += random.choices(["PG", "SG", "SF", "PF"], k=size - len(positions))  # noqa: S2245
-    random.shuffle(positions)  # noqa: S2245
+    positions += random.choices(["PG", "SG", "SF", "PF"], k=size - len(positions))
+    random.shuffle(positions)
     return positions
 
 
@@ -40,7 +40,7 @@ def generate_player_build(position: str) -> float:
     (smallest) to 1 (largest): around their position's usual build, with
     enough spread for a tall guard or a short centre now and then.
     """
-    build = random.gauss(POSITION_BUILD[position], BUILD_SPREAD)  # noqa: S2245
+    build = random.gauss(POSITION_BUILD[position], BUILD_SPREAD)
     return min(1.0, max(0.0, build))
 
 
@@ -56,23 +56,23 @@ def generate_player_height(category: str, gender: str, build: float) -> int:
 def generate_player_weight(category: str, gender: str, build: float) -> int:
     # Weight follows height loosely, not exactly.
     low, high = WEIGHT_RANGES[gender][category]
-    fraction = min(1.0, max(0.0, build + random.gauss(0, 0.1)))  # noqa: S2245
+    fraction = min(1.0, max(0.0, build + random.gauss(0, 0.1)))
     return _in_range(low, high, fraction)
 
 
 def generate_player_birthdate(category: str) -> date:
     min_age, max_age = AGE_RANGES[category]
     today = date.today()
-    birth_year = random.randint(  # noqa: S2245
+    birth_year = random.randint(
         today.year - max_age,
         today.year - min_age,
     )
-    birth_month = random.randint(1, 12)  # noqa: S2245
+    birth_month = random.randint(1, 12)
     if birth_month == 2:
         max_day = 28
     elif birth_month in (4, 6, 9, 11):
         max_day = 30
     else:
         max_day = 31
-    birth_day = random.randint(1, max_day)  # noqa: S2245
+    birth_day = random.randint(1, max_day)
     return date(birth_year, birth_month, birth_day)
