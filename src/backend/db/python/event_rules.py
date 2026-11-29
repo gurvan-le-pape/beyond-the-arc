@@ -1,9 +1,9 @@
 """
-Shared match-event scoring/stat rules — single source of truth for "what does
-this event type mean", used by both MatchSimulator (live score) and
-compute_box_score in generation/match_generator.py (the persisted box score). Keeping
-these in one place avoids the two having to be updated in lockstep whenever a
-shot/foul event type is added or changed.
+Shared match-event scoring/stat rules: the single source of truth for what
+each event type means, for the simulator's live score, the persisted box
+score, event generation and player picking. The backend's
+`common/constants/event-player-roles.ts` mirrors the player roles, and its
+spec reads this file to keep the two equal.
 """
 
 # Made-shot event types -> (shot category, points scored).

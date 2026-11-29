@@ -1,6 +1,4 @@
-"""
-MatchSimulator
-"""
+"""Simulates one match as a sequence of events, driven by game_config.json."""
 
 import random
 from datetime import timedelta
@@ -75,7 +73,6 @@ class MatchSimulator:
         # A worker reuses this simulator, and its state manager, for every match.
         self.state_manager.current_state = "possession"
 
-        # Build incremental substitution queues — O(n log n) once, not O(n) per tick
         home_sub = SubQueue(home_team_playtimes)
         away_sub = SubQueue(away_team_playtimes)
         home_sub.advance(0)

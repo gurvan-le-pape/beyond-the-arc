@@ -22,8 +22,8 @@ ENV PYTHONPATH=/app/db/python
 
 # Drop to the unprivileged user created above. This container holds
 # DATABASE_URL and is one of only two with write access to the database,
-# so it must not run as uid 0. It only reads /app and writes to Postgres
-# (checkpoints live in the database, logs go to stdout).
+# so it must not run as uid 0. It only reads /app, writes to Postgres and
+# logs to stdout.
 USER appuser
 
 # Start the long-running scheduler (handles season setup + match generation)
