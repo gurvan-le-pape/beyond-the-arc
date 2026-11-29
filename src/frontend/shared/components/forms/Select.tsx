@@ -16,11 +16,11 @@ import type {
   OptionValue,
 } from "@/shared/components/primitives";
 import {
-  DROPDOWN_LABEL,
   DROPDOWN_LIST,
   DROPDOWN_OPTION,
   DROPDOWN_POPUP,
   DROPDOWN_TRIGGER_BASE,
+  FIELD_LABEL,
   SelectChevron,
 } from "@/shared/components/primitives";
 import { cn } from "@/shared/utils";
@@ -102,12 +102,7 @@ export function Select<V extends OptionValue>({
       {({ isOpen }) => (
         <>
           {label && (
-            <Label
-              className={cn(
-                DROPDOWN_LABEL,
-                hideLabel ? "sr-only" : "mb-2 block",
-              )}
-            >
+            <Label className={cn(FIELD_LABEL, hideLabel && "sr-only")}>
               {label}
             </Label>
           )}

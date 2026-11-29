@@ -1,10 +1,10 @@
 // src/backend/modules/players/dto/players.response.dto.ts
 import { Category, Gender, MatchStatus, Position } from "@common/constants";
 import {
+  BoxScoreLineDto,
   ClubRefDto,
   PlayerSummaryDto,
   PoolRefDto,
-  ReboundsDto,
   TeamRefDto,
 } from "@common/dto";
 import { ApiProperty } from "@nestjs/swagger";
@@ -107,129 +107,6 @@ export class PlayerResponseDto {
 }
 
 /**
- * Player statistics for a match.
- * All stat fields are non-nullable: parseBoxScoreLine rejects a stored line
- * missing any of them.
- */
-export class PlayerMatchStatsDto {
-  @ApiProperty({
-    description: "Points scored",
-    example: 15,
-    type: Number,
-  })
-  points!: number;
-
-  @ApiProperty({
-    description: "Personal fouls",
-    example: 2,
-    type: Number,
-  })
-  fouls!: number;
-
-  @ApiProperty({
-    description: "Three-pointers made",
-    example: 2,
-    type: Number,
-  })
-  threePointsMade!: number;
-
-  @ApiProperty({
-    description: "Three-pointers attempted",
-    example: 5,
-    type: Number,
-  })
-  threePointsAttempted!: number;
-
-  @ApiProperty({
-    description: "Two-point shots (interior) made",
-    example: 3,
-    type: Number,
-  })
-  twoPointsIntMade!: number;
-
-  @ApiProperty({
-    description: "Two-point shots (interior) attempted",
-    example: 6,
-    type: Number,
-  })
-  twoPointsIntAttempted!: number;
-
-  @ApiProperty({
-    description: "Two-point shots (exterior) made",
-    example: 1,
-    type: Number,
-  })
-  twoPointsExtMade!: number;
-
-  @ApiProperty({
-    description: "Two-point shots (exterior) attempted",
-    example: 3,
-    type: Number,
-  })
-  twoPointsExtAttempted!: number;
-
-  @ApiProperty({
-    description: "Free throws made",
-    example: 4,
-    type: Number,
-  })
-  freeThrowsMade!: number;
-
-  @ApiProperty({
-    description: "Free throws attempted",
-    example: 5,
-    type: Number,
-  })
-  freeThrowsAttempted!: number;
-
-  @ApiProperty({
-    description: "Assists",
-    example: 7,
-    type: Number,
-  })
-  assists!: number;
-
-  @ApiProperty({
-    description: "Turnovers",
-    example: 3,
-    type: Number,
-  })
-  turnovers!: number;
-
-  @ApiProperty({
-    description: "Rebounds breakdown",
-    type: ReboundsDto,
-  })
-  rebounds!: ReboundsDto;
-
-  @ApiProperty({
-    description: "Steals",
-    example: 2,
-    type: Number,
-  })
-  steals!: number;
-
-  @ApiProperty({
-    description: "Blocks",
-    example: 1,
-    type: Number,
-  })
-  blocks!: number;
-
-  @ApiProperty({
-    description:
-      "Intervals the player was on court, as [start, end] pairs of seconds from tip-off",
-    example: [
-      [0, 600],
-      [1200, 2400],
-    ],
-    type: "array",
-    items: { type: "array", items: { type: "number" } },
-  })
-  playtimeIntervals!: number[][];
-}
-
-/**
  * Player identity and stats pair within a match-history entry.
  */
 export class PlayerMatchEntryDto {
@@ -238,9 +115,9 @@ export class PlayerMatchEntryDto {
 
   @ApiProperty({
     description: "Player statistics for this match",
-    type: PlayerMatchStatsDto,
+    type: BoxScoreLineDto,
   })
-  stats!: PlayerMatchStatsDto;
+  stats!: BoxScoreLineDto;
 }
 
 /**

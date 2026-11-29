@@ -14,6 +14,7 @@ import {
   nameContains,
   parseBoxScore,
   resolvePagination,
+  toPage,
 } from "@common/utils";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "prisma/prisma.service";
@@ -174,13 +175,11 @@ export class TeamsService {
       this.prisma.client.teams.count({ where }),
     ]);
 
-    return {
-      items: teams.map((t) => this.mapToDto(t)),
+    return toPage(
+      teams.map((t) => this.mapToDto(t)),
       total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-    };
+      { page, limit },
+    );
   }
 
   /**

@@ -1579,11 +1579,6 @@ export interface components {
              */
             blocks: number;
             /**
-             * @description Total time on court, in seconds
-             * @example 1200
-             */
-            playtimeSeconds: number;
-            /**
              * @description Intervals the player was on court, as [start, end] pairs of seconds from tip-off
              * @example [
              *       [
@@ -1597,6 +1592,11 @@ export interface components {
              *     ]
              */
             playtimeIntervals: number[][];
+            /**
+             * @description Total time on court, in seconds
+             * @example 1200
+             */
+            playtimeSeconds: number;
         };
         PlayerWithStatsDto: {
             /** @description Player information */
@@ -1896,7 +1896,7 @@ export interface components {
              */
             teamId: number;
         };
-        PlayerMatchStatsDto: {
+        BoxScoreLineDto: {
             /**
              * @description Points scored
              * @example 15
@@ -1988,7 +1988,7 @@ export interface components {
             /** @description Player information */
             player: components["schemas"]["PlayerSummaryDto"];
             /** @description Player statistics for this match */
-            stats: components["schemas"]["PlayerMatchStatsDto"];
+            stats: components["schemas"]["BoxScoreLineDto"];
         };
         MatchHistoryDto: {
             /**

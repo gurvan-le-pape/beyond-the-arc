@@ -18,12 +18,12 @@ import { cn } from "@/shared/utils";
 
 import {
   DROPDOWN_EMPTY,
-  DROPDOWN_LABEL,
   DROPDOWN_LIST,
   DROPDOWN_OPTION,
   DROPDOWN_POPUP,
   DROPDOWN_TRIGGER_BASE,
 } from "./dropdownStyles";
+import { FIELD_LABEL } from "./fieldStyles";
 import { SelectChevron } from "./SelectChevron";
 
 /** A picker's value: an id, a code, or an enum member. */
@@ -172,9 +172,7 @@ export function ComboBox<V extends OptionValue>({
     >
       {({ isOpen }) => (
         <>
-          <Label
-            className={cn(DROPDOWN_LABEL, hideLabel ? "sr-only" : "mb-2 block")}
-          >
+          <Label className={cn(FIELD_LABEL, hideLabel && "sr-only")}>
             {label}
           </Label>
 
@@ -184,7 +182,7 @@ export function ComboBox<V extends OptionValue>({
               className={cn(
                 DROPDOWN_TRIGGER_BASE,
                 browsable && value !== undefined && "pr-16",
-                "truncate placeholder:text-text-secondary",
+                "truncate",
               )}
               onChange={(event) => type(event.target.value)}
               onBlur={() => {

@@ -7,6 +7,7 @@ export * from "./api/api-envelope.dto";
 export * from "./api/api-error-response.dto";
 export * from "./api/paginated-response.dto";
 export * from "./api/pagination.query.dto";
+export * from "./domain/box-score-line.dto";
 export * from "./domain/championship-ref.dto";
 export * from "./domain/club-ref.dto";
 export * from "./domain/committee-ref.dto";

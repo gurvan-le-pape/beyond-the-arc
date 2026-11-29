@@ -9,6 +9,7 @@ import {
   nameContains,
   resolvePagination,
   STANDING_MATCH_SELECT,
+  toPage,
 } from "@common/utils";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "prisma/prisma.service";
@@ -140,13 +141,11 @@ export class ClubsService {
       this.prisma.client.clubs.count({ where }),
     ]);
 
-    return {
-      items: clubs.map((club) => this.mapToBasicDto(club)),
+    return toPage(
+      clubs.map((club) => this.mapToBasicDto(club)),
       total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-    };
+      { page, limit },
+    );
   }
 
   /**

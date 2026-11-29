@@ -15,6 +15,7 @@ import {
   nameContains,
   parseBoxScoreLine,
   resolvePagination,
+  toPage,
 } from "@common/utils";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { formatInTimeZone } from "date-fns-tz";
@@ -145,13 +146,11 @@ export class PlayersService {
       this.prisma.client.players.count({ where }),
     ]);
 
-    return {
-      items: players.map((p) => this.mapToDto(p)),
+    return toPage(
+      players.map((p) => this.mapToDto(p)),
       total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-    };
+      { page, limit },
+    );
   }
 
   /**

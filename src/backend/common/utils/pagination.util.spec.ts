@@ -1,5 +1,9 @@
 // src/backend/common/utils/pagination.util.spec.ts
-import { DEFAULT_PAGE_LIMIT, resolvePagination } from "./pagination.util";
+import {
+  DEFAULT_PAGE_LIMIT,
+  resolvePagination,
+  toPage,
+} from "./pagination.util";
 
 describe("resolvePagination", () => {
   it("should apply defaults when page and limit are omitted", () => {
@@ -35,6 +39,32 @@ describe("resolvePagination", () => {
       limit: 5,
       skip: 0,
       take: 5,
+    });
+  });
+});
+
+describe("toPage", () => {
+  it("wraps the items with the counts and rounds totalPages up", () => {
+    expect(toPage(["a", "b"], 101, { page: 3, limit: 50 })).toEqual({
+      items: ["a", "b"],
+      total: 101,
+      page: 3,
+      limit: 50,
+      totalPages: 3,
+    });
+  });
+
+  it("gives an exact multiple no extra page", () => {
+    expect(toPage([], 100, { page: 1, limit: 50 }).totalPages).toBe(2);
+  });
+
+  it("reports zero pages for an empty result", () => {
+    expect(toPage([], 0, { page: 1, limit: 50 })).toEqual({
+      items: [],
+      total: 0,
+      page: 1,
+      limit: 50,
+      totalPages: 0,
     });
   });
 });
