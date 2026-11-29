@@ -2,8 +2,6 @@
 import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { cn } from "@/shared/utils";
-
 import { TextLink } from "../primitives/TextLink";
 
 export interface BreadcrumbItem {
@@ -15,8 +13,6 @@ export interface BreadcrumbItem {
 
 interface BreadcrumbProps {
   readonly items: BreadcrumbItem[];
-  readonly separator?: React.ReactNode;
-  readonly className?: string;
 }
 
 /**
@@ -36,20 +32,12 @@ interface BreadcrumbProps {
  *   ]}
  * />
  */
-export function Breadcrumb({
-  items,
-  separator,
-  className = "",
-}: BreadcrumbProps) {
+export function Breadcrumb({ items }: BreadcrumbProps) {
   const tCommon = useTranslations("common");
-
-  const defaultSeparator = (
-    <ChevronRight className="w-4 h-4 text-text-muted" aria-hidden="true" />
-  );
 
   return (
     <nav
-      className={cn("mb-6 flex items-center gap-2 text-sm", className)}
+      className="mb-6 flex items-center gap-2 text-sm"
       aria-label={tCommon("breadcrumbAriaLabel")}
     >
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -81,7 +69,10 @@ export function Breadcrumb({
 
               {!isLast && (
                 <span className="flex items-center">
-                  {separator || defaultSeparator}
+                  <ChevronRight
+                    className="w-4 h-4 text-text-muted"
+                    aria-hidden="true"
+                  />
                 </span>
               )}
             </li>

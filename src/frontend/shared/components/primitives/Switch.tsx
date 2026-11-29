@@ -8,7 +8,6 @@ import { cn } from "@/shared/utils";
 const SIZES = {
   sm: { track: "h-5 w-9", thumb: "h-3.5 w-3.5", on: "translate-x-4" },
   md: { track: "h-6 w-11", thumb: "h-4 w-4", on: "translate-x-6" },
-  lg: { track: "h-8 w-16", thumb: "h-6 w-6", on: "translate-x-9" },
 } as const;
 
 export interface SwitchProps {

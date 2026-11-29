@@ -85,7 +85,6 @@ export function ClubsFilters({ filters, set }: FilterProps<ClubsFilterValues>) {
           placeholder={tOrganizations("clubs.searchPlaceholder")}
         />
       }
-      activeFilterCount={chips.length}
       chips={chips}
       onReset={() => set({ league: undefined, committee: undefined })}
       title={tOrganizations("clubs.locationFilters")}

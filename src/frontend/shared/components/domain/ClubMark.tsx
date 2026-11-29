@@ -4,17 +4,13 @@ import type { CSSProperties } from "react";
 import { clubHue, clubInitials, cn } from "@/shared/utils";
 
 const SIZE_CLASSES = {
-  xs: "w-6 h-6 text-[10px]",
-  sm: "w-8 h-8 text-xs",
-  md: "w-10 h-10 text-sm",
-  lg: "w-14 h-14 text-lg",
   xl: "w-16 h-16 text-xl",
   "2xl": "w-20 h-20 text-2xl md:w-24 md:h-24 md:text-3xl",
 } as const;
 
 interface ClubMarkProps {
   readonly clubName: string | null | undefined;
-  readonly size?: keyof typeof SIZE_CLASSES;
+  readonly size: keyof typeof SIZE_CLASSES;
 }
 
 /**
@@ -30,7 +26,7 @@ interface ClubMarkProps {
  * Decorative: the club's name is always written next to it or on the link
  * around it, so the mark is hidden from assistive technology.
  */
-export function ClubMark({ clubName, size = "md" }: ClubMarkProps) {
+export function ClubMark({ clubName, size }: ClubMarkProps) {
   const name = clubName ?? "";
   const style = { "--club-hue": clubHue(name) } as CSSProperties;
 

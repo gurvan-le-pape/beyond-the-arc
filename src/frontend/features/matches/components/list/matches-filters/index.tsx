@@ -126,12 +126,7 @@ export function MatchesFilters({ filters, set, onReset }: MatchesFiltersProps) {
   ].filter(Boolean) as ActiveFilterChip[];
 
   return (
-    <FiltersShell
-      activeFilterCount={chips.length}
-      chips={chips}
-      onReset={onReset}
-      title={tMatches("label")}
-    >
+    <FiltersShell chips={chips} onReset={onReset} title={tMatches("label")}>
       {locationError && (
         <ErrorMessage
           message={tCommon("errors.fetchLeagueOrCommittee")}

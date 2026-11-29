@@ -17,7 +17,7 @@ export interface TextFieldProps {
   readonly value: string;
   readonly onChange: (value: string) => void;
   /** The native input type; a search box is a `SearchField`. */
-  readonly type?: "text" | "date" | "email" | "number" | "tel" | "url";
+  readonly type?: "text" | "date";
   /** Before the text: a decorative icon, sized `w-5 h-5`. */
   readonly icon?: ReactNode;
 }

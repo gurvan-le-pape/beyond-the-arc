@@ -36,5 +36,3 @@ export const LEVEL_CONFIG = {
     hover: "hover:border-divide",
   },
 } as const;
-
-export type LevelKey = keyof typeof LEVEL_CONFIG;

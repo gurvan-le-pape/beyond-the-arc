@@ -19,16 +19,12 @@ export type SearchFieldName =
   | { readonly label?: never; readonly "aria-label": string };
 
 interface SearchFieldOptions {
-  /** Controlled text; leave it out for a field a `<form>` submits by `name`. */
+  /** Controlled text. */
   readonly value?: string;
   readonly onChange?: (value: string) => void;
   /** After the clear button or Escape has emptied the field. */
   readonly onClear?: () => void;
   readonly placeholder?: string;
-  readonly name?: string;
-  readonly required?: boolean;
-  /** `lg` for a search that leads the page, such as the home page's. */
-  readonly size?: "md" | "lg";
   /**
    * At the end of the field while it is empty, where the clear button sits
    * once there is text: a keyboard shortcut's hint. Mark it `aria-hidden`.
@@ -103,9 +99,6 @@ export function SearchField({
   onChange,
   onClear,
   placeholder,
-  name,
-  required,
-  size = "md",
   emptyHint,
   ref,
   autoFocus,
@@ -117,8 +110,6 @@ export function SearchField({
       value={value}
       onChange={onChange}
       onClear={onClear}
-      name={name}
-      isRequired={required}
       // Opt-in, for a field that is the reason its dialog opened; see the prop.
       // eslint-disable-next-line jsx-a11y/no-autofocus
       autoFocus={autoFocus}
@@ -136,7 +127,6 @@ export function SearchField({
             FIELD_INPUT,
             "pl-10 pr-10 [&::-webkit-search-cancel-button]:appearance-none",
             !emptyHint && "group-data-[empty]:pr-4",
-            size === "lg" && "h-12 text-base",
           )}
         />
         <div className="absolute inset-y-0 right-0 flex items-center pr-3 text-text-muted">
