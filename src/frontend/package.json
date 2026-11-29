@@ -23,7 +23,7 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.scripts.json",
     "test": "vitest run",
     "check:messages": "node scripts/check-message-parity.mts",
-    "typegen": "node scripts/typegen.mts",
+    "typegen": "openapi-typescript ../../docs/openapi.json -o shared/types/api.generated.ts",
     "palette": "node scripts/generate-palette.mts"
   },
   "dependencies": {
