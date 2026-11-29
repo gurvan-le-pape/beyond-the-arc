@@ -1,23 +1,11 @@
 // src/frontend/features/matches/api/matchesQueries.ts
 import type { QueryClient, QueryFunctionContext } from "@tanstack/react-query";
 
+import { CACHE_TIERS } from "@/shared/constants";
+
 import type { MatchFilters } from "../types/MatchFilters";
 import { matchesService } from "./matches.service";
 import { matchesKeys } from "./matchesKeys";
-
-/**
- * Global query configuration for matches feature.
- * Centralizes cache timing and behavior policies.
- */
-const MATCHES_CONFIG = {
-  /**
-   * The shortest window of the feature caches: scores and statuses change
-   * while matches are played. Window-focus refetching is off app-wide, so a
-   * stale entry refetches on the next mount, not when the tab regains focus.
-   */
-  staleTime: 2 * 60 * 1000,
-  gcTime: 5 * 60 * 1000,
-} as const;
 
 /**
  * Query options for every matches request: key, fetcher and cache policy in
@@ -39,12 +27,11 @@ export const matchesQueries = {
     queryKey: matchesKeys.list(filters),
     queryFn: ({ signal }: QueryFunctionContext) =>
       matchesService.getAll(filters, signal),
-    ...MATCHES_CONFIG,
+    ...CACHE_TIERS.matches,
   }),
 
   /**
    * Query options for fetching match events.
-   * Events are immutable once created, so can be cached longer.
    *
    * @example
    * useQuery(matchesQueries.events(123))
@@ -56,9 +43,7 @@ export const matchesQueries = {
     queryKey: matchesKeys.events(matchId),
     queryFn: ({ signal }: QueryFunctionContext) =>
       matchesService.getEventsByMatchId(matchId, signal),
-    ...MATCHES_CONFIG,
-    // Events don't change after match ends - extend cache for finished matches
-    staleTime: 5 * 60 * 1000,
+    ...CACHE_TIERS.matchEvents,
   }),
 } as const;
 

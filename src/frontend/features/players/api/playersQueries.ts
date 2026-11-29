@@ -1,27 +1,12 @@
 // src/frontend/features/players/api/playersQueries.ts
 import type { QueryFunctionContext } from "@tanstack/react-query";
 
+import { CACHE_TIERS } from "@/shared/constants";
+
 import type { PlayerFilters } from "../types/PlayerFilters";
 import type { PlayerSearchFilters } from "../types/PlayerSearchFilters";
 import { playersService } from "./players.service";
 import { playersKeys } from "./playersKeys";
-
-/**
- * Global query configuration for players feature.
- * Centralizes cache timing and behavior policies.
- */
-const PLAYERS_CONFIG = {
-  /**
-   * Player profiles and metadata change infrequently within a session.
-   */
-  staleTime: 5 * 60 * 1000,
-
-  /**
-   * Players are browsed heavily within a session (search → profile → matches),
-   * so a generous gcTime avoids redundant fetches during navigation.
-   */
-  gcTime: 10 * 60 * 1000,
-} as const;
 
 /**
  * Query options for every players request: key, fetcher and cache policy in
@@ -43,13 +28,11 @@ export const playersQueries = {
     queryKey: playersKeys.list(filters),
     queryFn: ({ signal }: QueryFunctionContext) =>
       playersService.getAll(filters, signal),
-    ...PLAYERS_CONFIG,
+    ...CACHE_TIERS.entity,
   }),
 
   /**
    * Query options for fetching match history for a specific player.
-   * Uses a shorter staleTime than base config — match results update
-   * throughout the week as fixtures are played, mirroring the teams feature.
    *
    * @example
    * useQuery(playersQueries.matches(123))
@@ -61,15 +44,11 @@ export const playersQueries = {
     queryKey: playersKeys.matches(id),
     queryFn: ({ signal }: QueryFunctionContext) =>
       playersService.getMatches(id, signal),
-    ...PLAYERS_CONFIG,
-    // Match results update regularly — refresh more aggressively than player metadata
-    staleTime: 2 * 60 * 1000,
+    ...CACHE_TIERS.matchHistory,
   }),
 
   /**
    * Query options for the name-search autocomplete.
-   * Shorter cache window than the base config — a search result set is
-   * consulted once and rarely returned to, mirroring the clubs equivalent.
    *
    * @example
    * useQuery(playersQueries.search("dupont", { gender: Gender.M }))
@@ -82,7 +61,6 @@ export const playersQueries = {
     queryKey: playersKeys.search(search, filters),
     queryFn: ({ signal }: QueryFunctionContext) =>
       playersService.search(search, filters, signal),
-    staleTime: 60 * 1000, // 1 min — search results change more than static lists
-    gcTime: 2 * 60 * 1000,
+    ...CACHE_TIERS.nameSearch,
   }),
 } as const;

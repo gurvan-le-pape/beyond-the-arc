@@ -1,26 +1,11 @@
 // src/frontend/features/competitions/championships/api/championshipsQueries.ts
 import type { QueryFunctionContext } from "@tanstack/react-query";
 
+import { CACHE_TIERS } from "@/shared/constants";
+
 import type { ChampionshipFilters } from "../types/ChampionshipFilters";
 import { championshipsService } from "./championships.service";
 import { championshipsKeys } from "./championshipsKeys";
-
-/**
- * Global query configuration for championships feature.
- * Centralizes cache timing and behavior policies.
- */
-const CHAMPIONSHIPS_CONFIG = {
-  /**
-   * Championship metadata (name, dates, level) is stable within a session.
-   */
-  staleTime: 5 * 60 * 1000,
-
-  /**
-   * Championships are a top-level navigation entry point, browsed
-   * heavily within a session across pools, leaderboards, and matches.
-   */
-  gcTime: 10 * 60 * 1000,
-} as const;
 
 /**
  * Query options for every championships request: key, fetcher and cache policy
@@ -42,6 +27,6 @@ export const championshipsQueries = {
     queryKey: championshipsKeys.list(filters),
     queryFn: ({ signal }: QueryFunctionContext) =>
       championshipsService.getAll(filters, signal),
-    ...CHAMPIONSHIPS_CONFIG,
+    ...CACHE_TIERS.entity,
   }),
 } as const;

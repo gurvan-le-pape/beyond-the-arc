@@ -2,29 +2,11 @@
 import type { QueryFunctionContext } from "@tanstack/react-query";
 
 import type { GeoJsonData } from "@/features/geography/types";
+import { CACHE_TIERS } from "@/shared/constants";
 import { safeFetch } from "@/shared/utils";
 
 import { geometriesKeys } from "./geometriesKeys";
 
-/**
- * Global query configuration for geometries feature.
- *
- * GeoJSON boundary files are static assets bundled with the app —
- * French administrative boundaries do not change. Both staleTime and
- * gcTime are set to Infinity: never refetch, never evict from cache.
- * Once loaded they should live for the entire session.
- */
-const GEOMETRIES_CONFIG = {
-  staleTime: Infinity,
-  gcTime: Infinity,
-} as const;
-
-/**
- * Query options for every geometries request: key, fetcher and cache policy in
- * one object, spread by the hooks in `useGeometries.ts`, so call sites cannot
- * disagree on any of the three. The pattern is described in
- * `docs/frontend.md`.
- */
 /**
  * Metropolitan France, with generous margins. Corsica reaches ~9.6°E and
  * Dunkerque ~51.1°N; the box below clears both.
@@ -80,10 +62,15 @@ function assertLngLatOrder(data: GeoJsonData, source: string): GeoJsonData {
   return data;
 }
 
+/**
+ * Query options for every geometries request: key, fetcher and cache policy in
+ * one object, spread by the hooks in `useGeometries.ts`, so call sites cannot
+ * disagree on any of the three. The pattern is described in
+ * `docs/frontend.md`.
+ */
 export const geometriesQueries = {
   /**
    * Query options for fetching GeoJSON boundaries for all French regions.
-   * Served from a static asset — never stale, never evicted.
    *
    * @example
    * useQuery(geometriesQueries.regions())
@@ -96,12 +83,11 @@ export const geometriesQueries = {
       safeFetch<GeoJsonData>("/geojson/regions.json", signal).then((d) =>
         assertLngLatOrder(d, "regions.json"),
       ),
-    ...GEOMETRIES_CONFIG,
+    ...CACHE_TIERS.geometry,
   }),
 
   /**
    * Query options for fetching GeoJSON boundaries for all French départements.
-   * Served from a static asset — never stale, never evicted.
    *
    * @example
    * useQuery(geometriesQueries.departments())
@@ -114,6 +100,6 @@ export const geometriesQueries = {
       safeFetch<GeoJsonData>("/geojson/departments.json", signal).then((d) =>
         assertLngLatOrder(d, "departments.json"),
       ),
-    ...GEOMETRIES_CONFIG,
+    ...CACHE_TIERS.geometry,
   }),
 } as const;

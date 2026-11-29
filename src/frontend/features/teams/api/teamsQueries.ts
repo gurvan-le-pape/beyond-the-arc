@@ -1,26 +1,11 @@
 // src/frontend/features/teams/api/teamsQueries.ts
 import type { QueryFunctionContext } from "@tanstack/react-query";
 
+import { CACHE_TIERS } from "@/shared/constants";
+
 import type { TeamFilters } from "../types/TeamFilters";
 import { teamsService } from "./teams.service";
 import { teamsKeys } from "./teamsKeys";
-
-/**
- * Global query configuration for teams feature.
- * Centralizes cache timing and behavior policies.
- */
-const TEAMS_CONFIG = {
-  /**
-   * Team rosters and metadata change infrequently within a session.
-   */
-  staleTime: 5 * 60 * 1000,
-
-  /**
-   * Teams are browsed heavily within a session (club → team → match),
-   * so a generous gcTime avoids redundant fetches during navigation.
-   */
-  gcTime: 10 * 60 * 1000,
-} as const;
 
 /**
  * Query options for every teams request: key, fetcher and cache policy in one
@@ -41,6 +26,6 @@ export const teamsQueries = {
     queryKey: teamsKeys.list(filters),
     queryFn: ({ signal }: QueryFunctionContext) =>
       teamsService.getAll(filters, signal),
-    ...TEAMS_CONFIG,
+    ...CACHE_TIERS.entity,
   }),
 } as const;

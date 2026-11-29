@@ -1,41 +1,11 @@
 // src/frontend/features/organizations/clubs/api/clubsQueries.ts
 import type { QueryFunctionContext } from "@tanstack/react-query";
 
+import { CACHE_TIERS } from "@/shared/constants";
+
 import type { ClubFilters } from "../types/ClubFilters";
 import { clubsService } from "./clubs.service";
 import { clubsKeys } from "./clubsKeys";
-
-/**
- * Global query configuration for clubs feature.
- * Centralizes cache timing and behavior policies.
- */
-const CLUBS_CONFIG = {
-  /** Club records change only when the static data is refreshed. */
-  staleTime: 5 * 60 * 1000,
-
-  /** Club data is cheap to hold, and users move between clubs often within a session. */
-  gcTime: 10 * 60 * 1000,
-} as const;
-
-/**
- * Cache config for the three aggregate endpoints — by-region, by-department,
- * and the full club list. They are read straight from the backend over HTTP:
- * this app declares no Route Handlers and no rewrites, so nothing sits between
- * the browser and the API to cache on the way past.
- *
- * The server-side window is set on the endpoints themselves: `clubsService`
- * passes `ServerRevalidate.REFERENCE` (24 h) for all three, and `/map` renders
- * from that — which is also why the client
- * `queryFn`s below do not run there: `useMapData` seeds every one of them with
- * `initialData` from that server fetch, and seeded data counts as fresh.
- *
- * Only `gcTime` is shared here; each query states its own `staleTime`. Note
- * that `gcTime` caps them: an inactive query is evicted after 10 minutes, and
- * the next mount refetches however long its `staleTime` said.
- */
-const CLUBS_STATIC_CONFIG = {
-  gcTime: CLUBS_CONFIG.gcTime,
-} as const;
 
 /**
  * Query options for every clubs request: key, fetcher and cache policy in one
@@ -56,14 +26,13 @@ export const clubsQueries = {
     queryKey: clubsKeys.list(filters),
     queryFn: ({ signal }: QueryFunctionContext) =>
       clubsService.getAll(filters, signal),
-    ...CLUBS_CONFIG,
+    ...CACHE_TIERS.entity,
   }),
 
   /**
-   * Query options for fetching all clubs without filtering.
-   * `GET /clubs/all`, 24 h `staleTime` — the same window the server half uses
-   * (`ServerRevalidate.REFERENCE`), since clubs move only when the static-data
-   * refresh runs.
+   * Query options for fetching all clubs without filtering (`GET /clubs/all`).
+   * On `/map`, `useMapData` seeds it with `initialData` from the server fetch,
+   * so this `queryFn` does not run there.
    *
    * @example
    * useQuery(clubsQueries.allClubs())
@@ -74,8 +43,7 @@ export const clubsQueries = {
     queryKey: clubsKeys.allClubs(),
     queryFn: ({ signal }: QueryFunctionContext) =>
       clubsService.getAllClubs(signal),
-    ...CLUBS_STATIC_CONFIG,
-    staleTime: 24 * 60 * 60 * 1000,
+    ...CACHE_TIERS.clubList,
   }),
 
   /**
@@ -103,7 +71,6 @@ export const clubsQueries = {
     queryKey: clubsKeys.search(search, filters),
     queryFn: ({ signal }: QueryFunctionContext) =>
       clubsService.getAll({ search, ...filters, limit: 20, page: 1 }, signal),
-    staleTime: 60 * 1000, // 1 min — search results change more than static lists
-    gcTime: 2 * 60 * 1000,
+    ...CACHE_TIERS.nameSearch,
   }),
 } as const;
