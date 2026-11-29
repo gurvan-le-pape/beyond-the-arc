@@ -50,7 +50,7 @@ const [player, matchHistory, shots] = await Promise.all([
 ]).catch(handleServerError);
 ```
 
-Shot charts (`PlayerShotChart`, `TeamShotChart`) receive their points this way: the page maps `shots` through `transformToShotEvents` and passes the result as `shots`.
+The season shot chart (`SeasonShotChart`) receives its points this way: the page maps `shots` through `transformToShotEvents` and passes the result as `shots`.
 
 There is no `HydrationBoundary` prefetching in the app: server-owned data reaches components as props, not through a dehydrated cache.
 
@@ -470,7 +470,7 @@ Two overlay variants are implemented, each with its own header and overlay compo
 - **Scatter** — plots individual shot attempts as points, colour-coded by make/miss. `ScatterOverlay` renders one SVG element per shot event.
 - **Hotspots** — aggregates shots into named court zones and shades each zone by attempts and renders `ZoneStatLabel` elements printing its make rate; `HeatmapLegend` explains the shading. `HotspotsOverlay` draws eight zone groups through one `ZoneGroup` component, from a table that gives each group its geometry getter and its shape (`RectZone` or `PolygonZone`) and sets the draw order.
 
-`PlayerShotChart` and `TeamShotChart` in `variants/` both draw hotspots, at most 448px wide; scatter is the per-match view in `ShotModal`. A grid heatmap is deliberately absent: a team's season is a few hundred shots, so a fine grid is mostly empty cells with a busiest cell of three, while zones aggregate enough attempts for each colour and percentage to mean something.
+`SeasonShotChart` in `variants/`, on the player and team pages, draws hotspots, at most 448px wide; scatter is the per-match view in `ShotModal`. A grid heatmap is deliberately absent: a team's season is a few hundred shots, so a fine grid is mostly empty cells with a busiest cell of three, while zones aggregate enough attempts for each colour and percentage to mean something.
 
 ### Zone system
 
