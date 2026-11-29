@@ -12,8 +12,6 @@ import type { LocalePageProps } from "@/shared/types";
 
 /**
  * Metadata for the architecture page.
- *
- * Next calls this separately from the page, so a fetch failure here is not caught by the page's own error handling — hence the `withServerErrorMetadata` wrapper where one fetches.
  */
 export async function generateMetadata({
   params,
@@ -30,9 +28,6 @@ export async function generateMetadata({
 /**
  * The architecture page: the stack, the diagram of a page request and of the
  * match data, and three facts about how it runs.
- *
- * `params` is a Promise in Next 15 and is awaited here, so the feature
- * components below receive plain values.
  */
 export default async function ArchitecturePage({ params }: LocalePageProps) {
   const { locale } = await params;

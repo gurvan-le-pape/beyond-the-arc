@@ -17,8 +17,6 @@ export const dynamic = "force-dynamic";
 
 /**
  * Metadata for the about page.
- *
- * Next calls this separately from the page, so a fetch failure here is not caught by the page's own error handling — hence the `withServerErrorMetadata` wrapper where one fetches.
  */
 export async function generateMetadata({
   params,

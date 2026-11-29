@@ -21,24 +21,12 @@ import type { LocalePageProps } from "@/shared/types";
 import { handleServerError } from "@/shared/utils";
 
 // Rendered per request: the image build has no backend to fetch stats from.
-//
-// This is also one of two *server* pages that never call setRequestLocale —
-// the other is (fullscreen)/map/page.tsx, which says so in its own comment.
-// Both fall back to next-intl reading headers(), and both declare
-// force-dynamic, so neither enters the prerender pass and neither can break
-// the build when the locale layout adopts setRequestLocale.
-//
-// Two more pages skip it for reasons that do not bear on that: docs/page.tsx
-// is 'use client' and could not call a server API, and [...rest]/page.tsx
-// only calls notFound(). Recorded here because this comment is the record —
-// a reader auditing "which pages skip setRequestLocale" should find four,
-// two of which are the ones this invariant is about.
+// It never calls setRequestLocale, so next-intl reads headers(), which only
+// works because the page stays out of the prerender pass.
 export const dynamic = "force-dynamic";
 
 /**
  * Metadata for the home page.
- *
- * Next calls this separately from the page, so a fetch failure here is not caught by the page's own error handling — hence the `withServerErrorMetadata` wrapper where one fetches.
  */
 export async function generateMetadata({
   params,
