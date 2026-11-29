@@ -1,6 +1,6 @@
 {
   // The two `.mts` files under `scripts/` are executed directly by Node
-  // (`node scripts/typegen.mts`), with no build step, so Node strips their
+  // (`node scripts/generate-palette.mts`), with no build step, so Node strips their
   // types rather than compiling them. That imposes constraints the main
   // tsconfig does not express, and which nothing else in the pipeline checks:
   // an `enum`, a namespace with runtime code, a parameter property, a
