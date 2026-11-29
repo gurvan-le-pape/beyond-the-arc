@@ -14,7 +14,7 @@
       "count": 2
     }
   },
-  "features/competitions/leaderboards/components/LeaderboardTable.tsx": {
+  "features/competitions/standings/components/StandingsTable.tsx": {
     "max-lines-per-function": {
       "count": 1
     }

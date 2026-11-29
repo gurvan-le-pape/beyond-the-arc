@@ -49,7 +49,7 @@ export const ServerRevalidate = {
    * teams, championships, pools.
    */
   DEFAULT: 3_600,
-  /** Anything the match scheduler writes: results, stats, leaderboards. */
+  /** Anything the match scheduler writes: results, stats, standings. */
   LIVE: 60,
 } as const;
 

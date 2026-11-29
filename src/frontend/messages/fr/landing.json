@@ -69,7 +69,7 @@
   "product": {
     "title": "Produit",
     "subtitle": "Ce que l'on peut consulter sur le site, pour chaque championnat, du régional au départemental.",
-    "leaderboards": {
+    "standings": {
       "title": "Classements",
       "description": "Un classement par poule, mis à jour à chaque résultat."
     },

@@ -31,8 +31,8 @@
     "forfeitAbbr": "F",
     "none": "No games yet"
   },
-  "leaderboardTitle": "Leaderboard",
-  "leaderboardEmpty": "No standings available yet",
+  "standingsTitle": "Standings",
+  "standingsEmpty": "No standings available yet",
   "championshipsSectionTitle": "Championships",
   "matchDetails": {
     "teamHeader": "Team",

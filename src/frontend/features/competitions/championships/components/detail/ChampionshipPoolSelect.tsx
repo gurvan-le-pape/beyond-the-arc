@@ -19,7 +19,7 @@ interface ChampionshipPoolSelectProps {
  *
  * The selected pool lives in the `?pool=` query param. Reading a search param is
  * what makes the page render per request, so writing a new one re-renders the
- * server page — and that is what refreshes the leaderboard. This component only
+ * server page — and that is what refreshes the standings. This component only
  * writes the URL.
  */
 export function ChampionshipPoolSelect({

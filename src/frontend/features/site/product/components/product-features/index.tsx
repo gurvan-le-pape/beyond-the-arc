@@ -23,7 +23,7 @@ import { FeatureCard } from "./FeatureCard";
 const PRODUCT_FEATURES = [
   {
     icon: Trophy,
-    featureKey: "leaderboards",
+    featureKey: "standings",
   },
   {
     icon: Calendar,

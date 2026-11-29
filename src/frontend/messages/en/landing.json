@@ -69,7 +69,7 @@
   "product": {
     "title": "Product",
     "subtitle": "What you can look up on the site, for every championship from regional to departmental level.",
-    "leaderboards": {
+    "standings": {
       "title": "Standings",
       "description": "A standings table for every pool, updated as each result comes in."
     },
