@@ -9,9 +9,8 @@ import {
   SearchField as AriaSearchField,
 } from "react-aria-components";
 
+import { FIELD_BOX, FIELD_ICON, FIELD_LABEL } from "@/shared/components/primitives";
 import { cn } from "@/shared/utils";
-
-import { FIELD_ICON, FIELD_INPUT, FIELD_LABEL } from "./fieldStyles";
 
 /** A search box is named by a visible label, or failing that an `aria-label`. */
 export type SearchFieldName =
@@ -133,7 +132,7 @@ export function SearchField({
           ref={ref}
           placeholder={placeholder}
           className={cn(
-            FIELD_INPUT,
+            FIELD_BOX,
             "pl-10 pr-10 [&::-webkit-search-cancel-button]:appearance-none",
             !emptyHint && "group-data-[empty]:pr-4",
             size === "lg" && "h-12 text-base",

@@ -8,9 +8,8 @@ import {
   TextField as AriaTextField,
 } from "react-aria-components";
 
+import { FIELD_BOX, FIELD_ICON, FIELD_LABEL } from "@/shared/components/primitives";
 import { cn } from "@/shared/utils";
-
-import { FIELD_ICON, FIELD_INPUT, FIELD_LABEL } from "./fieldStyles";
 
 export interface TextFieldProps {
   readonly label: string;
@@ -48,7 +47,7 @@ export function TextField({
       <Label className={FIELD_LABEL}>{label}</Label>
       <div className="relative">
         {icon && <div className={FIELD_ICON}>{icon}</div>}
-        <AriaInput className={cn(FIELD_INPUT, icon && "pl-10")} />
+        <AriaInput className={cn(FIELD_BOX, icon && "pl-10")} />
       </div>
     </AriaTextField>
   );

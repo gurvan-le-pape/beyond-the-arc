@@ -7,7 +7,7 @@ import {
   NumberField as AriaNumberField,
 } from "react-aria-components";
 
-import { FIELD_INPUT, FIELD_LABEL } from "./fieldStyles";
+import { FIELD_BOX, FIELD_LABEL } from "@/shared/components/primitives";
 
 export interface NumberFieldProps {
   readonly label: string;
@@ -44,7 +44,7 @@ export function NumberField({
       className="w-full"
     >
       <Label className={FIELD_LABEL}>{label}</Label>
-      <AriaInput className={FIELD_INPUT} placeholder={placeholder} />
+      <AriaInput className={FIELD_BOX} placeholder={placeholder} />
     </AriaNumberField>
   );
 }
