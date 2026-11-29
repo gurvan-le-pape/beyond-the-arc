@@ -244,7 +244,7 @@ export class PlayerCareerStatsDto {
 }
 
 /**
- * Player match history with aggregated career stats.
+ * A player's match history.
  */
 export class PlayerMatchHistoryResponseDto {
   @ApiProperty({
@@ -252,10 +252,17 @@ export class PlayerMatchHistoryResponseDto {
     type: [MatchHistoryDto],
   })
   matches!: MatchHistoryDto[];
+}
 
+/**
+ * Detailed player response with their season stats. The season is the
+ * player's whole stat history, since a player belongs to one season-specific
+ * team.
+ */
+export class PlayerDetailResponseDto extends PlayerResponseDto {
   @ApiProperty({
-    description: "Aggregated career totals and per-game averages",
+    description: "Season totals and per-game averages",
     type: PlayerCareerStatsDto,
   })
-  career!: PlayerCareerStatsDto;
+  seasonStats!: PlayerCareerStatsDto;
 }

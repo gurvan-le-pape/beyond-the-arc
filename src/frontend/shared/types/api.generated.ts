@@ -409,7 +409,7 @@ export interface paths {
         };
         /**
          * Get player by ID
-         * @description Retrieves detailed information about a specific player including team information
+         * @description Retrieves detailed information about a specific player including team information and season stats
          */
         get: operations["PlayersController_getPlayerById"];
         put?: never;
@@ -1889,6 +1889,131 @@ export interface components {
             /** @description Team information */
             team: components["schemas"]["PlayerTeamDto"];
         };
+        PlayerCareerStatsDto: {
+            /**
+             * @description Games played
+             * @example 24
+             */
+            gamesPlayed: number;
+            /**
+             * @description Total points
+             * @example 372
+             */
+            points: number;
+            /**
+             * @description Total rebounds (offensive + defensive)
+             * @example 168
+             */
+            rebounds: number;
+            /**
+             * @description Total assists
+             * @example 96
+             */
+            assists: number;
+            /**
+             * @description Total steals
+             * @example 41
+             */
+            steals: number;
+            /**
+             * @description Total blocks
+             * @example 18
+             */
+            blocks: number;
+            /**
+             * @description Total turnovers
+             * @example 55
+             */
+            turnovers: number;
+            /**
+             * @description Total personal fouls
+             * @example 62
+             */
+            fouls: number;
+            /**
+             * @description Points per game
+             * @example 15.5
+             */
+            pointsPerGame: number;
+            /**
+             * @description Rebounds per game
+             * @example 7
+             */
+            reboundsPerGame: number;
+            /**
+             * @description Assists per game
+             * @example 4
+             */
+            assistsPerGame: number;
+            /**
+             * @description Steals per game
+             * @example 1.7
+             */
+            stealsPerGame: number;
+            /**
+             * @description Blocks per game
+             * @example 0.8
+             */
+            blocksPerGame: number;
+            /**
+             * @description Turnovers per game
+             * @example 2.3
+             */
+            turnoversPerGame: number;
+            /**
+             * @description Fouls per game
+             * @example 2.6
+             */
+            foulsPerGame: number;
+        };
+        PlayerDetailResponseDto: {
+            /**
+             * @description Unique player identifier
+             * @example 1
+             */
+            id: number;
+            /**
+             * @description Player name
+             * @example John Doe
+             */
+            name: string;
+            /**
+             * @description Player jersey number
+             * @example 10
+             */
+            number: number;
+            /**
+             * @description Player position
+             * @example PG
+             * @enum {string}
+             */
+            position: "PG" | "SG" | "SF" | "PF" | "C";
+            /**
+             * @description Player height in centimeters
+             * @example 185
+             */
+            heightCm: number;
+            /**
+             * @description Player weight in kilograms
+             * @example 80
+             */
+            weightKg: number;
+            /**
+             * Format: date
+             * @description Player birthdate, as a calendar date with no time
+             * @example 2000-06-15
+             */
+            birthdate: string;
+            /**
+             * @description Team ID this player belongs to
+             * @example 1
+             */
+            teamId: number;
+            /** @description Team information */
+            team: components["schemas"]["PlayerTeamDto"];
+            /** @description Season totals and per-game averages */
+            seasonStats: components["schemas"]["PlayerCareerStatsDto"];
+        };
         PlayerSummaryDto: {
             /**
              * @description Player ID
@@ -2045,88 +2170,9 @@ export interface components {
             /** @description Player and their statistics for this match */
             player: components["schemas"]["PlayerMatchEntryDto"];
         };
-        PlayerCareerStatsDto: {
-            /**
-             * @description Games played
-             * @example 24
-             */
-            gamesPlayed: number;
-            /**
-             * @description Total points
-             * @example 372
-             */
-            points: number;
-            /**
-             * @description Total rebounds (offensive + defensive)
-             * @example 168
-             */
-            rebounds: number;
-            /**
-             * @description Total assists
-             * @example 96
-             */
-            assists: number;
-            /**
-             * @description Total steals
-             * @example 41
-             */
-            steals: number;
-            /**
-             * @description Total blocks
-             * @example 18
-             */
-            blocks: number;
-            /**
-             * @description Total turnovers
-             * @example 55
-             */
-            turnovers: number;
-            /**
-             * @description Total personal fouls
-             * @example 62
-             */
-            fouls: number;
-            /**
-             * @description Points per game
-             * @example 15.5
-             */
-            pointsPerGame: number;
-            /**
-             * @description Rebounds per game
-             * @example 7
-             */
-            reboundsPerGame: number;
-            /**
-             * @description Assists per game
-             * @example 4
-             */
-            assistsPerGame: number;
-            /**
-             * @description Steals per game
-             * @example 1.7
-             */
-            stealsPerGame: number;
-            /**
-             * @description Blocks per game
-             * @example 0.8
-             */
-            blocksPerGame: number;
-            /**
-             * @description Turnovers per game
-             * @example 2.3
-             */
-            turnoversPerGame: number;
-            /**
-             * @description Fouls per game
-             * @example 2.6
-             */
-            foulsPerGame: number;
-        };
         PlayerMatchHistoryResponseDto: {
             /** @description Match history entries, ordered by date (most recent first) */
             matches: components["schemas"]["MatchHistoryDto"][];
-            /** @description Aggregated career totals and per-game averages */
-            career: components["schemas"]["PlayerCareerStatsDto"];
         };
         TeamCountDto: {
             /**
@@ -3415,7 +3461,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiEnvelopeDto"] & {
-                        data: components["schemas"]["PlayerResponseDto"];
+                        data: components["schemas"]["PlayerDetailResponseDto"];
                     };
                 };
             };

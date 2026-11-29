@@ -32,19 +32,19 @@ export const playersQueries = {
   }),
 
   /**
-   * Query options for fetching match history for a specific player.
+   * Query options for fetching one player with their season stats.
    *
    * @example
-   * useQuery(playersQueries.matches(123))
+   * useQuery(playersQueries.detail(123))
    *
-   * @param id - the player whose matches to fetch
+   * @param id - the player to fetch
    * @returns query options to spread into `useQuery` — key, fetcher and cache policy together
    */
-  matches: (id: number) => ({
-    queryKey: playersKeys.matches(id),
+  detail: (id: number) => ({
+    queryKey: playersKeys.detail(id),
     queryFn: ({ signal }: QueryFunctionContext) =>
-      playersService.getMatches(id, signal),
-    ...CACHE_TIERS.matchHistory,
+      playersService.getById(id, signal),
+    ...CACHE_TIERS.playerStats,
   }),
 
   /**

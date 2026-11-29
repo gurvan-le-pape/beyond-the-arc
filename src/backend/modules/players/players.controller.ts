@@ -16,6 +16,7 @@ import { ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
 
 import { GetPlayersQueryDto } from "./dto/players.query.dto";
 import {
+  PlayerDetailResponseDto,
   PlayerMatchHistoryResponseDto,
   PlayerResponseDto,
 } from "./dto/players.response.dto";
@@ -59,7 +60,7 @@ export class PlayersController {
   @ApiOperation({
     summary: "Get player by ID",
     description:
-      "Retrieves detailed information about a specific player including team information",
+      "Retrieves detailed information about a specific player including team information and season stats",
   })
   @ApiParam({
     name: "id",
@@ -67,7 +68,7 @@ export class PlayersController {
     type: Number,
     example: 1,
   })
-  @ApiEnvelope(PlayerResponseDto, "Player successfully retrieved")
+  @ApiEnvelope(PlayerDetailResponseDto, "Player successfully retrieved")
   @ApiResponse({
     status: HttpStatus.NOT_FOUND,
     description: "Player not found",
@@ -87,7 +88,7 @@ export class PlayersController {
   })
   async getPlayerById(
     @Param("id", ParseEntityIdPipe) id: number,
-  ): Promise<PlayerResponseDto> {
+  ): Promise<PlayerDetailResponseDto> {
     return this.playersService.findPlayerById(id);
   }
 

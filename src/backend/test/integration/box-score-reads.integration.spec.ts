@@ -135,7 +135,18 @@ describe("box score reads", () => {
       [0, 300],
       [600, 900],
     ]);
-    expect(history.career.points).toBe(20);
+  });
+
+  it("sums a player's lines into the season stats on their detail", async () => {
+    const { seasonStats } = await new PlayersService(prisma).findPlayerById(
+      starter,
+    );
+
+    expect(seasonStats).toMatchObject({
+      gamesPlayed: 2,
+      points: 20,
+      pointsPerGame: 10,
+    });
   });
 
   it("leaves out the matches a player has no line in", async () => {

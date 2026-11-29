@@ -24,6 +24,7 @@ import { Prisma } from "../../prisma/generated/prisma/client";
 import type { GetPlayersQueryDto } from "./dto/players.query.dto";
 import type {
   MatchHistoryDto,
+  PlayerDetailResponseDto,
   PlayerMatchHistoryResponseDto,
   PlayerResponseDto,
 } from "./dto/players.response.dto";
@@ -122,13 +123,13 @@ export class PlayersService {
   }
 
   /**
-   * Finds a player by ID with full details including team.
+   * Finds a player by ID with full details including team and season stats.
    *
    * @param id - The player ID
-   * @returns Player with full details
+   * @returns Player with full details and season stats
    * @throws NotFoundException if player doesn't exist
    */
-  async findPlayerById(id: number): Promise<PlayerResponseDto> {
+  async findPlayerById(id: number): Promise<PlayerDetailResponseDto> {
     const player = await this.prisma.client.players.findUnique({
       where: { id },
       select: PLAYER_SELECT,
@@ -138,7 +139,26 @@ export class PlayersService {
       throw new NotFoundException(`Player with ID ${id} not found`);
     }
 
-    return this.mapToDto(player);
+    // As in the match history, only the team's matches can hold a line.
+    const key = String(id);
+    const rows = await this.prisma.client.$queryRaw<
+      { id: number; line: unknown }[]
+    >`
+      SELECT m.id, m.box_score -> ${key}::text AS line
+      FROM matches m
+      WHERE (m.home_team_id = ${player.teamId}::int
+             OR m.away_team_id = ${player.teamId}::int)
+        AND m.box_score -> ${key}::text IS NOT NULL
+    `;
+
+    return {
+      ...this.mapToDto(player),
+      seasonStats: aggregateCareerStats(
+        rows.map((row) =>
+          parseBoxScoreLine(row.line, `match ${row.id}, player ${id}`),
+        ),
+      ),
+    };
   }
 
   /**
@@ -194,10 +214,7 @@ export class PlayersService {
     const summary = mapPlayerSummary(player);
     const matches = rows.map((row) => this.mapToMatchHistoryDto(row, summary));
 
-    return {
-      matches,
-      career: aggregateCareerStats(matches.map((m) => m.player.stats)),
-    };
+    return { matches };
   }
 
   private mapToDto(entity: PlayerSelectResult): PlayerResponseDto {

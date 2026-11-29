@@ -17,6 +17,27 @@ import { PlayersService } from "./players.service";
  * - Data transformation
  */
 describe("PlayersService", () => {
+  // A box-score line as stored: 15 points and 8 rebounds.
+  const LINE = {
+    points: 15,
+    fouls: 2,
+    three_points_made: 2,
+    three_points_attempted: 5,
+    two_points_int_made: 3,
+    two_points_int_attempted: 6,
+    two_points_ext_made: 1,
+    two_points_ext_attempted: 3,
+    free_throws_made: 4,
+    free_throws_attempted: 5,
+    assists: 7,
+    turnovers: 3,
+    rebounds_offensive: 3,
+    rebounds_defensive: 5,
+    steals: 2,
+    blocks: 1,
+    playtime_intervals: [[0, 600]],
+  };
+
   let service: PlayersService;
   let prismaService: PrismaService;
 
@@ -209,6 +230,7 @@ describe("PlayersService", () => {
       };
 
       mockPrismaService.client.players.findUnique.mockResolvedValue(mockPlayer);
+      mockPrismaService.client.$queryRaw.mockResolvedValue([]);
 
       // Act
       const result = await service.findPlayerById(1);
@@ -228,12 +250,76 @@ describe("PlayersService", () => {
           gender,
           pool: { ...mockPlayer.team.pool, championship },
         },
+        seasonStats: expect.objectContaining({ gamesPlayed: 0 }),
       });
       expect(result.birthdate).toBe("2000-06-15");
       expect(mockPrismaService.client.players.findUnique).toHaveBeenCalledWith({
         where: { id: 1 },
         select: expect.any(Object),
       });
+    });
+
+    // A player row as PLAYER_SELECT returns it, for the season-stats specs.
+    const playerRow = {
+      id: 1,
+      name: "Player 1",
+      number: 10,
+      position: "PG",
+      heightCm: 185,
+      weightKg: 80,
+      birthdate: new Date("2000-06-15"),
+      teamId: 1,
+      team: {
+        id: 1,
+        number: 1,
+        clubId: 1,
+        club: {
+          id: 1,
+          name: "Club 1",
+          committee: {
+            id: 1,
+            name: "Committee 1",
+            league: { id: 1, name: "League 1" },
+          },
+        },
+        pool: {
+          id: 1,
+          letter: "A",
+          championship: {
+            id: 1,
+            category: "U18",
+            gender: "M",
+            level: "departmental",
+            division: 1,
+          },
+        },
+      },
+    };
+
+    it("aggregates the player's lines into their season stats", async () => {
+      mockPrismaService.client.players.findUnique.mockResolvedValue(playerRow);
+      mockPrismaService.client.$queryRaw.mockResolvedValue([
+        { id: 1, line: LINE },
+        { id: 2, line: { ...LINE, points: 25 } },
+      ]);
+
+      const { seasonStats } = await service.findPlayerById(1);
+
+      expect(seasonStats.gamesPlayed).toBe(2);
+      expect(seasonStats.points).toBe(40);
+      expect(seasonStats.rebounds).toBe(16);
+      expect(seasonStats.pointsPerGame).toBe(20);
+    });
+
+    it("fails loudly on a malformed line", async () => {
+      mockPrismaService.client.players.findUnique.mockResolvedValue(playerRow);
+      mockPrismaService.client.$queryRaw.mockResolvedValue([
+        { id: 7, line: { points: "15" } },
+      ]);
+
+      await expect(service.findPlayerById(1)).rejects.toThrow(
+        "match 7, player 1",
+      );
     });
 
     it("should throw NotFoundException when player not found", async () => {
@@ -278,25 +364,7 @@ describe("PlayersService", () => {
           awayTeamNumber: 1,
           awayClubId: 2,
           awayClubName: "Club B",
-          line: {
-            points: 15,
-            fouls: 2,
-            three_points_made: 2,
-            three_points_attempted: 5,
-            two_points_int_made: 3,
-            two_points_int_attempted: 6,
-            two_points_ext_made: 1,
-            two_points_ext_attempted: 3,
-            free_throws_made: 4,
-            free_throws_attempted: 5,
-            assists: 7,
-            turnovers: 3,
-            rebounds_offensive: 3,
-            rebounds_defensive: 5,
-            steals: 2,
-            blocks: 1,
-            playtime_intervals: [[0, 600]],
-          },
+          line: LINE,
         },
       ];
 
@@ -320,11 +388,7 @@ describe("PlayersService", () => {
       expect(result.matches[0].player.stats.rebounds.total).toBe(8); // 3 + 5
       expect(result.matches[0].player.stats.rebounds.offensive).toBe(3);
       expect(result.matches[0].player.stats.rebounds.defensive).toBe(5);
-      // Career aggregate over the single game.
-      expect(result.career.gamesPlayed).toBe(1);
-      expect(result.career.points).toBe(15);
-      expect(result.career.rebounds).toBe(8);
-      expect(result.career.pointsPerGame).toBe(15);
+      expect(result).not.toHaveProperty("career");
     });
 
     it("fails loudly on a malformed line", async () => {
@@ -344,7 +408,7 @@ describe("PlayersService", () => {
       );
     });
 
-    it("should return an empty history with zeroed career stats when no matches found", async () => {
+    it("should return an empty history when no matches found", async () => {
       // Arrange
       mockPrismaService.client.players.findUnique.mockResolvedValue({
         id: 1,
@@ -356,9 +420,7 @@ describe("PlayersService", () => {
       const result = await service.findPlayerMatchHistory(1);
 
       // Assert
-      expect(result.matches).toEqual([]);
-      expect(result.career.gamesPlayed).toBe(0);
-      expect(result.career.pointsPerGame).toBe(0);
+      expect(result).toEqual({ matches: [] });
     });
 
     it("should throw NotFoundException when player not found", async () => {

@@ -8,9 +8,6 @@ import type { components } from "@/shared/types/api.generated";
  */
 export type TeamMatchHistory = components["schemas"]["TeamMatchHistoryDto"];
 
-/**
- * The full `/teams/:id/matches` response: the match list plus the team's
- * aggregated season stats computed on the backend.
- */
+/** The full `/teams/:id/matches` response: the match list. */
 export type TeamMatchHistoryResponse =
   components["schemas"]["TeamMatchHistoryResponseDto"];

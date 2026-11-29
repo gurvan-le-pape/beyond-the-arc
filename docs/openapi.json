@@ -1788,7 +1788,7 @@
     },
     "/api/players/{id}": {
       "get": {
-        "description": "Retrieves detailed information about a specific player including team information",
+        "description": "Retrieves detailed information about a specific player including team information and season stats",
         "operationId": "PlayersController_getPlayerById",
         "parameters": [
           {
@@ -1815,7 +1815,7 @@
                     {
                       "properties": {
                         "data": {
-                          "$ref": "#/components/schemas/PlayerResponseDto"
+                          "$ref": "#/components/schemas/PlayerDetailResponseDto"
                         }
                       },
                       "required": [
@@ -4768,6 +4768,184 @@
           "team"
         ]
       },
+      "PlayerCareerStatsDto": {
+        "type": "object",
+        "properties": {
+          "gamesPlayed": {
+            "type": "number",
+            "description": "Games played",
+            "example": 24
+          },
+          "points": {
+            "type": "number",
+            "description": "Total points",
+            "example": 372
+          },
+          "rebounds": {
+            "type": "number",
+            "description": "Total rebounds (offensive + defensive)",
+            "example": 168
+          },
+          "assists": {
+            "type": "number",
+            "description": "Total assists",
+            "example": 96
+          },
+          "steals": {
+            "type": "number",
+            "description": "Total steals",
+            "example": 41
+          },
+          "blocks": {
+            "type": "number",
+            "description": "Total blocks",
+            "example": 18
+          },
+          "turnovers": {
+            "type": "number",
+            "description": "Total turnovers",
+            "example": 55
+          },
+          "fouls": {
+            "type": "number",
+            "description": "Total personal fouls",
+            "example": 62
+          },
+          "pointsPerGame": {
+            "type": "number",
+            "description": "Points per game",
+            "example": 15.5
+          },
+          "reboundsPerGame": {
+            "type": "number",
+            "description": "Rebounds per game",
+            "example": 7
+          },
+          "assistsPerGame": {
+            "type": "number",
+            "description": "Assists per game",
+            "example": 4
+          },
+          "stealsPerGame": {
+            "type": "number",
+            "description": "Steals per game",
+            "example": 1.7
+          },
+          "blocksPerGame": {
+            "type": "number",
+            "description": "Blocks per game",
+            "example": 0.8
+          },
+          "turnoversPerGame": {
+            "type": "number",
+            "description": "Turnovers per game",
+            "example": 2.3
+          },
+          "foulsPerGame": {
+            "type": "number",
+            "description": "Fouls per game",
+            "example": 2.6
+          }
+        },
+        "required": [
+          "gamesPlayed",
+          "points",
+          "rebounds",
+          "assists",
+          "steals",
+          "blocks",
+          "turnovers",
+          "fouls",
+          "pointsPerGame",
+          "reboundsPerGame",
+          "assistsPerGame",
+          "stealsPerGame",
+          "blocksPerGame",
+          "turnoversPerGame",
+          "foulsPerGame"
+        ]
+      },
+      "PlayerDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Unique player identifier",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "Player name",
+            "example": "John Doe"
+          },
+          "number": {
+            "type": "number",
+            "description": "Player jersey number",
+            "example": 10
+          },
+          "position": {
+            "enum": [
+              "PG",
+              "SG",
+              "SF",
+              "PF",
+              "C"
+            ],
+            "type": "string",
+            "description": "Player position",
+            "example": "PG"
+          },
+          "heightCm": {
+            "type": "number",
+            "description": "Player height in centimeters",
+            "example": 185
+          },
+          "weightKg": {
+            "type": "number",
+            "description": "Player weight in kilograms",
+            "example": 80
+          },
+          "birthdate": {
+            "type": "string",
+            "description": "Player birthdate, as a calendar date with no time",
+            "example": "2000-06-15",
+            "format": "date"
+          },
+          "teamId": {
+            "type": "number",
+            "description": "Team ID this player belongs to",
+            "example": 1
+          },
+          "team": {
+            "description": "Team information",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlayerTeamDto"
+              }
+            ]
+          },
+          "seasonStats": {
+            "description": "Season totals and per-game averages",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlayerCareerStatsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "number",
+          "position",
+          "heightCm",
+          "weightKg",
+          "birthdate",
+          "teamId",
+          "team",
+          "seasonStats"
+        ]
+      },
       "PlayerSummaryDto": {
         "type": "object",
         "properties": {
@@ -5030,103 +5208,6 @@
           "player"
         ]
       },
-      "PlayerCareerStatsDto": {
-        "type": "object",
-        "properties": {
-          "gamesPlayed": {
-            "type": "number",
-            "description": "Games played",
-            "example": 24
-          },
-          "points": {
-            "type": "number",
-            "description": "Total points",
-            "example": 372
-          },
-          "rebounds": {
-            "type": "number",
-            "description": "Total rebounds (offensive + defensive)",
-            "example": 168
-          },
-          "assists": {
-            "type": "number",
-            "description": "Total assists",
-            "example": 96
-          },
-          "steals": {
-            "type": "number",
-            "description": "Total steals",
-            "example": 41
-          },
-          "blocks": {
-            "type": "number",
-            "description": "Total blocks",
-            "example": 18
-          },
-          "turnovers": {
-            "type": "number",
-            "description": "Total turnovers",
-            "example": 55
-          },
-          "fouls": {
-            "type": "number",
-            "description": "Total personal fouls",
-            "example": 62
-          },
-          "pointsPerGame": {
-            "type": "number",
-            "description": "Points per game",
-            "example": 15.5
-          },
-          "reboundsPerGame": {
-            "type": "number",
-            "description": "Rebounds per game",
-            "example": 7
-          },
-          "assistsPerGame": {
-            "type": "number",
-            "description": "Assists per game",
-            "example": 4
-          },
-          "stealsPerGame": {
-            "type": "number",
-            "description": "Steals per game",
-            "example": 1.7
-          },
-          "blocksPerGame": {
-            "type": "number",
-            "description": "Blocks per game",
-            "example": 0.8
-          },
-          "turnoversPerGame": {
-            "type": "number",
-            "description": "Turnovers per game",
-            "example": 2.3
-          },
-          "foulsPerGame": {
-            "type": "number",
-            "description": "Fouls per game",
-            "example": 2.6
-          }
-        },
-        "required": [
-          "gamesPlayed",
-          "points",
-          "rebounds",
-          "assists",
-          "steals",
-          "blocks",
-          "turnovers",
-          "fouls",
-          "pointsPerGame",
-          "reboundsPerGame",
-          "assistsPerGame",
-          "stealsPerGame",
-          "blocksPerGame",
-          "turnoversPerGame",
-          "foulsPerGame"
-        ]
-      },
       "PlayerMatchHistoryResponseDto": {
         "type": "object",
         "properties": {
@@ -5136,19 +5217,10 @@
             "items": {
               "$ref": "#/components/schemas/MatchHistoryDto"
             }
-          },
-          "career": {
-            "description": "Aggregated career totals and per-game averages",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PlayerCareerStatsDto"
-              }
-            ]
           }
         },
         "required": [
-          "matches",
-          "career"
+          "matches"
         ]
       },
       "TeamCountDto": {

@@ -74,7 +74,7 @@ async function PlayerDetailPage({
     matchesService.getShotsByPlayerId(playerId),
   ]).catch(handleServerError);
 
-  const { matches, career } = matchHistory;
+  const { matches } = matchHistory;
 
   return (
     <PageLayout>
@@ -100,13 +100,11 @@ async function PlayerDetailPage({
       />
       <PlayerHeader player={player} />
 
-      <PerGameStatsPanel stats={career} />
+      <PerGameStatsPanel stats={player.seasonStats} />
 
       <PlayerMatchHistoryTable player={player} matches={matches} />
 
-      {/* career is passed down rather than refetched: the same
-          /players/{id}/matches response is already on screen above. */}
-      <PlayerComparison player={player} careerStats={career} />
+      <PlayerComparison player={player} />
 
       <SeasonShotChart
         shots={transformToShotEvents(shots)}

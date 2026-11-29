@@ -129,17 +129,6 @@
       "count": 1
     }
   },
-  "features/players/components/detail/player-comparison/index.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "features/players/components/list/PlayersFilters.tsx": {
     "max-lines-per-function": {
       "count": 1

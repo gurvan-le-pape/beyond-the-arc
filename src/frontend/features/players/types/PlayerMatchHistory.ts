@@ -8,11 +8,6 @@ import type { components } from "@/shared/types/api.generated";
  */
 export type PlayerMatchHistory = components["schemas"]["MatchHistoryDto"];
 
-/**
- * The full `/players/:id/matches` response: the match list plus the player's
- * aggregated career stats computed on the backend.
- */
+/** The full `/players/:id/matches` response: the match list. */
 export type PlayerMatchHistoryResponse =
   components["schemas"]["PlayerMatchHistoryResponseDto"];
-
-export type PlayerCareerStats = components["schemas"]["PlayerCareerStatsDto"];
