@@ -47,7 +47,7 @@ export class TeamsController {
   async getTeams(
     @Query() query: GetTeamsQueryDto,
   ): Promise<PaginatedResponseDto<TeamResponseDto>> {
-    return this.teamsService.findAllTeams(query);
+    return this.teamsService.findTeams(query);
   }
 
   @Get(":id")

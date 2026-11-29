@@ -113,11 +113,11 @@ describe("list queries", () => {
     await client.end();
   });
 
-  describe("MatchesService.findAllMatches", () => {
+  describe("MatchesService.findMatches", () => {
     const service = () => new MatchesService(prisma);
 
     it("returns the relations the match cards read", async () => {
-      const { items } = await service().findAllMatches({
+      const { items } = await service().findMatches({
         poolId: regional.poolId,
       });
 
@@ -129,9 +129,9 @@ describe("list queries", () => {
     });
 
     it("reads a date as a day in Paris, across the clock change", async () => {
-      const on29 = await service().findAllMatches({ date: "2026-03-29" });
-      const on28 = await service().findAllMatches({ date: "2026-03-28" });
-      const on30 = await service().findAllMatches({ date: "2026-03-30" });
+      const on29 = await service().findMatches({ date: "2026-03-29" });
+      const on28 = await service().findMatches({ date: "2026-03-28" });
+      const on30 = await service().findMatches({ date: "2026-03-30" });
 
       expect(ids(on29)).toEqual([matches.earlyOn29, matches.lateOn29]);
       expect(ids(on28)).toEqual([]);
@@ -139,7 +139,7 @@ describe("list queries", () => {
     });
 
     it("filters through the pool's championship", async () => {
-      const result = await service().findAllMatches({
+      const result = await service().findMatches({
         level: CompetitionLevel.DEPARTMENTAL,
         gender: Gender.FEMALE,
         category: Category.U15,
@@ -150,7 +150,7 @@ describe("list queries", () => {
     });
 
     it("lets a pool id take over from the championship filters", async () => {
-      const result = await service().findAllMatches({
+      const result = await service().findMatches({
         poolId: departmental.poolId,
         level: CompetitionLevel.REGIONAL,
       });
@@ -161,12 +161,12 @@ describe("list queries", () => {
     it("combines a club name search with an organization filter", async () => {
       const search = clubName.toLowerCase();
 
-      const inLeague = await service().findAllMatches({
+      const inLeague = await service().findMatches({
         search,
         leagueId: regional.leagueId,
         poolId: regional.poolId,
       });
-      const elsewhere = await service().findAllMatches({
+      const elsewhere = await service().findMatches({
         search,
         committeeId: 999999,
       });
@@ -176,16 +176,16 @@ describe("list queries", () => {
     });
   });
 
-  describe("TeamsService.findAllTeams", () => {
+  describe("TeamsService.findTeams", () => {
     const service = () => new TeamsService(prisma);
 
     it("filters on the team's own columns and its pool's", async () => {
-      const byCategory = await service().findAllTeams({
+      const byCategory = await service().findTeams({
         category: Category.U15,
         gender: Gender.FEMALE,
       });
-      const byPool = await service().findAllTeams({ poolId: regional.poolId });
-      const byLevel = await service().findAllTeams({
+      const byPool = await service().findTeams({ poolId: regional.poolId });
+      const byLevel = await service().findTeams({
         level: CompetitionLevel.DEPARTMENTAL,
         division: 2,
       });
@@ -196,7 +196,7 @@ describe("list queries", () => {
     });
 
     it("returns the relations the team cards read", async () => {
-      const { items } = await service().findAllTeams({
+      const { items } = await service().findTeams({
         poolId: regional.poolId,
       });
 
@@ -208,17 +208,17 @@ describe("list queries", () => {
     });
   });
 
-  describe("PlayersService.findAllPlayers", () => {
+  describe("PlayersService.findPlayers", () => {
     const service = () => new PlayersService(prisma);
 
     it("searches names regardless of case", async () => {
-      const { items } = await service().findAllPlayers({ search: "ZÉPHYRINE" });
+      const { items } = await service().findPlayers({ search: "ZÉPHYRINE" });
 
       expect(items.map((player) => player.name)).toEqual(["Zéphyrine Fixture"]);
     });
 
     it("filters through the team and its pool", async () => {
-      const { items } = await service().findAllPlayers({
+      const { items } = await service().findPlayers({
         level: CompetitionLevel.DEPARTMENTAL,
       });
 

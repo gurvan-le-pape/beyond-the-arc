@@ -232,7 +232,13 @@ function championshipPlace(
 export class MatchesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAllMatches(
+  /**
+   * Retrieves one page of the matches that fit the filters.
+   *
+   * @param filters - Filters and pagination params
+   * @returns Paginated list of matches
+   */
+  async findMatches(
     filters: GetMatchesQueryDto = {},
   ): Promise<PaginatedResponseDto<MatchResponseDto>> {
     const { page, limit, skip } = resolvePagination(filters);

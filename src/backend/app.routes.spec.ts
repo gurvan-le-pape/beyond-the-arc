@@ -75,7 +75,7 @@ const ROUTES: readonly RouteCase[] = [
   {
     url: "/api/matches?poolId=4&matchday=2",
     service: MatchesService,
-    method: "findAllMatches",
+    method: "findMatches",
     args: [expect.objectContaining({ poolId: 4, matchday: 2 })],
   },
   {
@@ -153,7 +153,7 @@ const ROUTES: readonly RouteCase[] = [
   {
     url: "/api/players?clubId=4",
     service: PlayersService,
-    method: "findAllPlayers",
+    method: "findPlayers",
     args: [expect.objectContaining({ clubId: 4 })],
   },
   {
@@ -172,7 +172,7 @@ const ROUTES: readonly RouteCase[] = [
   {
     url: "/api/teams?clubId=4",
     service: TeamsService,
-    method: "findAllTeams",
+    method: "findTeams",
     args: [expect.objectContaining({ clubId: 4 })],
   },
   {

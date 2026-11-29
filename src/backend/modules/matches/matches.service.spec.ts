@@ -232,14 +232,14 @@ describe("MatchesService", () => {
     jest.clearAllMocks();
   });
 
-  describe("findAllMatches", () => {
+  describe("findMatches", () => {
     it("should return paginated matches and pagination info", async () => {
       mockPrismaService.client.matches.findMany.mockResolvedValue([
         mockMatchListResult,
       ]);
       mockPrismaService.client.matches.count.mockResolvedValue(1);
 
-      const result = await service.findAllMatches({ page: 1, limit: 1 });
+      const result = await service.findMatches({ page: 1, limit: 1 });
 
       expect(result.items).toHaveLength(1);
       expect(result.items[0].id).toBe(1);
@@ -257,7 +257,7 @@ describe("MatchesService", () => {
       ]);
       mockPrismaService.client.matches.count.mockResolvedValue(1);
 
-      const result = await service.findAllMatches({ page: 1, limit: 1 });
+      const result = await service.findMatches({ page: 1, limit: 1 });
 
       expect(result.items[0].periodScores).toEqual([
         { period: 1, home: 20, away: 15 },
@@ -280,7 +280,7 @@ describe("MatchesService", () => {
       ]);
       mockPrismaService.client.matches.count.mockResolvedValue(1);
 
-      const result = await service.findAllMatches({ page: 1, limit: 1 });
+      const result = await service.findMatches({ page: 1, limit: 1 });
 
       expect(result.items[0].periodScores).toEqual([]);
     });
@@ -307,7 +307,7 @@ describe("MatchesService", () => {
         ]);
         mockPrismaService.client.matches.count.mockResolvedValue(1);
 
-        const result = await service.findAllMatches({ page: 1, limit: 1 });
+        const result = await service.findMatches({ page: 1, limit: 1 });
 
         expect(result.items[0].pool.championship).toMatchObject({
           seasonYear: "2026-2027",
@@ -321,7 +321,7 @@ describe("MatchesService", () => {
       mockPrismaService.client.matches.findMany.mockResolvedValue([]);
       mockPrismaService.client.matches.count.mockResolvedValue(150);
 
-      const result = await service.findAllMatches({ page: 2, limit: 20 });
+      const result = await service.findMatches({ page: 2, limit: 20 });
 
       expect(result.total).toBe(150);
       expect(result.page).toBe(2);
@@ -341,7 +341,7 @@ describe("MatchesService", () => {
       mockPrismaService.client.matches.findMany.mockResolvedValue([]);
       mockPrismaService.client.matches.count.mockResolvedValue(0);
 
-      const result = await service.findAllMatches({});
+      const result = await service.findMatches({});
 
       expect(result.page).toBe(1);
       expect(result.limit).toBe(50);
@@ -351,7 +351,7 @@ describe("MatchesService", () => {
       const dbError = new Error("DB error");
       mockPrismaService.client.matches.findMany.mockRejectedValue(dbError);
 
-      await expect(service.findAllMatches({})).rejects.toThrow("DB error");
+      await expect(service.findMatches({})).rejects.toThrow("DB error");
     });
   });
 
@@ -671,7 +671,7 @@ describe("MatchesService", () => {
     });
 
     it("should apply poolId filter", async () => {
-      await service.findAllMatches({ poolId: 5 });
+      await service.findMatches({ poolId: 5 });
 
       expect(mockPrismaService.client.matches.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -681,7 +681,7 @@ describe("MatchesService", () => {
     });
 
     it("should apply the championship filters through the pool", async () => {
-      await service.findAllMatches({ level: "regional", division: 1 });
+      await service.findMatches({ level: "regional", division: 1 });
 
       expect(mockPrismaService.client.matches.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -697,7 +697,7 @@ describe("MatchesService", () => {
     });
 
     it("should apply committeeId organization filter", async () => {
-      await service.findAllMatches({ committeeId: 2 });
+      await service.findMatches({ committeeId: 2 });
 
       expect(mockPrismaService.client.matches.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -711,7 +711,7 @@ describe("MatchesService", () => {
     });
 
     it("should apply leagueId organization filter", async () => {
-      await service.findAllMatches({ leagueId: 4 });
+      await service.findMatches({ leagueId: 4 });
 
       expect(mockPrismaService.client.matches.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -725,7 +725,7 @@ describe("MatchesService", () => {
     });
 
     it("should apply matchday filter", async () => {
-      await service.findAllMatches({ matchday: 3 });
+      await service.findMatches({ matchday: 3 });
 
       expect(mockPrismaService.client.matches.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -776,7 +776,7 @@ describe("MatchesService", () => {
       },
     ])("date filter as a Paris-day range — $label", ({ day, gte, lt }) => {
       it(`bounds ${day} at ${gte} .. ${lt}`, async () => {
-        await service.findAllMatches({ date: day });
+        await service.findMatches({ date: day });
 
         expect(mockPrismaService.client.matches.findMany).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -799,7 +799,7 @@ describe("MatchesService", () => {
         { id: 9 },
       ]);
 
-      await service.findAllMatches({ search: "Paris" });
+      await service.findMatches({ search: "Paris" });
 
       expect(mockPrismaService.client.clubs.findMany).toHaveBeenCalledWith({
         where: { name: { contains: "Paris", mode: "insensitive" } },
@@ -817,7 +817,7 @@ describe("MatchesService", () => {
     });
 
     it("should not look clubs up when there is no search", async () => {
-      await service.findAllMatches({ committeeId: 2 });
+      await service.findMatches({ committeeId: 2 });
 
       expect(mockPrismaService.client.clubs.findMany).not.toHaveBeenCalled();
     });
@@ -825,7 +825,7 @@ describe("MatchesService", () => {
     it("should combine organization and search filters with AND when both are set", async () => {
       mockPrismaService.client.clubs.findMany.mockResolvedValue([{ id: 7 }]);
 
-      await service.findAllMatches({ committeeId: 2, search: "Paris" });
+      await service.findMatches({ committeeId: 2, search: "Paris" });
 
       expect(mockPrismaService.client.matches.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -872,7 +872,7 @@ describe("MatchesService", () => {
       ]);
       mockPrismaService.client.matches.count.mockResolvedValue(1);
 
-      const result = await service.findAllMatches({ page: 1, limit: 1 });
+      const result = await service.findMatches({ page: 1, limit: 1 });
 
       expect(result.items[0].homeTeam.club.committeeId).toBe(1);
       expect(result.items[0].homeTeam.club.leagueId).toBe(1);

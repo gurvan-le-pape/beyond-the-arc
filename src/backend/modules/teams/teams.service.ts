@@ -116,12 +116,12 @@ export class TeamsService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Retrieves all teams with optional filters and pagination.
+   * Retrieves one page of the teams matching the filters.
    *
    * @param filters - Optional filters and pagination params
    * @returns Paginated list of teams
    */
-  async findAllTeams(
+  async findTeams(
     filters: GetTeamsQueryDto = {},
   ): Promise<PaginatedResponseDto<TeamResponseDto>> {
     const { page, limit, skip } = resolvePagination(filters);
