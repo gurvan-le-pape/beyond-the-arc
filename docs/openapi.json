@@ -4226,11 +4226,6 @@
             "description": "Blocks",
             "example": 1
           },
-          "playtimeSeconds": {
-            "type": "number",
-            "description": "Total time on court, in seconds",
-            "example": 1200
-          },
           "playtimeIntervals": {
             "type": "array",
             "description": "Intervals the player was on court, as [start, end] pairs of seconds from tip-off",
@@ -4250,6 +4245,11 @@
                 "type": "number"
               }
             }
+          },
+          "playtimeSeconds": {
+            "type": "number",
+            "description": "Total time on court, in seconds",
+            "example": 1200
           }
         },
         "required": [
@@ -4268,8 +4268,8 @@
           "rebounds",
           "steals",
           "blocks",
-          "playtimeSeconds",
-          "playtimeIntervals"
+          "playtimeIntervals",
+          "playtimeSeconds"
         ]
       },
       "PlayerWithStatsDto": {
@@ -4872,7 +4872,7 @@
           "teamId"
         ]
       },
-      "PlayerMatchStatsDto": {
+      "BoxScoreLineDto": {
         "type": "object",
         "properties": {
           "points": {
@@ -5008,7 +5008,7 @@
             "description": "Player statistics for this match",
             "allOf": [
               {
-                "$ref": "#/components/schemas/PlayerMatchStatsDto"
+                "$ref": "#/components/schemas/BoxScoreLineDto"
               }
             ]
           }
