@@ -16,22 +16,10 @@ import {
 } from "@nestjs/swagger";
 
 /**
- * The schema type, derived from the package's public surface.
- *
- * `SchemaObject` is declared in `dist/interfaces/open-api-spec.interface` and
- * re-exported from neither the package root nor `dist/interfaces/index.d.ts`,
- * which publishes only `ApiTagOptions` and `OpenAPIObject`. A deep
- * `@nestjs/swagger/dist/…` import is not the way in: `@nestjs/swagger` 11.4.6
- * carries an `exports` map publishing only `.`, `./plugin` and
- * `./package.json`, and this project resolves with `nodenext`, which honours
- * it. The deep path is `TS2307`, and no version of it will come back — that
- * map is the package saying which surface it supports.
- *
- * Indexed access reaches the same type through a name the package *does*
- * publish, so it survives the next release the way a private path cannot. It
- * resolves to `SchemaObject | ReferenceObject`, wider by exactly the `$ref`
- * case — harmless here, since every value this module builds is a schema and
- * `getSchemaPath` produces the refs.
+ * `SchemaObject` through a name `@nestjs/swagger` publishes. The package's
+ * `exports` map hides the file that declares it, so a deep import fails
+ * under `nodenext`. This resolves to `SchemaObject | ReferenceObject`, which
+ * is harmless: every value built here is a schema.
  */
 type SchemaObject = NonNullable<
   NonNullable<OpenAPIObject["components"]>["schemas"]

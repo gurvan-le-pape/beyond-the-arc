@@ -32,12 +32,9 @@ describe("OpenAPI document generation", () => {
   });
 
   it("should build the document without throwing", () => {
-    // `createOpenApiDocument`, not a `DocumentBuilder` written out here. This
-    // spec exists because a broken DTO once made document generation throw at
-    // startup — so it has to exercise the call `main.ts` makes, not an
-    // approximation of it. It built its own config with a different set of
-    // fields and no global prefix, which is the same defect `api-contract 10`
-    // is about, one layer down.
+    // A broken DTO makes document generation throw at startup, so this
+    // exercises the call `main.ts` makes, `createOpenApiDocument`, not a
+    // `DocumentBuilder` written out here.
     const document = createOpenApiDocument(app);
 
     expect(Object.keys(document.paths).length).toBeGreaterThan(0);

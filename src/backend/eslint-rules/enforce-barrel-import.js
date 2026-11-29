@@ -1,15 +1,9 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-// Derived from the barrels that actually exist on disk.
-//
-// This was a hand-maintained array of 22 entries and it had drifted: five of
-// them named directories with no barrel behind them — `@common/middleware`
-// (emptied when RequestIdMiddleware was removed), `@common/types` (holds only
-// `express.d.ts`, which barrelsby excludes, so it can never acquire one), and
-// three `@modules/geography/*` paths for a module that does not exist. A stale
-// entry is not inert here: the rule is `fixable`, so `eslint --fix` would
-// rewrite a resolvable specifier to an unresolvable one.
+// Derived from the barrels that actually exist on disk, not a hand-kept list:
+// the rule is `fixable`, so a stale entry would make `eslint --fix` rewrite a
+// working import into one that cannot resolve.
 //
 // Scanning the tree rather than reading the root `barrelsby.json` — which is
 // what the frontend rule does — is deliberate. The backend dev container

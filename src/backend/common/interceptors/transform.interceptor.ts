@@ -27,10 +27,6 @@ type EnvelopeMeta = ApiListMetaDto & Partial<ApiPageMetaDto>;
  * The envelope this interceptor emits, defined in terms of the DTOs that
  * publish it rather than restating their fields.
  *
- * As two independent declarations they drift silently: this interface can
- * describe `{ data, meta?, timestamp, path, statusCode }` correctly while the
- * OpenAPI document describes the *unwrapped* payload, with nothing connecting
- * them — and every endpoint then publishes a body the API never sends.
  * Extending `ApiEnvelopeDto` and building `meta` out of `ApiListMetaDto` /
  * `ApiPageMetaDto` means a field renamed on either side stops compiling here.
  *
@@ -46,37 +42,14 @@ export interface ApiResponse<T> extends ApiEnvelopeDto {
 }
 
 /**
- * Interceptor to transform all successful responses into a standard format.
+ * Wraps every successful response in the envelope
+ * `{ data, timestamp, path, statusCode }`. An array response also gets
+ * `meta: { count }`, and a paginated one `meta: { count, page, limit,
+ * totalPages }`; a single object gets no `meta`.
  *
- * Transforms:
- * ```json
- * { "id": 1, "name": "..." }
- * ```
- *
- * Into:
- * ```json
- * {
- *   "data": { "id": 1, "name": "..." },
- *   "meta": { "count": 1 },
- *   "timestamp": "2024-02-05T10:00:00Z",
- *   "path": "/api/championships/1",
- *   "statusCode": 200
- * }
- * ```
- *
- * Applied globally in app.module.ts. It must be registered as a provider
- * rather than with `useGlobalInterceptors(new TransformInterceptor())`: the
- * constructor takes a Reflector, so a hand-built instance throws on the first
- * request. Registering it through APP_INTERCEPTOR is what injects one.
- *
- * @example
- * // app.module.ts
- * providers: [{ provide: APP_INTERCEPTOR, useClass: TransformInterceptor }]
- *
- * @example
- * // Apply to specific controller
- * @UseInterceptors(TransformInterceptor)
- * export class ChampionshipsController { ... }
+ * Registered globally through APP_INTERCEPTOR in app.module.ts, not with
+ * `useGlobalInterceptors(new TransformInterceptor())`: the constructor takes a
+ * Reflector, which only injection supplies.
  */
 @Injectable()
 export class TransformInterceptor<T> implements NestInterceptor<
@@ -110,12 +83,6 @@ export class TransformInterceptor<T> implements NestInterceptor<
     );
   }
 
-  /**
-   * Generates metadata based on the response data.
-   *
-   * @param data - The response data
-   * @returns Metadata object
-   */
   private generateMeta(data: T): ApiResponse<T>["meta"] {
     // If data is an array, include count
     if (Array.isArray(data)) {

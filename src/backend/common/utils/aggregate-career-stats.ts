@@ -33,15 +33,13 @@ export interface CareerStats {
 
 /**
  * Aggregates a player's per-match stat rows into career totals and per-game
- * averages, matching the frontend `aggregateStats` conventions exactly:
- * games played is the row count, rebounds collapse offensive + defensive into
- * a single total, and per-game averages are Number((total / gp).toFixed(1))
- * with gp guarded to at least 1.
+ * averages: games played is the row count, rebounds collapse offensive +
+ * defensive into a single total, and per-game averages are
+ * Number((total / gp).toFixed(1)) with gp guarded to at least 1.
  *
- * It lives beside `sumPlayerStats`, whose docblock names this as one of the
- * three aggregators deriving from those totals. All three belong here, in
- * `common/`, so that no module reaches sideways into another module's
- * directory — through a file in no barrel — to get one of them.
+ * One of the three aggregators built on `sumPlayerStats`; the other two are
+ * `aggregateTeamMatchStats` (matches module) and `aggregateTeamSeasonStats`
+ * (teams module).
  */
 export function aggregateCareerStats(
   rows: MappedPlayerMatchStats[],

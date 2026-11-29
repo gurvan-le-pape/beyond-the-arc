@@ -25,10 +25,7 @@ interface DevErrorDetails {
  * Extending `ApiErrorResponseDto` rather than restating its five fields is
  * what keeps the emitted body and the published one the same object — a field
  * added to the DTO stops compiling here until it is actually sent, and a field
- * dropped here stops compiling too. They were separate declarations before,
- * and the drift was live: the DTO's ancestor in the OpenAPI examples claimed
- * `error: "NotFoundException"` while this filter has always derived the name
- * from the status.
+ * dropped here stops compiling too.
  *
  * `details` is not on the DTO on purpose — it is added only when
  * `NODE_ENV === "development"`, so it is not part of the deployed contract.
@@ -73,9 +70,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     const errorResponse = this.buildErrorResponse(exception, request);
 
-    // Only actionable failures go to Sentry. Capturing everything (the old
-    // @SentryExceptionCaptured decorator) meant every bot probing a 404 on
-    // this public API burned quota and diluted alerting.
+    // Only actionable failures go to Sentry: on a public API, capturing 4xx
+    // would spend quota on every bot probing a 404.
     if (errorResponse.statusCode >= 500) {
       Sentry.captureException(exception);
     }
