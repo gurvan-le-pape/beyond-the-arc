@@ -1,6 +1,5 @@
 // src/backend/modules/teams/aggregate-team-season-stats.ts
-import type { PlayerSummaryDto } from "@common/dto";
-import type { BoxScoreLineDto } from "@common/dto";
+import type { BoxScoreLineDto, PlayerSummaryDto } from "@common/dto";
 import { aggregateCareerStats } from "@common/utils";
 
 import type { TeamSeasonStatsDto } from "./dto/teams.response.dto";
