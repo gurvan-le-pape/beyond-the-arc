@@ -151,7 +151,7 @@ docker-compose -f docker/docker-compose.yml -f docker/docker-compose.dev.yml --e
 
 In production, the base and prod files are merged instead. The prod override replaces the `build` directives with prebuilt images pulled from the container registry (`REGISTRY_IMAGE` in the VPS `.env`), so no build step runs on the VPS.
 
-A `Makefile` wraps these commands for convenience — `make up-dev`, `make up-prod`, `make down`, and so on.
+A `Makefile` wraps these commands for convenience — `make up-dev`, `make down`, `make logs-dev`, and so on. Production is not started from it: the deploy pulls the published images.
 
 Every third-party image in the base file names an exact version (`postgres:18.7`, `grafana/grafana:13.0.13`, `prom/prometheus:v3.11.2`…), never `latest` or a bare major. The deploy pulls only the four application images, so a floating tag is not upgraded by deploys but by whichever later `pull` or server rebuild happens to run — a version nobody chose, at a time nobody picked. An upgrade is a pull request that changes the tag; the deploy's `up -d` recreates the service on it. The CI's integration and boot-check Postgres use the same `postgres:18.7`, so tests run the version production does. Promtail is end-of-life upstream (superseded by Grafana Alloy) and stays pinned at its last 3.6 release until it is replaced.
 

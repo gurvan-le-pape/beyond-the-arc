@@ -2,7 +2,6 @@
 
 DOCKER_COMPOSE=docker/docker-compose.yml
 DOCKER_COMPOSE_DEV=docker/docker-compose.dev.yml
-DOCKER_COMPOSE_PROD=docker/docker-compose.prod.yml
 ENV_FILE=--env-file .env
 
 # Build Docker images from scratch
@@ -12,10 +11,6 @@ build:
 # Start Docker containers in dev mode (with rebuild)
 up-dev:
 	docker compose -f $(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_DEV) $(ENV_FILE) up -d --build
-
-# Start Docker containers in prod mode (with rebuild)
-up-prod:
-	docker compose -f $(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_PROD) $(ENV_FILE) up -d --build
 
 # Stop Docker containers
 down:
@@ -29,10 +24,6 @@ clean:
 logs-dev:
 	docker compose -f $(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_DEV) $(ENV_FILE) logs
 
-# View logs in prod mode
-logs-prod:
-	docker compose -f $(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_PROD) $(ENV_FILE) logs
-
 ps:
 	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) ps
 
@@ -44,25 +35,9 @@ psql:
 dev-frontend:
 	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) exec frontend npm run dev
 
-# Build frontend (production)
-build-frontend:
-	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) exec frontend npm run build
-
-# Start frontend (production)
-start-frontend:
-	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) exec frontend npm run start
-
 # Run backend in dev mode
 dev-backend:
 	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) exec backend npm run start:dev
-
-# Build backend (production)
-build-backend:
-	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) exec backend npm run build
-
-# Start backend (production)
-start-backend:
-	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) exec backend npm run start
 
 # Generate barrel files (index.ts) for frontend and backend
 barrels:
