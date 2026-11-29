@@ -1,11 +1,5 @@
 // src/backend/modules/players/players.service.ts
-import {
-  Category,
-  CompetitionLevel,
-  Gender,
-  MatchStatus,
-  Position,
-} from "@common/constants";
+import { Category, Gender, MatchStatus, Position } from "@common/constants";
 import { PaginatedResponseDto } from "@common/dto";
 import {
   aggregateCareerStats,
