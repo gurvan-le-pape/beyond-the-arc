@@ -239,7 +239,11 @@ describe("TeamsService", () => {
         number: 1,
         clubId: 1,
         poolId: 1,
-        club: { id: 1, name: "Club 1", committee: { id: 1, name: "C" } },
+        club: {
+          id: 1,
+          name: "Club 1",
+          committee: { id: 1, name: "C", league: { id: 1, name: "L" } },
+        },
         pool: {
           id: 1,
           letter: "A",
