@@ -38,3 +38,24 @@ export function resolvePagination(query: {
 
   return { page, limit, skip: (page - 1) * limit, take: limit };
 }
+
+/** One page of a list: the envelope every paginated endpoint returns. */
+export interface Page<T> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+/**
+ * Wraps one page of `items` in the pagination envelope. `total` is the count
+ * over every page; `totalPages` is 0 when there are no rows.
+ */
+export function toPage<T>(
+  items: T[],
+  total: number,
+  { page, limit }: Pick<ResolvedPagination, "page" | "limit">,
+): Page<T> {
+  return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
+}
