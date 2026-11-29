@@ -3,7 +3,6 @@ include .env
 DOCKER_COMPOSE=docker/docker-compose.yml
 DOCKER_COMPOSE_DEV=docker/docker-compose.dev.yml
 DOCKER_COMPOSE_PROD=docker/docker-compose.prod.yml
-DOCKER_COMPOSE_SONAR=docker/docker-compose.sonar.yml
 ENV_FILE=--env-file .env
 
 # Build Docker images from scratch
@@ -64,22 +63,6 @@ build-backend:
 # Start backend (production)
 start-backend:
 	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) exec backend npm run start
-
-# Start SonarQube
-sonar-up:
-	docker compose -f $(DOCKER_COMPOSE_SONAR) up -d
-
-# Stop SonarQube
-sonar-down:
-	docker compose -f $(DOCKER_COMPOSE_SONAR) down
-
-# Clean SonarQube volumes
-sonar-clean:
-	docker compose -f $(DOCKER_COMPOSE_SONAR) down -v
-
-# View SonarQube logs
-sonar-logs:
-	docker compose -f $(DOCKER_COMPOSE_SONAR) logs -f
 
 # Generate barrel files (index.ts) for frontend and backend
 barrels:

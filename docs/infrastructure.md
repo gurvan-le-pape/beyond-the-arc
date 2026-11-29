@@ -135,14 +135,13 @@ DNS is managed through Cloudflare, which also acts as the nameserver authority f
 
 ## Compose file structure
 
-The stack uses a base-plus-override pattern across four Compose files:
+The stack uses a base-plus-override pattern across three Compose files:
 
-| File                       | Purpose                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------- |
-| `docker-compose.yml`       | Base definitions: all services, ports, environment variables, networks, volumes |
-| `docker-compose.dev.yml`   | Dev overrides: source-mounted volumes, dev build targets, hot reload            |
-| `docker-compose.prod.yml`  | Prod overrides: prebuilt registry images, `NODE_ENV=production`, external volume |
-| `docker-compose.sonar.yml` | Standalone SonarQube instance for local code quality analysis                   |
+| File                      | Purpose                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------- |
+| `docker-compose.yml`      | Base definitions: all services, ports, environment variables, networks, volumes  |
+| `docker-compose.dev.yml`  | Dev overrides: source-mounted volumes, dev build targets, hot reload             |
+| `docker-compose.prod.yml` | Prod overrides: prebuilt registry images, `NODE_ENV=production`, external volume |
 
 In development, the base and dev files are merged:
 
@@ -233,12 +232,6 @@ Exposes per-container CPU, memory and OOM-kill metrics to Prometheus, labelled b
 Probes services that expose no metrics of their own, which is the only way they can be monitored at all: the frontend, the database and (were it ever added) the scheduler. Prometheus hands it a target per scrape and it reports `probe_success` — an HTTP GET for the frontend and the backend's `/api/health`, a TCP handshake for Postgres. Configuration is mounted from `docker/config/blackbox.yml`; no exposed port, scraped internally by service name.
 
 No resource limit, matching `node-exporter` — it holds no data and does one request per target per scrape interval.
-
-### sonarqube (separate compose file)
-
-SonarQube is defined in its own `docker-compose.sonar.yml` and is not part of the main application stack. It is used locally for code quality analysis and connects to `my_network` as an external network so it can reach the application containers if needed. It is never deployed to the VPS.
-
-Resource limits are higher than the other observability services (2 CPU / 4GB RAM) because SonarQube's embedded Elasticsearch requires it.
 
 ---
 
