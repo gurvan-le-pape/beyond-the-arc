@@ -92,12 +92,6 @@ const ROUTES: readonly RouteCase[] = [
     args: [7],
   },
   {
-    url: "/api/matches/7/events",
-    service: MatchesService,
-    method: "findMatchEventsByMatchId",
-    args: [7],
-  },
-  {
     url: "/api/players/7/shots",
     service: MatchesService,
     method: "findShotsByPlayerId",

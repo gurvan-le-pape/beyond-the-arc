@@ -318,23 +318,6 @@ export class MatchesService {
     };
   }
 
-  async findMatchEventsByMatchId(matchId: number): Promise<MatchEventDto[]> {
-    const [match, events] = await Promise.all([
-      this.prisma.client.matches.findUnique({
-        where: { id: matchId },
-        select: { startsAt: true },
-      }),
-      this.prisma.client.matchEvents.findMany({
-        where: { matchId },
-        select: MATCH_EVENT_SELECT,
-        orderBy: EVENT_ORDER,
-      }),
-    ]);
-    if (!match) return [];
-
-    return events.map((e) => this.mapEventToDto(e, match.startsAt));
-  }
-
   /**
    * Every shot a team took, across its season, as its chart reads it.
    *

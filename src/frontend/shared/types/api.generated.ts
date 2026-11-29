@@ -300,26 +300,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/matches/{matchId}/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get match events by match ID
-         * @description Retrieves all events (shots, fouls, etc.) for a specific match, ordered by timestamp
-         */
-        get: operations["MatchesController_getMatchEvents"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/pools/{poolId}/matches": {
         parameters: {
             query?: never;
@@ -3178,41 +3158,6 @@ export interface operations {
             };
             /** @description Match not found */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
-    MatchesController_getMatchEvents: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Match ID */
-                matchId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Match events successfully retrieved */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
-                        data: components["schemas"]["MatchEventDto"][];
-                        meta: components["schemas"]["ApiListMetaDto"];
-                    };
-                };
-            };
-            /** @description Invalid ID format */
-            400: {
                 headers: {
                     [name: string]: unknown;
                 };
