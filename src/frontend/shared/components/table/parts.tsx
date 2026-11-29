@@ -54,10 +54,7 @@ export const Table = ({ className, children, ref, ...props }: TableProps) => (
 /**
  * The `<thead>`, carrying the shared header token.
  *
- * **No fill by design.** The header separates itself typographically over the
- * same hairline the rows use, because a tinted band under small semibold text
- * failed contrast on every surface this table sits on. Adding a background here
- * reintroduces that.
+ * No fill: a tinted band under the small header text fails contrast.
  */
 export const TableHeader = ({
   className,
@@ -72,16 +69,9 @@ export const TableHeader = ({
 // ---------------------------------------------------------------------------
 
 /**
- * The body sets no surface of its own — it inherits whatever it sits on, which
- * for every table is the page itself: sections and cards are flat.
- *
- * Not `surface-raised`: globals.css reserves that elevation for "inputs,
- * modals, infoboxes, skeleton fills" and documents it as the ceiling. A table
- * body is none of those, and setting it puts a grey slab on a page where only
- * the header card is filled. It also breaks row hover — under `surface-raised`,
- * `--surface-inset` resolves back to surface-raised (the ceiling has nowhere
- * above it), so `hover:bg-surface-inset` on navigable rows paints the colour
- * the row already is.
+ * The body sets no surface of its own and inherits the page's. Under
+ * `surface-raised`, `hover:bg-surface-inset` would paint the colour the row
+ * already is, so navigable rows would lose their hover.
  *
  * Row separation lives here, as `divide-y`, and only here — `rowVariants` must
  * not also set a `border-b`.
