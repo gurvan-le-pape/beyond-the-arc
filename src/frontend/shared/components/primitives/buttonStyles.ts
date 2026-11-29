@@ -15,12 +15,8 @@ const BASE =
 export const buttonVariants = cva(BASE, {
   variants: {
     variant: {
-      // ── Core intent variants ──────────────────────────────────────────────
       primary:
         "rounded-button bg-solid-primary text-on-solid-primary hover:bg-solid-primary-hover",
-
-      secondary:
-        "rounded-button bg-solid-secondary text-on-solid-secondary hover:bg-solid-secondary-hover",
 
       outline:
         "rounded-button border-2 border-solid-primary text-ink-primary bg-surface-inset " +
@@ -33,25 +29,6 @@ export const buttonVariants = cva(BASE, {
       link:
         "rounded text-text-secondary underline underline-offset-2 " +
         "hover:text-text-body active:scale-100 data-[pressed]:scale-100",
-
-      danger:
-        "rounded-button bg-solid-error text-on-solid-error hover:bg-solid-error-hover",
-
-      success:
-        "rounded-button bg-solid-success text-on-solid-success hover:bg-solid-success-hover",
-
-      download:
-        "rounded-button bg-solid-primary text-on-solid-primary shadow hover:bg-solid-primary-hover",
-
-      // ── Semantic / branded ────────────────────────────────────────────────
-      // Gender-specific: kept here because they encode meaning, not layout.
-      male:
-        "rounded-button bg-solid-male text-on-solid-male shadow-sm " +
-        "hover:bg-solid-male-hover",
-
-      female:
-        "rounded-button bg-solid-female text-on-solid-female shadow-sm " +
-        "hover:bg-solid-female-hover",
 
       // Control buttons (filter dropdowns, sort toggles, toolbar actions)
       control:

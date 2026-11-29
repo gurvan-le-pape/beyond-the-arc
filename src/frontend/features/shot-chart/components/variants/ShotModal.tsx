@@ -147,7 +147,7 @@ export function ShotModal({
           {/* Download button outside chartRef */}
           <div className="flex justify-center py-4 bg-surface-inset rounded-b-2xl border-t border-divide">
             <Button
-              variant="download"
+              variant="primary"
               size="lg"
               className="rounded-full gap-2"
               onPress={handleDownload}
