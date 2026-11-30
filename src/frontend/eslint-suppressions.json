@@ -119,11 +119,6 @@
       "count": 1
     }
   },
-  "features/matches/utils/transformShotEvents.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "features/organizations/clubs/components/detail/ClubTeamsTable.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -137,16 +132,6 @@
   "features/players/hooks/usePlayerMatchHistoryColumns.tsx": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
-    }
-  },
-  "features/shot-chart/components/overlays/HotspotsOverlay.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
-    }
-  },
-  "features/shot-chart/components/overlays/TooltipContent.tsx": {
-    "complexity": {
-      "count": 1
     }
   },
   "features/shot-chart/components/shot-chart/index.tsx": {
