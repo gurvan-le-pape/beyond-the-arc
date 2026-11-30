@@ -160,7 +160,6 @@
     "missedLabel": "Missed",
     "low": "Low",
     "high": "High",
-    "cell": "Cell",
     "total": "Total",
     "fgPercent": "FG%",
     "title": "Shot Chart — {name}",

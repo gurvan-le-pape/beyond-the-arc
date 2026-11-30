@@ -2,8 +2,6 @@
 "use client";
 
 import { scaleSequential } from "d3-scale";
-import { interpolateYlOrRd } from "d3-scale-chromatic";
-import type React from "react";
 import { useMemo, useState } from "react";
 
 import type { ZoneStats } from "@/features/shot-chart/types";
@@ -12,16 +10,15 @@ import {
   type HotspotZoneKey,
 } from "@/features/shot-chart/utils";
 
-import { ShotFilter } from "../../constants";
+import { SHOT_COLOR_SCALE } from "../../constants";
 import { HotspotZoneShape } from "./HotspotZoneShape";
-import { TooltipContent } from "./TooltipContent";
+import { TooltipContent, type TooltipState } from "./TooltipContent";
 
 interface HotspotsOverlayProps {
-  /** Each zone's made, missed and total, from `binHotspots`. */
+  /** Each zone's made, missed, total and FG%, from `binHotspots`. */
   readonly stats: Record<HotspotZoneKey, ZoneStats>;
   readonly xScale: (x: number) => number;
   readonly yScale: (y: number) => number;
-  readonly colorScale?: (t: number) => string;
   readonly svgWidth: number;
   /** The busiest zone's total, the top of the colour domain (`binHotspots`). */
   readonly maxTotal: number;
@@ -41,37 +38,15 @@ export function HotspotsOverlay({
   stats,
   xScale,
   yScale,
-  colorScale,
   svgWidth,
   maxTotal,
 }: HotspotsOverlayProps) {
-  const colorFn = colorScale || interpolateYlOrRd;
-
   const zoneColorScale = useMemo(
-    () => scaleSequential(colorFn).domain([0, maxTotal]),
-    [colorFn, maxTotal],
+    () => scaleSequential(SHOT_COLOR_SCALE).domain([0, maxTotal]),
+    [maxTotal],
   );
 
-  const [tooltip, setTooltip] = useState<any>(null);
-
-  const handleZoneHover = (
-    zoneKey: string,
-    zoneStats: ZoneStats,
-    e: React.MouseEvent,
-  ) => {
-    setTooltip({
-      x: e.clientX,
-      y: e.clientY,
-      made: zoneStats.made,
-      missed: zoneStats.missed,
-      total: zoneStats.total,
-      fg:
-        zoneStats.total > 0
-          ? Math.round((zoneStats.made / zoneStats.total) * 100)
-          : null,
-      zone: { key: zoneKey, label: zoneKey },
-    });
-  };
+  const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 
   return (
     <g>
@@ -87,19 +62,15 @@ export function HotspotsOverlay({
             fill={zoneColorScale(zoneStats.total)}
             fillOpacity={zoneStats.total > 0 ? 0.7 : 0.18}
             svgWidth={svgWidth}
-            onMouseMove={(e) => handleZoneHover(zone.key, zoneStats, e)}
+            onMouseMove={(e) =>
+              setTooltip({ x: e.clientX, y: e.clientY, stats: zoneStats })
+            }
             onMouseLeave={() => setTooltip(null)}
           />
         );
       })}
 
-      {tooltip &&
-        typeof globalThis.window === "object" &&
-        globalThis.window &&
-        typeof globalThis.document === "object" &&
-        globalThis.document && (
-          <TooltipContent tooltip={tooltip} shotFilter={ShotFilter.ALL} />
-        )}
+      {tooltip && <TooltipContent tooltip={tooltip} />}
     </g>
   );
 }
