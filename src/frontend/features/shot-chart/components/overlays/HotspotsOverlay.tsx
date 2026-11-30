@@ -6,63 +6,36 @@ import { interpolateYlOrRd } from "d3-scale-chromatic";
 import type React from "react";
 import { useMemo, useState } from "react";
 
-import {
-  getAboveWingZones,
-  getApexStripeZone,
-  getArcApexSidelineZones,
-  getArcZones,
-  getCorner3Zones,
-  getPaintZones,
-  getTopKeyZone,
-  getWingZones,
-} from "@/features/shot-chart/utils";
-import type { ShotEvent } from "@/shared/types";
+import type { ZoneStats } from "@/features/shot-chart/types";
+import { HOTSPOT_ZONES } from "@/features/shot-chart/utils";
 
 import { ShotFilter } from "../../constants";
-import { ZoneGroup } from "./hotspots/ZoneGroup";
 import { PolygonZone } from "./hotspots/zones/PolygonZone";
 import { RectZone } from "./hotspots/zones/RectZone";
 import { TooltipContent } from "./TooltipContent";
 
-/**
- * Every zone group on the court, in draw order: later groups paint over earlier ones.
- *
- * Corner threes come last: a corner zone is narrower than its label, which runs
- * into the wing beside it and would sit under the wing's fill if drawn earlier.
- */
-const ZONE_GROUPS = [
-  { id: "paint", getZones: getPaintZones, ZoneShape: RectZone },
-  { id: "arc", getZones: getArcZones, ZoneShape: PolygonZone },
-  {
-    id: "arcApexSideline",
-    getZones: getArcApexSidelineZones,
-    ZoneShape: PolygonZone,
-  },
-  { id: "aboveWing", getZones: getAboveWingZones, ZoneShape: PolygonZone },
-  { id: "wing", getZones: getWingZones, ZoneShape: RectZone },
-  { id: "apexStripe", getZones: getApexStripeZone, ZoneShape: PolygonZone },
-  { id: "topKey", getZones: getTopKeyZone, ZoneShape: PolygonZone },
-  { id: "corner3", getZones: getCorner3Zones, ZoneShape: RectZone },
-];
-
 interface HotspotsOverlayProps {
-  readonly shots: ShotEvent[];
+  /** Each zone's made, missed and total, from `binHotspots`. */
+  readonly stats: Record<string, ZoneStats>;
   readonly xScale: (x: number) => number;
   readonly yScale: (y: number) => number;
   readonly colorScale?: (t: number) => string;
   readonly svgWidth: number;
-  /** The busiest zone's shot count — the top of the colour domain (`hotspotsMaxTotal`). */
+  /** The busiest zone's total, the top of the colour domain (`binHotspots`). */
   readonly maxTotal: number;
 }
 
 /**
- * The hotspots view: every zone group on the court, coloured by shots made.
+ * The hotspots view: every zone on the court, in {@link HOTSPOT_ZONES} order.
  *
- * The colour domain's top, `maxTotal`, comes from the parent, which hands the
- * same value to the legend outside the SVG.
+ * Colour encodes **volume, not accuracy**: a zone is shaded by its total
+ * attempts, so ten makes and ten misses shade identically. A zone with no
+ * shots still renders, fainter, so the court's zone map has no holes. The
+ * stats and the colour domain's top come from the parent, which bins the
+ * shots once and hands the same top to the legend outside the SVG.
  */
 export function HotspotsOverlay({
-  shots,
+  stats,
   xScale,
   yScale,
   colorScale,
@@ -80,36 +53,44 @@ export function HotspotsOverlay({
 
   const handleZoneHover = (
     zoneKey: string,
-    stats: any,
+    zoneStats: ZoneStats,
     e: React.MouseEvent,
   ) => {
     setTooltip({
       x: e.clientX,
       y: e.clientY,
-      made: stats.made,
-      missed: stats.missed,
-      total: stats.total,
-      fg: stats.total > 0 ? Math.round((stats.made / stats.total) * 100) : null,
+      made: zoneStats.made,
+      missed: zoneStats.missed,
+      total: zoneStats.total,
+      fg:
+        zoneStats.total > 0
+          ? Math.round((zoneStats.made / zoneStats.total) * 100)
+          : null,
       zone: { key: zoneKey, label: zoneKey },
     });
   };
 
   return (
     <g>
-      {ZONE_GROUPS.map(({ id, getZones, ZoneShape }) => (
-        <ZoneGroup
-          key={id}
-          getZones={getZones}
-          ZoneShape={ZoneShape}
-          shots={shots}
-          xScale={xScale}
-          yScale={yScale}
-          colorScale={zoneColorScale}
-          svgWidth={svgWidth}
-          onZoneHover={handleZoneHover}
-          onZoneLeave={() => setTooltip(null)}
-        />
-      ))}
+      {HOTSPOT_ZONES.map((zone) => {
+        const ZoneShape = zone.shape === "rect" ? RectZone : PolygonZone;
+        const zoneStats = stats[zone.key];
+        return (
+          <ZoneShape
+            key={zone.key}
+            zone={zone}
+            stats={zoneStats}
+            xScale={xScale}
+            yScale={yScale}
+            fill={zoneColorScale(zoneStats.total)}
+            fillOpacity={zoneStats.total > 0 ? 0.7 : 0.18}
+            strokeWidth={1}
+            svgWidth={svgWidth}
+            onMouseMove={(e) => handleZoneHover(zone.key, zoneStats, e)}
+            onMouseLeave={() => setTooltip(null)}
+          />
+        );
+      })}
 
       {tooltip &&
         typeof globalThis.window === "object" &&
