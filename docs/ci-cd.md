@@ -1,6 +1,6 @@
 # CI/CD
 
-> How code moves from a local branch to production: the CI pipeline, image build and push process, and automated deployment to the VPS.
+> How code moves from a local branch to production: the CI pipeline, the image build and push, and how production deploys them.
 
 ---
 
@@ -32,7 +32,7 @@ Jobs run in parallel, as many at once as there are runners. `sonarcloud` needs `
 
 Actions are pinned by commit SHA, with the version in a comment. Nothing updates them automatically: Dependabot runs on `ubuntu-latest`, which this repository does not use (see [Runners](#runners)), so it has no configuration here. The [update report](#update-report) lists the new versions. Bump the SHA and the comment by hand. `npm-audit` still reports vulnerable npm packages.
 
-A new commit on a pull request cancels the run in progress. Runs on `main` are never cancelled while running, since that could leave the VPS half-deployed. GitHub keeps one run waiting per group, so when several merges land during a run, the latest one replaces the others in the queue and carries their commits.
+A new commit on a pull request cancels the run in progress. Runs on `main` are never cancelled while running, since that could push some of a commit's images and not the others. GitHub keeps one run waiting per group, so when several merges land during a run, the latest one replaces the others in the queue and carries their commits.
 
 The Node jobs use the composite action `.github/actions/setup-app`, which installs Node 24 and runs `npm ci --prefer-offline` in the given directory. It has no `cache:`, because each runner's own `~/.npm` persists between jobs.
 
@@ -168,87 +168,32 @@ Succeeds only if every job in its `needs:` ended in `success`; a failure, a canc
 
 ### deploy
 
-`main` only, after `gate` succeeds, and only while the repository variable `DEPLOY_ENABLED` is `true`. It deploys to the GitHub environment `production`, which accepts `main` only, so each run is recorded as a deployment, and it holds the `production` concurrency group: one deploy at a time.
-
-The images come from `images`, by digest: this job builds nothing, and fails if it has no digests. The digests belong to the run, so re-running the job redeploys the same images.
-
-1. **Deploy over SSH** — plain `ssh`, no third-party action. The job strips CRLF from `VPS_SSH_KEY` and restores a missing final newline, because OpenSSH rejects both with the same unhelpful `error in libcrypto`, and fails early if the key is still unusable. The host key is pinned from `VPS_HOST_KEY`, never learned with `ssh-keyscan`. The job then runs `docker/deploy.sh` in the server's clone, with the commit SHA, registry host, registry user and digests as arguments and the registry token as the first line of stdin — never an argument, which would show in `ps` on the server.
-2. **Move `latest`** to this commit's images, on the registry, with the job's `GITHUB_TOKEN`. A deploy that failed leaves it where it was.
-
-The site answers 502 for under a minute while the containers are replaced: `frontend` waits for `backend` to be healthy before it starts.
+`main` only, after `gate`, while the repository variable `DEPLOY_ENABLED` is `true`: the SSH deploy to the CX23, which ran production until 2026-11-30. `DEPLOY_ENABLED` is `false` since the cutover, so the job is skipped; [`compose-host.md`](./compose-host.md) describes it for as long as the CX23 is the rollback host. Production deploys itself from the registry: see [Deploys](#deploys).
 
 ---
 
-## Deploy script
+## Deploys
 
-`docker/deploy.sh`, run on the VPS as `deploy` from the clone at `/opt/beyondthearc`, under `set -e`:
+CI's part ends when `images` pushes a commit's four images to GHCR, tagged with its SHA, after scanning and starting them. Production pulls from there ([ADR 0002](./adr/0002-gitops-deploys.md)):
 
-```bash
-deploy.sh <commit-sha> <registry-host> <registry-user> [<digests>]   # token, if any, on stdin
-echo "$REGISTRY_TOKEN" | docker login "$REGISTRY_HOST" -u "$REGISTRY_USER" --password-stdin
-docker pull …   # the four images, before anything moves
-pre_pull_head=$(git rev-parse HEAD)
-git fetch origin && git reset --hard "$COMMIT_SHA"   # exactly this commit, never the branch tip
-exec bash docker/deploy.sh "$@"   # the rest runs from that commit's copy
-export IMAGE_TAG="$COMMIT_SHA" BACKEND_DIGEST=… …   # read by docker-compose.prod.yml; beats .env
-docker compose … pull frontend backend migrate scheduler
-# IMAGE_TAG and the four digests written to .env, only after a good pull
-docker compose … up -d
-docker image prune -af   # after the pull, never before
-# restart prometheus + blackbox-exporter if their config changed in this pull,
-# then loki + promtail, then grafana if its alerting or datasource provisioning changed
-# nginx -t then reload nginx (sudo -n) if docker/nginx/ changed and sites-enabled links into this clone
-# poll backend /api/health/ready and frontend /en, 12 × 5 s each —
-# exit 1 (failing the job) and print the last 50 log lines if either never answers
-docker system prune -f   # only after both health checks pass
-```
+1. **Argo CD Image Updater** checks GHCR every two minutes, picks the most recently built of `main`'s commit tags (40 hex characters), and writes the four images into the `app` Application.
+2. **Argo CD syncs it**: the `migrate` Job first, as a PreSync hook (a failed migration stops the sync with the running pods untouched), then a rolling update of the backend, frontend and scheduler, each new pod ready before the old one stops.
 
-(`…` is `--env-file .env -f docker/docker-compose.yml -f docker/docker-compose.prod.yml`.)
+CI holds no credential to the cluster and no route to it. From merge to new pods: the CI run, then up to two minutes, then the migration and the rollout; the cutover's merge, on 2026-11-30, was running about four minutes after it was merged. `argocd app get app` shows the commit deployed, and the backend reports it to Sentry as its release. Details in `infra/k8s/README.md`, *Application*.
 
-The script lives in the `docker/` directory because that is all the server's sparse clone holds. It moves the clone to the deployed commit, then re-runs that commit's copy of itself, so a deploy that changes the script is carried out by the new version; the whole body sits in one `main` function, which bash parses before running any of it, so the checkout rewriting the file mid-run cannot change what the old copy does.
+"Most recently built" is each image's creation time, which `.github/actions/build-images` sets to the commit's timestamp in a second build that adds only a label on top of the cached image: the layers, and their cache, do not depend on the date. So re-running an older commit's pipeline deploys nothing.
 
-**A reset to the SHA, not a pull.** `git pull` follows the branch: a deploy started for one commit could pick up the configs of a later one, so the images and the files on disk came from different commits. It also refuses to run on a detached `HEAD` or over a local edit to a file the incoming commit touches — exactly the state a hand rollback leaves — which turned the next deploy into a second outage. `git fetch` then `git reset --hard <sha>` lands on the requested commit whatever the clone looked like, discards local edits to tracked files, and leaves `.env` alone (untracked and ignored). A SHA missing from `origin`, or an image missing from the registry, fails before anything changes. The commit SHA must be 40 hex characters, or the script exits `2` before touching anything. Run by hand with nothing piped in, it skips the registry login and reuses the one the last deploy stored.
+**Rolling back** is a revert merged on `main`: a new commit, new images, deployed like any other. GHCR keeps the images of the newest 30 commits of `main`; `ghcr-cleanup.yml` deletes the rest on Sundays, at most 150 versions per package and run, while `GHCR_CLEANUP_ENABLED` is `true`.
 
-The checkout updates the Compose files and config before the images, so the running configuration always matches the deployed commit. The registry login uses a token of its own (`DEPLOY_REGISTRY_TOKEN`, a classic token with `read:packages`) rather than the job's `GITHUB_TOKEN`, which dies with the job and would break a later manual `pull`. The `database` service runs the official `postgres` image and is untouched by the pull. `up -d` runs the one-shot `migrate` service (`prisma migrate deploy`) before `backend` and `scheduler` start, and recreates only containers whose image or configuration changed.
-
-**Pull first, prune second.** Every deploy pins `:SHA` tags, which are never dangling, so old images accumulate until the disk fills (this tripped the 90% disk threshold in July 2026) and `docker image prune -af` has to run. Run before the pull, a refused login or a missing tag would land on a host whose previous images are already gone — production down with nothing local to roll back to. After a successful pull, the same failure is a red run on an untouched host. Every tag stays in the registry, so rollback re-pulls by `IMAGE_TAG`.
-
-**Conditional restarts.** Prometheus, the blackbox exporter, Loki, Promtail and Grafana's alerting and datasource provisioning read bind-mounted files only at startup, and `up -d` does not hash a mounted file's contents, so a changed scrape job or alert rule would land on disk and never load. The script diffs those paths between `pre_pull_head` and the new `HEAD` and restarts only what changed — Prometheus first, because an alert whose series does not exist yet reads NoData and the availability rules treat NoData as alerting. Unconditional restarts would also reset the alert `for:` clocks on every unrelated deploy. Nginx, which runs on the host, follows the same rule: when `docker/nginx/` changed and `/etc/nginx/sites-enabled/beyondthearc` links into this clone, the script runs `nginx -t` and then reloads Nginx, both through `sudo -n`.
-
-**Retried health checks.** The frontend check is a retry loop like the backend's, and has to be: `frontend` waits for the backend to be healthy, so it starts *after* the first loop succeeds, and a single curl against a socket not yet listening would kill the script under `set -e` before it could report anything.
-
-### The deploy account
-
-The script above runs as **`deploy`**, an unprivileged account that owns `/opt/beyondthearc` and belongs to the `docker` group. That group membership is what lets it run every `docker` and `docker compose` command in the script; the `git fetch` works because `origin` is an HTTPS remote on a public repository, so no credential is involved.
-
-One property of this worth knowing before relying on it: **`docker` group membership is root-equivalent.** Anyone who can talk to the Docker socket can start a container that bind-mounts `/`. So `deploy` is an audit-trail and accident-blast-radius boundary — a stray `rm` in the script hits only files it owns — and **not** a containment boundary against a leaked `VPS_SSH_KEY`. Bounding what a stolen key can *do* needs an `authorized_keys` forced command restricting it to a fixed script.
-
-### The VPS `.env`
-
-`/opt/beyondthearc/.env` holds the Grafana admin password, the Gmail app password and `DATABASE_URL`. It is owned by `deploy` and **must be mode `600`** — on a rebuilt VPS, `chmod 600` it as soon as it is created:
-
-```bash
-chmod 600 /opt/beyondthearc/.env
-```
-
-The default `644` is not merely untidy here. `node-exporter` mounts `/:/rootfs:ro` (`docker/docker-compose.yml`) and runs as `nobody` (uid 65534), so at `644` a container whose job is host CPU and disk metrics can read every secret in that file; at `600` it cannot, and it never needed to. Nothing legitimate loses access — no service declares `env_file`, the file is not bind-mounted into any container, and the deploy script reaches it as `deploy`, which owns it. The script's `sed -i` rewrites of `IMAGE_TAG` and the digests preserve the mode (GNU sed replaces the file but copies its permissions across), so the setting survives every deploy rather than reverting at the next one.
+One thing a rollback does not undo: **database migrations.** `prisma migrate deploy` only moves forward. Rolling the code back past a migration runs the old code against the new schema; a migration that drops or renames something the old code reads needs its own revert migration, shipped forward. And since the old pods keep serving while the migration runs, every migration must leave a schema the running code still works with.
 
 ---
 
 ## Secrets and variables
 
-Those of the `production` environment (repository settings → Environments → Production) reach only the `deploy` job. The environment accepts jobs from `main` alone, with no administrator bypass, so a workflow changed on another branch cannot read them.
+The `production` environment holds the SSH deploy's secrets, which reach only the switched-off `deploy` job; they are listed in [`compose-host.md`](./compose-host.md).
 
-| Environment secret | Purpose |
-| --- | --- |
-| `VPS_HOST` | VPS address |
-| `VPS_USER` | `deploy`, the unprivileged account described above |
-| `VPS_SSH_KEY` | Private deploy key |
-| `VPS_HOST_KEY` | Pinned host key material only (`ssh-ed25519 AAAA…`), not a `known_hosts` line |
-| `DEPLOY_REGISTRY_USER` | GitHub username the VPS logs in to GHCR with |
-| `DEPLOY_REGISTRY_TOKEN` | Classic token, `read:packages` only |
-
-Those of the `build` environment, with the same restrictions, reach only the `images` job, which holds no server credential.
+Those of the `build` environment, with the same restrictions, reach only the `images` job, which holds no server or cluster credential.
 
 | `build` secret or variable | Purpose |
 | --- | --- |
@@ -263,29 +208,9 @@ The rest are the repository's (Secrets and variables → Actions). `SONAR_TOKEN`
 
 | Repository variable | Purpose |
 | --- | --- |
-| `DEPLOY_ENABLED` | `deploy` is skipped unless it is `true` |
+| `DEPLOY_ENABLED` | `deploy` is skipped unless it is `true`; `false` since the cutover |
 | `SONAR_ENABLED` | `sonarcloud` is skipped unless it is `true` |
 | `GHCR_CLEANUP_ENABLED` | `ghcr-cleanup.yml` only reports unless it is `true` |
-
----
-
-## Image versioning and rollback
-
-`images` pushes each image with the git commit SHA as its tag, and a successful deploy moves `latest` to it. `docker-compose.prod.yml` references each image by tag and, when its `*_DIGEST` variable is set, by digest, which is then what Docker pulls. The deploy script persists `IMAGE_TAG=<git sha>` and the digests into the VPS `.env` — so production always runs a pinned, recorded image, and a later manual `compose up` cannot silently jump to a newer `latest`.
-
-**Rollback** — GitHub → **Actions → CI**, open an earlier `main` run that deployed and re-run its **Deploy to VPS** job, which GitHub allows for 30 days. Because the script resets the server's clone to the job's SHA, that commit's **images, Compose files and configs — the Nginx site included — come back together**; the conditional restarts compare against the commit being left, so a config the rollback reverts is reloaded. Returning to the latest is the same on the newest run. The next merge deploys `main` again.
-
-The job deploys that commit's images from GHCR and rebuilds nothing, except for a run from before the `images` job existed, which rebuilds them. The same rollback runs directly on the VPS, by tag since no digest is given; the stored login is reused:
-
-```bash
-bash /opt/beyondthearc/docker/deploy.sh <previous-sha> ghcr.io gurvan-le-pape
-```
-
-Both limits apply to a rollback: **30 days**, for re-running the job, and **30 commits**, for the images. GHCR keeps images only for the newest 30 commits of `main` that have them. `ghcr-cleanup.yml` deletes the rest on Sundays, at most 150 versions per package and run, while `GHCR_CLEANUP_ENABLED` is `true`.
-
-One thing a rollback does not undo:
-
-- **Database migrations.** `prisma migrate deploy` only moves forward. Rolling the images back past a migration runs the old code against the new schema; a migration that drops or renames something the old code reads needs its own revert migration, shipped forward.
 
 ---
 
@@ -295,7 +220,7 @@ Four containers, `wsl-1` to `wsl-4`, on the developer's machine, selected with `
 
 - **Start them with `./start.sh`**, never a bare `docker compose up`: it fetches the registration token and passes the Docker socket's group. A runner registers on its first start only; the registration lives in its `/home/runner` volume.
 - **Each takes one job at a time.** A job queued while WSL is down waits up to 24 hours, `audit.yml`'s Monday run included.
-- **They persist between jobs.** The npm, Node and Python caches stay warm, and a secret written under the home directory would outlive its job, so the deploy writes its credentials under `$RUNNER_TEMP`, which is emptied after each job.
+- **They persist between jobs.** The npm, Node and Python caches stay warm, and a secret written under the home directory would outlive its job, so a job writes its credentials under `$RUNNER_TEMP`, which is emptied after each job.
 - **They mount the host Docker socket,** which is root-equivalent on that machine. Workflows from outside contributors' forks need approval before they run, and the default `GITHUB_TOKEN` is read-only. Never approve a fork's run without reading its changes.
 - **`services:` does not work on them.** A service's port is published on the Docker host, which is not a containerised runner's localhost. `backend` starts PostgreSQL in the runner's own network namespace instead.
 - **No job may use `ubuntu-latest`.** GitHub-hosted runners are not used. `.github/actionlint.yaml` declares the `wsl` label.
@@ -305,12 +230,12 @@ Four containers, `wsl-1` to `wsl-4`, on the developer's machine, selected with `
 
 ## Known limitations
 
-**No staging deployment.** The deploy job targets production directly. There is no equivalent job that deploys to a staging environment first, because no hosted staging environment exists.
+**No staging deployment.** Image Updater moves production to `main`'s newest images directly; nothing deploys to a staging environment first, because none exists yet (the CX23 becomes one after it stops being the rollback host).
 
 **The database image is not pushed to the registry.** It is the official `postgres` image, pulled from Docker Hub by the base Compose file, so it needs no build step here. The other four — frontend, backend, migrate and scheduler — are all published and pinned.
 
-**Health check, not automatic rollback.** The deploy script fails the job if the new containers don't come up healthy (backend readiness endpoint polled for 60s, frontend page render checked) and says where to roll back from, but someone has to press the button. Rolling back automatically on a failed check would be the next step if that proves too slow in practice.
+**Readiness, not automatic rollback.** A new pod that never becomes ready stops its rolling update, and the old pods keep serving, so a broken image does not take the site down. But nothing reverts it: the Application stays degraded until a fix or a revert is merged, and CI's run is green regardless, since it ended at the push.
 
 **A pull request does not build the frontend with production build args.** `images-check` uses placeholder URLs, so a failure caused by the real ones surfaces in `images`, on `main`, before anything is deployed.
 
-**A `high` advisory stops nothing.** `npm-audit` fails only on `critical`, and it cannot gate `deploy` at all. High-severity advisories, most of them in transitive devDependencies, are printed in the log of every run and nothing forces them to be addressed — the accepted cost of not blocking unrelated deploys on them.
+**A `high` advisory stops nothing.** `npm-audit` fails only on `critical`, and it cannot gate a deploy at all. High-severity advisories, most of them in transitive devDependencies, are printed in the log of every run and nothing forces them to be addressed — the accepted cost of not blocking unrelated deploys on them.
