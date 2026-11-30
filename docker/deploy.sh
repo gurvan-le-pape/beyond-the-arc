@@ -183,7 +183,7 @@ main() {
   # while the running Nginx keeps the previous one in memory. The file is
   # already on disk by then, so a red deploy here needs a fix or a rollback
   # before anything else reloads Nginx. `sudo -n` never prompts: the deploy
-  # user may run exactly these two commands as root (docs/infrastructure.md).
+  # user may run exactly these two commands as root (docs/compose-host.md).
   if [ "$(readlink -f /etc/nginx/sites-enabled/beyondthearc)" = "$PWD/docker/nginx/beyondthearc.conf" ] &&
      ! git diff --quiet "$pre_pull_head" HEAD -- docker/nginx/; then
     echo "Nginx config changed in this deploy — testing and reloading it"

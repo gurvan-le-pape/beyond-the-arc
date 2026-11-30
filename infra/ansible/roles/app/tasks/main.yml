@@ -51,7 +51,7 @@
 
 - name: Report a missing .env file
   ansible.builtin.debug:
-    msg: "WARNING {{ app_dir }}/.env missing: create it from .env.example (docs/infrastructure.md)"
+    msg: "WARNING {{ app_dir }}/.env missing: create it from .env.example (docs/compose-host.md)"
   when: not app_env.stat.exists
 
 # external: true in the prod overlay, so Compose neither creates nor deletes it.
