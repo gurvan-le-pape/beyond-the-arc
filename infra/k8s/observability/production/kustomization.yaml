@@ -2,9 +2,8 @@
 # this cluster's Sealed Secrets key, and Grafana served at grafana.beyondthearc.app
 # (grafana-ingress.yaml) with the settings production's Compose gives it
 # (docker/docker-compose.yml and .prod.yml): its public URL, a Secure session cookie, and
-# its alerts e-mailed through Gmail, as the CX23's are, with the address and app password
-# of grafana-smtp.sealed.yaml. Until the cutover the base's SMTP stays off, so the
-# rehearsal's alerts reached no one (CUTOVER.md, step 4).
+# its alerts e-mailed through Gmail, with the address and app password of
+# grafana-smtp.sealed.yaml.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:

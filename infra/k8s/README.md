@@ -1,8 +1,9 @@
 # Kubernetes
 
-The k3s lab: the platform rehearsed on Kubernetes on the maintainer's machine, before it
-moves to `bta-prod-k3s` (the CX33, see `../ansible/README.md`). Production still runs on
-Docker Compose (`docs/infrastructure.md`); `CUTOVER.md` is how it moves, rehearsed.
+The platform on Kubernetes: production on `bta-prod-k3s` (the CX33, see
+`../ansible/README.md`) since 2026-11-30, and the lab on the maintainer's machine, where
+changes are tried first. Why k3s, and how it was measured before production moved, is in
+`docs/adr/0001-k3s-single-node.md`.
 
 The lab is k3s in Docker, through k3d, shaped like the production host: one server node
 and no agent, capped at the CX33's 8 GB, with the k3s release the host will run
@@ -23,7 +24,6 @@ Traefik, ServiceLB, local-path storage and metrics-server, and its SQLite datast
 | `argocd/values.yaml` | the argo-cd chart's values, for the install and for every sync after it |
 | `database/` | the application's PostgreSQL, a CloudNativePG `Cluster` (`base/`), and production's backups to R2 (`production/`) |
 | `restore.sh` | restores the latest production backup into it |
-| `CUTOVER.md` | the runbook that moves production from the CX23 to the CX33, with its rehearsal's timings |
 | `restore-test-cnpg.sh` | restores production's CloudNativePG backups into a temporary Cluster, to a restore point, and compares it with production |
 | `sealed-secrets-key.sh` | backs up the Sealed Secrets controller's keys, encrypted, here and on R2 |
 | `app/` | the application: a Kustomize base and the lab overlay |
@@ -32,7 +32,6 @@ Traefik, ServiceLB, local-path storage and metrics-server, and its SQLite datast
 | `apps/values/` | the values of a chart Application, read by it and by `validate.sh` |
 | `arc/` | the GitHub App credentials the runner scale set uses, sealed |
 | `load/` | the k6 scenario latency is measured with |
-| `ASSESSMENT.md` | the phase 4 go/no-go: memory, restore, latency |
 
 ## Running it
 
@@ -90,9 +89,8 @@ infra/k8s/tunnel.sh down
 
 `k.sh` reads `~/.config/bta-k8s/production.kubeconfig` for it (contexts named
 `bta-prod`), refuses `k3d`, and stops if the tunnel is down. `bootstrap.sh` hands root
-`apps/values-production.yaml`, which switches off what production does not run yet:
-phase 5 brings it up in steps (`ASSESSMENT.md`), the database first. The ARC runners stay
-off until CI builds images without the Docker socket.
+`apps/values-production.yaml`, which switches off what production does not run: the ARC
+runners, until CI builds images without the Docker socket.
 
 Production's Argo CD follows `main` like the lab's, so a merge touching `infra/k8s`
 reaches both.
