@@ -50,7 +50,7 @@ export const InfoBox = ({
   return (
     <div
       ref={ref}
-      className={cn("p-4 rounded-card", "border border-divide", className)}
+      className={cn("p-4 rounded-xl", "border border-divide", className)}
       {...props}
     >
       <div className="flex items-center gap-2 mb-2">

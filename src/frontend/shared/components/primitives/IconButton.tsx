@@ -33,7 +33,7 @@ const iconButtonVariants = cva(
         lg: "h-10 w-10 [&_svg]:h-5 [&_svg]:w-5",
       },
       shape: {
-        square: "rounded-button",
+        square: "rounded-lg",
         circle: "rounded-full",
       },
     },

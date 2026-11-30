@@ -5,7 +5,7 @@
  * `NumberField` or `ComboBox`, and the button of a `Select` or `MultiSelect`.
  */
 export const FIELD_BOX =
-  "h-9 w-full rounded-input border border-divide bg-surface-inset px-4 text-sm text-text-heading " +
+  "h-9 w-full rounded-md border border-divide bg-surface-inset px-4 text-sm text-text-heading " +
   "placeholder:text-text-secondary focus-ring focus:border-solid-primary " +
   "disabled:cursor-not-allowed disabled:opacity-50 transition-colors duration-200";
 

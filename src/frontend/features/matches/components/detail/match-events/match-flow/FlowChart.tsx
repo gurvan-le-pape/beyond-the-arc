@@ -137,7 +137,7 @@ export function FlowChart({
   const readout = picked ?? hovered;
 
   return (
-    <figure className="rounded-card border border-divide surface-raised px-3 pt-3 pb-2">
+    <figure className="rounded-xl border border-divide surface-raised px-3 pt-3 pb-2">
       <figcaption>
         <p className="text-sm font-semibold text-text-heading">
           {t("flowTitle")}
@@ -301,7 +301,7 @@ export function FlowChart({
             onPointerLeave={() => setHovered(null)}
             onClick={(event) => setPicked(nearest(event))}
             onKeyDown={onKeyDown}
-            className="absolute inset-0 cursor-crosshair touch-pan-y rounded-input focus-ring"
+            className="absolute inset-0 cursor-crosshair touch-pan-y rounded-md focus-ring"
           />
         </div>
       </div>

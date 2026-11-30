@@ -55,7 +55,7 @@ export function LinkMenu({ label, icon, ariaLabel, items }: LinkMenuProps) {
       <span ref={anchorRef} className="inline-block">
         <AriaButton
           className={cn(
-            "-mx-1 flex cursor-pointer items-center gap-1 rounded-button px-1 transition-colors duration-150 focus-ring",
+            "-mx-1 flex cursor-pointer items-center gap-1 rounded-lg px-1 transition-colors duration-150 focus-ring",
             "underline decoration-dotted decoration-from-font underline-offset-4",
             open
               ? "bg-surface-subtle text-ink-primary"

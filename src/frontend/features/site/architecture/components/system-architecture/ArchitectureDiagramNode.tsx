@@ -24,7 +24,7 @@ export function ArchitectureDiagramNode({
 }: ArchitectureDiagramNodeProps) {
   return (
     <div
-      className={`${STACK_TONE_CLASSES[tone]} flex w-32 shrink-0 flex-col items-center justify-center rounded-button p-4 text-center shadow-card`}
+      className={`${STACK_TONE_CLASSES[tone]} flex w-32 shrink-0 flex-col items-center justify-center rounded-lg p-4 text-center shadow-card`}
     >
       <Icon aria-hidden="true" className="mb-2 h-8 w-8" />
       <Text variant="title" as="p" className="text-inherit">

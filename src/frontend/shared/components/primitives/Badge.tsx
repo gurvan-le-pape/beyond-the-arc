@@ -8,7 +8,7 @@ import { cn } from "@/shared/utils";
  * Badge variants for team categories, statuses, etc.
  */
 const badgeVariants = cva(
-  "inline-flex items-center rounded-button border text-xs font-semibold transition-colors duration-200 focus-ring",
+  "inline-flex items-center rounded-lg border text-xs font-semibold transition-colors duration-200 focus-ring",
   {
     variants: {
       variant: {

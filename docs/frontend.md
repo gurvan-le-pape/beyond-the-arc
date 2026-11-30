@@ -308,7 +308,7 @@ So the rules for a component are short. **Pair the role with its partner**: `on-
 
 **Structural tokens:**
 
-- `borderRadius.card` (12px), `borderRadius.button` (8px), `borderRadius.input` (6px) — consistent rounding per surface type
+- Corner radius uses Tailwind's own scale, with no custom keys: `rounded-xl` (12px) for cards, panels and tables, `rounded-lg` (8px) for buttons and other controls, `rounded-md` (6px) for inputs and menu items
 - `boxShadow.card` / `boxShadow.card-hover` — elevation shadows
 - `spacing.sidebar`, `spacing.panel`, `spacing.panel-lg`, `spacing.panel-xl` — named widths for layout panels
 - `zIndex` — named layers in order: `raised` (lifted inside its own component), `dropdown` (a menu anchored to a control), `header`, `backdrop` and `drawer` (a side panel and its scrim), `modal`, `skip` (the skip link). An element takes the layer of its job; a raw `z-50` has nothing saying what it outranks.
@@ -332,12 +332,12 @@ const buttonVariants = cva(BASE, {
   variants: {
     variant: {
       primary:
-        "rounded-button bg-solid-primary text-on-solid-primary hover:bg-solid-primary-hover",
+        "rounded-lg bg-solid-primary text-on-solid-primary hover:bg-solid-primary-hover",
       outline:
-        "rounded-button border-2 border-solid-primary text-ink-primary bg-surface-inset hover:bg-tint-primary",
-      ghost: "rounded-button text-ink-primary hover:bg-tint-primary",
+        "rounded-lg border-2 border-solid-primary text-ink-primary bg-surface-inset hover:bg-tint-primary",
+      ghost: "rounded-lg text-ink-primary hover:bg-tint-primary",
       control:
-        "rounded-button border border-divide surface-subtle text-text-emphasis font-medium hover:bg-surface-inset",
+        "rounded-lg border border-divide surface-subtle text-text-emphasis font-medium hover:bg-surface-inset",
       // ...
     },
     size: {
@@ -370,7 +370,7 @@ Every table in the app is `DataTable` (`shared/components/table`), driven by a `
 
 **Presentation is a closed set of typed variants — there are no `className` props**, on the table, the header, the cells or the rows. This is the CVA rule above applied strictly: a `className` escape hatch on a table is how sibling tables end up framed and striped differently. A look `DataTable` cannot express is a request for a new named variant, reviewed once in `variants.ts`.
 
-**Every table draws the same frame** — `border border-divide rounded-card`, `TABLE_FRAME` in `variants.ts`. It is drawn on the **scroll container**, not the `<table>`: a border radius on a `<table>` does not clip the rows inside it, so anything painted to the edge squares the corners back off, and a border on the table would scroll away with the content. There is deliberately no prop: whether a table "stands alone" is a judgement call, and leaving it to each call site is how sibling list pages end up framed differently.
+**Every table draws the same frame** — `border border-divide rounded-xl`, `TABLE_FRAME` in `variants.ts`. It is drawn on the **scroll container**, not the `<table>`: a border radius on a `<table>` does not clip the rows inside it, so anything painted to the edge squares the corners back off, and a border on the table would scroll away with the content. There is deliberately no prop: whether a table "stands alone" is a judgement call, and leaving it to each call site is how sibling list pages end up framed differently.
 
 Table-level axes:
 

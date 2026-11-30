@@ -110,7 +110,7 @@ export function TimelineEventRow({
         <p className={cn("font-semibold text-sm", style.color)}>
           {label}
           {freeThrows && (
-            <span className="ml-2 px-1.5 rounded-input bg-surface-inset font-mono font-medium text-xs text-text-emphasis">
+            <span className="ml-2 px-1.5 rounded-md bg-surface-inset font-mono font-medium text-xs text-text-emphasis">
               {tMatches("matchEvents.freeThrowsShort", freeThrows)}
             </span>
           )}

@@ -41,7 +41,7 @@ export function Logo() {
   return (
     <Link
       href="/"
-      className="flex items-center gap-2.5 rounded-button focus-ring group"
+      className="flex items-center gap-2.5 rounded-lg focus-ring group"
     >
       {MARKS.map((mark) => (
         <Image

@@ -5,7 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import { cn } from "@/shared/utils";
 
 const tileVariants = cva(
-  "inline-flex items-center justify-center shrink-0 rounded-button bg-tint-primary text-ink-primary",
+  "inline-flex items-center justify-center shrink-0 rounded-lg bg-tint-primary text-ink-primary",
   {
     variants: {
       size: {

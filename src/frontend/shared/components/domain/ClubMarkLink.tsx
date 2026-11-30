@@ -20,7 +20,7 @@ export function ClubMarkLink({ clubId, clubName }: ClubMarkLinkProps) {
     <Link
       href={`/organizations/clubs/${clubId}`}
       aria-label={tCommon("club.seeClub", { name: clubName })}
-      className="shrink-0 rounded-button focus-ring"
+      className="shrink-0 rounded-lg focus-ring"
     >
       <ClubMark clubName={clubName} size="xl" />
     </Link>

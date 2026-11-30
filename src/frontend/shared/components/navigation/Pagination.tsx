@@ -134,7 +134,7 @@ export function Pagination({
             )}
           </div>
 
-          <div className="sm:hidden px-3 py-1.5 bg-solid-primary text-on-solid-primary rounded-button font-medium">
+          <div className="sm:hidden px-3 py-1.5 bg-solid-primary text-on-solid-primary rounded-lg font-medium">
             {page}
           </div>
 

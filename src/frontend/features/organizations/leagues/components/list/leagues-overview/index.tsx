@@ -69,7 +69,7 @@ export function LeaguesOverview({ leagues }: LeaguesOverviewProps) {
         </>
       }
     >
-      <ol className="border border-divide rounded-card overflow-hidden divide-y divide-divide">
+      <ol className="border border-divide rounded-xl overflow-hidden divide-y divide-divide">
         {rows.map(({ league, code }) => (
           <LeagueRow
             key={league.id}

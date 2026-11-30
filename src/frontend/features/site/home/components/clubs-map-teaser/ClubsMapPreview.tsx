@@ -43,7 +43,7 @@ export function ClubsMapPreview() {
         href="/map"
         tabIndex={-1}
         aria-hidden
-        className="block overflow-hidden rounded-card border border-divide"
+        className="block overflow-hidden rounded-xl border border-divide"
       >
         {PREVIEWS.map((preview) => (
           <Image

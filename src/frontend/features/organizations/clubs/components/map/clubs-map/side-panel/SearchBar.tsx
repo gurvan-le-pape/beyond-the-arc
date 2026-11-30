@@ -69,7 +69,7 @@ export function SearchBar({ query, onQueryChange, onClear }: SearchBarProps) {
       emptyHint={
         <kbd
           aria-hidden="true"
-          className="pointer-events-none hidden sm:inline-block px-1.5 text-xs text-text-secondary border border-divide rounded-input"
+          className="pointer-events-none hidden sm:inline-block px-1.5 text-xs text-text-secondary border border-divide rounded-md"
         >
           /
         </kbd>

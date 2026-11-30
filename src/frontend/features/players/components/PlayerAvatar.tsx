@@ -75,7 +75,7 @@ export const PlayerAvatar = ({
       {number !== undefined && (
         <span
           className={cn(
-            "absolute -bottom-1 -right-1 bg-surface-raised border border-divide rounded-button font-semibold text-text-secondary leading-none",
+            "absolute -bottom-1 -right-1 bg-surface-raised border border-divide rounded-lg font-semibold text-text-secondary leading-none",
             config.badge,
           )}
         >

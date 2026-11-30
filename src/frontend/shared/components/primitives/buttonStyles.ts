@@ -16,13 +16,13 @@ export const buttonVariants = cva(BASE, {
   variants: {
     variant: {
       primary:
-        "rounded-button bg-solid-primary text-on-solid-primary hover:bg-solid-primary-hover",
+        "rounded-lg bg-solid-primary text-on-solid-primary hover:bg-solid-primary-hover",
 
       outline:
-        "rounded-button border-2 border-solid-primary text-ink-primary bg-surface-inset " +
+        "rounded-lg border-2 border-solid-primary text-ink-primary bg-surface-inset " +
         "hover:bg-tint-primary",
 
-      ghost: "rounded-button text-ink-primary hover:bg-tint-primary",
+      ghost: "rounded-lg text-ink-primary hover:bg-tint-primary",
 
       // Inline text action — underlined, no background or border.
       // Use for low-emphasis actions like "Reset all" that sit next to other UI.
@@ -32,7 +32,7 @@ export const buttonVariants = cva(BASE, {
 
       // Control buttons (filter dropdowns, sort toggles, toolbar actions)
       control:
-        "rounded-button border border-divide surface-subtle text-text-emphasis font-medium " +
+        "rounded-lg border border-divide surface-subtle text-text-emphasis font-medium " +
         "hover:bg-surface-inset",
     },
 
