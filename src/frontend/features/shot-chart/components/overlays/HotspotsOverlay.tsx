@@ -7,16 +7,18 @@ import type React from "react";
 import { useMemo, useState } from "react";
 
 import type { ZoneStats } from "@/features/shot-chart/types";
-import { HOTSPOT_ZONES } from "@/features/shot-chart/utils";
+import {
+  HOTSPOT_ZONES,
+  type HotspotZoneKey,
+} from "@/features/shot-chart/utils";
 
 import { ShotFilter } from "../../constants";
-import { PolygonZone } from "./hotspots/zones/PolygonZone";
-import { RectZone } from "./hotspots/zones/RectZone";
+import { HotspotZoneShape } from "./HotspotZoneShape";
 import { TooltipContent } from "./TooltipContent";
 
 interface HotspotsOverlayProps {
   /** Each zone's made, missed and total, from `binHotspots`. */
-  readonly stats: Record<string, ZoneStats>;
+  readonly stats: Record<HotspotZoneKey, ZoneStats>;
   readonly xScale: (x: number) => number;
   readonly yScale: (y: number) => number;
   readonly colorScale?: (t: number) => string;
@@ -26,7 +28,8 @@ interface HotspotsOverlayProps {
 }
 
 /**
- * The hotspots view: every zone on the court, in {@link HOTSPOT_ZONES} order.
+ * The hotspots view: every zone in {@link HOTSPOT_ZONES}, which together
+ * cover the half court.
  *
  * Colour encodes **volume, not accuracy**: a zone is shaded by its total
  * attempts, so ten makes and ten misses shade identically. A zone with no
@@ -73,10 +76,9 @@ export function HotspotsOverlay({
   return (
     <g>
       {HOTSPOT_ZONES.map((zone) => {
-        const ZoneShape = zone.shape === "rect" ? RectZone : PolygonZone;
         const zoneStats = stats[zone.key];
         return (
-          <ZoneShape
+          <HotspotZoneShape
             key={zone.key}
             zone={zone}
             stats={zoneStats}
@@ -84,7 +86,6 @@ export function HotspotsOverlay({
             yScale={yScale}
             fill={zoneColorScale(zoneStats.total)}
             fillOpacity={zoneStats.total > 0 ? 0.7 : 0.18}
-            strokeWidth={1}
             svgWidth={svgWidth}
             onMouseMove={(e) => handleZoneHover(zone.key, zoneStats, e)}
             onMouseLeave={() => setTooltip(null)}
