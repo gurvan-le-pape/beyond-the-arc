@@ -449,7 +449,7 @@ The shot chart is a custom SVG renderer built in React, using D3 for coordinate 
 
 ### Court rendering
 
-The court is built from a set of atomic SVG components, each responsible for a single court marking: `Backboard`, `Rim`, `Block`, `Paint`, `PaintTicks`, `FreeThrow`, `ThreePointArc`, `NoCharge`, `CentreCircle`, `Baseline`, `BoundaryRect`. These are composed into a `Basket` group and assembled into the full `CourtBoundary`.
+The court's lines are drawn by `CourtMarkings.tsx`, in four parts: the outline, the lane, the basket and the three-point line. Every position is written in court metres and turned into pixels through the chart's scales, and every line takes the same 5 cm stroke.
 
 All coordinates are defined in real-world metres and converted to SVG pixel space via `xScale` and `yScale` functions passed as props. Stroke widths scale proportionally with SVG width (`(LINE_WIDTH * svgWidth) / COURT_WIDTH`) so the court renders correctly at any size without fixed pixel values.
 
