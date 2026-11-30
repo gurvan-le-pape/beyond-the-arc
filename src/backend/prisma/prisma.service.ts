@@ -52,11 +52,10 @@ export class PrismaService implements OnModuleInit, OnApplicationShutdown {
   }
 
   /**
-   * `onApplicationShutdown`, not `onModuleDestroy`: on SIGTERM, Nest runs every
-   * `onModuleDestroy` before it closes the HTTP server, and only this hook
-   * after. Ending the pool earlier fails each request still in flight, or
-   * arriving in that gap, with "Cannot use a pool after calling end on the
-   * pool", a 500 on every rolling update.
+   * Closes the database connection in `onApplicationShutdown` because, on
+   * SIGTERM, Nest runs every `onModuleDestroy` before it closes the HTTP server
+   * and only this hook after: closed any earlier, requests still in flight fail
+   * with a 500, on every rolling update.
    */
   async onApplicationShutdown() {
     await this.client.$disconnect();
