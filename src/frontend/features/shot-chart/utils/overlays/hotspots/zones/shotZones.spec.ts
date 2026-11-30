@@ -4,14 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ARC_Y, PAINT_HEIGHT } from "@/features/shot-chart/constants";
 import {
   binShotsByZones,
-  getAboveWingZones,
-  getApexStripeZone,
-  getArcApexSidelineZones,
-  getArcZones,
-  getCorner3Zones,
-  getPaintZones,
-  getTopKeyZone,
-  getWingZones,
+  HOTSPOT_ZONES,
   type Zone,
 } from "@/features/shot-chart/utils";
 
@@ -27,22 +20,9 @@ import {
  * inside their drawn shapes.
  */
 
-const ALL_ZONE_GETTERS: (() => Zone[])[] = [
-  getPaintZones,
-  getArcZones,
-  getArcApexSidelineZones,
-  getAboveWingZones,
-  getCorner3Zones,
-  getWingZones,
-  getApexStripeZone,
-  getTopKeyZone,
-];
-
 function zonesByKey(): Map<string, Zone> {
   const map = new Map<string, Zone>();
-  for (const getter of ALL_ZONE_GETTERS) {
-    for (const zone of getter()) map.set(zone.key, zone);
-  }
+  for (const zone of HOTSPOT_ZONES) map.set(zone.key, zone);
   return map;
 }
 
@@ -124,7 +104,7 @@ describe("above-wing zones (custom_left_above_wing, custom_right_above_wing)", (
 
 describe("binShotsByZones end to end", () => {
   it("attributes the previously-dropped shots to their drawn zones", () => {
-    const allZones = ALL_ZONE_GETTERS.flatMap((getter) => getter());
+    const allZones = HOTSPOT_ZONES;
     const shots = [
       { x: 3.5, y: 7.0, made: true }, // arc_left
       { x: 12.5, y: 6.0, made: false }, // arc_right

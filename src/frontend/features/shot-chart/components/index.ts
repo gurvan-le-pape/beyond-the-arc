@@ -21,7 +21,6 @@ export * from "./court/ThreePointArc";
 export * from "./headers/HotspotsHeader";
 export * from "./headers/ScatterHeader";
 export * from "./legends/HeatmapLegend";
-export * from "./overlays/hotspots/ZoneGroup";
 export * from "./overlays/hotspots/zones/PolygonZone";
 export * from "./overlays/hotspots/zones/RectZone";
 export * from "./overlays/HotspotsOverlay";

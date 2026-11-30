@@ -152,16 +152,16 @@ changes. Every tier the client sets is listed here — a new query picks one of
 these rows rather than a fresh number, and adding a row is the way to introduce
 a genuinely new answer to "how often does this change?":
 
-| Data                                                               | Tier           | `staleTime` | `gcTime` | Rationale                                                                                                           |
-| ------------------------------------------------------------------ | -------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
-| Anything that sets neither (`QueryClient` default)                 | —              | 1 min       | 5 min    | A floor, not a policy — every tier below states its own                                                             |
-| Name-search results (players, clubs; the header's quick search)    | `nameSearch`   | 1 min       | 2 min    | A result set is consulted once and rarely returned to                                                               |
-| Matches — list                                                     | `matches`      | 2 min       | 5 min    | The scheduler writes results continuously                                                                           |
-| One player's detail, with their season stats                       | `playerStats`  | 2 min       | 10 min   | Changes with every match the player plays, kept as long as other player data                                        |
-| Entity metadata — championships, players, teams, clubs, committees | `entity`       | 5 min       | 10 min   | Changes rarely within a session                                                                                     |
-| Leagues                                                            | `leagues`      | 5 min       | 15 min   | Reference data, loaded early and reused across features                                                             |
-| The full club list (`/clubs/all`)                                  | `clubList`     | 24 h        | 10 min   | Only a static-data refresh moves it, and the server half caches it for the same 24 h (`ServerRevalidate.REFERENCE`) |
-| GeoJSON boundaries                                                 | `geometry`     | ∞           | ∞        | Static assets — French administrative boundaries do not change                                                      |
+| Data                                                               | Tier          | `staleTime` | `gcTime` | Rationale                                                                                                           |
+| ------------------------------------------------------------------ | ------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
+| Anything that sets neither (`QueryClient` default)                 | —             | 1 min       | 5 min    | A floor, not a policy — every tier below states its own                                                             |
+| Name-search results (players, clubs; the header's quick search)    | `nameSearch`  | 1 min       | 2 min    | A result set is consulted once and rarely returned to                                                               |
+| Matches — list                                                     | `matches`     | 2 min       | 5 min    | The scheduler writes results continuously                                                                           |
+| One player's detail, with their season stats                       | `playerStats` | 2 min       | 10 min   | Changes with every match the player plays, kept as long as other player data                                        |
+| Entity metadata — championships, players, teams, clubs, committees | `entity`      | 5 min       | 10 min   | Changes rarely within a session                                                                                     |
+| Leagues                                                            | `leagues`     | 5 min       | 15 min   | Reference data, loaded early and reused across features                                                             |
+| The full club list (`/clubs/all`)                                  | `clubList`    | 24 h        | 10 min   | Only a static-data refresh moves it, and the server half caches it for the same 24 h (`ServerRevalidate.REFERENCE`) |
+| GeoJSON boundaries                                                 | `geometry`    | ∞           | ∞        | Static assets — French administrative boundaries do not change                                                      |
 
 Each tier is an entry of `CACHE_TIERS` (`shared/constants/cache-tiers.ts`).
 A `features/*/api/*Queries.ts` options factory spreads one tier into each
@@ -186,10 +186,10 @@ declared as `ServerRevalidate` in `lib/services/api.ts` and passed through
 `request`'s `revalidate` option. Each service module sets the tier per
 endpoint:
 
-| Tier        | Window | Endpoints                                                                                              |
-| ----------- | ------ | ------------------------------------------------------------------------------------------------------ |
-| `REFERENCE` | 24 h   | `/clubs*`, `/committees*`, `/leagues*`                                                                 |
-| `DEFAULT`   | 1 h    | `/players`, `/players/:id`, `/teams`, `/championships*`                                                |
+| Tier        | Window | Endpoints                                                                                            |
+| ----------- | ------ | ---------------------------------------------------------------------------------------------------- |
+| `REFERENCE` | 24 h   | `/clubs*`, `/committees*`, `/leagues*`                                                               |
+| `DEFAULT`   | 1 h    | `/players`, `/players/:id`, `/teams`, `/championships*`                                              |
 | `LIVE`      | 60 s   | `/matches*`, `/stats`, `/pools/:id/standings`, `/pools/recent`, `*/matches`, `*/shots`, `/teams/:id` |
 
 `DEFAULT` applies to any call that does not ask for something else, so a new
@@ -278,10 +278,10 @@ Every number on screen goes through next-intl's formatter, so the locale picks t
 
 Components never name a colour. They name a **role** — what the colour is for — and the role resolves per theme. There are two layers, each in its own file:
 
-| Layer                   | File                             | What it holds                                                                                                                                                                                                                                                                                                                                                  |
-| ----------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Roles                   | `styles/roles.css` (generated)   | For every **tone** of `styles/tones.json` — brand (`primary`, `secondary`), status (`success`, `error`, `warning`, `info`), gender (`male`, `female`), level (`national`, `regional`, `departmental`), entities (`clubs`, `players`, `teams`, `matches`, `category`, `division`, `pool`, `position-g/f/c`) and sides (`home`, `away`) — seven roles per theme. |
-| Neutrals and fixed sets | `styles/globals.css`             | Surfaces, `divide`, the text scale, the shot-chart court, and the match-event label colours.                                                                                                                                                                                                                                                                   |
+| Layer                   | File                           | What it holds                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Roles                   | `styles/roles.css` (generated) | For every **tone** of `styles/tones.json` — brand (`primary`, `secondary`), status (`success`, `error`, `warning`, `info`), gender (`male`, `female`), level (`national`, `regional`, `departmental`), entities (`clubs`, `players`, `teams`, `matches`, `category`, `division`, `pool`, `position-g/f/c`) and sides (`home`, `away`) — seven roles per theme. |
+| Neutrals and fixed sets | `styles/globals.css`           | Surfaces, `divide`, the text scale, the shot-chart court, and the match-event label colours.                                                                                                                                                                                                                                                                   |
 
 **The roles come in pairs, and a pair is what a component uses:**
 
@@ -374,12 +374,12 @@ Every table in the app is `DataTable` (`shared/components/table`), driven by a `
 
 Table-level axes:
 
-| Prop           | Values                               | Meaning                                                                                                                                                                                                                                                                                           |
-| -------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `density`      | `comfortable` \| `cozy` \| `compact` | Cell padding only. Pick by column count — `comfortable` (`px-4 py-3.5`) up to a handful, `cozy` (`px-3 py-2.5`) around eight to ten, `compact` (`px-2 py-1.5`) for a full stat line.                                                                                                              |
-| `wrap`         | boolean                              | Whether cells may wrap. Separate from `density` so a table can be dense without being forced onto one line.                                                                                                                                                                                       |
+| Prop           | Values                               | Meaning                                                                                                                                                                                                                         |
+| -------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `density`      | `comfortable` \| `cozy` \| `compact` | Cell padding only. Pick by column count — `comfortable` (`px-4 py-3.5`) up to a handful, `cozy` (`px-3 py-2.5`) around eight to ten, `compact` (`px-2 py-1.5`) for a full stat line.                                            |
+| `wrap`         | boolean                              | Whether cells may wrap. Separate from `density` so a table can be dense without being forced onto one line.                                                                                                                     |
 | `stickyLead`   | boolean                              | Pins the first column while the rest scrolls sideways. Only worth setting when the lead column identifies the row: the box score leads with the player's name, not the jersey number, so the pinned column says who the row is. |
-| `emptyMessage` | string, **required**                 | A header with nothing under it and no explanation is never right.                                                                                                                                                       |
+| `emptyMessage` | string, **required**                 | A header with nothing under it and no explanation is never right.                                                                                                                                                               |
 
 There is no zebra axis: rows are separated by the `divide-y` on `TableBody`, and only that. A stripe of `bg-surface-inset` would not show, because `TableBody` is `surface-raised`, the ceiling (see above).
 
@@ -462,7 +462,7 @@ Court geometry constants (`BASKET_X`, `BASKET_Y`, `COURT_WIDTH`, `PAINT_HEIGHT`,
 Two overlay variants are implemented, each with its own header and overlay component:
 
 - **Scatter** — plots individual shot attempts as points, colour-coded by make/miss. `ScatterOverlay` renders one SVG element per shot event.
-- **Hotspots** — aggregates shots into named court zones and shades each zone by attempts and renders `ZoneStatLabel` elements printing its make rate; `HeatmapLegend` explains the shading. `HotspotsOverlay` draws eight zone groups through one `ZoneGroup` component, from a table that gives each group its geometry getter and its shape (`RectZone` or `PolygonZone`) and sets the draw order.
+- **Hotspots** — aggregates shots into named court zones and shades each zone by attempts and renders `ZoneStatLabel` elements printing its make rate; `HeatmapLegend` explains the shading. `HOTSPOT_ZONES` lists every zone once, in draw order, with the shape it is drawn as (`RectZone` or `PolygonZone`); `ShotChart` bins the shots into it once (`binHotspots`) and hands the per-zone stats to `HotspotsOverlay` and the busiest zone's total to the legend.
 
 `SeasonShotChart` in `variants/`, on the player and team pages, draws hotspots, at most 448px wide; scatter is the per-match view in `ShotModal`. A grid heatmap is deliberately absent: a team's season is a few hundred shots, so a fine grid is mostly empty cells with a busiest cell of three, while zones aggregate enough attempts for each colour and percentage to mean something.
 
@@ -476,7 +476,7 @@ The hotspot zone system classifies each shot coordinate into a named court regio
 
 Zones with curved boundaries (anything adjacent to the three-point arc) use a `get3ptArcXAtY` helper to sample points along the arc at regular intervals, building a smooth polygon approximation. The `contains` function for these zones combines bounding-box checks with an arc intersection test rather than relying on the polygon alone, which is more reliable for the thin crescent shapes that appear near the arc.
 
-`binShotsByZones.ts` iterates shot events and calls each zone's `contains` function to produce a per-zone aggregation used by `HotspotsOverlay`.
+`binShotsByZones.ts` iterates shot events and calls each zone's `contains` function to produce a per-zone aggregation. A shot counts in the first zone that contains it, so a shot on an edge two zones share counts once, in the zone drawn first.
 
 ### Rendering context
 

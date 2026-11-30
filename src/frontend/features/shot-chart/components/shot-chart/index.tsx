@@ -11,7 +11,7 @@ import {
   HALF_COURT_HEIGHT,
   SHOT_COLOR_SCALE,
 } from "@/features/shot-chart/constants";
-import { hotspotsMaxTotal, summarizeShots } from "@/features/shot-chart/utils";
+import { binHotspots, summarizeShots } from "@/features/shot-chart/utils";
 import type { ShotEvent } from "@/shared/types";
 import { createStatFormat } from "@/shared/utils";
 
@@ -78,8 +78,8 @@ export function ShotChart({
   })();
 
   const summary = useMemo(() => summarizeShots(shots), [shots]);
-  // One colour domain for the zones on the court and the legend above it.
-  const maxTotal = useMemo(() => hotspotsMaxTotal(shots), [shots]);
+  // Binned once: the zones on the court and the legend above them share it.
+  const hotspots = useMemo(() => binHotspots(shots), [shots]);
 
   return (
     <div
@@ -90,7 +90,7 @@ export function ShotChart({
         <>
           {chartType === ChartType.SCATTER && <ScatterHeader />}
           {chartType === ChartType.HOTSPOTS && (
-            <HotspotsHeader maxValue={maxTotal} />
+            <HotspotsHeader maxValue={hotspots.maxTotal} />
           )}
 
           <svg
@@ -116,12 +116,12 @@ export function ShotChart({
             )}
             {chartType === ChartType.HOTSPOTS && (
               <HotspotsOverlay
-                shots={shots}
+                stats={hotspots.stats}
                 xScale={xScale}
                 yScale={yScale}
                 colorScale={SHOT_COLOR_SCALE}
                 svgWidth={svgWidth}
-                maxTotal={maxTotal}
+                maxTotal={hotspots.maxTotal}
               />
             )}
 
