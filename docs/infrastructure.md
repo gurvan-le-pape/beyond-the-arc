@@ -109,7 +109,7 @@ PostgreSQL 18.7 runs as one instance under the CloudNativePG operator ([ADR 0003
 
 `infra/k8s/restore-test-cnpg.sh` proves the backups restore: it sets a named restore point on production, restores a second Cluster from R2 to that point, and compares row counts. On 2026-11-28 it restored 9.2 GB and its WAL in 216 s, identical. `infra/k8s/restore.sh` loads a logical dump into a cluster's database instead, which is how the lab gets production's data.
 
-These backups are encrypted at rest by R2, not with the maintainer's age key, and are not under a bucket lock (ADR 0003 says why). The CX23's nightly `pg_dump`, which was both, stopped with the cutover; an age-encrypted logical dump from the CX33 is still to be added.
+These backups are encrypted at rest by R2, not with the maintainer's age key, and are not under a bucket lock (ADR 0003 says why). The second copy is both: the `db-backup` CronJob (`infra/k8s/database/production/db-backup.yaml`) dumps the database nightly at 04:30 Paris time with `pg_dump`, encrypts the dump to the maintainer's age key, which no server holds, and uploads it under `daily/`, locked for 7 days, Monday's also under `weekly/`, locked for 28. It restores with `age -d` and `pg_restore` anywhere, without CloudNativePG (`infra/k8s/restore.sh` streams one into a cluster). The *Database Backup Missing* alert fires when no run has succeeded for 26 hours.
 
 ---
 

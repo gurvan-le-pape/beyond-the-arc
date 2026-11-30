@@ -443,10 +443,12 @@ groups:
               editorMode: code
               # Hours a backup is overdue, one series per kind of backup this
               # host makes: below zero is on time.
-              # - nightly dump: the CX23's pg_dump to R2, its timestamp written by
-              #   the backup job (infra/ansible/roles/postgres_backup) through
-              #   node-exporter's textfile collector. Due within 26 hours: one
-              #   nightly run missed, with two hours' slack for a slow one.
+              # - nightly dump: the encrypted pg_dump to R2. On the CX23, its
+              #   timestamp written by the backup job (infra/ansible/roles/
+              #   postgres_backup) through node-exporter's textfile collector; on
+              #   k3s, the db-backup CronJob's last success, from kube-state-metrics
+              #   (infra/k8s/database/production/db-backup.yaml). Due within 26
+              #   hours: one nightly run missed, with two hours' slack for a slow one.
               # - weekly base backup: the k3s cluster's CloudNativePG base backup
               #   to R2, from the Barman Cloud Plugin's metric on the database pod
               #   (infra/k8s/database/production/). Due within 170 hours: a week,
@@ -456,6 +458,8 @@ groups:
               # match a left-hand one.
               expr: |-
                 label_replace((time() - max(bta_db_backup_last_success_timestamp_seconds)) / 3600 - 26, "backup", "nightly dump", "", "")
+                or
+                label_replace((time() - max(kube_cronjob_status_last_successful_time{namespace="bta", cronjob="db-backup"})) / 3600 - 26, "backup", "nightly dump", "", "")
                 or
                 label_replace((time() - max(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp)) / 3600 - 170, "backup", "weekly base backup", "", "")
               instant: true

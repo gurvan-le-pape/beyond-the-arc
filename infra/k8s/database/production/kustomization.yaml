@@ -1,7 +1,7 @@
 # Production's database (bta-prod-k3s, the CX33): the base Cluster, with its WAL archived
-# and a base backup taken nightly to R2 by the Barman Cloud Plugin (../../apps/templates/
-# barman-cloud.yaml). The bucket, and why cnpg/ has no lock, are in
-# infra/terraform/cloudflare/r2.tf.
+# and a base backup taken weekly to R2 by the Barman Cloud Plugin (../../apps/templates/
+# barman-cloud.yaml), and a nightly encrypted pg_dump to R2 (db-backup.yaml). The bucket,
+# and why cnpg/ has no lock, are in infra/terraform/cloudflare/r2.tf.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: bta
@@ -11,6 +11,11 @@ resources:
   - object-store.yaml
   - scheduled-backup.yaml
   - pod-monitor.yaml
+  - db-backup.yaml
+configMapGenerator:
+  - name: db-backup
+    files:
+      - db-backup.sh
 # Turning archiving on restarts the instance once, to add the plugin's sidecar.
 patches:
   - target:

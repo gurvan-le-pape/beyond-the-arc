@@ -53,7 +53,8 @@ not: a backup counts only if a restore of it has been run and compared.
   the last unarchived WAL segment.
 - These backups are encrypted at rest by R2 only, not with the maintainer's age key, and
   are not immutable: the plugin's token can read and delete them. An age-encrypted logical
-  dump under a bucket lock, as the CX23 had, is still to be added from the CX33.
+  dump under a bucket lock, as the CX23 had, covers that: the `db-backup` CronJob, added
+  on 2026-11-30, the night of the cutover.
 - An uncompressed base backup is about 9.2 GB a week on R2.
 - A new Cluster refuses to archive into `cnpg/production/` while the old one's WAL is
   there: restoring production into itself means emptying the database inside the existing
