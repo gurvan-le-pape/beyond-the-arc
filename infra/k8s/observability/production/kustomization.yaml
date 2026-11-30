@@ -1,6 +1,6 @@
 # Observability on bta-prod-k3s (the CX33): the base, Grafana's admin password sealed to
 # this cluster's Sealed Secrets key, and Grafana served at grafana.beyondthearc.app
-# (grafana-ingress.yaml) with the settings production's Compose gives it
+# (grafana-ingress.yaml) with the settings the CX23's Compose gave it
 # (docker/docker-compose.yml and .prod.yml): its public URL, a Secure session cookie, and
 # its alerts e-mailed through Gmail, with the address and app password of
 # grafana-smtp.sealed.yaml.

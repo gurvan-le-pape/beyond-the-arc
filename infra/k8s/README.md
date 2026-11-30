@@ -260,7 +260,8 @@ updater's next pass. `argocd app get app` shows the commit deployed, and the bac
 reports it to Sentry as its release (`SENTRY_RELEASE`, set in the image).
 
 - "Most recently built" is the image's creation date, which CI sets to the commit's
-  timestamp (`SOURCE_DATE_EPOCH`, `.github/actions/build-images`). Re-running an older
+  timestamp in a second build that adds only a label, so the layers and their cache do not
+  depend on it (`.github/actions/build-images`). Re-running an older
   commit's pipeline therefore deploys nothing: a rollback is a revert merged on `main`.
 - It writes the tag, not the digest. A commit's tag is pushed once, by CI, for that
   commit.
@@ -351,9 +352,9 @@ before that date.
 
 ## Observability
 
-Production's monitoring, on Kubernetes:
+The monitoring stack on Kubernetes, beside its Compose form (local, and the CX23):
 
-| Production (Compose) | Lab |
+| Compose | k3s (production, lab) |
 |---|---|
 | Prometheus, static scrape configuration | Prometheus under its operator (kube-prometheus-stack): a `ServiceMonitor` for the backend, two `Probe`s for the blackbox jobs |
 | node-exporter, cAdvisor | the chart's node-exporter; the kubelet's cAdvisor |
@@ -364,9 +365,9 @@ Production's monitoring, on Kubernetes:
 
 The files are shared, not copied: `observability/base/kustomization.yaml` builds its
 ConfigMaps from `docker/config/`, so an alert rule or the dashboard changes once for both,
-and the nine rules evaluate here exactly as in production. That needs Kustomize to read
+and the nine rules evaluate here exactly as under Compose. That needs Kustomize to read
 outside its directory, which Argo CD allows (`argocd/values.yaml`,
-`kustomize.buildOptions`) and `validate.sh` passes. The names production's files use are
+`kustomize.buildOptions`) and `validate.sh` passes. The names the Compose files use are
 kept: the backend's scrape job is `backend` (a `ServiceMonitor` takes the Service's name),
 the probe jobs are `blackbox-http` and `blackbox-tcp`, a `prometheus` Service fronts the
 operator's Prometheus, and Alloy labels logs with `service`, the pod's

@@ -6,13 +6,13 @@ The competition structure is real: clubs, leagues and committees scraped from th
 
 ## Stack
 
-| Part      | Technology                                             | Code                     |
-| --------- | ------------------------------------------------------ | ------------------------ |
-| Frontend  | Next.js 15 (App Router), TanStack Query, MapLibre      | `src/frontend`           |
-| Backend   | NestJS 11, read-only public REST API                   | `src/backend`            |
-| Database  | PostgreSQL through Prisma 7                            | `src/backend/prisma`     |
-| Scheduler | Python, generates match results, stats and shot charts | `src/backend/db/python`  |
-| Ops       | Docker Compose, GitHub Actions, Prometheus, Grafana    | `docker`, `.github`      |
+| Part      | Technology                                                                            | Code                         |
+| --------- | ------------------------------------------------------------------------------------- | ---------------------------- |
+| Frontend  | Next.js 15 (App Router), TanStack Query, MapLibre                                     | `src/frontend`               |
+| Backend   | NestJS 11, read-only public REST API                                                  | `src/backend`                |
+| Database  | PostgreSQL through Prisma 7                                                           | `src/backend/prisma`         |
+| Scheduler | Python, generates match results, stats and shot charts                                | `src/backend/db/python`      |
+| Ops       | k3s, Argo CD, Terraform, Ansible, Docker Compose, GitHub Actions, Prometheus, Grafana | `infra`, `docker`, `.github` |
 
 ## Run it locally
 

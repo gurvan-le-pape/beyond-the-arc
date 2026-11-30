@@ -1,4 +1,4 @@
-# grafana.beyondthearc.app on bta-prod-k3s, as production's Nginx serves it on the CX23
+# grafana.beyondthearc.app on bta-prod-k3s, as the CX23's Nginx served it
 # (docker/nginx/beyondthearc.conf, its grafana block). The name stays behind Cloudflare
 # Access (Terraform, cloudflare/main.tf): a visitor proves an allowed address before
 # reaching Grafana's own login. The certificate is Let's Encrypt's production CA by
