@@ -1,19 +1,32 @@
 // src/frontend/shared/components/table/DataTable.tsx
+import type { VariantProps } from "class-variance-authority";
 import React from "react";
 
 import { Link } from "@/navigation";
+import { cn } from "@/shared/utils";
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableEmpty,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "./parts";
+import { Text } from "../typography";
 import { SortButton } from "./SortButton";
-import { CELL_LINK, ROW_LINK } from "./variants";
+import {
+  CELL_LINK,
+  cellVariants,
+  headInnerVariants,
+  headVariants,
+  ROW_LINK,
+  rowVariants,
+  TABLE_FRAME,
+  TABLE_HEADER,
+} from "./variants";
+
+/** The layout axes a column's header and body cells share, from `variants.ts`. */
+type CellAxes = VariantProps<typeof cellVariants>;
+
+/** The axes set once for the whole table rather than per column. */
+interface TableAxes {
+  readonly density: CellAxes["density"];
+  readonly wrap: boolean;
+  readonly stickyLead: boolean;
+}
 
 /**
  * Definition of one column: how to label it and how to pull a cell out of a row.
@@ -32,7 +45,7 @@ export interface TableColumn<T> {
    * Overrides the alignment. Numeric columns already default to `right` — set
    * this only to argue with that.
    */
-  readonly align?: "left" | "center" | "right";
+  readonly align?: NonNullable<CellAxes["align"]>;
   /**
    * A column of numbers. Sets `tabular-nums` so digits share one advance width
    * and the column stops shifting row to row, and defaults the alignment to
@@ -48,14 +61,14 @@ export interface TableColumn<T> {
    * the full height of the table; a `className` on the cells would reach the
    * body only and stop the rule below the header.
    */
-  readonly divider?: "left" | "right" | "both";
+  readonly divider?: Exclude<CellAxes["divider"], "none" | null | undefined>;
   /** Bold, heading-toned cells, for the one column a table is *about*. */
   readonly emphasis?: boolean;
   /**
    * `icon` sizes the column to a single icon button. `fit` shrinks it to its
    * content on one line, leaving the spare width to the columns that wrap.
    */
-  readonly width?: "auto" | "icon" | "fit";
+  readonly width?: NonNullable<CellAxes["width"]>;
   /** `sm` shows the column from the `sm` breakpoint up only, not on phones. */
   readonly from?: "sm";
   /**
@@ -80,7 +93,7 @@ interface DataTableBaseProps<T> {
    * count: `comfortable` up to a handful, `cozy` around eight to ten,
    * `compact` for a full stat line.
    */
-  readonly density?: "comfortable" | "cozy" | "compact";
+  readonly density?: NonNullable<CellAxes["density"]>;
   /**
    * Rendered in place of the rows when `rows` is empty. Required: a header with
    * nothing under it and no explanation is never the right answer, and optional
@@ -146,6 +159,26 @@ interface PlainRowProps {
 const alignFor = <T,>(column: TableColumn<T>) =>
   column.align ?? (column.numeric ? "right" : "left");
 
+/**
+ * The axes one column's header and body cells share, so the two cannot
+ * drift apart: alignment, density, wrapping, width, divider, figures, the
+ * pinned lead column and the breakpoint it shows from.
+ */
+const columnAxes = <T,>(
+  column: TableColumn<T>,
+  columnIndex: number,
+  table: TableAxes,
+) => ({
+  align: alignFor(column),
+  density: table.density,
+  wrap: table.wrap,
+  width: column.width,
+  divider: column.divider,
+  numeric: column.numeric,
+  stickyLead: table.stickyLead && columnIndex === 0,
+  from: column.from,
+});
+
 /** A column's header, as the sort control when the caller sorts by it. */
 const headerContent = <T,>(column: TableColumn<T>) =>
   column.onSort && column.sort ? (
@@ -159,6 +192,29 @@ const headerContent = <T,>(column: TableColumn<T>) =>
   ) : (
     column.header
   );
+
+/** A column's header cell: the same axes as its body cells, plus the sort state. */
+const headerCell = <T,>(
+  column: TableColumn<T>,
+  columnIndex: number,
+  table: TableAxes,
+) => {
+  const axes = columnAxes(column, columnIndex, table);
+  return (
+    <th
+      key={column.key}
+      title={column.tooltip}
+      className={cn(headVariants(axes))}
+      aria-sort={column.sort}
+    >
+      <div className={cn(headInnerVariants({ align: axes.align }))}>
+        <Text variant="overline" as="span">
+          {headerContent(column)}
+        </Text>
+      </div>
+    </th>
+  );
+};
 
 type DataTableProps<T> = DataTableBaseProps<T> &
   (RowLinkProps<T> | PlainRowProps);
@@ -176,6 +232,12 @@ type DataTableProps<T> = DataTableBaseProps<T> &
  * component cannot express is a request for a new named variant, reviewed
  * once here, rather than a class string pasted at a call site — which is how
  * four tables end up with three framings and two stripe recipes.
+ *
+ * The frame is `overflow-x-auto`, which is what makes a sticky `thead`
+ * impossible: a sticky header resolves against the nearest scroll container.
+ * Pin the lead column instead, with `stickyLead`. The body sets no surface of
+ * its own, so a navigable row's hover shows on any page surface, and rows are
+ * separated by the body's `divide-y` only, never by a row border.
  */
 export function DataTable<T>({
   columns,
@@ -188,70 +250,71 @@ export function DataTable<T>({
   getRowLabel,
   stickyLead = false,
 }: DataTableProps<T>) {
+  const table = { density, wrap, stickyLead };
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          {columns.map((column, columnIndex) => (
-            <TableHead
-              key={column.key}
-              align={alignFor(column)}
-              density={density}
-              wrap={wrap}
-              width={column.width}
-              divider={column.divider}
-              numeric={column.numeric}
-              stickyLead={stickyLead && columnIndex === 0}
-              from={column.from}
-              tooltip={column.tooltip}
-              aria-sort={column.sort}
-            >
-              {headerContent(column)}
-            </TableHead>
-          ))}
-        </TableRow>
-      </TableHeader>
+    <div className={cn("w-full overflow-x-auto scroll-shadow-x", TABLE_FRAME)}>
+      <table className="min-w-full">
+        <thead className={TABLE_HEADER}>
+          <tr className={cn(rowVariants({ interactive: false }))}>
+            {columns.map((column, columnIndex) =>
+              headerCell(column, columnIndex, table),
+            )}
+          </tr>
+        </thead>
 
-      <TableBody>
-        {rows.length === 0 ? (
-          <TableEmpty colSpan={columns.length} message={emptyMessage} />
-        ) : (
-          rows.map((row) => {
-            const href = getRowHref?.(row);
-            return (
-              <TableRow key={getRowKey(row)} interactive={href !== undefined}>
-                {columns.map((column, columnIndex) => (
-                  <TableCell
-                    key={column.key}
-                    align={alignFor(column)}
-                    density={density}
-                    wrap={wrap}
-                    width={column.width}
-                    divider={column.divider}
-                    numeric={column.numeric}
-                    stickyLead={stickyLead && columnIndex === 0}
-                    from={column.from}
-                    emphasis={column.emphasis}
-                  >
-                    {href !== undefined && columnIndex === 0 ? (
-                      <Link
-                        href={href}
-                        aria-label={getRowLabel?.(row)}
-                        className={ROW_LINK}
-                      >
-                        {column.render(row)}
-                      </Link>
-                    ) : (
-                      column.render(row)
-                    )}
-                  </TableCell>
-                ))}
-              </TableRow>
-            );
-          })
-        )}
-      </TableBody>
-    </Table>
+        <tbody className="divide-y divide-divide">
+          {rows.length === 0 ? (
+            <tr className={cn(rowVariants({ interactive: false }))}>
+              <td
+                className={cn(
+                  cellVariants({ align: "center" }),
+                  "py-12 text-text-secondary",
+                )}
+                colSpan={columns.length}
+              >
+                {emptyMessage}
+              </td>
+            </tr>
+          ) : (
+            rows.map((row) => {
+              const href = getRowHref?.(row);
+              return (
+                <tr
+                  key={getRowKey(row)}
+                  className={cn(
+                    rowVariants({ interactive: href !== undefined }),
+                  )}
+                >
+                  {columns.map((column, columnIndex) => (
+                    <td
+                      key={column.key}
+                      className={cn(
+                        cellVariants({
+                          ...columnAxes(column, columnIndex, table),
+                          emphasis: column.emphasis,
+                        }),
+                      )}
+                    >
+                      {href !== undefined && columnIndex === 0 ? (
+                        <Link
+                          href={href}
+                          aria-label={getRowLabel?.(row)}
+                          className={ROW_LINK}
+                        >
+                          {column.render(row)}
+                        </Link>
+                      ) : (
+                        column.render(row)
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })
+          )}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

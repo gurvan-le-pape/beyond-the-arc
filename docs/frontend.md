@@ -366,7 +366,7 @@ The `Text` typography primitive follows the same CVA pattern, additionally imple
 
 ### DataTable
 
-Every table in the app is `DataTable` (`shared/components/table`), driven by a `TableColumn<T>[]`. The `table/` module exports exactly those two names: the `th`/`td`/`tr` primitives live in `parts.tsx` and the CVA definitions in `variants.ts`, both kept out of the barrel by a `barrelsby.json` exclude, so `enforce-barrel-import` blocks any deep import of them.
+Every table in the app is `DataTable` (`shared/components/table`), driven by a `TableColumn<T>[]`. The `table/` module exports `DataTable`, `TableColumn` and `TableCellLink`. `DataTable` renders the `table`/`th`/`td`/`tr` elements itself, from the CVA definitions in `variants.ts`; `variants.ts` and `SortButton.tsx` are kept out of the barrel by a `barrelsby.json` exclude, so `enforce-barrel-import` blocks any deep import of them.
 
 **Presentation is a closed set of typed variants — there are no `className` props**, on the table, the header, the cells or the rows. This is the CVA rule above applied strictly: a `className` escape hatch on a table is how sibling tables end up framed and striped differently. A look `DataTable` cannot express is a request for a new named variant, reviewed once in `variants.ts`.
 
