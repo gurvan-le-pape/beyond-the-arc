@@ -13,9 +13,9 @@ What moves with the site: the data, as it is when the CX23's scheduler stops, an
 
 ## When
 
-A weekday morning. Matches are generated on weekend afternoons (Paris time), so stopping
-the scheduler loses nothing visitors would notice. Not within an hour of 04:00 Paris,
-the CX23's nightly dump.
+A weekday. Matches are generated on weekend afternoons (Paris time), so stopping the
+scheduler loses nothing visitors would notice. Not within an hour of 04:00 Paris, the
+CX23's nightly dump.
 
 ## Before the day
 
@@ -93,8 +93,26 @@ BTA_CLUSTER=production infra/k8s/k.sh ./bootstrap.sh   # root, then app, automat
 
 Argo CD applies the PR, rolls the backend with its new environment and brings the
 scheduler back, within 20 s in the rehearsal. `bootstrap.sh` runs through `k.sh`, like
-every cluster command here: run bare, it finds no `kubectl` and leaves Argo CD paused. A base backup now, so that a restore starts after the copy rather than
-replaying it from the WAL:
+every cluster command here: run bare, it finds no `kubectl` and leaves Argo CD paused.
+
+Argo CD reads the repository every few minutes, so right after the merge it can still
+sync the commit before it: `root` and `app` report `Synced` at that older revision, and
+the backend keeps the rehearsal's `FRONTEND_URL`. Make it read the repository now, then
+check the revision and the environment:
+
+```bash
+for a in root app observability; do
+  $P kubectl -n argocd annotate application $a argocd.argoproj.io/refresh=hard --overwrite
+done
+$P kubectl -n argocd get application root app -o jsonpath='{range .items[*]}{.metadata.name} {.status.sync.revision}{"\n"}{end}'
+$P kubectl -n bta exec deploy/backend -- printenv FRONTEND_URL SENTRY_ENVIRONMENT
+```
+
+A few minutes later the merge's own images reach `main`, and Image Updater rolls the
+backend, frontend and scheduler a second time.
+
+A base backup now, so that a restore starts after the copy rather than replaying it from
+the WAL:
 
 ```bash
 $P kubectl -n bta create -f - <<'EOF'
@@ -196,3 +214,22 @@ failed on its first `kubectl` and left Argo CD paused, harmlessly; step 4 now sa
 With the CX23's dump (348 s), the data visitors see stays frozen for about 25 minutes:
 from step 1 to step 5, the dump, the copy, and the minute steps 4 and 5 take. The base
 backup in step 4 does not hold up the DNS change: it can run during step 5.
+
+## The cutover, 2026-11-30
+
+Run on Monday 2026-11-30 from 17:30 Paris, by the steps above:
+
+| Step | Time (Paris) |
+|---|---|
+| 1. Deploy job off, CX23 scheduler stopped | 17:30–17:31 |
+| 2. CX23 dump (`daily/btadb-2026-11-30T163221Z`) | about 9 min, to 17:40 |
+| 3. Argo CD paused, `btadb` emptied, `restore.sh` (907 s restored) | 17:41–17:57 |
+| 4. Cutover PR merged, `bootstrap.sh`, hard refresh | 17:57–17:59 |
+| 5. DNS: apex, `www` and `grafana` to the CX33 | 18:00:16 |
+| Base backup `cutover-sql5k` (during step 5) | 17:59–18:07 |
+
+The counts after the restore equalled the CX23's at step 1 (525,384 matches, 88,281,472
+events). The site stayed up throughout; the data stayed frozen for 29 minutes, from 17:31
+to 18:00. The one deviation was Argo CD still on the pre-merge commit after
+`bootstrap.sh`, which step 4 now covers. Image Updater then rolled the merge's images at
+18:01–18:03.
