@@ -7,6 +7,8 @@ import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { HotspotsOverlay } from "./HotspotsOverlay";
 
+const WING_TWO = { x: 3, y: 5 };
+
 const scale = (v: number) => v * 20;
 
 function renderOverlay(shots: { x: number; y: number; made: boolean }[]) {
@@ -24,44 +26,55 @@ function renderOverlay(shots: { x: number; y: number; made: boolean }[]) {
   );
 }
 
-/** The shaded shape of every zone, rectangles and polygons, in DOM order. */
-const shapes = (container: HTMLElement) =>
-  Array.from(container.querySelectorAll("rect, polygon"));
+/** Each zone's shaded path, keyed by zone, in `HOTSPOT_ZONES` order. */
+const pathsByKey = (container: HTMLElement) => {
+  const paths = Array.from(container.querySelectorAll("path"));
+  return new Map(HOTSPOT_ZONES.map((zone, i) => [zone.key, paths[i]]));
+};
 
 describe("HotspotsOverlay", () => {
-  it("draws every zone once, in draw order", () => {
+  it("draws one path per zone, cutting the restricted area out of the short paint", () => {
     const { container } = renderOverlay([]);
+    const paths = container.querySelectorAll("path");
 
-    expect(shapes(container)).toHaveLength(HOTSPOT_ZONES.length);
-    const rects = container.querySelectorAll("rect").length;
-    expect(rects).toBe(HOTSPOT_ZONES.filter((z) => z.shape === "rect").length);
+    expect(paths).toHaveLength(HOTSPOT_ZONES.length);
+    const shortPaint = pathsByKey(container).get("paint_short");
+    expect(shortPaint?.getAttribute("d")?.match(/M/g)).toHaveLength(2);
+    expect(shortPaint).toHaveAttribute("fill-rule", "evenodd");
   });
 
   it("shades a zone with shots and leaves an empty one faint", () => {
-    const { container } = renderOverlay([{ x: 3.5, y: 7.0, made: true }]);
-    const byKey = new Map(
-      HOTSPOT_ZONES.map((zone, i) => [zone.key, shapes(container)[i]]),
+    const { container } = renderOverlay([{ ...WING_TWO, made: true }]);
+    const byKey = pathsByKey(container);
+
+    expect(byKey.get("mid_wing_left")).toHaveAttribute("fill-opacity", "0.7");
+    expect(byKey.get("mid_wing_right")).toHaveAttribute("fill-opacity", "0.18");
+  });
+
+  it("pins a corner label inside its sideline", () => {
+    const { container } = renderOverlay([{ x: 0.4, y: 1.5, made: true }]);
+    const label = Array.from(container.querySelectorAll("text")).find(
+      (t) => t.getAttribute("text-anchor") === "start" && t.textContent,
     );
 
-    expect(byKey.get("arc_left")).toHaveAttribute("fill-opacity", "0.7");
-    expect(byKey.get("arc_right")).toHaveAttribute("fill-opacity", "0.18");
+    expect(label).toHaveAttribute("x", "4");
+    expect(label).toHaveTextContent("100%");
   });
 
   it("shows a zone's counts while hovered and hides them on leave", () => {
     const { container } = renderOverlay([
-      { x: 3.5, y: 7.0, made: true },
-      { x: 3.5, y: 7.0, made: false },
+      { ...WING_TWO, made: true },
+      { ...WING_TWO, made: false },
     ]);
-    const arcLeft =
-      shapes(container)[HOTSPOT_ZONES.findIndex((z) => z.key === "arc_left")];
+    const wing = pathsByKey(container).get("mid_wing_left") as SVGPathElement;
 
-    fireEvent.mouseMove(arcLeft, { clientX: 40, clientY: 40 });
+    fireEvent.mouseMove(wing, { clientX: 40, clientY: 40 });
     const tooltip = document.body.querySelector(".shotchart-tooltip");
     expect(tooltip).toHaveTextContent("Total: 2");
     expect(tooltip).toHaveTextContent("Made: 1");
     expect(tooltip).toHaveTextContent("50%");
 
-    fireEvent.mouseLeave(arcLeft);
+    fireEvent.mouseLeave(wing);
     expect(document.body.querySelector(".shotchart-tooltip")).toBeNull();
   });
 });

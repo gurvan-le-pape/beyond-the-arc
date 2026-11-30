@@ -453,7 +453,7 @@ The court is built from a set of atomic SVG components, each responsible for a s
 
 All coordinates are defined in real-world metres and converted to SVG pixel space via `xScale` and `yScale` functions passed as props. Stroke widths scale proportionally with SVG width (`(LINE_WIDTH * svgWidth) / COURT_WIDTH`) so the court renders correctly at any size without fixed pixel values.
 
-The court follows the theme. Floor, markings and zone figures take the `court-floor` / `court-line` / `court-label` tokens (a dark parquet with cream lines in dark, white on black in high contrast), and the shot marks take the `event-made` / `event-miss` label colours. Static markings use the Tailwind classes (`stroke-court-line`); an element given a colour as a value — the zone outlines in `PolygonZone` and `RectZone` — sets it through `style` with `COURT_COLOURS`, because an SVG presentation attribute does not resolve `var()`. Zone figures carry a floor-coloured halo (`paint-order: stroke`) so they read over any heat colour.
+The court follows the theme. Floor, markings and zone figures take the `court-floor` / `court-line` / `court-label` tokens (a dark parquet with cream lines in dark, white on black in high contrast), and the shot marks take the `event-made` / `event-miss` label colours. Static markings use the Tailwind classes (`stroke-court-line`); an element given a colour as a value — the zone outlines in `HotspotZoneShape` — sets it through `style` with `COURT_COLOURS`, because an SVG presentation attribute does not resolve `var()`. Zone figures carry a floor-coloured halo (`paint-order: stroke`) so they read over any heat colour.
 
 Court geometry constants (`BASKET_X`, `BASKET_Y`, `COURT_WIDTH`, `PAINT_HEIGHT`, `THREE_PT_RADIUS`, etc.) are defined in `features/shot-chart/constants/courtConstants.ts` and shared across both the court renderer and the zone system.
 
@@ -462,21 +462,19 @@ Court geometry constants (`BASKET_X`, `BASKET_Y`, `COURT_WIDTH`, `PAINT_HEIGHT`,
 Two overlay variants are implemented, each with its own header and overlay component:
 
 - **Scatter** — plots individual shot attempts as points, colour-coded by make/miss. `ScatterOverlay` renders one SVG element per shot event.
-- **Hotspots** — aggregates shots into named court zones and shades each zone by attempts and renders `ZoneStatLabel` elements printing its make rate; `HeatmapLegend` explains the shading. `HOTSPOT_ZONES` lists every zone once, in draw order, with the shape it is drawn as (`RectZone` or `PolygonZone`); `ShotChart` bins the shots into it once (`binHotspots`) and hands the per-zone stats to `HotspotsOverlay` and the busiest zone's total to the legend.
+- **Hotspots** — aggregates shots into named court zones and shades each zone by attempts and renders `ZoneStatLabel` elements printing its make rate; `HeatmapLegend` explains the shading. `ShotChart` bins the shots once (`binHotspots`) and hands the per-zone stats to `HotspotsOverlay`, which draws each zone through `HotspotZoneShape`, and the busiest zone's total to the legend.
 
 `SeasonShotChart` in `variants/`, on the player and team pages, draws hotspots, at most 448px wide; scatter is the per-match view in `ShotModal`. A grid heatmap is deliberately absent: a team's season is a few hundred shots, so a fine grid is mostly empty cells with a busiest cell of three, while zones aggregate enough attempts for each colour and percentage to mean something.
 
 ### Zone system
 
-The hotspot zone system classifies each shot coordinate into a named court region. Each zone module (e.g. `shotZonesAboveWing.ts`) exports a `get*Zones()` function returning an array of zone descriptors, each with:
+The hotspot zones live in `utils/overlays/hotspots/hotspotZones.ts`. Thirteen zones cut the half court in rings by distance from the basket, then by direction:
 
-- `key` — a unique zone identifier
-- `polygon` — an array of `[x, y]` points (in metres) defining the zone boundary for SVG rendering
-- `contains(x, y)` — a function that tests whether a shot coordinate falls inside the zone
+- **Paint:** the restricted area (the no-charge semicircle), then the rest of the paint split by a circle 3 m from the basket (`paint_short`, `paint_long`).
+- **Baseline band:** below `ARC_Y`, where the straight part of the three-point line ends. It holds the corner threes and, inside them, the baseline two-pointers.
+- **Above the band:** a centre column between the two lines from the basket through the paint's top corners, and a wing on each side, in both the two-point and the three-point ring.
 
-Zones with curved boundaries (anything adjacent to the three-point arc) use a `get3ptArcXAtY` helper to sample points along the arc at regular intervals, building a smooth polygon approximation. The `contains` function for these zones combines bounding-box checks with an arc intersection test rather than relying on the polygon alone, which is more reliable for the thin crescent shapes that appear near the arc.
-
-`binShotsByZones.ts` iterates shot events and calls each zone's `contains` function to produce a per-zone aggregation. A shot counts in the first zone that contains it, so a shot on an edge two zones share counts once, in the zone drawn first.
+`classifyShot(x, y)` is the only rule that decides a zone. Each entry of `HOTSPOT_ZONES` carries its outline (`rings`, in metres; a second ring is a hole, which is how the short paint goes around the restricted area), built from the same boundaries, and where its label sits. The outlines tile the half court with no overlap and no gap, so a shot is always counted in the zone drawn under it; `hotspotZones.spec.ts` checks this on a 5 cm grid over the whole half court.
 
 ### Rendering context
 
