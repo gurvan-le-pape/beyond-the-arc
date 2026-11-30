@@ -213,13 +213,18 @@ export const HOTSPOT_ZONES: readonly HotspotZone[] = [
       (BASKET_Y + NO_CHARGE_RADIUS + BASKET_Y + SHORT_PAINT_RADIUS) / 2,
     ],
   ),
-  centred("paint_long", [
+  centred(
+    "paint_long",
     [
-      ...arc(SHORT_PAINT_RADIUS, 180 - SHORT_PAINT_ANGLE, SHORT_PAINT_ANGLE),
-      [PAINT_X1, PAINT_HEIGHT],
-      [PAINT_X0, PAINT_HEIGHT],
+      [
+        ...arc(SHORT_PAINT_RADIUS, 180 - SHORT_PAINT_ANGLE, SHORT_PAINT_ANGLE),
+        [PAINT_X1, PAINT_HEIGHT],
+        [PAINT_X0, PAINT_HEIGHT],
+      ],
     ],
-  ]),
+    // Its centroid sits low, in the U around the circle; centre it above.
+    [BASKET_X, (BASKET_Y + SHORT_PAINT_RADIUS + PAINT_HEIGHT) / 2],
+  ),
   ...sided("mid_baseline", LEFT.midBaseline),
   ...sided("mid_wing", LEFT.midWing),
   centred("mid_centre", [
