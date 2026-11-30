@@ -109,7 +109,7 @@ describe("list queries", () => {
     await client.query("DELETE FROM championships WHERE id = ANY($1)", [
       championships,
     ]);
-    await prisma.onModuleDestroy();
+    await prisma.onApplicationShutdown();
     await client.end();
   });
 
