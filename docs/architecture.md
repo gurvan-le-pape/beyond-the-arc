@@ -23,26 +23,30 @@ The data is a mix of static reference data (the competition structure, organisat
 ## System overview
 
 ```
-┌──────────────────────────────────────────────────────────┐
-│                        VPS (single node)                 │
+          Cloudflare (proxy, TLS, Access for Grafana)
+                              │
+┌─────────────────────────────┼────────────────────────────┐
+│  k3s, single node (CX33)    ▼ Traefik                    │
 │                                                          │
 │  ┌─────────────┐   ┌─────────────┐   ┌───────────────┐   │
 │  │  Next.js 15 │   │  NestJS 11  │   │  PostgreSQL   │   │
 │  │  (frontend) │-->│  (backend)  │-->│  (database)   │   │
 │  └─────────────┘   └─────────────┘   └───────────────┘   │
-│                           ^                              │
-│                    ┌──────┴──────┐                       │
-│                    │  Python     │                       │
-│                    │  scheduler  │                       │
-│                    └─────────────┘                       │
+│                                              ^           │
+│                                       ┌──────┴──────┐    │
+│                                       │  Python     │    │
+│                                       │  scheduler  │    │
+│                                       └─────────────┘    │
 │                                                          │
-│  ┌──────────────────────────────────────────────────┐    │
-│  │  Observability: Prometheus · Loki · Grafana      │    │
-│  └──────────────────────────────────────────────────┘    │
+│  ┌────────────────────────────────────────────────────┐  │
+│  │  Observability: Prometheus · Loki · Alloy · Grafana│  │
+│  └────────────────────────────────────────────────────┘  │
+│  Argo CD deploys all of it from this repository          │
 └──────────────────────────────────────────────────────────┘
+          PostgreSQL's WAL and base backups ──▶ Cloudflare R2
 ```
 
-All services run as Docker Compose containers on a single VPS. There is no separate staging environment — see [Known limitations](#known-limitations).
+Production runs on single-node k3s, every component deployed by Argo CD from this repository; locally, the same images run on Docker Compose. There is no separate staging environment — see [Known limitations](#known-limitations). Why it is built this way: [architecture decision records](./adr/README.md).
 
 ---
 
@@ -52,11 +56,11 @@ All services run as Docker Compose containers on a single VPS. There is no separ
 | -------------- | ------------------------------------------------------------------- |
 | Frontend       | Next.js 15, React 19, TanStack Query, MapLibre GL, D3, Tailwind CSS |
 | Backend        | NestJS 11, Prisma 7, Node.js 24                                     |
-| Database       | PostgreSQL                                                          |
+| Database       | PostgreSQL 18, CloudNativePG, backups to Cloudflare R2              |
 | Data pipeline  | Python (scheduling, simulation, generation)                         |
-| Infrastructure | Docker Compose, VPS, Nginx                                          |
+| Infrastructure | k3s, Argo CD, Traefik, cert-manager, Terraform, Ansible, Hetzner, Cloudflare; Docker Compose locally |
 | CI/CD          | GitHub Actions (self-hosted runners), GitHub Container Registry     |
-| Observability  | Prometheus, Loki, Promtail, Grafana, Sentry                         |
+| Observability  | Prometheus, Loki, Alloy, Grafana, Sentry                            |
 | Code quality   | ESLint, SonarCloud                                                  |
 
 ---
@@ -69,13 +73,12 @@ All services run as Docker Compose containers on a single VPS. There is no separ
 │   ├── backend/          # NestJS API
 │   ├── frontend/         # Next.js app
 │   └── backend/db/python # Data pipeline (scheduler, generators, simulators)
-├── docker/
-│   ├── backend/
-│   ├── frontend/
-│   ├── python-script/
-│   ├── docker-compose.yml
-│   └── docker-compose.prod.yml
-└── docs/                 # This documentation
+├── docker/               # Dockerfiles, Compose files, shared observability config
+├── infra/
+│   ├── k8s/              # everything in the cluster, deployed by Argo CD
+│   ├── ansible/          # the hosts
+│   └── terraform/        # Hetzner, Cloudflare, GitHub
+└── docs/                 # This documentation; adr/ for the decisions
 ```
 
 ---
@@ -152,13 +155,13 @@ The data in Beyond The Arc comes from two distinct sources, each handled differe
 The competition structure (leagues, committees, clubs, geography) changes rarely and is real French basketball data, scraped from FFBB's public site and geocoded via France's BAN API (`scripts/ffbb-import/`), seeded by the `1_seed_static_data` Prisma migration alongside the schema.
 
 **Dynamic data — Python scripts**
-Match results, player statistics, and shot chart data are generated and updated by a Python scheduler running as a dedicated Docker Compose service (`scheduler`). It contains:
+Match results, player statistics, and shot chart data are generated and updated by a Python scheduler, a Deployment of its own in production (`scheduler`, one replica). It contains:
 
 - `generation/` — season schedule generation, match generation, playtime generation
 - `simulation/` — match simulator with a game state manager and event generator
 - `db/repositories/` — database access layer for the pipeline
 
-The scheduler runs continuously (`restart: unless-stopped`). `matches.status` keeps a match from being generated twice, and season setup skips a league that already has teams this season.
+The scheduler runs continuously and is restarted if it stops. `matches.status` keeps a match from being generated twice, and season setup skips a league that already has teams this season.
 
 More detail in → [`data-pipeline.md`](./data-pipeline.md)
 
@@ -166,9 +169,7 @@ More detail in → [`data-pipeline.md`](./data-pipeline.md)
 
 ## Infrastructure and deployment
 
-The entire stack runs on a single VPS using Docker Compose. Images are built in CI, pushed to the GitHub Container Registry, and pulled on the VPS at deploy time.
-
-Deployment is triggered automatically on push to `main`, via GitHub Actions, after all CI checks pass.
+Production is single-node k3s on a Hetzner CX33, behind Cloudflare. CI builds the images once per `main` commit, scans and starts them, and pushes them to the GitHub Container Registry; Argo CD Image Updater picks the newest within two minutes and Argo CD rolls it out, the database migration first. CI never connects to the cluster. The servers, DNS and repository settings are Terraform, the hosts are Ansible, and everything in the cluster is in `infra/k8s`.
 
 More detail in → [`infrastructure.md`](./infrastructure.md) and [`ci-cd.md`](./ci-cd.md)
 
@@ -176,7 +177,7 @@ More detail in → [`infrastructure.md`](./infrastructure.md) and [`ci-cd.md`](.
 
 ## Observability
 
-The backend uses Pino for structured JSON logging, Sentry for error tracking (frontend and backend), Prometheus for metrics, Loki + Promtail for log aggregation, and Grafana for dashboards and alerting.
+The backend uses Pino for structured JSON logging, Sentry for error tracking (frontend and backend), Prometheus for metrics, Loki for log aggregation (shipped by Alloy in the cluster, Promtail locally), and Grafana for dashboards and alerting.
 
 Full detail in → [`observability.md`](./observability.md)
 
@@ -184,8 +185,8 @@ Full detail in → [`observability.md`](./observability.md)
 
 ## Known limitations
 
-**No hosted staging environment.** The dev environment is local (`docker-compose.dev.yml`), and there is no hosted environment between it and production. Changes that pass CI are deployed directly to the VPS. A hosted staging environment would allow testing infrastructure changes and alerting rules without risk to production.
+**No hosted staging environment.** The dev environment is local (`docker-compose.dev.yml`), and there is no hosted environment between it and production. Changes that pass CI on `main` reach production within minutes. A hosted staging environment would allow testing infrastructure changes and alerting rules without risk to production.
 
 **Simulated data.** Match data is generated by a simulator rather than sourced from a live feed. This is intentional for a portfolio project — it allows the full platform to function with realistic data without requiring access to a real data provider.
 
-**Single node.** Everything runs on one VPS. There is no horizontal scaling, load balancing, or database replication. For the current scope this is appropriate, but it is a deliberate constraint rather than an oversight.
+**Single node.** Everything runs on one k3s node, with one PostgreSQL instance. There is no horizontal scaling, load balancing, or database replication; recovery from a lost host is a rebuild with Ansible and a restore from R2. For the current scope this is appropriate, but it is a deliberate constraint rather than an oversight.
