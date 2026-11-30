@@ -51,6 +51,6 @@ describe("PrismaService", () => {
     // two cases above: they reject on the guard, not on a failed connection.
     await expect(service.onModuleInit()).resolves.toBeUndefined();
 
-    await service.onModuleDestroy();
+    await service.onApplicationShutdown();
   });
 });

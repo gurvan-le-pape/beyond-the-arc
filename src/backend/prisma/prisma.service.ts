@@ -1,5 +1,9 @@
 // src/backend/prisma/prisma.service.ts
-import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import {
+  Injectable,
+  OnApplicationShutdown,
+  OnModuleInit,
+} from "@nestjs/common";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 import { PrismaClient } from "./generated/prisma/client";
@@ -27,8 +31,12 @@ function requireDatabaseUrl(): string {
   return url;
 }
 
+/**
+ * Owns the one PrismaClient and its `pg` pool: connects at startup, and ends
+ * the pool on shutdown once no request can use it any more.
+ */
 @Injectable()
-export class PrismaService implements OnModuleInit, OnModuleDestroy {
+export class PrismaService implements OnModuleInit, OnApplicationShutdown {
   readonly client: PrismaClient;
 
   constructor() {
@@ -43,7 +51,13 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     await this.client.$connect();
   }
 
-  async onModuleDestroy() {
+  /**
+   * Closes the database connection in `onApplicationShutdown` because, on
+   * SIGTERM, Nest runs every `onModuleDestroy` before it closes the HTTP server
+   * and only this hook after: closed any earlier, requests still in flight fail
+   * with a 500, on every rolling update.
+   */
+  async onApplicationShutdown() {
     await this.client.$disconnect();
   }
 }

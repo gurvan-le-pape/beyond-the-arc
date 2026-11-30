@@ -111,7 +111,7 @@ describe("box score reads", () => {
     await client.query("DELETE FROM championships WHERE id = $1", [
       pool.championshipId,
     ]);
-    await prisma.onModuleDestroy();
+    await prisma.onApplicationShutdown();
     await client.end();
   });
 
