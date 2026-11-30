@@ -25,6 +25,19 @@ const BASE_URL_NAME = isServer ? "INTERNAL_API_URL" : "NEXT_PUBLIC_API_URL";
 const REQUEST_TIMEOUT_MS = 30_000;
 
 /**
+ * The socket errors of a connection that closed under a request before any
+ * response came back: a kept-alive connection to a backend pod as it shuts
+ * down in a rolling update, closed just as the request went out on it. Node's
+ * fetch reports it as `ECONNRESET` or `UND_ERR_SOCKET` ("other side closed"),
+ * and `ECONNREFUSED` when the pod has already stopped listening.
+ */
+const DROPPED_CONNECTION_CODES = new Set([
+  "ECONNRESET",
+  "ECONNREFUSED",
+  "UND_ERR_SOCKET",
+]);
+
+/**
  * How long a server-side response stays in Next's Data Cache, in seconds.
  *
  * The route decides when a page renders; this decides how long its data lives.
@@ -78,7 +91,8 @@ interface RequestOptions {
  * `x-request-id`, which `handleServerError` and the query retry policy read.
  * In the browser, a request that got no response at all (offline, refused,
  * aborted, timed out) throws an `ApiError` with `statusCode: 0`. On the server
- * such a failure is rethrown untouched, because Next signals its own render
+ * a dropped connection is retried once (`fetchRetryingDroppedConnection`), and
+ * any other failure is rethrown untouched, because Next signals its own render
  * control flow by throwing out of `fetch` and that must not be repackaged.
  *
  * @param path - the endpoint, from the API root, e.g. `/matches/12`
@@ -101,10 +115,10 @@ export async function request<T>(
     try {
       // No Content-Type: a GET carries no body, and in the browser the header
       // would turn every request into a CORS preflight plus the request.
-      response = await fetch(`${BASE_URL}${path}${toQueryString(params)}`, {
-        next: { revalidate },
-        signal: combined,
-      });
+      response = await fetchRetryingDroppedConnection(
+        `${BASE_URL}${path}${toQueryString(params)}`,
+        { next: { revalidate }, signal: combined },
+      );
     } catch (error) {
       if (isServer) throw error;
       throw new ApiError({
@@ -125,6 +139,52 @@ export async function request<T>(
   } finally {
     release();
   }
+}
+
+/**
+ * `fetch`, sent a second time on the server when the first attempt's
+ * connection dropped before a response. The second attempt opens a new
+ * connection, which the Service routes to a pod that is still serving. Every
+ * endpoint is a read-only GET, so sending one twice changes nothing.
+ *
+ * Server only: in the browser a failed request becomes an `ApiError` 0, which
+ * the query retry policy already retries.
+ *
+ * @param url - the full request URL
+ * @param init - the request options, signal included
+ * @returns the response of the first attempt, or of the second
+ */
+async function fetchRetryingDroppedConnection(
+  url: string,
+  init: RequestInit,
+): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (error) {
+    if (!isServer || !isDroppedConnection(error) || init.signal?.aborted)
+      throw error;
+    return fetch(url, init);
+  }
+}
+
+/**
+ * Whether a fetch rejection is a dropped connection: Node's fetch throws a
+ * `TypeError` whose `cause` carries the socket error's code.
+ *
+ * @param error - what fetch rejected with
+ * @returns true for the codes in `DROPPED_CONNECTION_CODES`
+ */
+function isDroppedConnection(error: unknown): boolean {
+  if (!(error instanceof TypeError)) return false;
+  // `Error.cause` is ES2022; this project's lib is ES2021.
+  const cause: unknown = Reflect.get(error, "cause");
+  return (
+    cause !== null &&
+    typeof cause === "object" &&
+    "code" in cause &&
+    typeof cause.code === "string" &&
+    DROPPED_CONNECTION_CODES.has(cause.code)
+  );
 }
 
 /**
