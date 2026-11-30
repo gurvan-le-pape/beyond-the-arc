@@ -1,11 +1,11 @@
-# The application through k3s's Traefik, routed as production's Nginx routes it on the
-# CX23: /api to the backend, everything else to the frontend, with Nginx's security headers
-# on every response. Three names, each proxied by Cloudflare (Terraform):
+# The application through k3s's Traefik: /api to the backend, everything else to the
+# frontend, with the security headers (../base/security-headers.yaml) on every response,
+# routed as the CX23's Nginx routed it. Three names, each proxied by Cloudflare (Terraform):
 #
-# - beyondthearc.app and www.beyondthearc.app, the site's own, served alike as Nginx
-#   serves them (no redirect between the two). Their DNS records point at the CX23 until
-#   the cutover; the certificate is issued beforehand, by DNS-01.
-# - rehearsal.beyondthearc.app, the phase 5 rehearsal's name, removed after the cutover.
+# - beyondthearc.app and www.beyondthearc.app, the site's own, served alike (no redirect
+#   between the two).
+# - rehearsal.beyondthearc.app, the name the CX33 was tested under before the cutover of
+#   2026-11-30; it goes when the CX23 is rebuilt.
 #
 # Cloudflare's SSL mode is Full (strict): the certificates must be ones Cloudflare trusts,
 # so the issuer is Let's Encrypt's production CA, by DNS-01, renewed by cert-manager before
