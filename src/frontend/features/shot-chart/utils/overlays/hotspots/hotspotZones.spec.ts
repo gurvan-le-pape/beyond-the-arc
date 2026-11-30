@@ -140,8 +140,18 @@ describe("binHotspots", () => {
     ]);
 
     expect(maxTotal).toBe(3);
-    expect(stats.mid_wing_left).toEqual({ made: 1, missed: 2, total: 3 });
-    expect(stats.three_top).toEqual({ made: 1, missed: 0, total: 1 });
+    expect(stats.mid_wing_left).toEqual({
+      made: 1,
+      missed: 2,
+      total: 3,
+      fg: 33,
+    });
+    expect(stats.three_top).toEqual({
+      made: 1,
+      missed: 0,
+      total: 1,
+      fg: 100,
+    });
     const counted = Object.values(stats).reduce((n, s) => n + s.total, 0);
     expect(counted).toBe(4);
   });
@@ -152,5 +162,6 @@ describe("binHotspots", () => {
     expect(maxTotal).toBe(1);
     expect(Object.keys(stats)).toHaveLength(HOTSPOT_ZONES.length);
     expect(Object.values(stats).every((s) => s.total === 0)).toBe(true);
+    expect(Object.values(stats).every((s) => s.fg === null)).toBe(true);
   });
 });

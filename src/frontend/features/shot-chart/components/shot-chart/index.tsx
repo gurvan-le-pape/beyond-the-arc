@@ -9,7 +9,6 @@ import {
   ChartType,
   COURT_WIDTH,
   HALF_COURT_HEIGHT,
-  SHOT_COLOR_SCALE,
 } from "@/features/shot-chart/constants";
 import { binHotspots, summarizeShots } from "@/features/shot-chart/utils";
 import type { ShotEvent } from "@/shared/types";
@@ -119,7 +118,6 @@ export function ShotChart({
                 stats={hotspots.stats}
                 xScale={xScale}
                 yScale={yScale}
-                colorScale={SHOT_COLOR_SCALE}
                 svgWidth={svgWidth}
                 maxTotal={hotspots.maxTotal}
               />

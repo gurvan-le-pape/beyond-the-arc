@@ -258,17 +258,23 @@ export interface HotspotBins {
  * Counts each shot in the one zone {@link classifyShot} gives it.
  *
  * @param shots - the shots to count
- * @returns made/missed/total for every zone (zeros where no shot landed) and the busiest zone's total
+ * @returns made/missed/total and FG% for every zone (zeros and a `null` FG% where no shot landed) and the busiest zone's total
  */
 export function binHotspots(shots: ShotEvent[]): HotspotBins {
   const stats = Object.fromEntries(
-    HOTSPOT_ZONES.map((zone) => [zone.key, { made: 0, missed: 0, total: 0 }]),
+    HOTSPOT_ZONES.map((zone) => [
+      zone.key,
+      { made: 0, missed: 0, total: 0, fg: null },
+    ]),
   ) as Record<HotspotZoneKey, ZoneStats>;
   for (const shot of shots) {
     const zone = stats[classifyShot(shot.x, shot.y)];
     zone.total++;
     if (shot.made) zone.made++;
     else zone.missed++;
+  }
+  for (const zone of Object.values(stats)) {
+    if (zone.total > 0) zone.fg = Math.round((zone.made / zone.total) * 100);
   }
   const maxTotal = Math.max(1, ...Object.values(stats).map((s) => s.total));
   return { stats, maxTotal };

@@ -51,8 +51,6 @@ export function HotspotZoneShape({
     middle: 0,
     end: -LABEL_SIDELINE_INSET,
   };
-  const fg =
-    stats.total > 0 ? Math.round((stats.made / stats.total) * 100) : null;
 
   return (
     <g>
@@ -70,9 +68,7 @@ export function HotspotZoneShape({
         x={xScale(zone.labelAt[0]) + inset[zone.labelAnchor]}
         y={yScale(zone.labelAt[1])}
         anchor={zone.labelAnchor}
-        label=""
-        fg={fg}
-        total={stats.total}
+        fg={stats.fg}
         svgWidth={svgWidth}
       />
     </g>

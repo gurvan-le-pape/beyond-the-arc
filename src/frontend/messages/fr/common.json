@@ -160,7 +160,6 @@
     "missedLabel": "Tir manqué",
     "low": "Bas",
     "high": "Haut",
-    "cell": "Cellule",
     "total": "Total",
     "fgPercent": "Réussite",
     "title": "Carte des tirs — {name}",

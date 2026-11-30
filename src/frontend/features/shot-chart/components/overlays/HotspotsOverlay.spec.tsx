@@ -72,9 +72,32 @@ describe("HotspotsOverlay", () => {
     const tooltip = document.body.querySelector(".shotchart-tooltip");
     expect(tooltip).toHaveTextContent("Total: 2");
     expect(tooltip).toHaveTextContent("Made: 1");
-    expect(tooltip).toHaveTextContent("50%");
+    expect(tooltip).toHaveTextContent("Missed: 1");
+    expect(tooltip).toHaveTextContent("FG%: 50%");
 
     fireEvent.mouseLeave(wing);
     expect(document.body.querySelector(".shotchart-tooltip")).toBeNull();
+  });
+
+  it("labels only the zones with shots, with their FG% alone", () => {
+    const { container } = renderOverlay([
+      { ...WING_TWO, made: true },
+      { ...WING_TWO, made: false },
+    ]);
+    const labels = Array.from(container.querySelectorAll("text"));
+
+    expect(labels).toHaveLength(1);
+    expect(labels[0]).toHaveTextContent(/^50%$/);
+    expect(labels[0]).toHaveAttribute("dominant-baseline", "middle");
+  });
+
+  it("shows a dash for the FG% of a hovered zone with no shots", () => {
+    const { container } = renderOverlay([]);
+    const empty = pathsByKey(container).get("three_top") as SVGPathElement;
+
+    fireEvent.mouseMove(empty, { clientX: 10, clientY: 10 });
+    const tooltip = document.body.querySelector(".shotchart-tooltip");
+    expect(tooltip).toHaveTextContent("Total: 0");
+    expect(tooltip).toHaveTextContent("FG%: -");
   });
 });
