@@ -4,8 +4,8 @@
 # Sentry release is its image's commit (SENTRY_RELEASE, set in docker/backend/Dockerfile).
 #
 # FRONTEND_URL is the site's own name (the backend's only CORS origin), and the servers'
-# errors file in Sentry as production, as on the CX23 until the cutover (CUTOVER.md,
-# step 4). The browser takes its environment from the hostname.
+# errors file in Sentry as production. The browser takes its environment from the
+# hostname.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: bta
