@@ -95,6 +95,13 @@ function recordingFetch(respond: () => Response) {
   );
 }
 
+/** What Node's fetch rejects with when the connection closes under a request. */
+function droppedConnection(code: string) {
+  return Object.assign(new TypeError("fetch failed"), {
+    cause: Object.assign(new Error("other side closed"), { code }),
+  });
+}
+
 /** A fetch that answers every call with one JSON error body. */
 function failingFetch(body: unknown, init: ResponseInit) {
   return vi.fn(async () => Response.json(body, init));
@@ -280,6 +287,60 @@ describe("request — the HTTP contract", () => {
     const request = await loadRequest("server");
 
     await expect(request("/teams")).rejects.toBe(thrown);
+  });
+
+  it.each(["ECONNRESET", "ECONNREFUSED", "UND_ERR_SOCKET"])(
+    "sends a request once more on the server when its connection dropped (%s)",
+    async (code) => {
+      const fetch = vi
+        .fn()
+        .mockRejectedValueOnce(droppedConnection(code))
+        .mockResolvedValueOnce(Response.json({ data: { id: 7 } }));
+      vi.stubGlobal("fetch", fetch);
+      const request = await loadRequest("server");
+
+      await expect(request("/players/7")).resolves.toEqual({ id: 7 });
+      expect(fetch).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it("sends it only once more: a second dropped connection is thrown", async () => {
+    const second = droppedConnection("ECONNREFUSED");
+    const fetch = vi
+      .fn()
+      .mockRejectedValueOnce(droppedConnection("ECONNRESET"))
+      .mockRejectedValueOnce(second);
+    vi.stubGlobal("fetch", fetch);
+    const request = await loadRequest("server");
+
+    await expect(request("/players/7")).rejects.toBe(second);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not resend any other failure", async () => {
+    const other = Object.assign(new TypeError("fetch failed"), {
+      cause: Object.assign(new Error("getaddrinfo ENOTFOUND backend"), {
+        code: "ENOTFOUND",
+      }),
+    });
+    const fetch = vi.fn().mockRejectedValue(other);
+    vi.stubGlobal("fetch", fetch);
+    const request = await loadRequest("server");
+
+    await expect(request("/players/7")).rejects.toBe(other);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not resend in the browser, where the query retry policy does", async () => {
+    const fetch = vi.fn().mockRejectedValue(droppedConnection("ECONNRESET"));
+    vi.stubGlobal("fetch", fetch);
+    const request = await loadRequest("browser");
+
+    await expect(request("/players/7")).rejects.toMatchObject({
+      name: "ApiError",
+      statusCode: 0,
+    });
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it("names the missing variable instead of fetching when no URL is set", async () => {
