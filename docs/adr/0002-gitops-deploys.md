@@ -44,7 +44,8 @@ The cluster **pulls** its state; CI never connects to it.
 ## Consequences
 
 - GitHub holds no credential to the cluster. Rolling back the application is a revert on
-  `main`, or pinning a digest in the overlay.
+  `main`. Pinning an older digest in the overlay does not hold: the updater writes `main`'s
+  newest images over it within two minutes.
 - A deploy follows a merge by a few minutes: the image build, then the updater's
   two-minute poll. Argo CD reads the repository every few minutes as well; a change that
   must apply at once is followed by a hard refresh of the Application.
