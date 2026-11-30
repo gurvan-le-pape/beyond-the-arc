@@ -28,7 +28,7 @@ interface FigureProps {
  */
 function Figure({ label, value, detail }: FigureProps) {
   return (
-    <div className="min-w-0 rounded-card border border-divide surface-raised px-3 py-2.5">
+    <div className="min-w-0 rounded-xl border border-divide surface-raised px-3 py-2.5">
       <dt className="text-xs text-text-secondary">{label}</dt>
       <dd className="text-lg font-bold leading-snug text-text-heading tabular-nums">
         {value}

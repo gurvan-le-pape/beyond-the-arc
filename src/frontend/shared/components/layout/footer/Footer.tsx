@@ -55,7 +55,7 @@ export function Footer() {
   // Shared classes for social/icon link buttons — not a Button variant because
   // these are <a> elements and the icon scaling group effect is specific here.
   const iconLinkClass =
-    "p-2 rounded-button hover:bg-surface-inset " +
+    "p-2 rounded-lg hover:bg-surface-inset " +
     "text-text-body hover:text-ink-primary " +
     "transition-all duration-200 group focus-ring";
 

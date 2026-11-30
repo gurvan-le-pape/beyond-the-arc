@@ -97,7 +97,7 @@ const from = {
  * the rounded corners, which a radius on `<table>` does not. The radius is the
  * `Card`'s.
  */
-export const TABLE_FRAME = "border border-divide rounded-card";
+export const TABLE_FRAME = "border border-divide rounded-xl";
 
 /**
  * One header treatment for every table — no variants, hence no cva. No fill:

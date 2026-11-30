@@ -54,7 +54,7 @@ export function MatchRow({ match, expanded, onToggleExpand }: MatchRowProps) {
         {isPlayed ? (
           <Link
             href={`/matches/${match.id}`}
-            className="min-w-0 flex-1 rounded-button hover:text-ink-primary"
+            className="min-w-0 flex-1 rounded-lg hover:text-ink-primary"
           >
             {matchup}
           </Link>

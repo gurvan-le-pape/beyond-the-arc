@@ -4,8 +4,8 @@ import { extendTailwindMerge } from "tailwind-merge";
 
 /**
  * tailwind-merge knows only Tailwind's own scales, so every custom key in
- * `tailwind.config.js` (`theme.extend.borderRadius`, `.boxShadow`,
- * `.animation`, `.spacing`, `.zIndex`) is listed here, or two conflicting
+ * `tailwind.config.js` (`theme.extend.boxShadow`, `.animation`, `.spacing`,
+ * `.zIndex`) is listed here, or two conflicting
  * classes both stay and CSS source order picks the winner. `cn.spec.ts` reads
  * the config and fails on a key missing here.
  *
@@ -16,7 +16,6 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      radius: ["card", "button", "input"],
       shadow: ["card", "card-hover"],
       animate: [
         "fade-in",
@@ -54,7 +53,7 @@ const twMerge = extendTailwindMerge({
  * @example
  * cn('px-4', 'py-2', condition && 'bg-blue-500')
  * cn('px-4', 'px-6')                 // px-6 wins
- * cn('rounded-button', 'rounded-full') // rounded-full wins — see above
+ * cn('shadow-card', 'shadow-none')  // shadow-none wins — see above
  *
  * @param inputs - class values in cascade order — a later conflicting utility wins
  * @returns one merged class string, deduplicated by Tailwind group

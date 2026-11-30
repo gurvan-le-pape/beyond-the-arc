@@ -43,7 +43,7 @@ export function LevelRow({ href, level, name, detail, count }: LevelRowProps) {
 
   if (!href) {
     return (
-      <div className="flex items-center gap-4 px-4 py-3 border border-dashed border-divide rounded-card">
+      <div className="flex items-center gap-4 px-4 py-3 border border-dashed border-divide rounded-xl">
         {content}
       </div>
     );
@@ -52,7 +52,7 @@ export function LevelRow({ href, level, name, detail, count }: LevelRowProps) {
   return (
     <Link
       href={href}
-      className="group flex items-center gap-4 px-4 py-3 border border-divide rounded-card hover:bg-surface-inset transition-colors duration-150"
+      className="group flex items-center gap-4 px-4 py-3 border border-divide rounded-xl hover:bg-surface-inset transition-colors duration-150"
     >
       {content}
 

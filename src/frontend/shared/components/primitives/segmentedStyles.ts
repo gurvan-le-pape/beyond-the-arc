@@ -12,10 +12,10 @@ import { cva } from "class-variance-authority";
  * the string.
  */
 export const segmentGroupClass =
-  "inline-flex flex-wrap gap-1 rounded-button border border-divide p-1";
+  "inline-flex flex-wrap gap-1 rounded-lg border border-divide p-1";
 
 export const segmentOptionVariants = cva(
-  "rounded-button transition-colors duration-150 focus-ring",
+  "rounded-lg transition-colors duration-150 focus-ring",
   {
     variants: {
       size: {

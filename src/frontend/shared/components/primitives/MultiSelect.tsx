@@ -133,7 +133,7 @@ export function MultiSelect({
             {selectedCount > 0 && (
               <span
                 aria-hidden="true"
-                className="bg-solid-primary text-on-solid-primary text-xs rounded-button px-2 py-0.5 leading-none"
+                className="bg-solid-primary text-on-solid-primary text-xs rounded-lg px-2 py-0.5 leading-none"
               >
                 {selectedCount}
               </span>
@@ -191,7 +191,7 @@ export function MultiSelect({
                     closeRef.current?.focus();
                   }}
                   className={cn(
-                    "mt-3 w-full px-3 py-1.5 text-sm rounded-input",
+                    "mt-3 w-full px-3 py-1.5 text-sm rounded-md",
                     "text-ink-error",
                     "hover:bg-tint-error",
                     "focus-ring",

@@ -73,7 +73,7 @@ export function EntityCardBody({
           className={cn(
             "hidden sm:flex flex-shrink-0",
             "items-center justify-center",
-            "w-12 h-12 rounded-card border",
+            "w-12 h-12 rounded-xl border",
             "font-black text-lg tracking-tight",
             config.bg,
             config.border,

@@ -13,7 +13,7 @@ export const DROPDOWN_TRIGGER_BASE = `${FIELD_BOX} pr-9`;
  */
 export const DROPDOWN_POPUP = [
   "z-dropdown w-[--trigger-width] overflow-hidden",
-  "surface-raised border border-divide rounded-input shadow-card-hover",
+  "surface-raised border border-divide rounded-md shadow-card-hover",
   "origin-top data-[entering]:animate-popover-in data-[exiting]:animate-popover-out",
 ].join(" ");
 
@@ -23,7 +23,7 @@ export const DROPDOWN_POPUP = [
  */
 export const DROPDOWN_PANEL = [
   "z-dropdown w-max min-w-44 max-w-[90vw] overflow-hidden",
-  "surface-raised border border-divide rounded-input shadow-card-hover",
+  "surface-raised border border-divide rounded-md shadow-card-hover",
   "origin-top data-[entering]:animate-popover-in data-[exiting]:animate-popover-out",
 ].join(" ");
 

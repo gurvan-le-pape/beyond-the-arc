@@ -31,7 +31,7 @@ export function DataModel() {
     <div className="space-y-6">
       <Text variant="body">{t("docs.sections.database.content")}</Text>
 
-      <div className="rounded-card p-6 border border-divide">
+      <div className="rounded-xl p-6 border border-divide">
         <div className="flex justify-between items-center mb-4">
           <Text variant="h3" as="h3">
             {t("docs.database.diagramTitle")}
@@ -40,7 +40,7 @@ export function DataModel() {
             <a
               href="/docs/data-model.pdf"
               download
-              className="px-3 py-1 bg-solid-primary text-on-solid-primary rounded-button text-sm hover:bg-solid-primary-hover transition-colors duration-200 flex items-center gap-1 focus-ring"
+              className="px-3 py-1 bg-solid-primary text-on-solid-primary rounded-lg text-sm hover:bg-solid-primary-hover transition-colors duration-200 flex items-center gap-1 focus-ring"
             >
               <Download className="w-4 h-4" aria-hidden />
               PDF
@@ -48,7 +48,7 @@ export function DataModel() {
             <a
               href="/docs/data-model.svg"
               download
-              className="px-3 py-1 bg-solid-success text-on-solid-success rounded-button text-sm hover:bg-solid-success-hover transition-colors duration-200 flex items-center gap-1 focus-ring"
+              className="px-3 py-1 bg-solid-success text-on-solid-success rounded-lg text-sm hover:bg-solid-success-hover transition-colors duration-200 flex items-center gap-1 focus-ring"
             >
               <Download className="w-4 h-4" aria-hidden />
               SVG
@@ -59,7 +59,7 @@ export function DataModel() {
         {/* The one fill in the chapter: the pan-and-zoom canvas is an
             interactive surface, like the map, and the fill marks where
             dragging and zooming apply. */}
-        <div className="bg-surface-inset rounded-button overflow-hidden">
+        <div className="bg-surface-inset rounded-lg overflow-hidden">
           <TransformWrapper
             initialScale={0.8}
             minScale={0.2}
@@ -125,7 +125,7 @@ export function DataModel() {
           {DATABASE_TABLES.map((table) => (
             <div
               key={table.name}
-              className="p-3 rounded-card border border-divide"
+              className="p-3 rounded-xl border border-divide"
             >
               <code className="text-sm font-mono text-ink-primary block">
                 {table.name}

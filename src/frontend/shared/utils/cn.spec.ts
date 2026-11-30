@@ -12,7 +12,6 @@ const { theme } = require("../../tailwind.config.js") as {
 
 /** Each custom scale in tailwind.config.js, its class prefix, and a stock class of the same group. */
 const SCALES = [
-  { scale: "borderRadius", prefix: "rounded", stock: "rounded-full" },
   { scale: "boxShadow", prefix: "shadow", stock: "shadow-none" },
   { scale: "animation", prefix: "animate", stock: "animate-none" },
   { scale: "spacing", prefix: "w", stock: "w-full" },

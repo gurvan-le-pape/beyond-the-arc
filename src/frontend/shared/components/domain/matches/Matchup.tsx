@@ -131,7 +131,7 @@ function Side({ side, position, size, isWinner, linked }: SideProps) {
               aria-label={tCommon("club.seeClub", {
                 name: side.clubName ?? "",
               })}
-              className="block rounded-button focus-ring"
+              className="block rounded-lg focus-ring"
             >
               {mark}
             </Link>

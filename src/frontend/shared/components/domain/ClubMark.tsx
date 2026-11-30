@@ -35,7 +35,7 @@ export function ClubMark({ clubName, size }: ClubMarkProps) {
       aria-hidden="true"
       style={style}
       className={cn(
-        "club-mark inline-flex shrink-0 items-center justify-center rounded-button font-bold tracking-tight select-none",
+        "club-mark inline-flex shrink-0 items-center justify-center rounded-lg font-bold tracking-tight select-none",
         SIZE_CLASSES[size],
       )}
     >

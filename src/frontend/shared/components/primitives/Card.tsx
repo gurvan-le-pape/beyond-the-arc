@@ -40,7 +40,7 @@ interface CardStaticProps {
 }
 
 const cardVariants = cva(
-  "rounded-card border transition-all duration-200 focus-ring",
+  "rounded-xl border transition-all duration-200 focus-ring",
   {
     variants: {
       variant: {
