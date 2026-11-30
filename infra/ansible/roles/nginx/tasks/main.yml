@@ -48,7 +48,7 @@
     msg: >-
       WARNING {{ nginx_site }} not linked yet:
       {{ nginx_site_target if not nginx_site_paths.results[1].stat.exists else nginx_cert }}
-      is missing (docs/infrastructure.md, Rebuilding the server from zero)
+      is missing (docs/compose-host.md, Rebuilding the server from zero)
   when: not (nginx_site_paths.results[1].stat.exists and nginx_site_paths.results[2].stat.exists)
 
 # Removed again when nginx -t rejects it, so a broken site never waits for a restart.
