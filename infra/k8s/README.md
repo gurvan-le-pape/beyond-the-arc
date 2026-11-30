@@ -213,8 +213,14 @@ WAL key twice, and a lock refuses both (`../terraform/cloudflare/r2.tf`).
 
 The R2 token is `r2-cnpg`, sealed to production's key (`r2-cnpg.sealed.yaml`). It can read
 the bucket, which restoring and the retention both need, so these backups are encrypted at
-rest by R2 only, not by age like the CX23's dumps. The lab has no backups: it is reloaded
-from production's.
+rest by R2 only, not by age.
+
+Beside them, the `db-backup` CronJob (`database/production/db-backup.yaml`) makes the
+nightly dump the CX23 made: `pg_dump` at 04:30 Paris time, in the database's own image,
+encrypted to the maintainer's age public key, uploaded under `daily/` (and `weekly/` on
+Mondays), where the bucket's lock keeps it 7 or 28 days whatever a token does. It is the
+copy that survives a deleted `cnpg/` prefix or a broken operator, and the one `restore.sh`
+reads. The lab has no backups: it is reloaded from production's.
 
 `restore-test-cnpg.sh` proves they restore. It marks the live database with a named
 restore point, restores a second Cluster, `restore-test`, from R2 up to that point (the

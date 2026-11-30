@@ -1,0 +1,166 @@
+# A nightly logical dump of production's database, encrypted with age, to R2: the
+# second, independent copy beside CloudNativePG's base backups and WAL (scheduled-
+# backup.yaml). Those live under cnpg/, which has no lock (r2.tf says why), and a
+# restore from them needs the operator; these go under daily/ and weekly/, locked for 7
+# and 28 days, and restore with pg_restore anywhere, after age -d with the maintainer's
+# key, which no server holds.
+#
+# 04:30 in Paris: after the weekend's matches (14:00 to 22:00), and clear of the Monday
+# base backup at 03:00 UTC, which takes about five minutes.
+#
+# The tools come from images already trusted here, pinned: pg_dump from the database's
+# own image (cluster.yaml's imageName, which this must follow), rclone from its
+# official image, age from its release on GitHub, checked against the SHA-256 below.
+# The R2 token is the database's own (r2-cnpg, Object Read & Write on this bucket only);
+# the bucket's lock is what stops it deleting a dump.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: db-backup
+spec:
+  schedule: "30 4 * * *"
+  timeZone: Europe/Paris
+  concurrencyPolicy: Forbid
+  # A run missed while the controller was down still starts, up to three hours late.
+  startingDeadlineSeconds: 10800
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 7200
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: db-backup
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            # The postgres user of the database's image.
+            runAsUser: 26
+            runAsGroup: 26
+            fsGroup: 26
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            - name: tools
+              image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
+              command:
+                - sh
+                - -euc
+                - |
+                  cp /usr/local/bin/rclone /tools/rclone
+                  rclone copyurl --config /dev/null \
+                    "https://github.com/FiloSottile/age/releases/download/$AGE_VERSION/age-$AGE_VERSION-linux-amd64.tar.gz" \
+                    /tools/age.tgz
+                  echo "$AGE_SHA256  /tools/age.tgz" | sha256sum -c -
+                  tar xzf /tools/age.tgz -C /tools --strip-components=1 age/age
+                  rm /tools/age.tgz
+              env:
+                - name: AGE_VERSION
+                  value: v1.3.2
+                - name: AGE_SHA256
+                  value: cbe24006683f8eb669266162894b9a522a1af52f2665fbc63a4bb032ed26ac10
+                - name: HOME
+                  value: /tools
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              volumeMounts:
+                - name: tools
+                  mountPath: /tools
+          containers:
+            - name: backup
+              image: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie@sha256:c8caac9817d2b5e5e66297a3ccf86d9fcbd68f097aa6cc00161d83f9635e88cc
+              command: [bash, /scripts/db-backup.sh]
+              env:
+                - name: BACKUP_BUCKET
+                  value: bta-db-backups
+                # Public key only: the cluster can encrypt a backup and never read one.
+                - name: BACKUP_AGE_RECIPIENT
+                  value: age10sluzjafwqa85a84uu70a6tye2an83z56wnkyfm4w5xfru4a0plqc7adk7
+                # ISO day whose dump is also kept under weekly/: Monday, the first after
+                # a weekend's matches.
+                - name: BACKUP_WEEKLY_ISODAY
+                  value: "1"
+                - name: HOME
+                  value: /work
+                - name: PGHOST
+                  value: database-rw
+                - name: PGDATABASE
+                  valueFrom:
+                    secretKeyRef:
+                      name: database-app
+                      key: dbname
+                - name: PGUSER
+                  valueFrom:
+                    secretKeyRef:
+                      name: database-app
+                      key: username
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: database-app
+                      key: password
+                - name: RCLONE_CONFIG
+                  value: /dev/null
+                - name: RCLONE_CONFIG_R2_TYPE
+                  value: s3
+                - name: RCLONE_CONFIG_R2_PROVIDER
+                  value: Cloudflare
+                - name: RCLONE_CONFIG_R2_ENDPOINT
+                  value: https://e093b1328feb8fef8d914c5e5351bc41.eu.r2.cloudflarestorage.com
+                - name: RCLONE_CONFIG_R2_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: r2-cnpg
+                      key: ACCESS_KEY_ID
+                - name: RCLONE_CONFIG_R2_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: r2-cnpg
+                      key: ACCESS_SECRET_KEY
+                # The token is scoped to one bucket and cannot list or create buckets.
+                - name: RCLONE_CONFIG_R2_NO_CHECK_BUCKET
+                  value: "true"
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 250m
+                  memory: 256Mi
+                limits:
+                  memory: 1Gi
+              volumeMounts:
+                - name: tools
+                  mountPath: /tools
+                  readOnly: true
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: work
+                  mountPath: /work
+          volumes:
+            - name: tools
+              emptyDir:
+                sizeLimit: 256Mi
+            - name: scripts
+              configMap:
+                name: db-backup
+            # The encrypted dump, on the node's disk until it is uploaded.
+            - name: work
+              emptyDir:
+                sizeLimit: 10Gi
