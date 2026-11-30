@@ -13,9 +13,27 @@ The observability stack is built from five tools that cover different concerns:
 | Structured logs | Pino + nestjs-pino | Backend only                        |
 | Error tracking  | Sentry             | Frontend and backend, independently |
 | Metrics         | Prometheus         | Backend + host (node-exporter) + containers (cAdvisor) |
-| Log aggregation | Loki + Promtail    | All containers                      |
+| Log aggregation | Loki + Alloy (k3s), Promtail (Compose) | All containers |
 | Dashboards      | Grafana            | Metrics and logs unified            |
 | Alerting        | Grafana Alerting   | Email via Gmail SMTP                |
+
+### Where it runs
+
+Production is single-node k3s (`docs/infrastructure.md`): Prometheus comes from kube-prometheus-stack, and Grafana, Loki, Alloy and the blackbox exporter are the `observability` Application, all in the `monitoring` namespace (`infra/k8s/observability/`). Locally, and on the CX23 while it is the rollback host, the same tools run as Compose services. Both read the same files under `docker/config/` (Grafana's provisioning, the alert rules, the dashboards, Loki's configuration and the blackbox modules), so a rule or a dashboard is changed once. Where the two differ:
+
+| | k3s (production) | Compose (local, CX23) |
+| --- | --- | --- |
+| Log shipping | Alloy reads every pod's logs through the Kubernetes API | Promtail tails containers through the Docker socket |
+| `service` label | the pod's `app.kubernetes.io/name` | the Compose service |
+| `container` label | the container's name in its pod (`backend`) | Docker's name (`/docker-backend-1`) |
+| Backend scrape | a ServiceMonitor, job `backend` | `prometheus.yml`, job `backend` |
+| Per-container metrics | the kubelet's cAdvisor and kube-state-metrics | the `cadvisor` service; the *Containers* dashboard reads its Compose labels, so it is not loaded on k3s |
+| Probes | `Probe` resources: `frontend.bta.svc:3000/`, `backend.bta.svc:4000/api/health`, and the database over TCP | `prometheus.yml`'s `blackbox-*` jobs |
+| A changed rule or datasource | the ConfigMap's name carries a hash of its contents, so Argo CD's sync restarts Grafana | Grafana restarts only when restarted |
+| Secrets (SMTP, Sentry DSN) | SealedSecrets in the overlays | the host's `.env` |
+| Health checks | the pods' startup, readiness and liveness probes; Kubernetes restarts a pod whose liveness fails | a Compose `healthcheck`, which restarts nothing |
+
+The sections below describe the Compose stack where a mechanism is Compose's own: Promtail, cAdvisor's flags, the `healthcheck`s.
 
 OpenTelemetry and distributed tracing are intentionally excluded — the single-node architecture does not produce cross-service traces worth collecting, and the added complexity is not justified at this scale.
 
@@ -31,18 +49,18 @@ The NestJS backend uses [Pino](https://github.com/pinojs/pino) via `nestjs-pino`
 
 - **Level**: `debug` in development, `info` in production
 - **Transport**: `pino-pretty` in development (colourised, human-readable); raw JSON to stdout in production
-- **Header allowlist**: a custom `req` serializer (`serializeRequestLog`, `common/utils`) emits `id`, `method`, `url` and **only** the headers named in `LOGGED_REQUEST_HEADERS` — `host`, `user-agent`, `content-type`, `accept`. pino-http's default serializer emits the whole header block plus `remoteAddress`/`remotePort`; behind Cloudflare and Nginx that put the visitor's IP (`cf-connecting-ip`, `x-forwarded-for`, `x-real-ip`) on every line for the full 31-day retention, contradicting the `sendDefaultPii: false` policy written three files away in `instrument.ts`. It is an allowlist rather than an extension of pino's `redact` paths because a redact list allows everything except what it names, so it cannot cover a header a future proxy adds; an allowlist fails closed. `authorization` and `cookie` are simply not in it, so neither needs a redact path of its own. The exception filter logs no `ip` for the same reason — Express has no `trust proxy` setting, so `request.ip` only ever held the proxy's address. The URL keeps its query string: search terms stay in the logs deliberately, since the dataset is public and, with the IP gone, a search term is attached to nobody
+- **Header allowlist**: a custom `req` serializer (`serializeRequestLog`, `common/utils`) emits `id`, `method`, `url` and **only** the headers named in `LOGGED_REQUEST_HEADERS` — `host`, `user-agent`, `content-type`, `accept`. pino-http's default serializer emits the whole header block plus `remoteAddress`/`remotePort`; behind Cloudflare and a reverse proxy that put the visitor's IP (`cf-connecting-ip`, `x-forwarded-for`, `x-real-ip`) on every line for the full 31-day retention, contradicting the `sendDefaultPii: false` policy written three files away in `instrument.ts`. It is an allowlist rather than an extension of pino's `redact` paths because a redact list allows everything except what it names, so it cannot cover a header a future proxy adds; an allowlist fails closed. `authorization` and `cookie` are simply not in it, so neither needs a redact path of its own. The exception filter logs no `ip` for the same reason — Express has no `trust proxy` setting, so `request.ip` only ever held the proxy's address. The URL keeps its query string: search terms stay in the logs deliberately, since the dataset is public and, with the IP gone, a search term is attached to nobody
 - **Request ID**: each request is assigned an id by `resolveRequestId` (`common/utils`), wired into `genReqId` — an inbound `x-request-id` is reused when it is well-formed (word characters, dots and dashes, ≤128, so a UUID or an Nginx `$request_id` propagates), otherwise a UUID is minted. `nestjs-pino` binds it to that request's logger, so it appears as **`req.id`** on every line emitted during the request — pinoHttp's own completion line and anything the application or the exception filter logs. There is one name for it, so one query reconstructs the request: `{service="backend"} | json | req_id="…"` (Loki's `| json` flattens `req.id` to `req_id`)
 - **The same id is returned to the caller** as the `x-request-id` response header, on every response — success, 404, validation 400, the unmatched-route 404, and `/metrics`. It hangs off `genReqId` rather than an interceptor for two reasons: that is where the id is derived, so nothing else has to agree about what it is; and an interceptor is bound to a route handler, so it never runs for a request matching no route (measured: `/api/no-such-thing` gets a 404 the global `HttpMetricsInterceptor` records no metric for) and `TransformInterceptor` in particular skips `/metrics` and never reaches its `map` when the handler throws. The one path with no header is `/api/docs`: `swagger-ui-express` is mounted straight onto the Express instance before Nest's global middleware, so those requests are not logged either and there is no id to hand out. An inbound id that fails the pattern above is replaced rather than echoed — measured on Node 24.15.0, `res.setHeader` throws for none of a tab, a high byte, an empty string or 9,000 characters, so without the check anything a caller sent would be reflected back and bound into every Loki line for the 31-day retention
-- **CORS**: `main.ts` lists the header in `exposedHeaders`. That is inert in production, where Nginx serves the app and the API under one origin, and exists so the header is readable in dev — the one genuinely cross-origin configuration
+- **CORS**: `main.ts` lists the header in `exposedHeaders`. That is inert in production, where Traefik serves the app and the API under one origin, and exists so the header is readable in dev — the one genuinely cross-origin configuration
 
 HTTP request logging (method, path, status, duration) is handled automatically by `pinoHttp`. Error logging is handled by the global exception filter. Application code only injects the logger when it needs to record a business-level event — a user action, an external call, a state change.
 
 ### Log format
 
-In production, every log line is a JSON object on stdout. Docker captures this and Promtail ships it to Loki.
+In production, every log line is a JSON object on stdout. The container runtime captures it and Alloy ships it to Loki (Promtail under Compose).
 
-**Loki indexes labels, not fields.** The only labels on these streams are `container`, `service` and `service_name` — the first two set by Promtail's `relabel_configs`, `service_name` derived by Loki; every other field is read at query time by parsing the line, e.g. `{service="backend"} | json | res_statusCode=500` (`| json` flattens nested keys with `_`). That is a filter over the matched streams, not an index lookup, so narrow by label first.
+**Loki indexes labels, not fields.** The only labels on these streams are `container`, `service` and `service_name` — the first two set by the shipper's relabelling, `service_name` derived by Loki; on k3s, `namespace` and `pod` too; every other field is read at query time by parsing the line, e.g. `{service="backend"} | json | res_statusCode=500` (`| json` flattens nested keys with `_`). That is a filter over the matched streams, not an index lookup, so narrow by label first.
 
 The one field Loki does interpret on its own is the level: it derives `detected_level` from a level *string*, which is why the logger emits `"level": "warn"` rather than pino's numeric `40`. With the numeric default every line arrived as `detected_level="unknown"` and the log panel rendered them uncoloured.
 
@@ -135,9 +153,9 @@ Tracing is off: no runtime sets `tracesSampleRate`. That is the same decision re
 
 | variable         | supplied by                                          | effect                                              |
 | ---------------- | ---------------------------------------------------- | --------------------------------------------------- |
-| `SENTRY_DSN`     | `.env` on the VPS, via Compose                       | where events go; unset disables Sentry entirely      |
-| `NODE_ENV`       | the image (`production`) or the dev Compose overlay  | becomes Sentry's `environment` tag                   |
-| `SENTRY_RELEASE` | `IMAGE_TAG`, the deploy's commit SHA                 | names the build an event came from                   |
+| `SENTRY_DSN`     | a SealedSecret in the production overlay (k3s); `.env` (Compose) | where events go; unset disables Sentry entirely |
+| `NODE_ENV`       | the image (`production`) or the dev Compose overlay; `SENTRY_ENVIRONMENT` on k3s | becomes Sentry's `environment` tag |
+| `SENTRY_RELEASE` | the image's commit SHA, set at build (`docker/backend/Dockerfile`) | names the build an event came from |
 
 **`environment` is set explicitly because `@sentry/core` defaults it to the literal string `production`.** Left unset it does not mean "untagged": the dev Compose overlay inherits `SENTRY_DSN` from the base service definition, so every local error was filed into the production project indistinguishably from a real one.
 
@@ -161,7 +179,7 @@ Prometheus scrapes every 15 seconds and retains data for 15 days (`--storage.tsd
 
 The backend exposes metrics at `GET /metrics` using `@willsoto/nestjs-prometheus` with `prom-client`. Default metrics are enabled — these cover Node.js process memory, CPU usage, event loop lag, and active handles. Custom counters and histograms are registered in `AppModule` and populated by `HttpMetricsInterceptor`, tracking request rates, error rates, and latency by route and status code.
 
-The route sits outside the `/api` global prefix and is not published by Nginx, so it is reachable from inside the Docker network only — externally `/metrics` falls through to the frontend's locale routing (307) and `/api/metrics` is a 404. That is required, not incidental: a public metrics endpoint on an app with no authentication is a free description of its internals.
+The route sits outside the `/api` global prefix and is not routed by Traefik (or the CX23's Nginx), so it is reachable from inside the cluster or the Docker network only — externally `/metrics` falls through to the frontend's locale routing (307) and `/api/metrics` is a 404. That is required, not incidental: a public metrics endpoint on an app with no authentication is a free description of its internals.
 
 ### Host metrics — node-exporter
 
@@ -263,13 +281,13 @@ Its legend shows *last* and *max* per service, so the peak a limit has to fit is
 
 ### Access
 
-Grafana runs on port 3001 inside the Docker network and is reverse-proxied by Nginx at `grafana.beyondthearc.app`. The Nginx block includes `Upgrade` and `Connection` headers to support Grafana's WebSocket connections for live dashboard updates. The subdomain is proxied through Cloudflare like the main site (SSL/TLS Full (strict)), and the origin presents the same Certbot-managed Let's Encrypt certificate — see [`infrastructure.md`](./infrastructure.md).
+Grafana is served at `grafana.beyondthearc.app` by its own Ingress in the `monitoring` namespace, through Traefik, which passes WebSocket upgrades for live dashboard updates without extra configuration. The subdomain is proxied through Cloudflare like the main site (SSL/TLS Full (strict)) behind Cloudflare Access, and the origin presents a Let's Encrypt certificate issued by cert-manager (`grafana-tls`) — see [`infrastructure.md`](./infrastructure.md). Locally, Grafana is on port 3001.
 
 ---
 
 ## Alerting
 
-Grafana Alerting fires email notifications via Gmail SMTP when thresholds are crossed. SMTP credentials (`GF_SMTP_*`) are injected at runtime from the `.env` file on the VPS and are never committed to the repository. `GF_SERVER_ROOT_URL` is set in the production Compose override so that alert notification emails contain correct links back to Grafana.
+Grafana Alerting fires email notifications via Gmail SMTP when thresholds are crossed. SMTP credentials (`GF_SMTP_*`) come from the `grafana-smtp` SealedSecret in the production overlay (`infra/k8s/observability/production/`), committed only in its encrypted form. `GF_SERVER_ROOT_URL` is set in the same overlay so that alert notification emails contain correct links back to Grafana.
 
 ### Alert rules
 
@@ -293,9 +311,9 @@ Grafana Alerting fires email notifications via Gmail SMTP when thresholds are cr
 
 What it catches is "5xx responses are being served at all, steadily". The trade-off accepted is that absolute thresholds do not scale with traffic: if sustained volume ever clears ~1 req/s, this wants revisiting as a ratio with a minimum-volume guard, which needs a second query, a `$A / $B` expression and a floor.
 
-The rules are provisioned from `docker/config/grafana/provisioning/alerting/rules.yml`. **Grafana reads that file only at startup.** `docker compose up -d` recreates a container only when its *configuration* changes, and the provisioning directory is a bind mount whose file contents are not part of that hash — so an alerting change reaches the VPS and does nothing until Grafana restarts. Datasources (`provisioning/datasources/`) are read the same way. The deploy therefore restarts Grafana when, and only when, a deploy actually changes anything under `provisioning/alerting/` or `provisioning/datasources/`; a restart resets the `for:` clocks, which run 2–10 minutes, so it is not done unconditionally.
+The rules are provisioned from `docker/config/grafana/provisioning/alerting/rules.yml`. **Grafana reads that file only at startup.** `docker compose up -d` recreates a container only when its *configuration* changes, and the provisioning directory is a bind mount whose file contents are not part of that hash — so under Compose an alerting change reaches the host and does nothing until Grafana restarts. Datasources (`provisioning/datasources/`) are read the same way. The CX23's deploy script restarted Grafana when, and only when, a deploy changed anything under `provisioning/alerting/` or `provisioning/datasources/`; a restart resets the `for:` clocks, which run 2–10 minutes, so it is not done unconditionally.
 
-The k3s clusters read the same files (`infra/k8s/observability/base/`, see `infra/k8s/README.md`): its ConfigMaps are built from `docker/config/grafana/provisioning/`, `loki.yml` and `blackbox.yml`, so a change here reaches the lab too. There the ConfigMap's name carries a hash of its contents, so a changed file renames it and restarts Grafana on the next sync.
+Production's cluster reads the same files (`infra/k8s/observability/base/`, see `infra/k8s/README.md`): its ConfigMaps are built from `docker/config/grafana/provisioning/`, `loki.yml` and `blackbox.yml`. The ConfigMap's name carries a hash of its contents, so a changed file renames it and Argo CD's next sync restarts Grafana, for that change only.
 
 Dashboards need no equivalent: their provider sets no `updateIntervalSeconds`, so Grafana's own poll picks up changes to the dashboard JSON without a restart.
 
@@ -303,11 +321,11 @@ The backend exposes three health endpoints under `/api/health`:
 
 | Endpoint            | Checks                                    | Called by                                     |
 | ------------------- | ----------------------------------------- | --------------------------------------------- |
-| `GET /health`       | Database, memory heap (300MB), disk (90%) | the backend's Compose `healthcheck`, every 30s |
+| `GET /health`       | Database, memory heap (300MB), disk (90%) | the pod's readiness probe on k3s, every 10s; the Compose `healthcheck`, every 30s |
 | `GET /health/live`  | None — always returns 200                 | nothing                                       |
-| `GET /health/ready` | Database only                             | the deploy job's post-deploy check             |
+| `GET /health/ready` | Database only                             | the CX23's deploy script, after a deploy        |
 
-`/health` returns `200` when all three checks pass and `503` when any fail. `/health/live` and `/health/ready` follow the standard Kubernetes probe split — liveness confirms the process is up, readiness confirms it can handle requests. The project does not use Kubernetes, but the endpoints are wired up correctly if that changes.
+`/health` returns `200` when all three checks pass and `503` when any fail. `/health/live` and `/health/ready` follow the standard Kubernetes probe split — liveness confirms the process is up, readiness confirms it can handle requests. On k3s the pod's liveness probe is a TCP connect rather than `/health/live`, and readiness is `/health` with all three checks: a database outage takes the backend out of its Service without restarting it (`infra/k8s/app/base/backend.yaml`).
 
 **Two things call `/health` now, and neither is *Service Down*.** That alert evaluates `up{job="backend"}`, which is Prometheus's own scrape of `/metrics` — it detects a backend that has stopped answering, and it never touches the health route. What does: the Compose `healthcheck` below, and the `blackbox-http` probe, whose `probe_success` feeds *Endpoint Unreachable*. So the database, heap and disk indicators inside `/health` now run on a schedule **and** their failure reaches a notification, which was not true when they were filed as dead code reading as a control in place.
 
@@ -328,7 +346,7 @@ Verified end to end: stopping the database moves the backend to `unhealthy` afte
 
 **No distributed tracing.** There is no OpenTelemetry or Tempo integration. For a single-node, single-process backend this is an acceptable omission, but it means there is no unified view of a request crossing the frontend SSR layer and the backend API — only the two log streams and the `x-request-id` that joins them, one query each way.
 
-**The correlation id stops at the API boundary.** It is minted per *backend* request, so the document request the browser made has no id of its own and one page render fans out into several unrelated ids. Nginx has a built-in `$request_id` that could be generated at the edge and passed both upstream and back to the client, which would also give a user something quotable when an SSR render fails — the error boundary never sees the backend's id, since a production build replaces a server-thrown error with a generic message plus a `digest` before the client receives it. That is a change to `docker/nginx/beyondthearc.conf`, deployed and reloaded like any other config.
+**The correlation id stops at the API boundary.** It is minted per *backend* request, so the document request the browser made has no id of its own and one page render fans out into several unrelated ids. An id generated at the edge and passed both upstream and back to the client would close this, which would also give a user something quotable when an SSR render fails — the error boundary never sees the backend's id, since a production build replaces a server-thrown error with a generic message plus a `digest` before the client receives it. The edge is now Traefik, which has no built-in request id like Nginx's `$request_id`: it would take a Traefik plugin, or the frontend minting the id for its own fetches.
 
 **Availability now covers the frontend, the backend and the database; the scheduler, Loki, Promtail and Grafana are still unwatched.** `up` covers only what instruments itself (`backend`, `node`, `prometheus`, and the exporter jobs), which is why the healthchecks alone never closed this: a Docker health status is not a metric and nothing read it. The `blackbox-http`/`blackbox-tcp` probes are what closed it, for the three services a user notices first — verified by stopping the frontend container, which took `probe_success` to 0 while every `up` series stayed at 1. The scheduler remains deliberate (`docs/data-pipeline.md`); Grafana's `:3001/metrics` is the obvious next target.
 
