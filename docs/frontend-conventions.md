@@ -118,7 +118,7 @@ Pages (`app/`) sit above every layer and compose sections from any feature. When
 - **Placement follows the data.** A component belongs to the feature whose data it draws. A list of a pool's matches is `matches` even when the championship page shows it; a team's match history, fetched from `/teams/:id/matches`, is `teams` even though it reuses `matches`' history table.
 - **An upward import is a misplacement, not an exception.** It usually means a type or component lives in the wrong feature (`TeamInfo` described a match side and sat in `teams`) or that a component takes domain data where plain data would do (the shot chart takes `{ x, y, made }` points, not match events).
 - Sub-features (`competitions/championships`, `organizations/clubs`) belong to their parent and import each other freely.
-- A new feature gets a layer in `FEATURE_LAYERS` in `eslint.config.mjs`. Until it has one, every import from or into it fails lint.
+- A new feature gets a layer in `FEATURE_LAYERS` in `.dependency-cruiser.cjs`. Until it has one, every import from or into it fails `npm run quality:deps`.
 
 ## Barrels
 
@@ -317,7 +317,8 @@ Custom ESLint rules in `src/frontend/eslint-rules/`, wired in `eslint.config.mjs
 | `no-translator-prop` | The next-intl translator is never typed as a value or passed as a prop |
 | `enforce-named-props` | Component props are a named interface, not an inline object type |
 | `enforce-component-file-layout` | A `.tsx` module's top-level statements follow the [file layout](#file-layout); each `XProps` sits directly above `X` |
-| `enforce-feature-layers` | A feature imports only from lower [feature layers](#feature-layers); `shared/` imports no feature |
+
+The [feature layers](#feature-layers) are import-graph rules, so they live with the other ones in dependency-cruiser (`.dependency-cruiser.cjs`), checked by `npm run quality:deps` from the repo root and by the `contracts` CI job, not in the editor.
 
 Three upstream rules carry conventions of their own: `no-restricted-syntax` (no `export default` outside `app/`, see [Naming](#naming)), `@typescript-eslint/consistent-type-definitions` (`interface` over `type`, see [Props](#props)) and the `jsdoc/*` set described under [Docstrings](#docstrings) — `require-jsdoc`, `require-param`, `require-returns`, their `-description` variants, `check-param-names`, `check-tag-names` and `no-types`, all at **error**.
 
