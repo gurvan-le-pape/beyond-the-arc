@@ -4,11 +4,15 @@
 import { useFormatter, useTranslations } from "next-intl";
 import React, { useState } from "react";
 
-import type { TeamPlayerRef } from "@/features/teams/types";
-import { Section } from "@/shared/components/blocks";
-import { Badge } from "@/shared/components/primitives";
-import { DataTable, type TableColumn } from "@/shared/components/table";
-import { createStatFormat, positionVariant } from "@/shared/utils";
+import type { TeamPlayerRef } from "@/features/teams/types/TeamDetail";
+import { Section } from "@/shared/components/blocks/Section";
+import { Badge } from "@/shared/components/primitives/Badge";
+import {
+  DataTable,
+  type TableColumn,
+} from "@/shared/components/table/DataTable";
+import { positionVariant } from "@/shared/utils/positionVariant";
+import { createStatFormat } from "@/shared/utils/statFormat";
 
 import type { SortConfig, SortKey } from "./types";
 

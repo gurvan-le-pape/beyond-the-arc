@@ -1,11 +1,14 @@
 // src/frontend/features/matches/components/detail/MatchHero.tsx
 import { useLocale, useTranslations } from "next-intl";
 
-import { Matchup } from "@/shared/components/domain";
-import { Card } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
-import type { MatchStatus } from "@/shared/constants";
-import { formatMatchDate, formatMatchTime } from "@/shared/utils";
+import { Matchup } from "@/shared/components/domain/matches/Matchup";
+import { Card } from "@/shared/components/primitives/Card";
+import { Text } from "@/shared/components/typography/Text";
+import type { MatchStatus } from "@/shared/constants/match-statuses";
+import {
+  formatMatchDate,
+  formatMatchTime,
+} from "@/shared/utils/helpers/date-helpers";
 
 import type { MatchTeam } from "../../types/MatchTeam";
 import { matchTeamMatchupSide } from "../../utils/matchupSide";

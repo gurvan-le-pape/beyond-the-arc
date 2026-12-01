@@ -14,8 +14,8 @@ import {
   FIELD_BOX,
   FIELD_ICON,
   FIELD_LABEL,
-} from "@/shared/components/primitives";
-import { cn } from "@/shared/utils";
+} from "@/shared/components/primitives/fieldStyles";
+import { cn } from "@/shared/utils/cn";
 
 /** A search box is named by a visible label, or failing that an `aria-label`. */
 export type SearchFieldName =

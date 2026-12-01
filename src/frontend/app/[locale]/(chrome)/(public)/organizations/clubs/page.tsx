@@ -2,11 +2,11 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { ClubDirectory } from "@/features/organizations/clubs/components";
-import { PageLayout } from "@/shared/components/layout";
-import { Breadcrumb } from "@/shared/components/navigation";
-import { Text } from "@/shared/components/typography";
-import type { LocalePageProps } from "@/shared/types";
+import { ClubDirectory } from "@/features/organizations/clubs/components/list/club-directory";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
+import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
+import { Text } from "@/shared/components/typography/Text";
+import type { LocalePageProps } from "@/shared/types/PageProps";
 
 /**
  * Metadata for the clubs listing.

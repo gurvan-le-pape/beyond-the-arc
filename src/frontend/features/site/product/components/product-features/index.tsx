@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Grid } from "@/shared/components/primitives";
+import { Grid } from "@/shared/components/primitives/Grid";
 
 import { FeatureCard } from "./FeatureCard";
 

@@ -7,7 +7,10 @@ import {
   NumberField as AriaNumberField,
 } from "react-aria-components";
 
-import { FIELD_BOX, FIELD_LABEL } from "@/shared/components/primitives";
+import {
+  FIELD_BOX,
+  FIELD_LABEL,
+} from "@/shared/components/primitives/fieldStyles";
 
 export interface NumberFieldProps {
   readonly label: string;

@@ -1,15 +1,13 @@
 // src/frontend/features/competitions/championships/hooks/useChampionshipNavigation.ts
 import { useLocale, useTranslations } from "next-intl";
 
-import type { Championship } from "@/features/competitions/championships/types";
-import {
-  buildCategoryNavigation,
-  buildDivisionNavigation,
-  buildGenderNavigation,
-  buildLevelBelowNavigation,
-  findLevelAbove,
-} from "@/features/competitions/championships/utils";
-import { CompetitionLevel } from "@/shared/constants";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
+import { buildCategoryNavigation } from "@/features/competitions/championships/utils/buildCategoryNavigation";
+import { buildDivisionNavigation } from "@/features/competitions/championships/utils/buildDivisionNavigation";
+import { buildGenderNavigation } from "@/features/competitions/championships/utils/buildGenderNavigation";
+import { buildLevelBelowNavigation } from "@/features/competitions/championships/utils/buildLevelBelowNavigation";
+import { findLevelAbove } from "@/features/competitions/championships/utils/findLevelAbove";
+import { CompetitionLevel } from "@/shared/constants/competition-levels";
 
 /**
  * The ways out of a championship's header: its siblings one facet away

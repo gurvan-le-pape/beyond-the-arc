@@ -3,12 +3,11 @@ import { Layers } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import {
-  SystemArchitecture,
-  TechStacks,
-} from "@/features/site/architecture/components";
-import { PageHero, PageLayout } from "@/shared/components/layout";
-import type { LocalePageProps } from "@/shared/types";
+import { SystemArchitecture } from "@/features/site/architecture/components/system-architecture";
+import { TechStacks } from "@/features/site/architecture/components/tech-stacks";
+import { PageHero } from "@/shared/components/layout/PageHero";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
+import type { LocalePageProps } from "@/shared/types/PageProps";
 
 /**
  * Metadata for the architecture page.

@@ -1,7 +1,7 @@
 // src/frontend/features/organizations/clubs/components/map/clubs-map/clubs-popup/index.tsx
 import { Popup } from "react-map-gl/maplibre";
 
-import type { Committee } from "@/features/organizations/committees/types";
+import type { Committee } from "@/features/organizations/committees/types/Committee";
 
 import type { ClubBasic } from "../../../../types/ClubBasic";
 import { CLUB_MARKER } from "../mapConstants";

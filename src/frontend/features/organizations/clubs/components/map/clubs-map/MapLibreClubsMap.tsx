@@ -1,16 +1,16 @@
 // src/frontend/features/organizations/clubs/components/map/clubs-map/MapLibreClubsMap.tsx
 "use client";
 
-import "maplibre-gl/dist/maplibre-gl.css";
 import "@/styles/map.css";
+import "maplibre-gl/dist/maplibre-gl.css";
 
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 import { Map as MapGL } from "react-map-gl/maplibre";
 
-import type { Committee } from "@/features/organizations/committees/types";
-import type { League } from "@/features/organizations/leagues/types";
-import { ErrorMessage } from "@/shared/components/feedback";
+import type { Committee } from "@/features/organizations/committees/types/Committee";
+import type { League } from "@/features/organizations/leagues/types/League";
+import { ErrorMessage } from "@/shared/components/feedback/ErrorMessage";
 
 import type { ClubBasic } from "../../../types/ClubBasic";
 import { basemapStyle } from "./basemap";

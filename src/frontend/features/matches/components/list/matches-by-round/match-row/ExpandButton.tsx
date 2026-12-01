@@ -2,7 +2,7 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { IconButton } from "@/shared/components/primitives";
+import { IconButton } from "@/shared/components/primitives/IconButton";
 
 interface ExpandButtonProps {
   readonly expanded: boolean;

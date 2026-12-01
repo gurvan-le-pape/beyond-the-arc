@@ -1,7 +1,8 @@
 // src/frontend/features/players/api/usePlayers.ts
 import { useQuery } from "@tanstack/react-query";
 
-import type { ApiError, PaginatedResponse } from "@/shared/types";
+import type { ApiError } from "@/shared/types/Api";
+import type { PaginatedResponse } from "@/shared/types/Pagination";
 
 import type { Player } from "../types/Player";
 import type { PlayerDetail } from "../types/PlayerDetail";

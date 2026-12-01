@@ -1,7 +1,7 @@
 // src/frontend/shared/components/blocks/stat-comparison/MirroredBars.tsx
 "use client";
 
-import { Dot } from "@/shared/components/primitives";
+import { Dot } from "@/shared/components/primitives/Dot";
 
 import { BarFill } from "./BarFill";
 

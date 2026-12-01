@@ -2,25 +2,21 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { matchesService } from "@/features/matches/api";
-import { playersService } from "@/features/players/api";
-import {
-  PlayerComparison,
-  PlayerHeader,
-  PlayerMatchHistoryTable,
-} from "@/features/players/components";
-import { SeasonShotChart } from "@/features/shot-chart/components";
-import { PerGameStatsPanel } from "@/features/stats/components";
-import { withServerErrorState } from "@/shared/components/feedback";
-import { PageLayout } from "@/shared/components/layout";
-import { Breadcrumb } from "@/shared/components/navigation";
-import type { LocalePageProps } from "@/shared/types";
-import {
-  formatTeamName,
-  handleServerError,
-  parseRouteId,
-  withServerErrorMetadata,
-} from "@/shared/utils";
+import { matchesService } from "@/features/matches/api/matches.service";
+import { playersService } from "@/features/players/api/players.service";
+import { PlayerComparison } from "@/features/players/components/detail/player-comparison";
+import { PlayerHeader } from "@/features/players/components/detail/PlayerHeader";
+import { PlayerMatchHistoryTable } from "@/features/players/components/detail/PlayerMatchHistoryTable";
+import { SeasonShotChart } from "@/features/shot-chart/components/variants/SeasonShotChart";
+import { PerGameStatsPanel } from "@/features/stats/components/PerGameStatsPanel";
+import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
+import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
+import type { LocalePageProps } from "@/shared/types/PageProps";
+import { handleServerError } from "@/shared/utils/handleServerError";
+import { parseRouteId } from "@/shared/utils/parseRouteId";
+import { formatTeamName } from "@/shared/utils/teamName";
+import { withServerErrorMetadata } from "@/shared/utils/withServerErrorMetadata";
 
 /**
  * Pre-build list for player detail: always empty. Returning `[]` opts the

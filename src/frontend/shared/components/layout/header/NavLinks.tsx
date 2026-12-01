@@ -5,8 +5,8 @@ import { useTranslations } from "next-intl";
 import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 
 import { Link, usePathname } from "@/navigation";
-import { navItems } from "@/shared/constants";
-import { cn } from "@/shared/utils";
+import { navItems } from "@/shared/constants/navConfig";
+import { cn } from "@/shared/utils/cn";
 
 import { isActivePath } from "./isActivePath";
 

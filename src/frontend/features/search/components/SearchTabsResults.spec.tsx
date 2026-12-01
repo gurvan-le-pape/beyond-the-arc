@@ -2,9 +2,9 @@
 import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useMatches } from "@/features/matches/api";
-import { usePlayers } from "@/features/players/api";
-import { useTeams } from "@/features/teams/api";
+import { useMatches } from "@/features/matches/api/useMatches";
+import { usePlayers } from "@/features/players/api/usePlayers";
+import { useTeams } from "@/features/teams/api/useTeams";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { MatchSearchResults } from "./MatchSearchResults";
@@ -35,31 +35,41 @@ const { filters, state, idle } = vi.hoisted(() => {
   };
 });
 
-vi.mock("@/features/players/hooks", async (actual) => ({
+vi.mock("@/features/players/hooks/usePlayersFilterState", async (actual) => ({
   ...(await actual<object>()),
   usePlayersFilterState: () => state(),
 }));
-vi.mock("@/features/teams/hooks", async (actual) => ({
+vi.mock("@/features/teams/hooks/useTeamsFilterState", async (actual) => ({
   ...(await actual<object>()),
   useTeamsFilterState: () => state(),
 }));
-vi.mock("@/features/matches/hooks", async (actual) => ({
+vi.mock("@/features/matches/hooks/useMatchesFilterState", async (actual) => ({
   ...(await actual<object>()),
   useMatchesFilterState: () => state(),
 }));
-vi.mock("@/features/players/api", () => ({ usePlayers: vi.fn(idle) }));
-vi.mock("@/features/teams/api", () => ({ useTeams: vi.fn(idle) }));
-vi.mock("@/features/matches/api", () => ({ useMatches: vi.fn(idle) }));
-vi.mock("@/features/players/components", () => ({
+vi.mock("@/features/players/api/usePlayers", () => ({
+  usePlayers: vi.fn(idle),
+}));
+vi.mock("@/features/teams/api/useTeams", () => ({ useTeams: vi.fn(idle) }));
+vi.mock("@/features/matches/api/useMatches", () => ({
+  useMatches: vi.fn(idle),
+}));
+vi.mock("@/features/players/components/list/PlayersFilters", () => ({
   PlayersFilters: () => null,
+}));
+vi.mock("@/features/players/components/list/PlayerCard", () => ({
   PlayerCard: () => null,
 }));
-vi.mock("@/features/teams/components", () => ({
+vi.mock("@/features/teams/components/list/TeamsFilters", () => ({
   TeamsFilters: () => null,
+}));
+vi.mock("@/features/teams/components/list/TeamCard", () => ({
   TeamCard: () => null,
 }));
-vi.mock("@/features/matches/components", () => ({
+vi.mock("@/features/matches/components/list/matches-filters", () => ({
   MatchesFilters: () => null,
+}));
+vi.mock("@/features/matches/components/list/MatchesCard", () => ({
   MatchesCard: () => null,
 }));
 

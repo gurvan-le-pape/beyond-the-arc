@@ -4,8 +4,8 @@
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 
-import { SegmentedControl } from "@/shared/components/primitives";
-import { cn } from "@/shared/utils";
+import { SegmentedControl } from "@/shared/components/primitives/SegmentedControl";
+import { cn } from "@/shared/utils/cn";
 
 type Section = "standings" | "matches";
 

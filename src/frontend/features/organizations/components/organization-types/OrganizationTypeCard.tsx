@@ -8,8 +8,9 @@ import {
 } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 
-import { Badge, type BadgeProps, Card } from "@/shared/components/primitives";
-import { OrganizationType } from "@/shared/constants";
+import { Badge, type BadgeProps } from "@/shared/components/primitives/Badge";
+import { Card } from "@/shared/components/primitives/Card";
+import { OrganizationType } from "@/shared/constants/organization-types";
 
 /**
  * Everything one organisation type's card shows besides its count: its icon,

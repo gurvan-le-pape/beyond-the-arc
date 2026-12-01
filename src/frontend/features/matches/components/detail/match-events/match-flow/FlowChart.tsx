@@ -8,11 +8,12 @@ import {
   useState,
 } from "react";
 
-import type { MatchTeam } from "@/features/matches/types";
-import { getEventStyle } from "@/features/matches/utils";
-import { Button } from "@/shared/components/primitives";
-import { EventCategory, Role } from "@/shared/constants";
-import { cn } from "@/shared/utils";
+import type { MatchTeam } from "@/features/matches/types/MatchTeam";
+import { getEventStyle } from "@/features/matches/utils/eventHelpers";
+import { Button } from "@/shared/components/primitives/Button";
+import { EventCategory } from "@/shared/constants/event-categories";
+import { Role } from "@/shared/constants/roles";
+import { cn } from "@/shared/utils/cn";
 
 import type { Play } from "../plays";
 import { formatClock } from "../plays";

@@ -1,6 +1,6 @@
 // src/frontend/features/matches/utils/getCurrentRound.ts
-import type { Match } from "@/features/matches/types";
-import { MatchStatus } from "@/shared/constants";
+import type { Match } from "@/features/matches/types/Match";
+import { MatchStatus } from "@/shared/constants/match-statuses";
 
 import { getSortedRounds } from "./getSortedRounds";
 

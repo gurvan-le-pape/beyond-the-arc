@@ -1,8 +1,8 @@
 // src/frontend/features/site/docs/components/docs-quick-links/DocsQuickLinkCard.tsx
 import type { LucideIcon } from "lucide-react";
 
-import { Card } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
+import { Card } from "@/shared/components/primitives/Card";
+import { Text } from "@/shared/components/typography/Text";
 
 interface DocsQuickLinkCardProps {
   readonly href: string;

@@ -1,6 +1,9 @@
 // src/frontend/features/competitions/championships/utils/buildChampionshipOrganizer.ts
-import type { Championship } from "@/features/competitions/championships/types";
-import { formatCommitteeName, formatLeagueName } from "@/shared/utils";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
+import {
+  formatCommitteeName,
+  formatLeagueName,
+} from "@/shared/utils/formatOrganizationName";
 
 /**
  * Who runs a championship, by the federation's name for it: the committee at

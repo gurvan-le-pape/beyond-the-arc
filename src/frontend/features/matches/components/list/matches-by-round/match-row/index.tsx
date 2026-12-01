@@ -3,12 +3,12 @@
 
 import { useTranslations } from "next-intl";
 
-import type { Match } from "@/features/matches/types";
-import { matchupSide } from "@/features/matches/utils";
+import type { Match } from "@/features/matches/types/Match";
+import { matchupSide } from "@/features/matches/utils/matchupSide";
 import { Link } from "@/navigation";
-import { Matchup } from "@/shared/components/domain";
-import { Badge } from "@/shared/components/primitives";
-import { MatchStatus } from "@/shared/constants";
+import { Matchup } from "@/shared/components/domain/matches/Matchup";
+import { Badge } from "@/shared/components/primitives/Badge";
+import { MatchStatus } from "@/shared/constants/match-statuses";
 
 import { ForfeitBadge } from "../../../ForfeitBadge";
 import { ExpandButton } from "./ExpandButton";

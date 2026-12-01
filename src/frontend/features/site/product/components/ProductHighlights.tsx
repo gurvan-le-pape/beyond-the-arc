@@ -2,8 +2,9 @@
 import { Globe2, MonitorSmartphone, SunMoon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { IconHighlight } from "@/shared/components/blocks";
-import { Card, Grid } from "@/shared/components/primitives";
+import { IconHighlight } from "@/shared/components/blocks/IconHighlight";
+import { Card } from "@/shared/components/primitives/Card";
+import { Grid } from "@/shared/components/primitives/Grid";
 
 /**
  * The cross-cutting qualities shown below the capability grid, in display

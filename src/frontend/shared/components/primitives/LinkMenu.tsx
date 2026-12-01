@@ -11,7 +11,7 @@ import {
 } from "react-aria-components";
 
 import { Link } from "@/navigation";
-import { cn } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
 
 import { DROPDOWN_PANEL } from "./dropdownStyles";
 

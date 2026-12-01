@@ -2,7 +2,8 @@
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button, IconButton } from "@/shared/components/primitives";
+import { Button } from "@/shared/components/primitives/Button";
+import { IconButton } from "@/shared/components/primitives/IconButton";
 
 export interface ActiveFilterChip {
   key: string;

@@ -8,7 +8,6 @@ import reactHooks from "eslint-plugin-react-hooks";
 import importSort from "eslint-plugin-simple-import-sort";
 import sonarjs from "eslint-plugin-sonarjs";
 import pathComment from "./eslint-rules/enforce-file-path-comment.js";
-import barrelImport from "./eslint-rules/enforce-barrel-import.js";
 import componentFolderStructure from "./eslint-rules/enforce-component-folder-structure.js";
 import fileNaming from "./eslint-rules/enforce-file-naming.js";
 import noCrossCompositeImport from "./eslint-rules/no-cross-composite-import.js";
@@ -67,7 +66,6 @@ export default [
       "local-rules": {
         rules: {
           "enforce-file-path-comment": pathComment,
-          "enforce-barrel-import": barrelImport,
           "enforce-component-folder-structure": componentFolderStructure,
           "enforce-file-naming": fileNaming,
           "no-cross-composite-import": noCrossCompositeImport,
@@ -170,7 +168,6 @@ export default [
 
       // Custom rules
       "local-rules/enforce-file-path-comment": "error",
-      "local-rules/enforce-barrel-import": "error",
       "local-rules/enforce-component-folder-structure": "error",
       "local-rules/enforce-file-naming": "error",
       "local-rules/no-cross-composite-import": "error",

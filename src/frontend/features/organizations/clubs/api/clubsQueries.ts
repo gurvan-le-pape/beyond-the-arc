@@ -1,7 +1,7 @@
 // src/frontend/features/organizations/clubs/api/clubsQueries.ts
 import type { QueryFunctionContext } from "@tanstack/react-query";
 
-import { CACHE_TIERS } from "@/shared/constants";
+import { CACHE_TIERS } from "@/shared/constants/cache-tiers";
 
 import type { ClubFilters } from "../types/ClubFilters";
 import { clubsService } from "./clubs.service";

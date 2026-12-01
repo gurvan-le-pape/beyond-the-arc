@@ -2,9 +2,12 @@
 import { CalendarClock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { Section } from "@/shared/components/blocks";
-import { Text } from "@/shared/components/typography";
-import { formatMatchDate, formatMatchTime } from "@/shared/utils";
+import { Section } from "@/shared/components/blocks/Section";
+import { Text } from "@/shared/components/typography/Text";
+import {
+  formatMatchDate,
+  formatMatchTime,
+} from "@/shared/utils/helpers/date-helpers";
 
 interface UpcomingMatchNoticeProps {
   readonly startsAt: Date | string;

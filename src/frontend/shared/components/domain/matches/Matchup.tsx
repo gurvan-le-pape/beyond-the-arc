@@ -3,9 +3,10 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { Link } from "@/navigation";
-import { TextLink } from "@/shared/components/primitives";
-import type { MatchStatus } from "@/shared/constants";
-import { cn, type MatchSide, matchWinner } from "@/shared/utils";
+import { TextLink } from "@/shared/components/primitives/TextLink";
+import type { MatchStatus } from "@/shared/constants/match-statuses";
+import { cn } from "@/shared/utils/cn";
+import { type MatchSide, matchWinner } from "@/shared/utils/matchWinner";
 
 import { ClubMark } from "../ClubMark";
 import { MatchScore } from "./MatchScore";

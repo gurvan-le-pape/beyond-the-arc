@@ -2,23 +2,21 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import { championshipsService } from "@/features/competitions/championships/api";
-import { poolsService } from "@/features/competitions/pools/api";
-import { standingsService } from "@/features/competitions/standings/api";
-import { matchesService } from "@/features/matches/api";
-import {
-  ClubsMapTeaser,
-  CompetitionLevels,
-  ExploreShortcuts,
-  HomeHero,
-  HomeStats,
-  LatestRound,
-} from "@/features/site/home/components";
-import { statsService } from "@/features/stats/api";
-import { withServerErrorState } from "@/shared/components/feedback";
-import { PageLayout } from "@/shared/components/layout";
-import type { LocalePageProps } from "@/shared/types";
-import { handleServerError } from "@/shared/utils";
+import { championshipsService } from "@/features/competitions/championships/api/championships.service";
+import { poolsService } from "@/features/competitions/pools/api/pools.service";
+import { standingsService } from "@/features/competitions/standings/api/standings.service";
+import { matchesService } from "@/features/matches/api/matches.service";
+import { ClubsMapTeaser } from "@/features/site/home/components/clubs-map-teaser";
+import { CompetitionLevels } from "@/features/site/home/components/competition-levels";
+import { ExploreShortcuts } from "@/features/site/home/components/explore-shortcuts";
+import { HomeHero } from "@/features/site/home/components/HomeHero";
+import { HomeStats } from "@/features/site/home/components/HomeStats";
+import { LatestRound } from "@/features/site/home/components/latest-round";
+import { statsService } from "@/features/stats/api/stats.service";
+import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
+import type { LocalePageProps } from "@/shared/types/PageProps";
+import { handleServerError } from "@/shared/utils/handleServerError";
 
 // Rendered per request: the image build has no backend to fetch stats from.
 // It never calls setRequestLocale, so next-intl reads headers(), which only

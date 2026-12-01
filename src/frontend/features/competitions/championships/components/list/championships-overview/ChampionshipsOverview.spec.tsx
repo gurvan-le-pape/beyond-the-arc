@@ -9,9 +9,12 @@ import { useOrganisers } from "./useOrganisers";
 
 vi.mock("./useOrganisers", () => ({ useOrganisers: vi.fn() }));
 vi.mock("./OrganiserMap", () => ({ OrganiserMap: () => null }));
-vi.mock("@/features/competitions/championships/hooks", () => ({
-  useChampionshipsFilterState: () => ({ filters: {}, set: vi.fn() }),
-}));
+vi.mock(
+  "@/features/competitions/championships/hooks/useChampionshipsFilterState",
+  () => ({
+    useChampionshipsFilterState: () => ({ filters: {}, set: vi.fn() }),
+  }),
+);
 
 describe("ChampionshipsOverview", () => {
   beforeEach(() => {

@@ -1,10 +1,10 @@
 // src/frontend/features/organizations/leagues/components/detail/LeagueHeader.tsx
 import { useFormatter, useTranslations } from "next-intl";
 
-import { OrganizationHeader } from "@/features/organizations/components";
-import type { League } from "@/features/organizations/leagues/types";
-import { distinctOfficialName } from "@/features/organizations/utils";
-import { formatLeagueName } from "@/shared/utils";
+import { OrganizationHeader } from "@/features/organizations/components/detail/OrganizationHeader";
+import type { League } from "@/features/organizations/leagues/types/League";
+import { distinctOfficialName } from "@/features/organizations/utils/distinctOfficialName";
+import { formatLeagueName } from "@/shared/utils/formatOrganizationName";
 
 interface LeagueHeaderProps {
   readonly league: League;

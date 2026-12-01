@@ -2,14 +2,14 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { leaguesService } from "@/features/organizations/leagues/api";
-import { LeaguesOverview } from "@/features/organizations/leagues/components";
-import { withServerErrorState } from "@/shared/components/feedback";
-import { PageLayout } from "@/shared/components/layout";
-import { Breadcrumb } from "@/shared/components/navigation";
-import { Text } from "@/shared/components/typography";
-import type { LocalePageProps } from "@/shared/types";
-import { handleServerError } from "@/shared/utils";
+import { leaguesService } from "@/features/organizations/leagues/api/leagues.service";
+import { LeaguesOverview } from "@/features/organizations/leagues/components/list/leagues-overview";
+import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
+import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
+import { Text } from "@/shared/components/typography/Text";
+import type { LocalePageProps } from "@/shared/types/PageProps";
+import { handleServerError } from "@/shared/utils/handleServerError";
 
 // Fetches server-side, so it stays out of the prerender pass - the image build
 // has no backend. The league list is cached for 24h by `request`, so a render

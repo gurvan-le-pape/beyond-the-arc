@@ -1,9 +1,10 @@
 // src/frontend/features/matches/components/list/matches-by-round/MatchesSection.tsx
 import { useLocale, useTranslations } from "next-intl";
 
-import type { Match } from "@/features/matches/types";
-import { Text } from "@/shared/components/typography";
-import { formatMatchDayTime, groupBy } from "@/shared/utils";
+import type { Match } from "@/features/matches/types/Match";
+import { Text } from "@/shared/components/typography/Text";
+import { groupBy } from "@/shared/utils/grouping";
+import { formatMatchDayTime } from "@/shared/utils/helpers/date-helpers";
 
 import { MatchRow } from "./match-row";
 

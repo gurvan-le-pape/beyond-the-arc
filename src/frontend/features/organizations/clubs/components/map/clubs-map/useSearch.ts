@@ -1,7 +1,7 @@
 // src/frontend/features/organizations/clubs/components/map/clubs-map/useSearch.ts
 import { useCallback, useMemo, useState } from "react";
 
-import { normalizeString } from "@/shared/utils";
+import { normalizeString } from "@/shared/utils/normalizeString";
 
 import type { ClubBasic } from "../../../types/ClubBasic";
 

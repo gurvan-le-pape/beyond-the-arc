@@ -3,9 +3,9 @@
 
 import { useTranslations } from "next-intl";
 
-import { QueryTabs } from "@/shared/components/navigation";
-import { TabPanel } from "@/shared/components/primitives";
-import { CompetitionLevel } from "@/shared/constants";
+import { QueryTabs } from "@/shared/components/navigation/QueryTabs";
+import { TabPanel } from "@/shared/components/primitives/Tabs";
+import { CompetitionLevel } from "@/shared/constants/competition-levels";
 
 import { ChampionshipsOverview } from "./championships-overview";
 import { NationalChampionships } from "./NationalChampionships";

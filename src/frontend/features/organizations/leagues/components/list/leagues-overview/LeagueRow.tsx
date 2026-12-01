@@ -1,14 +1,15 @@
 // src/frontend/features/organizations/leagues/components/list/leagues-overview/LeagueRow.tsx
 import { useFormatter, useTranslations } from "next-intl";
 
-import { CountBar } from "@/features/organizations/components";
-import type { MapHighlightRowProps } from "@/features/organizations/hooks";
-import { distinctOfficialName } from "@/features/organizations/utils";
+import { CountBar } from "@/features/organizations/components/CountBar";
+import type { MapHighlightRowProps } from "@/features/organizations/hooks/useMapHighlight";
+import type { League } from "@/features/organizations/leagues/types/League";
+import { distinctOfficialName } from "@/features/organizations/utils/distinctOfficialName";
 import { Link } from "@/navigation";
-import { ImageWithFallback } from "@/shared/components/primitives";
-import { cn, formatLeagueName, formatNameToFileName } from "@/shared/utils";
-
-import type { League } from "../../../types";
+import { ImageWithFallback } from "@/shared/components/primitives/ImageWithFallback";
+import { cn } from "@/shared/utils/cn";
+import { formatNameToFileName } from "@/shared/utils/formatNameToFileName";
+import { formatLeagueName } from "@/shared/utils/formatOrganizationName";
 
 interface LeagueRowProps {
   readonly league: League;

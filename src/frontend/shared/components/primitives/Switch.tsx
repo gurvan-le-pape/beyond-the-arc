@@ -3,7 +3,7 @@
 
 import { Switch as AriaSwitch } from "react-aria-components";
 
-import { cn } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
 
 const SIZES = {
   sm: { track: "h-5 w-9", thumb: "h-3.5 w-3.5", on: "translate-x-4" },

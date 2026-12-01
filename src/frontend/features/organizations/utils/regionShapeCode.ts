@@ -1,5 +1,5 @@
 // src/frontend/features/organizations/utils/regionShapeCode.ts
-import { FRANCE_REGIONS } from "@/features/geography/constants";
+import { FRANCE_REGIONS } from "@/features/geography/constants/franceShapes";
 
 import { namesMatch } from "./namesMatch";
 

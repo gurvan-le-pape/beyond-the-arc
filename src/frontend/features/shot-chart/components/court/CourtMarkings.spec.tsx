@@ -9,7 +9,8 @@ import {
   PAINT_HEIGHT,
   PAINT_X0,
   THREE_PT_LINE_DIST,
-} from "../../constants";
+} from "@/features/shot-chart/constants/courtConstants";
+
 import { CourtMarkings } from "./CourtMarkings";
 
 const WIDTH = 300;

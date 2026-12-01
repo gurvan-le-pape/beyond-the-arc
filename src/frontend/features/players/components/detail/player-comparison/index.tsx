@@ -4,8 +4,9 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import type { Player, PlayerDetail } from "@/features/players/types";
-import { Section } from "@/shared/components/blocks";
+import type { Player } from "@/features/players/types/Player";
+import type { PlayerDetail } from "@/features/players/types/PlayerDetail";
+import { Section } from "@/shared/components/blocks/Section";
 
 import { OpponentComparison } from "./OpponentComparison";
 import { OpponentPicker } from "./OpponentPicker";

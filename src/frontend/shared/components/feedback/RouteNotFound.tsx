@@ -3,7 +3,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { PageLayout } from "@/shared/components/layout";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
 
 import { ErrorCard } from "./ErrorCard";
 

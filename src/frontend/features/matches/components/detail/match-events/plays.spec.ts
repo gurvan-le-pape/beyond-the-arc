@@ -1,8 +1,9 @@
 // src/frontend/features/matches/components/detail/match-events/plays.spec.ts
 import { describe, expect, it } from "vitest";
 
-import type { MatchEvent } from "@/features/matches/types";
-import { EventType, Role } from "@/shared/constants";
+import type { MatchEvent } from "@/features/matches/types/MatchEvent";
+import { EventType } from "@/shared/constants/event-types";
+import { Role } from "@/shared/constants/roles";
 
 import {
   AWAY,

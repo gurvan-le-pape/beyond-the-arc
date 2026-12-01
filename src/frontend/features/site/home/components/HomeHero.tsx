@@ -1,8 +1,8 @@
 // src/frontend/features/site/home/components/HomeHero.tsx
 import { useTranslations } from "next-intl";
 
-import { Dot } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
+import { Dot } from "@/shared/components/primitives/Dot";
+import { Text } from "@/shared/components/typography/Text";
 
 /**
  * The home page's opening band: what the site is, in a heading and a line.

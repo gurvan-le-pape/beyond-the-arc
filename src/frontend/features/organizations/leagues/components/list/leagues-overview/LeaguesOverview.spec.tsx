@@ -2,9 +2,9 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import type { League } from "@/features/organizations/leagues/types/League";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
-import type { League } from "../../../types";
 import { LeaguesOverview } from "./index";
 
 function league(id: number, region: string, clubCount: number): League {

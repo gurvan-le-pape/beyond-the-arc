@@ -3,27 +3,22 @@
 
 import { useTranslations } from "next-intl";
 
-import { useChampionshipCascadeOptions } from "@/features/competitions/championships/hooks";
-import { ClubComboBoxFilter } from "@/features/organizations/clubs/components";
-import {
-  useDropUnknownLocation,
-  useLocationOptions,
-} from "@/features/organizations/hooks";
-import { ErrorMessage } from "@/shared/components/feedback";
-import type { ActiveFilterChip } from "@/shared/components/filters";
-import {
-  CascadeSelect,
-  CategoryGenderSelects,
-  FiltersShell,
-  isLocationSelected,
-  LevelLocationFilters,
-  useCommonFilterChips,
-} from "@/shared/components/filters";
-import { NumberField } from "@/shared/components/forms";
-import { Grid } from "@/shared/components/primitives";
-import type { FilterProps } from "@/shared/hooks";
-
-import type { TeamsFilterValues } from "../../hooks";
+import { useChampionshipCascadeOptions } from "@/features/competitions/championships/hooks/useChampionshipCascadeOptions";
+import { ClubComboBoxFilter } from "@/features/organizations/clubs/components/ClubComboBoxFilter";
+import { useDropUnknownLocation } from "@/features/organizations/hooks/useDropUnknownLocation";
+import { useLocationOptions } from "@/features/organizations/hooks/useLocationOptions";
+import type { TeamsFilterValues } from "@/features/teams/hooks/useTeamsFilterState";
+import { ErrorMessage } from "@/shared/components/feedback/ErrorMessage";
+import type { ActiveFilterChip } from "@/shared/components/filters/ActiveFilterChips";
+import { CascadeSelect } from "@/shared/components/filters/CascadeSelect";
+import { CategoryGenderSelects } from "@/shared/components/filters/CategoryGenderSelects";
+import { FiltersShell } from "@/shared/components/filters/FiltersShell";
+import { isLocationSelected } from "@/shared/components/filters/isLocationSelected";
+import { LevelLocationFilters } from "@/shared/components/filters/LevelLocationFilters";
+import { useCommonFilterChips } from "@/shared/components/filters/useCommonFilterChips";
+import { NumberField } from "@/shared/components/forms/NumberField";
+import { Grid } from "@/shared/components/primitives/Grid";
+import type { FilterProps } from "@/shared/hooks/useFilterState";
 
 interface TeamsFiltersProps extends FilterProps<TeamsFilterValues> {
   readonly onReset: () => void;

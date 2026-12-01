@@ -1,10 +1,10 @@
 // src/frontend/features/geography/components/ChoroplethMap.tsx
 "use client";
 
+import type { MapShape } from "@/features/geography/types/MapShape";
 import { Link } from "@/navigation";
-import { cn, onPlainClick } from "@/shared/utils";
-
-import type { MapShape } from "../types";
+import { cn } from "@/shared/utils/cn";
+import { onPlainClick } from "@/shared/utils/onPlainClick";
 
 /** What one shape shows: its count, where it leads and how it is named. */
 export interface ChoroplethDatum {

@@ -1,7 +1,7 @@
 // src/frontend/features/teams/api/teamsQueries.ts
 import type { QueryFunctionContext } from "@tanstack/react-query";
 
-import { CACHE_TIERS } from "@/shared/constants";
+import { CACHE_TIERS } from "@/shared/constants/cache-tiers";
 
 import type { TeamFilters } from "../types/TeamFilters";
 import { teamsService } from "./teams.service";

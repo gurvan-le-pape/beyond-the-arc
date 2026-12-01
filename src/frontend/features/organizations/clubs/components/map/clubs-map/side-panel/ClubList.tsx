@@ -1,7 +1,7 @@
 // src/frontend/features/organizations/clubs/components/map/clubs-map/side-panel/ClubList.tsx
 "use client";
 
-import { List } from "@/shared/components/primitives";
+import { List } from "@/shared/components/primitives/List";
 
 import type { ClubBasic } from "../../../../types/ClubBasic";
 import { ClubListEmptyState } from "./ClubListEmptyState";

@@ -1,10 +1,10 @@
 // src/frontend/features/matches/components/detail/match-events/event-filters/EventCategoryChips.tsx
 import { useTranslations } from "next-intl";
 
-import { EVENT_CATEGORY_COLOR } from "@/features/matches/constants";
-import { ToggleChips } from "@/shared/components/primitives";
-import { EventCategory } from "@/shared/constants";
-import { cn } from "@/shared/utils";
+import { EVENT_CATEGORY_COLOR } from "@/features/matches/constants/eventColors";
+import { ToggleChips } from "@/shared/components/primitives/ToggleChips";
+import { EventCategory } from "@/shared/constants/event-categories";
+import { cn } from "@/shared/utils/cn";
 
 import { FILTERABLE_CATEGORIES } from "../playFilters";
 

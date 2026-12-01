@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 
 import { Link } from "@/navigation";
-import { cn } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
 
 const VARIANT_CLASSES = {
   accent: "text-ink-primary hover:underline",

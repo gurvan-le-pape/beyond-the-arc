@@ -2,10 +2,10 @@
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
-import type { MatchPlayerWithStats } from "@/features/matches/types";
-import { formatPlaytime } from "@/features/matches/utils";
-import type { TableColumn } from "@/shared/components/table";
-import type { NamedEntity } from "@/shared/types";
+import type { MatchPlayerWithStats } from "@/features/matches/types/MatchPlayerStats";
+import { formatPlaytime } from "@/features/matches/utils/formatPlaytime";
+import type { TableColumn } from "@/shared/components/table/DataTable";
+import type { NamedEntity } from "@/shared/types/NamedEntity";
 
 import { PlayerNameCell } from "./PlayerNameCell";
 import { ShotChartCell } from "./ShotChartCell";

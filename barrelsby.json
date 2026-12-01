@@ -1,92 +1,5 @@
 {
   "directory": [
-    "src/frontend/features/shot-chart/components",
-    "src/frontend/features/shot-chart/constants",
-    "src/frontend/features/shot-chart/types",
-    "src/frontend/features/shot-chart/utils",
-
-    "src/frontend/features/competitions/championships/api",
-    "src/frontend/features/competitions/championships/components",
-    "src/frontend/features/competitions/championships/hooks",
-    "src/frontend/features/competitions/championships/types",
-    "src/frontend/features/competitions/championships/utils",
-
-    "src/frontend/features/competitions/standings/api",
-    "src/frontend/features/competitions/standings/components",
-    "src/frontend/features/competitions/standings/types",
-
-    "src/frontend/features/competitions/pools/api",
-    "src/frontend/features/competitions/pools/types",
-
-    "src/frontend/features/geography/api",
-    "src/frontend/features/geography/components",
-    "src/frontend/features/geography/constants",
-    "src/frontend/features/geography/types",
-
-    "src/frontend/features/matches/api",
-    "src/frontend/features/matches/components",
-    "src/frontend/features/matches/constants",
-    "src/frontend/features/matches/hooks",
-    "src/frontend/features/matches/types",
-    "src/frontend/features/matches/utils",
-
-    "src/frontend/features/organizations/components",
-    "src/frontend/features/organizations/hooks",
-    "src/frontend/features/organizations/utils",
-
-    "src/frontend/features/organizations/clubs/api",
-    "src/frontend/features/organizations/clubs/components",
-    "src/frontend/features/organizations/clubs/types",
-
-    "src/frontend/features/organizations/committees/api",
-    "src/frontend/features/organizations/committees/components",
-    "src/frontend/features/organizations/committees/types",
-
-    "src/frontend/features/organizations/leagues/api",
-    "src/frontend/features/organizations/leagues/components",
-    "src/frontend/features/organizations/leagues/types",
-
-    "src/frontend/features/players/api",
-    "src/frontend/features/players/components",
-    "src/frontend/features/players/hooks",
-    "src/frontend/features/players/types",
-
-    "src/frontend/features/search/components",
-
-    "src/frontend/features/stats/api",
-    "src/frontend/features/stats/components",
-    "src/frontend/features/stats/types",
-
-    "src/frontend/features/site/about/components",
-    "src/frontend/features/site/architecture/components",
-    "src/frontend/features/site/architecture/constants",
-    "src/frontend/features/site/docs/components",
-    "src/frontend/features/site/home/components",
-    "src/frontend/features/site/product/components",
-
-    "src/frontend/features/teams/api",
-    "src/frontend/features/teams/components",
-    "src/frontend/features/teams/hooks",
-    "src/frontend/features/teams/types",
-    "src/frontend/features/teams/utils",
-
-    "src/frontend/shared/components/domain",
-    "src/frontend/shared/components/layout",
-    "src/frontend/shared/components/blocks",
-    "src/frontend/shared/components/table",
-    "src/frontend/shared/components/navigation",
-    "src/frontend/shared/components/feedback",
-    "src/frontend/shared/components/filters",
-    "src/frontend/shared/components/forms",
-    "src/frontend/shared/components/primitives",
-    "src/frontend/shared/components/typography",
-    "src/frontend/shared/constants",
-    "src/frontend/shared/hooks",
-    "src/frontend/shared/types",
-    "src/frontend/shared/utils",
-
-    "src/frontend/lib/providers",
-
     "src/backend/common/constants",
     "src/backend/common/decorators",
     "src/backend/common/dto",
@@ -104,33 +17,6 @@
     ".*\\.spec\\.tsx?$",
     ".*\\.test\\.tsx?$",
     ".*Fixtures\\.ts$",
-    ".*\\.d\\.ts$",
-    ".*/shared/types/api\\.generated\\.ts$",
-    ".*/matches-by-round/(?!index\\.tsx$).*",
-    ".*/match-events/(?!index\\.tsx$).*",
-    ".*/components/shot-chart/(?!index\\.tsx$).*",
-    ".*/matches-filters/(?!index\\.tsx$).*",
-    ".*/team-roster/(?!index\\.tsx$).*",
-    ".*/team-matches/(?!index\\.tsx$).*",
-    ".*/player-comparison/(?!index\\.tsx$).*",
-    ".*/clubs-map/(?!index\\.tsx$).*",
-    ".*/club-directory/(?!index\\.tsx$).*",
-    ".*/leagues-overview/(?!index\\.tsx$).*",
-    ".*/committees-overview/(?!index\\.tsx$).*",
-    ".*/championships-overview/(?!index\\.tsx$).*",
-    ".*/quick-search/(?!index\\.tsx$).*",
-    ".*/stat-comparison/(?!index\\.tsx$).*",
-    ".*/player-match-stats/(?!index\\.tsx$).*",
-    ".*/latest-round/(?!index\\.tsx$).*",
-    ".*/explore-shortcuts/(?!index\\.tsx$).*",
-    ".*/competition-levels/(?!index\\.tsx$).*",
-    ".*/clubs-map-teaser/(?!index\\.tsx$).*",
-    ".*/tech-stacks/(?!index\\.tsx$).*",
-    ".*/system-architecture/(?!index\\.tsx$).*",
-    ".*/product-features/(?!index\\.tsx$).*",
-    ".*/docs-quick-links/(?!index\\.tsx$).*",
-    ".*/docs-chapters/(?!index\\.tsx$).*",
-    ".*/organization-types/(?!index\\.tsx$).*",
-    ".*/shared/components/table/(SortButton\\.tsx|variants\\.ts)$"
+    ".*\\.d\\.ts$"
   ]
 }

@@ -4,8 +4,8 @@
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
-import { useMatchHistoryColumns } from "@/features/matches/hooks";
-import type { TableColumn } from "@/shared/components/table";
+import { useMatchHistoryColumns } from "@/features/matches/hooks/useMatchHistoryColumns";
+import type { TableColumn } from "@/shared/components/table/DataTable";
 
 import type { Player } from "../types/Player";
 import type { PlayerMatchHistory } from "../types/PlayerMatchHistory";

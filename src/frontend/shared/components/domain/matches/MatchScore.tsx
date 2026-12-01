@@ -1,9 +1,10 @@
 // src/frontend/shared/components/domain/matches/MatchScore.tsx
 import { useTranslations } from "next-intl";
 
-import { Badge } from "@/shared/components/primitives";
-import { MatchStatus } from "@/shared/constants";
-import { cn, matchWinner } from "@/shared/utils";
+import { Badge } from "@/shared/components/primitives/Badge";
+import { MatchStatus } from "@/shared/constants/match-statuses";
+import { cn } from "@/shared/utils/cn";
+import { matchWinner } from "@/shared/utils/matchWinner";
 
 type MatchScoreVariant = "list" | "compact" | "hero";
 

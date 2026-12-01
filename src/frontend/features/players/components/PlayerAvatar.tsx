@@ -1,7 +1,7 @@
 // src/frontend/features/players/components/PlayerAvatar.tsx
 import { type HTMLAttributes } from "react";
 
-import { cn } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
 
 const sizeConfig = {
   sm: {

@@ -4,11 +4,13 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo } from "react";
 
-import { usePlayer } from "@/features/players/api";
-import type { Player, PlayerDetail } from "@/features/players/types";
-import { StatComparison } from "@/shared/components/blocks";
-import { ErrorMessage, Spinner } from "@/shared/components/feedback";
-import { createStatFormat } from "@/shared/utils";
+import { usePlayer } from "@/features/players/api/usePlayers";
+import type { Player } from "@/features/players/types/Player";
+import type { PlayerDetail } from "@/features/players/types/PlayerDetail";
+import { StatComparison } from "@/shared/components/blocks/stat-comparison";
+import { ErrorMessage } from "@/shared/components/feedback/ErrorMessage";
+import { Spinner } from "@/shared/components/feedback/Spinner";
+import { createStatFormat } from "@/shared/utils/statFormat";
 
 function labelForPlayer(p: Player) {
   return `#${p.number} ${p.name}`;

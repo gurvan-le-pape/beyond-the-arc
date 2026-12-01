@@ -1,7 +1,7 @@
 // src/frontend/app/[locale]/(fullscreen)/not-found.tsx
 "use client";
 
-import { RouteNotFound } from "@/shared/components/feedback";
+import { RouteNotFound } from "@/shared/components/feedback/RouteNotFound";
 
 /**
  * Boundary for the full-viewport routes. Sibling route groups do not share

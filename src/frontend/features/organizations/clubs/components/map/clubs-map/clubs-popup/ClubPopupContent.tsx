@@ -2,7 +2,7 @@
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { TextLink } from "@/shared/components/primitives";
+import { TextLink } from "@/shared/components/primitives/TextLink";
 
 import type { ClubBasic } from "../../../../types/ClubBasic";
 import { MapPopupCard } from "./MapPopupCard";

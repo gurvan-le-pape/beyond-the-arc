@@ -1,7 +1,7 @@
 // src/frontend/features/shot-chart/components/overlays/ZoneStatLabel.tsx
 import { useFormatter } from "next-intl";
 
-import { createStatFormat } from "@/shared/utils";
+import { createStatFormat } from "@/shared/utils/statFormat";
 
 interface ZoneStatLabelProps {
   readonly x: number;

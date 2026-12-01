@@ -1,7 +1,7 @@
 // src/frontend/shared/components/domain/EntityCardBody.tsx
-import { Text } from "@/shared/components/typography";
-import type { CompetitionLevel } from "@/shared/constants";
-import { cn } from "@/shared/utils";
+import { Text } from "@/shared/components/typography/Text";
+import type { CompetitionLevel } from "@/shared/constants/competition-levels";
+import { cn } from "@/shared/utils/cn";
 
 import { getLevelConfig } from "./ListEntityCard";
 

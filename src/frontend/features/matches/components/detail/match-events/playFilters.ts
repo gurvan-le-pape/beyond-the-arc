@@ -1,8 +1,9 @@
 // src/frontend/features/matches/components/detail/match-events/playFilters.ts
-import { Quarter } from "@/features/matches/constants";
-import type { MatchEvent } from "@/features/matches/types";
-import { getEventStyle } from "@/features/matches/utils";
-import { EventCategory, EventType } from "@/shared/constants";
+import { Quarter } from "@/features/matches/constants/quarter";
+import type { MatchEvent } from "@/features/matches/types/MatchEvent";
+import { getEventStyle } from "@/features/matches/utils/eventHelpers";
+import { EventCategory } from "@/shared/constants/event-categories";
+import { EventType } from "@/shared/constants/event-types";
 
 import type { Play, ScoredMatchEvent } from "./plays";
 import { REGULATION_QUARTERS } from "./plays";

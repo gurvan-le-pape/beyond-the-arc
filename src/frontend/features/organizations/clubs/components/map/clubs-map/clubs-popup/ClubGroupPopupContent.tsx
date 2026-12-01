@@ -1,7 +1,8 @@
 // src/frontend/features/organizations/clubs/components/map/clubs-map/clubs-popup/ClubGroupPopupContent.tsx
 import { useTranslations } from "next-intl";
 
-import { List, ListItem } from "@/shared/components/primitives";
+import { List } from "@/shared/components/primitives/List";
+import { ListItem } from "@/shared/components/primitives/ListItem";
 
 import type { ClubBasic } from "../../../../types/ClubBasic";
 import { MapPopupCard } from "./MapPopupCard";

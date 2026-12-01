@@ -2,8 +2,8 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { MatchStatus } from "@/shared/constants";
-import { formatTeamName } from "@/shared/utils";
+import { MatchStatus } from "@/shared/constants/match-statuses";
+import { formatTeamName } from "@/shared/utils/teamName";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { playedMatch } from "./matchRowFixtures";

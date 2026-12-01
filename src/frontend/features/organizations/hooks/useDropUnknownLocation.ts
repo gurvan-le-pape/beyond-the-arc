@@ -1,7 +1,8 @@
 // src/frontend/features/organizations/hooks/useDropUnknownLocation.ts
 "use client";
 
-import { type FilterProps, useDropUnknownValue } from "@/shared/hooks";
+import { useDropUnknownValue } from "@/shared/hooks/useDropUnknownValue";
+import type { FilterProps } from "@/shared/hooks/useFilterState";
 
 import type { useLocationOptions } from "./useLocationOptions";
 

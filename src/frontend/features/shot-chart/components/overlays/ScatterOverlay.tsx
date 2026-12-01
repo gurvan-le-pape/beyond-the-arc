@@ -1,5 +1,5 @@
 // src/frontend/features/shot-chart/components/overlays/ScatterOverlay.tsx
-import type { ShotEvent } from "@/shared/types";
+import type { ShotEvent } from "@/shared/types/ShotEvent";
 
 interface ScatterOverlayProps {
   /** The shots to plot; each is drawn individually rather than binned. */

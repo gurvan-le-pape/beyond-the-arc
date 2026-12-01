@@ -3,8 +3,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import type { ComboBoxOption } from "@/shared/components/primitives";
-import type { Category } from "@/shared/constants";
+import type { ComboBoxOption } from "@/shared/components/primitives/ComboBox";
+import type { Category } from "@/shared/constants/categories";
 
 import { Select } from "./Select";
 

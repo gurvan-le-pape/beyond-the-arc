@@ -3,9 +3,9 @@ import type { VariantProps } from "class-variance-authority";
 import React from "react";
 
 import { Link } from "@/navigation";
-import { cn } from "@/shared/utils";
+import { Text } from "@/shared/components/typography/Text";
+import { cn } from "@/shared/utils/cn";
 
-import { Text } from "../typography";
 import { SortButton } from "./SortButton";
 import {
   CELL_LINK,

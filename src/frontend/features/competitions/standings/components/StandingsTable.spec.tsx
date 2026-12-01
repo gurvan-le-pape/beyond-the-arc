@@ -2,7 +2,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import type { StandingRow } from "@/features/competitions/standings/types";
+import type { StandingRow } from "@/features/competitions/standings/types/StandingRow";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { StandingsTable } from "./StandingsTable";

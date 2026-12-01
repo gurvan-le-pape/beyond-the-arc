@@ -20,9 +20,9 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Grid } from "@/shared/components/primitives";
+import type { StackTone } from "@/features/site/architecture/constants/stackTones";
+import { Grid } from "@/shared/components/primitives/Grid";
 
-import type { StackTone } from "../../constants";
 import { TechStackCard } from "./TechStackCard";
 
 /**

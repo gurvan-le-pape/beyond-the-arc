@@ -1,8 +1,8 @@
 // src/frontend/features/geography/api/useGeometries.ts
 import { useQuery } from "@tanstack/react-query";
 
-import type { GeoJsonData } from "@/features/geography/types";
-import type { ApiError } from "@/shared/types";
+import type { GeoJsonData } from "@/features/geography/types/GeoJson";
+import type { ApiError } from "@/shared/types/Api";
 
 import { geometriesQueries } from "./geometriesQueries";
 

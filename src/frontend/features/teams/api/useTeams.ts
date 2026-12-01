@@ -1,9 +1,10 @@
 // src/frontend/features/teams/api/useTeams.ts
 import { useQuery } from "@tanstack/react-query";
 
-import type { ApiError, PaginatedResponse } from "@/shared/types";
+import type { Team } from "@/features/teams/types/Team";
+import type { ApiError } from "@/shared/types/Api";
+import type { PaginatedResponse } from "@/shared/types/Pagination";
 
-import type { Team } from "../types";
 import type { TeamFilters } from "../types/TeamFilters";
 import { teamsQueries } from "./teamsQueries";
 

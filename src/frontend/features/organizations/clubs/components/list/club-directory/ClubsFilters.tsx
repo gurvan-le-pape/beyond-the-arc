@@ -3,16 +3,15 @@
 
 import { useTranslations } from "next-intl";
 
-import {
-  useDropUnknownLocation,
-  useLocationOptions,
-} from "@/features/organizations/hooks";
-import { ErrorMessage } from "@/shared/components/feedback";
-import type { ActiveFilterChip } from "@/shared/components/filters";
-import { FiltersShell } from "@/shared/components/filters";
-import { DebouncedSearchField, Select } from "@/shared/components/forms";
-import { Grid } from "@/shared/components/primitives";
-import type { FilterProps } from "@/shared/hooks";
+import { useDropUnknownLocation } from "@/features/organizations/hooks/useDropUnknownLocation";
+import { useLocationOptions } from "@/features/organizations/hooks/useLocationOptions";
+import { ErrorMessage } from "@/shared/components/feedback/ErrorMessage";
+import type { ActiveFilterChip } from "@/shared/components/filters/ActiveFilterChips";
+import { FiltersShell } from "@/shared/components/filters/FiltersShell";
+import { DebouncedSearchField } from "@/shared/components/forms/DebouncedSearchField";
+import { Select } from "@/shared/components/forms/Select";
+import { Grid } from "@/shared/components/primitives/Grid";
+import type { FilterProps } from "@/shared/hooks/useFilterState";
 
 import type { ClubsFilterValues } from "./useClubsFilterState";
 

@@ -2,9 +2,9 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { createPortal } from "react-dom";
 
-import type { ZoneStats } from "@/features/shot-chart/types";
-import { getTooltipPosition } from "@/features/shot-chart/utils";
-import { createStatFormat } from "@/shared/utils";
+import type { ZoneStats } from "@/features/shot-chart/types/ZoneStats";
+import { getTooltipPosition } from "@/features/shot-chart/utils/getTooltipPosition";
+import { createStatFormat } from "@/shared/utils/statFormat";
 
 /** A hovered zone and where the cursor is, in viewport pixels. */
 export interface TooltipState {

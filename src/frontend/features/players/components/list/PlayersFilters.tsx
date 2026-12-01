@@ -3,22 +3,19 @@
 
 import { useTranslations } from "next-intl";
 
-import { ClubComboBoxFilter } from "@/features/organizations/clubs/components";
-import {
-  useDropUnknownLocation,
-  useLocationOptions,
-} from "@/features/organizations/hooks";
-import { ErrorMessage } from "@/shared/components/feedback";
-import type { ActiveFilterChip } from "@/shared/components/filters";
-import {
-  CategoryGenderSelects,
-  FiltersShell,
-  LevelLocationFilters,
-  useCommonFilterChips,
-} from "@/shared/components/filters";
-import { DebouncedSearchField, NumberField } from "@/shared/components/forms";
-import { Grid } from "@/shared/components/primitives";
-import type { FilterProps } from "@/shared/hooks";
+import { ClubComboBoxFilter } from "@/features/organizations/clubs/components/ClubComboBoxFilter";
+import { useDropUnknownLocation } from "@/features/organizations/hooks/useDropUnknownLocation";
+import { useLocationOptions } from "@/features/organizations/hooks/useLocationOptions";
+import { ErrorMessage } from "@/shared/components/feedback/ErrorMessage";
+import type { ActiveFilterChip } from "@/shared/components/filters/ActiveFilterChips";
+import { CategoryGenderSelects } from "@/shared/components/filters/CategoryGenderSelects";
+import { FiltersShell } from "@/shared/components/filters/FiltersShell";
+import { LevelLocationFilters } from "@/shared/components/filters/LevelLocationFilters";
+import { useCommonFilterChips } from "@/shared/components/filters/useCommonFilterChips";
+import { DebouncedSearchField } from "@/shared/components/forms/DebouncedSearchField";
+import { NumberField } from "@/shared/components/forms/NumberField";
+import { Grid } from "@/shared/components/primitives/Grid";
+import type { FilterProps } from "@/shared/hooks/useFilterState";
 
 import type { PlayersFilterValues } from "../../hooks/usePlayersFilterState";
 

@@ -4,15 +4,15 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { ChoroplethMap } from "@/features/geography/components";
-import { FRANCE_FRAME } from "@/features/geography/constants";
-import { useMapHighlight } from "@/features/organizations/hooks";
-import { DEPARTMENT_SHAPES } from "@/features/organizations/utils";
-import { NoMatch } from "@/shared/components/feedback";
-import { SearchField } from "@/shared/components/forms";
-import { MapListLayout } from "@/shared/components/layout";
+import { ChoroplethMap } from "@/features/geography/components/ChoroplethMap";
+import { FRANCE_FRAME } from "@/features/geography/constants/franceShapes";
+import type { Committee } from "@/features/organizations/committees/types/Committee";
+import { useMapHighlight } from "@/features/organizations/hooks/useMapHighlight";
+import { DEPARTMENT_SHAPES } from "@/features/organizations/utils/departmentShapes";
+import { NoMatch } from "@/shared/components/feedback/NoMatch";
+import { SearchField } from "@/shared/components/forms/SearchField";
+import { MapListLayout } from "@/shared/components/layout/MapListLayout";
 
-import type { Committee } from "../../../types";
 import { CommitteeGroup } from "./CommitteeGroup";
 import { useCommitteesOverview } from "./useCommitteesOverview";
 

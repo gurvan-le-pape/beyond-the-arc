@@ -2,8 +2,8 @@
 import { Flag } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Section } from "@/shared/components/blocks";
-import { Text } from "@/shared/components/typography";
+import { Section } from "@/shared/components/blocks/Section";
+import { Text } from "@/shared/components/typography/Text";
 
 import type { MatchTeam } from "../../types/MatchTeam";
 import { forfeitSides } from "../../utils/forfeitSides";

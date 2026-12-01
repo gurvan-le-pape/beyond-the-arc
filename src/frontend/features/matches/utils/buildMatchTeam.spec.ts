@@ -1,9 +1,10 @@
 // src/frontend/features/matches/utils/buildMatchTeam.spec.ts
 import { describe, expect, it } from "vitest";
 
-import type { MatchTeamStats } from "@/features/matches/types";
+import type { MatchPlayerWithStats } from "@/features/matches/types/MatchPlayerStats";
+import type { MatchTeamStats } from "@/features/matches/types/MatchTeam";
+import type { MatchTeamRef } from "@/features/matches/types/MatchTeamRef";
 
-import type { MatchPlayerWithStats, MatchTeamRef } from "../types";
 import { buildMatchTeam } from "./buildMatchTeam";
 
 const home = {

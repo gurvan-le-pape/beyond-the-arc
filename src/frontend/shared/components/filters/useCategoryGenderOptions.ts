@@ -1,7 +1,8 @@
 // src/frontend/shared/components/filters/useCategoryGenderOptions.ts
 import { useTranslations } from "next-intl";
 
-import { CATEGORY_LIST, GENDER_LIST } from "@/shared/constants";
+import { CATEGORY_LIST } from "@/shared/constants/categories";
+import { GENDER_LIST } from "@/shared/constants/genders";
 
 /**
  * The category and gender `<Select>` option lists shared by the teams,

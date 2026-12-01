@@ -1,9 +1,9 @@
 // src/frontend/features/geography/api/geometriesQueries.ts
 import type { QueryFunctionContext } from "@tanstack/react-query";
 
-import type { GeoJsonData } from "@/features/geography/types";
-import { CACHE_TIERS } from "@/shared/constants";
-import { safeFetch } from "@/shared/utils";
+import type { GeoJsonData } from "@/features/geography/types/GeoJson";
+import { CACHE_TIERS } from "@/shared/constants/cache-tiers";
+import { safeFetch } from "@/shared/utils/safeFetch";
 
 import { geometriesKeys } from "./geometriesKeys";
 

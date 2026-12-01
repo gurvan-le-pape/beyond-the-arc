@@ -1,7 +1,7 @@
 // src/frontend/features/matches/utils/eventDescription.spec.ts
 import { describe, expect, it } from "vitest";
 
-import type { MatchEvent } from "@/features/matches/types";
+import type { MatchEvent } from "@/features/matches/types/MatchEvent";
 
 import { describeEvent } from "./eventDescription";
 

@@ -1,8 +1,8 @@
 // src/frontend/features/competitions/championships/hooks/useChampionshipsFilterState.ts
 "use client";
 
-import { useFilterState } from "@/shared/hooks";
-import { intParam } from "@/shared/utils";
+import { useFilterState } from "@/shared/hooks/useFilterState";
+import { intParam } from "@/shared/utils/urlStateCodec";
 
 /** The championships tabs' query parameters, one codec each. */
 const CODECS = {

@@ -1,9 +1,12 @@
 // src/frontend/features/matches/components/list/matches-by-round/match-row/QuarterScoresTable.tsx
 import { useTranslations } from "next-intl";
 
-import type { Match } from "@/features/matches/types";
-import { DataTable, type TableColumn } from "@/shared/components/table";
-import { formatTeamName } from "@/shared/utils";
+import type { Match } from "@/features/matches/types/Match";
+import {
+  DataTable,
+  type TableColumn,
+} from "@/shared/components/table/DataTable";
+import { formatTeamName } from "@/shared/utils/teamName";
 
 /** One team's line in the quarter-by-quarter box score. */
 interface TeamScoreRow {

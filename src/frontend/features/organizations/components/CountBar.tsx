@@ -1,5 +1,5 @@
 // src/frontend/features/organizations/components/CountBar.tsx
-import { cn } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
 
 const TONES = {
   regional: { track: "bg-tint-regional", fill: "bg-solid-regional" },

@@ -1,7 +1,7 @@
 // src/frontend/shared/utils/handleServerError.spec.ts
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ApiError } from "@/shared/types";
+import { ApiError } from "@/shared/types/Api";
 
 import { handleServerError } from "./handleServerError";
 import { logger } from "./logger";

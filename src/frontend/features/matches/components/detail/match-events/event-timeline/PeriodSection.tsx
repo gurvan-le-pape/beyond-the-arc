@@ -2,8 +2,9 @@
 import { useTranslations } from "next-intl";
 import { Fragment, type ReactNode, useId } from "react";
 
-import type { EventStyle, MatchTeam } from "@/features/matches/types";
-import { Text } from "@/shared/components/typography";
+import type { EventStyle } from "@/features/matches/types/EventStyle";
+import type { MatchTeam } from "@/features/matches/types/MatchTeam";
+import { Text } from "@/shared/components/typography/Text";
 
 import type { Play, PlayReveal } from "../plays";
 import { overtimeNumber } from "../plays";

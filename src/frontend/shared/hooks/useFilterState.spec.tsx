@@ -3,7 +3,7 @@ import { act, renderHook } from "@testing-library/react";
 import { useSyncExternalStore } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { enumParam, intParam, textParam } from "@/shared/utils";
+import { enumParam, intParam, textParam } from "@/shared/utils/urlStateCodec";
 
 import { useFilterState } from "./useFilterState";
 

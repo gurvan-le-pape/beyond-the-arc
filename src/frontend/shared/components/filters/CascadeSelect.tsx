@@ -1,10 +1,10 @@
 // src/frontend/shared/components/filters/CascadeSelect.tsx
 
-import { Select } from "@/shared/components/forms";
+import { Select } from "@/shared/components/forms/Select";
 import type {
   ComboBoxOption,
   OptionValue,
-} from "@/shared/components/primitives";
+} from "@/shared/components/primitives/ComboBox";
 
 interface CascadeSelectProps<V extends OptionValue> {
   readonly label: string;

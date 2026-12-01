@@ -8,7 +8,7 @@
 
 The frontend is a Next.js 15 application using the App Router. It is not a pure server-rendered app nor a pure SPA — it uses a deliberate split: server components and SSR for the initial page load, TanStack Query for client-side data that needs to stay fresh or respond to user interaction. The rest of this document covers each area where a non-obvious decision was made.
 
-How feature code is organized on disk — component folder structure, hooks/types placement, naming, barrels — is defined and lint-enforced separately in [frontend-conventions.md](./frontend-conventions.md).
+How feature code is organized on disk — component folder structure, hooks/types placement, naming, imports — is defined and lint-enforced separately in [frontend-conventions.md](./frontend-conventions.md).
 
 ---
 
@@ -484,19 +484,11 @@ The shot chart is always a client component — SVG rendering and D3 scaling req
 
 ## Bundle side effects
 
-`src/frontend/package.json` declares `"sideEffects": ["*.css"]`. It is the assertion that no module in this application does work at import time except the stylesheets, and it is what lets webpack drop the parts of a barrel a route does not use.
+`src/frontend/package.json` declares `"sideEffects": ["*.css"]`. It is the assertion that no module in this application does work at import time except the stylesheets, and it is what lets webpack drop the exports of a module a route does not use.
 
-Without it, webpack falls back to analysing each module's source and treats any top-level call it cannot prove pure as a side effect — `cva(...)`, `createContext(...)`, a module-scope `new` — which describes most of the design system. Without the field, those modules would be kept in every bundle that reached them through a barrel, used or not.
+Without it, webpack falls back to analysing each module's source and treats any top-level call it cannot prove pure as a side effect — `cva(...)`, `createContext(...)`, a module-scope `new` — which describes most of the design system. Without the field, those modules would be kept in every bundle that imported them, used or not.
 
 The maintenance rule this creates: **a module that genuinely runs work when imported must be listed in the array**, or it will be dropped from any bundle that does not use one of its exports. Today no module does. A polyfill, an analytics registration, or anything imported as a bare `import "./x"` for its effect alone is not safe, and adding one means adding it here.
-
-### Barrels at the server/client boundary
-
-`sideEffects` only governs the client bundle. It does nothing for the step before it: when a **server** component imports a barrel, Next collects every `"use client"` module reachable through that barrel as a client reference of the page — before any tree shaking, so the ones the page never renders count too. A page that renders one server-side `Grid` from `@/shared/components/primitives` would ship `Tabs` and `MultiSelect` to the browser for it.
-
-`next.config.js` therefore lists every generated barrel in `experimental.optimizePackageImports`, which rewrites `import { Grid } from "@/shared/components/primitives"` to the file that defines `Grid` at build time. The list comes from `barrels.js`, which reads the root `barrelsby.json` — the same source `enforce-barrel-import` uses — so a new barrel directory is covered the moment it is generated.
-
-Source code keeps importing from barrels; the rewrite is invisible to it. It relies on two things the codebase already guarantees: barrelsby barrels are pure `export *` lists, and `sideEffects` declares that importing a module does nothing.
 
 ---
 

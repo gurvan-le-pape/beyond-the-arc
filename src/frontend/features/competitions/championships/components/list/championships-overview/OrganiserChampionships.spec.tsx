@@ -6,7 +6,7 @@ import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { OrganiserChampionships } from "./OrganiserChampionships";
 
-vi.mock("@/features/competitions/championships/api", () => ({
+vi.mock("@/features/competitions/championships/api/useChampionships", () => ({
   useChampionships: () => ({
     data: undefined,
     error: null,

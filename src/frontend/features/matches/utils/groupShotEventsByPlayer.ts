@@ -1,8 +1,9 @@
 // src/frontend/features/matches/utils/groupShotEventsByPlayer.ts
-import { EventCategory, Role } from "@/shared/constants";
-import type { ShotEvent } from "@/shared/types";
+import type { MatchEvent } from "@/features/matches/types/MatchEvent";
+import { EventCategory } from "@/shared/constants/event-categories";
+import { Role } from "@/shared/constants/roles";
+import type { ShotEvent } from "@/shared/types/ShotEvent";
 
-import type { MatchEvent } from "../types";
 import { getEventStyle } from "./eventHelpers";
 
 /**

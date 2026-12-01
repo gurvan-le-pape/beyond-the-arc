@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { usePathname, useRouter } from "@/navigation";
-import { Select } from "@/shared/components/forms";
+import { Select } from "@/shared/components/forms/Select";
 
 import type { ChampionshipPool } from "../../types/Championship";
 

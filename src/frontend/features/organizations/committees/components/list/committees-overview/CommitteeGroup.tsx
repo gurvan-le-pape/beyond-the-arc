@@ -1,16 +1,14 @@
 // src/frontend/features/organizations/committees/components/list/committees-overview/CommitteeGroup.tsx
 import { useFormatter, useTranslations } from "next-intl";
 
-import { CountBar } from "@/features/organizations/components";
-import type { MapHighlightRowProps } from "@/features/organizations/hooks";
-import {
-  departmentCode,
-  distinctOfficialName,
-} from "@/features/organizations/utils";
+import type { Committee } from "@/features/organizations/committees/types/Committee";
+import { CountBar } from "@/features/organizations/components/CountBar";
+import type { MapHighlightRowProps } from "@/features/organizations/hooks/useMapHighlight";
+import { distinctOfficialName } from "@/features/organizations/utils/distinctOfficialName";
+import { departmentCode } from "@/features/organizations/utils/organiser";
 import { Link } from "@/navigation";
-import { cn, formatCommitteeName } from "@/shared/utils";
-
-import type { Committee } from "../../../types";
+import { cn } from "@/shared/utils/cn";
+import { formatCommitteeName } from "@/shared/utils/formatOrganizationName";
 
 interface CommitteeGroupProps {
   readonly leagueId: number;

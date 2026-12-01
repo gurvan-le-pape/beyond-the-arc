@@ -1,9 +1,9 @@
 // src/frontend/features/matches/components/detail/match-events/useMatchEvents.ts
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { Quarter } from "@/features/matches/constants";
-import type { MatchEvent } from "@/features/matches/types";
-import type { EventCategory } from "@/shared/constants";
+import { Quarter } from "@/features/matches/constants/quarter";
+import type { MatchEvent } from "@/features/matches/types/MatchEvent";
+import type { EventCategory } from "@/shared/constants/event-categories";
 
 import {
   categoryOf,

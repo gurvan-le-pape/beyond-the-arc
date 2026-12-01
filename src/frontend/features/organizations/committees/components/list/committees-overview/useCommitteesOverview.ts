@@ -1,15 +1,14 @@
 // src/frontend/features/organizations/committees/components/list/committees-overview/useCommitteesOverview.ts
 import { useFormatter, useTranslations } from "next-intl";
 
-import type { ChoroplethDatum } from "@/features/geography/components";
+import type { ChoroplethDatum } from "@/features/geography/components/ChoroplethMap";
+import type { Committee } from "@/features/organizations/committees/types/Committee";
 import {
   compareDepartments,
   departmentCode,
   matchesDepartment,
-} from "@/features/organizations/utils";
-import { normalizeString } from "@/shared/utils";
-
-import type { Committee } from "../../../types";
+} from "@/features/organizations/utils/organiser";
+import { normalizeString } from "@/shared/utils/normalizeString";
 
 /**
  * What the committees overview draws for a search: the matching committees

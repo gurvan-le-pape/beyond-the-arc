@@ -3,8 +3,8 @@
 
 import { useTranslations } from "next-intl";
 
-import type { MatchTeamWithStats } from "@/features/matches/types";
-import { MultiSelect } from "@/shared/components/primitives";
+import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
+import { MultiSelect } from "@/shared/components/primitives/MultiSelect";
 
 interface PlayerDropdownFilterProps {
   readonly homeTeam: MatchTeamWithStats;

@@ -1,7 +1,7 @@
 // src/frontend/app/[locale]/(fullscreen)/error.tsx
 "use client";
 
-import { RouteErrorBoundary } from "@/shared/components/feedback";
+import { RouteErrorBoundary } from "@/shared/components/feedback/RouteErrorBoundary";
 
 /**
  * Boundary for the full-viewport routes. Without one of their own, this group

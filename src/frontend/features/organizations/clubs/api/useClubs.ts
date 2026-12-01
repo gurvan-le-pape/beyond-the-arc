@@ -1,7 +1,7 @@
 // src/frontend/features/organizations/clubs/api/useClubs.ts
 import { useQuery } from "@tanstack/react-query";
 
-import type { ApiError } from "@/shared/types";
+import type { ApiError } from "@/shared/types/Api";
 
 import type { ClubBasic } from "../types/ClubBasic";
 import type { ClubFilters } from "../types/ClubFilters";

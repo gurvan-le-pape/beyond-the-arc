@@ -2,7 +2,10 @@
 import { fireEvent } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { binHotspots, HOTSPOT_ZONES } from "@/features/shot-chart/utils";
+import {
+  binHotspots,
+  HOTSPOT_ZONES,
+} from "@/features/shot-chart/utils/overlays/hotspots/hotspotZones";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { HotspotsOverlay } from "./HotspotsOverlay";

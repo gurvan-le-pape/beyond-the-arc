@@ -1,9 +1,8 @@
 // src/frontend/features/matches/utils/matchupSide.ts
-import type { MatchTeam } from "@/features/matches/types";
-import type { MatchupSide } from "@/shared/components/domain";
-import { formatTeamName } from "@/shared/utils";
-
-import type { MatchTeamRef } from "../types";
+import type { MatchTeam } from "@/features/matches/types/MatchTeam";
+import type { MatchTeamRef } from "@/features/matches/types/MatchTeamRef";
+import type { MatchupSide } from "@/shared/components/domain/matches/Matchup";
+import { formatTeamName } from "@/shared/utils/teamName";
 
 /**
  * One side of a match record, as `Matchup` draws it.

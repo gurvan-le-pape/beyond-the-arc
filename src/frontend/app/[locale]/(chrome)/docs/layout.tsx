@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import type { LocalePageProps } from "@/shared/types";
+import type { LocalePageProps } from "@/shared/types/PageProps";
 
 /**
  * This segment exists only to carry the docs page's metadata. The page itself

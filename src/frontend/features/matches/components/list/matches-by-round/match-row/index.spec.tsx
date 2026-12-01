@@ -2,7 +2,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { MatchStatus } from "@/shared/constants";
+import { MatchStatus } from "@/shared/constants/match-statuses";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { MatchRow } from "./index";

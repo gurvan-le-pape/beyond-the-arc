@@ -1,5 +1,5 @@
 // src/frontend/features/organizations/utils/departmentShapes.ts
-import { FRANCE_DEPARTMENTS } from "@/features/geography/constants";
+import { FRANCE_DEPARTMENTS } from "@/features/geography/constants/franceShapes";
 
 import { normalizeDepartmentCode } from "./normalizeDepartmentCode";
 

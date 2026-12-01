@@ -3,14 +3,12 @@
 
 import { useTranslations } from "next-intl";
 
-import type {
-  MatchDetail,
-  MatchEvent,
-  MatchTeamWithStats,
-} from "@/features/matches/types";
-import { getEventStyle } from "@/features/matches/utils";
-import { Section } from "@/shared/components/blocks";
-import { EmptyState } from "@/shared/components/feedback";
+import type { MatchDetail } from "@/features/matches/types/MatchDetail";
+import type { MatchEvent } from "@/features/matches/types/MatchEvent";
+import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
+import { getEventStyle } from "@/features/matches/utils/eventHelpers";
+import { Section } from "@/shared/components/blocks/Section";
+import { EmptyState } from "@/shared/components/feedback/EmptyState";
 
 import { EventFilters } from "./event-filters";
 import { EventTimeline } from "./event-timeline";

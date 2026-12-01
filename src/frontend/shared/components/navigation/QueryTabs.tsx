@@ -4,7 +4,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
-import { Tab, TabList, Tabs } from "@/shared/components/primitives";
+import { Tab, TabList, Tabs } from "@/shared/components/primitives/Tabs";
 
 interface QueryTab {
   value: string;

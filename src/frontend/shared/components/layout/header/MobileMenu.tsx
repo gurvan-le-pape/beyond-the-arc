@@ -5,8 +5,9 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { usePathname } from "@/navigation";
-import { BottomSheet, IconButton } from "@/shared/components/primitives";
-import { useMediaQuery } from "@/shared/hooks";
+import { BottomSheet } from "@/shared/components/primitives/BottomSheet";
+import { IconButton } from "@/shared/components/primitives/IconButton";
+import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 
 import { HamburgerButton } from "./HamburgerButton";
 import { LocaleSwitcher } from "./LocaleSwitcher";

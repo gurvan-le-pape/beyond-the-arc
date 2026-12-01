@@ -12,9 +12,9 @@ import {
   PAINT_X1,
   THREE_PT_LINE_DIST,
   THREE_PT_RADIUS,
-} from "@/features/shot-chart/constants";
-import type { ZoneStats } from "@/features/shot-chart/types";
-import type { ShotEvent } from "@/shared/types";
+} from "@/features/shot-chart/constants/courtConstants";
+import type { ZoneStats } from "@/features/shot-chart/types/ZoneStats";
+import type { ShotEvent } from "@/shared/types/ShotEvent";
 
 /*
  * The hotspot zones cut the half court in three rings by distance from the

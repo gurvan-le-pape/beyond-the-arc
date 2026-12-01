@@ -1,7 +1,7 @@
 // src/frontend/shared/components/blocks/stat-comparison/BarFill.tsx
 "use client";
 
-import { cn } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
 
 import { SIDE_CLASSES } from "./sideClasses";
 

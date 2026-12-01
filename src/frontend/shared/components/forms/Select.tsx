@@ -14,16 +14,16 @@ import {
 import type {
   ComboBoxOption,
   OptionValue,
-} from "@/shared/components/primitives";
+} from "@/shared/components/primitives/ComboBox";
 import {
   DROPDOWN_LIST,
   DROPDOWN_OPTION,
   DROPDOWN_POPUP,
   DROPDOWN_TRIGGER_BASE,
-  FIELD_LABEL,
-  SelectChevron,
-} from "@/shared/components/primitives";
-import { cn } from "@/shared/utils";
+} from "@/shared/components/primitives/dropdownStyles";
+import { FIELD_LABEL } from "@/shared/components/primitives/fieldStyles";
+import { SelectChevron } from "@/shared/components/primitives/SelectChevron";
+import { cn } from "@/shared/utils/cn";
 
 /** The key of the option whose value is `undefined`: React Aria keys cannot be. */
 const NO_VALUE_KEY = "__select-no-value__";

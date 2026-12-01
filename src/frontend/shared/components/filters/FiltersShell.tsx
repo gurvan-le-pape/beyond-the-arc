@@ -5,14 +5,12 @@ import { SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import {
-  Badge,
-  BottomSheet,
-  Button,
-  Card,
-} from "@/shared/components/primitives";
-import { useMediaQuery } from "@/shared/hooks";
-import { cn } from "@/shared/utils";
+import { Badge } from "@/shared/components/primitives/Badge";
+import { BottomSheet } from "@/shared/components/primitives/BottomSheet";
+import { Button } from "@/shared/components/primitives/Button";
+import { Card } from "@/shared/components/primitives/Card";
+import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
+import { cn } from "@/shared/utils/cn";
 
 import type { ActiveFilterChip } from "./ActiveFilterChips";
 import { ActiveFilterChips } from "./ActiveFilterChips";

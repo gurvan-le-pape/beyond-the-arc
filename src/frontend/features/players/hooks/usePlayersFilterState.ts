@@ -1,14 +1,12 @@
 // src/frontend/features/players/hooks/usePlayersFilterState.ts
 "use client";
 
-import type { PlayerFilters } from "@/features/players/types";
-import {
-  CATEGORY_LIST,
-  COMPETITION_LEVEL_LIST,
-  GENDER_LIST,
-} from "@/shared/constants";
-import { useFilterState } from "@/shared/hooks";
-import { enumParam, intParam, textParam } from "@/shared/utils";
+import type { PlayerFilters } from "@/features/players/types/PlayerFilters";
+import { CATEGORY_LIST } from "@/shared/constants/categories";
+import { COMPETITION_LEVEL_LIST } from "@/shared/constants/competition-levels";
+import { GENDER_LIST } from "@/shared/constants/genders";
+import { useFilterState } from "@/shared/hooks/useFilterState";
+import { enumParam, intParam, textParam } from "@/shared/utils/urlStateCodec";
 
 /** The players tab's query parameters, one codec each. */
 const CODECS = {

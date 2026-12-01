@@ -1,6 +1,6 @@
 // src/frontend/features/matches/components/detail/match-events/event-filters/TimelineOrderToggle.tsx
 
-import { Switch } from "@/shared/components/primitives";
+import { Switch } from "@/shared/components/primitives/Switch";
 
 interface TimelineOrderToggleProps {
   readonly checked: boolean;

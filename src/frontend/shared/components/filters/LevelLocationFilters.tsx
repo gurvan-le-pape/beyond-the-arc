@@ -1,9 +1,9 @@
 // src/frontend/shared/components/filters/LevelLocationFilters.tsx
 import { useTranslations } from "next-intl";
 
-import { Select } from "@/shared/components/forms";
-import { CompetitionLevel } from "@/shared/constants";
-import type { FilterProps } from "@/shared/hooks";
+import { Select } from "@/shared/components/forms/Select";
+import { CompetitionLevel } from "@/shared/constants/competition-levels";
+import type { FilterProps } from "@/shared/hooks/useFilterState";
 
 /** The competition level and the committee or league it is scoped by. */
 export interface LevelLocationValues {

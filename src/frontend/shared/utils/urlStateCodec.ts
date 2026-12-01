@@ -1,6 +1,6 @@
 // src/frontend/shared/utils/urlStateCodec.ts
 
-import { PAGE_SIZES } from "@/shared/constants";
+import { PAGE_SIZES } from "@/shared/constants/pagination";
 
 /**
  * How one piece of page state is written to and read from a query parameter.

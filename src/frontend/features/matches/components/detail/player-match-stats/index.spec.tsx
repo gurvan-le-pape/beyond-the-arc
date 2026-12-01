@@ -3,12 +3,13 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
+import type { MatchPlayerWithStats } from "@/features/matches/types/MatchPlayerStats";
 import type {
-  MatchPlayerWithStats,
   MatchTeam,
   MatchTeamWithStats,
-} from "@/features/matches/types";
-import type { NamedEntity, ShotEvent } from "@/shared/types";
+} from "@/features/matches/types/MatchTeam";
+import type { NamedEntity } from "@/shared/types/NamedEntity";
+import type { ShotEvent } from "@/shared/types/ShotEvent";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { PlayerMatchStats } from "./index";
@@ -33,7 +34,7 @@ vi.mock("./usePlayerStatColumns", () => ({
 }));
 
 // The modal shows what it was given for the open player, not a chart.
-vi.mock("@/features/shot-chart/components", () => ({
+vi.mock("@/features/shot-chart/components/variants/ShotModal", () => ({
   ShotModal: ({
     open,
     player,

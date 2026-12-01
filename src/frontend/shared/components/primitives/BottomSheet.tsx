@@ -5,8 +5,8 @@ import { X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { UNSAFE_PortalProvider as AriaPortalProvider } from "react-aria";
 
-import { useModalDialog } from "@/shared/hooks";
-import { cn } from "@/shared/utils";
+import { useModalDialog } from "@/shared/hooks/useModalDialog";
+import { cn } from "@/shared/utils/cn";
 
 import { IconButton } from "./IconButton";
 

@@ -2,25 +2,21 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { matchesService } from "@/features/matches/api";
-import { SeasonShotChart } from "@/features/shot-chart/components";
-import { PerGameStatsPanel } from "@/features/stats/components";
-import { teamsService } from "@/features/teams/api";
-import {
-  TeamHeader,
-  TeamMatches,
-  TeamRoster,
-} from "@/features/teams/components";
-import { withServerErrorState } from "@/shared/components/feedback";
-import { PageLayout } from "@/shared/components/layout";
-import { Breadcrumb } from "@/shared/components/navigation";
-import type { LocalePageProps } from "@/shared/types";
-import {
-  formatTeamName,
-  handleServerError,
-  parseRouteId,
-  withServerErrorMetadata,
-} from "@/shared/utils";
+import { matchesService } from "@/features/matches/api/matches.service";
+import { SeasonShotChart } from "@/features/shot-chart/components/variants/SeasonShotChart";
+import { PerGameStatsPanel } from "@/features/stats/components/PerGameStatsPanel";
+import { teamsService } from "@/features/teams/api/teams.service";
+import { TeamMatches } from "@/features/teams/components/detail/team-matches";
+import { TeamRoster } from "@/features/teams/components/detail/team-roster";
+import { TeamHeader } from "@/features/teams/components/detail/TeamHeader";
+import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
+import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
+import type { LocalePageProps } from "@/shared/types/PageProps";
+import { handleServerError } from "@/shared/utils/handleServerError";
+import { parseRouteId } from "@/shared/utils/parseRouteId";
+import { formatTeamName } from "@/shared/utils/teamName";
+import { withServerErrorMetadata } from "@/shared/utils/withServerErrorMetadata";
 
 /**
  * Pre-build list for team detail: always empty. Returning `[]` opts the

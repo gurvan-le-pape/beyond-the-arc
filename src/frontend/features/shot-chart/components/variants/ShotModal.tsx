@@ -5,14 +5,19 @@ import { Download, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef } from "react";
 
-import { Button, IconButton } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
-import { useModalDialog } from "@/shared/hooks";
-import type { NamedEntity, ShotEvent } from "@/shared/types";
-import { logger } from "@/shared/utils";
+import { ChartType } from "@/features/shot-chart/constants/chartTypes";
+import {
+  downloadPng,
+  shotChartFileName,
+} from "@/features/shot-chart/utils/downloadPng";
+import { Button } from "@/shared/components/primitives/Button";
+import { IconButton } from "@/shared/components/primitives/IconButton";
+import { Text } from "@/shared/components/typography/Text";
+import { useModalDialog } from "@/shared/hooks/useModalDialog";
+import type { NamedEntity } from "@/shared/types/NamedEntity";
+import type { ShotEvent } from "@/shared/types/ShotEvent";
+import { logger } from "@/shared/utils/logger";
 
-import { ChartType } from "../../constants";
-import { downloadPng, shotChartFileName } from "../../utils";
 import { ShotChart } from "../shot-chart";
 
 interface ShotModalProps {

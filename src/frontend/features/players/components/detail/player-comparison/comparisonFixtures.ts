@@ -1,6 +1,6 @@
 // src/frontend/features/players/components/detail/player-comparison/comparisonFixtures.ts
-import type { PlayerDetail } from "@/features/players/types";
-import type { PlayerCareerStats } from "@/features/stats/types";
+import type { PlayerDetail } from "@/features/players/types/PlayerDetail";
+import type { PlayerCareerStats } from "@/features/stats/types/PlayerCareerStats";
 
 /**
  * A season's per-game averages, with only `pointsPerGame` told apart.

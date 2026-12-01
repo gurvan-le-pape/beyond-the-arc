@@ -1,7 +1,7 @@
 // src/frontend/shared/components/blocks/IconHighlight.tsx
 import type { LucideIcon } from "lucide-react";
 
-import { Text } from "@/shared/components/typography";
+import { Text } from "@/shared/components/typography/Text";
 
 import { IconTile } from "./IconTile";
 

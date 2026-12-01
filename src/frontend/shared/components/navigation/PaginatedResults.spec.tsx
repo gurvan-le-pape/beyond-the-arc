@@ -3,7 +3,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import type { PaginatedResponse } from "@/shared/types";
+import type { PaginatedResponse } from "@/shared/types/Pagination";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { PaginatedResults } from "./PaginatedResults";

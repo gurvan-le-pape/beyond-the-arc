@@ -1,12 +1,11 @@
 // src/frontend/features/matches/utils/buildMatchTeam.ts
+import type { MatchPlayerWithStats } from "@/features/matches/types/MatchPlayerStats";
 import type {
-  MatchPlayerWithStats,
   MatchTeamStats,
   MatchTeamWithStats,
-} from "@/features/matches/types";
-import { formatTeamName } from "@/shared/utils";
-
-import type { MatchTeamRef } from "../types";
+} from "@/features/matches/types/MatchTeam";
+import type { MatchTeamRef } from "@/features/matches/types/MatchTeamRef";
+import { formatTeamName } from "@/shared/utils/teamName";
 
 /**
  * Assembles one side of a match: the team as the match record names it, its

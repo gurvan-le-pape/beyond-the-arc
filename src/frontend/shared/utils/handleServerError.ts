@@ -1,7 +1,7 @@
 // src/frontend/shared/utils/handleServerError.ts
 import { notFound } from "next/navigation";
 
-import { ApiError } from "@/shared/types";
+import { ApiError } from "@/shared/types/Api";
 
 import { logger } from "./logger";
 

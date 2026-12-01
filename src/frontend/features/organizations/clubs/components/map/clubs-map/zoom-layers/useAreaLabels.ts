@@ -1,10 +1,10 @@
 // src/frontend/features/organizations/clubs/components/map/clubs-map/zoom-layers/useAreaLabels.ts
 import { useMemo } from "react";
 
-import type { GeoJsonData } from "@/features/geography/types";
-import type { Committee } from "@/features/organizations/committees/types";
-import type { League } from "@/features/organizations/leagues/types";
-import { normalizeDepartmentCode } from "@/features/organizations/utils";
+import type { GeoJsonData } from "@/features/geography/types/GeoJson";
+import type { Committee } from "@/features/organizations/committees/types/Committee";
+import type { League } from "@/features/organizations/leagues/types/League";
+import { normalizeDepartmentCode } from "@/features/organizations/utils/normalizeDepartmentCode";
 
 import { generateLabelFeatures } from "./layerSources";
 

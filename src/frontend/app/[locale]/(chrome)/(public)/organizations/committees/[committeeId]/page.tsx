@@ -2,25 +2,21 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { championshipsService } from "@/features/competitions/championships/api";
-import { ChampionshipMatrixSection } from "@/features/competitions/championships/components";
-import { committeesService } from "@/features/organizations/committees/api";
-import { CommitteeHeader } from "@/features/organizations/committees/components";
-import {
-  OrganizationInfo,
-  SearchableLinkList,
-} from "@/features/organizations/components";
-import { leaguesService } from "@/features/organizations/leagues/api";
-import { withServerErrorState } from "@/shared/components/feedback";
-import { PageLayout } from "@/shared/components/layout";
-import { Breadcrumb } from "@/shared/components/navigation";
-import { CompetitionLevel } from "@/shared/constants";
-import type { LocalePageProps } from "@/shared/types";
-import {
-  handleServerError,
-  parseRouteId,
-  withServerErrorMetadata,
-} from "@/shared/utils";
+import { championshipsService } from "@/features/competitions/championships/api/championships.service";
+import { ChampionshipMatrixSection } from "@/features/competitions/championships/components/ChampionshipMatrixSection";
+import { committeesService } from "@/features/organizations/committees/api/committees.service";
+import { CommitteeHeader } from "@/features/organizations/committees/components/detail/CommitteeHeader";
+import { OrganizationInfo } from "@/features/organizations/components/detail/OrganizationInfo";
+import { SearchableLinkList } from "@/features/organizations/components/detail/SearchableLinkList";
+import { leaguesService } from "@/features/organizations/leagues/api/leagues.service";
+import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
+import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
+import { CompetitionLevel } from "@/shared/constants/competition-levels";
+import type { LocalePageProps } from "@/shared/types/PageProps";
+import { handleServerError } from "@/shared/utils/handleServerError";
+import { parseRouteId } from "@/shared/utils/parseRouteId";
+import { withServerErrorMetadata } from "@/shared/utils/withServerErrorMetadata";
 
 /**
  * Pre-build list for committee detail: always empty. Returning `[]` opts the

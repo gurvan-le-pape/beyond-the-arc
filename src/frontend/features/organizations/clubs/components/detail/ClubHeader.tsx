@@ -1,10 +1,10 @@
 // src/frontend/features/organizations/clubs/components/detail/ClubHeader.tsx
 import { useFormatter, useTranslations } from "next-intl";
 
-import type { ClubDetailed } from "@/features/organizations/clubs/types";
-import type { Committee } from "@/features/organizations/committees/types";
-import { OrganizationHeader } from "@/features/organizations/components";
-import { TextLink } from "@/shared/components/primitives";
+import type { ClubDetailed } from "@/features/organizations/clubs/types/ClubDetailed";
+import type { Committee } from "@/features/organizations/committees/types/Committee";
+import { OrganizationHeader } from "@/features/organizations/components/detail/OrganizationHeader";
+import { TextLink } from "@/shared/components/primitives/TextLink";
 
 interface ClubHeaderProps {
   readonly club: ClubDetailed;

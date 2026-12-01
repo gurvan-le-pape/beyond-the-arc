@@ -2,14 +2,14 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import { clubsService } from "@/features/organizations/clubs/api";
-import { ClubsMap } from "@/features/organizations/clubs/components";
-import { committeesService } from "@/features/organizations/committees/api";
-import { leaguesService } from "@/features/organizations/leagues/api";
-import { withServerErrorState } from "@/shared/components/feedback";
-import { Text } from "@/shared/components/typography";
-import type { LocalePageProps } from "@/shared/types";
-import { handleServerError } from "@/shared/utils";
+import { clubsService } from "@/features/organizations/clubs/api/clubs.service";
+import { ClubsMap } from "@/features/organizations/clubs/components/map/clubs-map";
+import { committeesService } from "@/features/organizations/committees/api/committees.service";
+import { leaguesService } from "@/features/organizations/leagues/api/leagues.service";
+import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
+import { Text } from "@/shared/components/typography/Text";
+import type { LocalePageProps } from "@/shared/types/PageProps";
+import { handleServerError } from "@/shared/utils/handleServerError";
 
 /**
  * Metadata for the clubs map.

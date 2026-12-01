@@ -1,7 +1,7 @@
 // src/frontend/features/competitions/championships/utils/buildGenderNavigation.spec.ts
 import { describe, expect, it } from "vitest";
 
-import type { Gender } from "@/shared/constants";
+import type { Gender } from "@/shared/constants/genders";
 
 import { buildGenderNavigation } from "./buildGenderNavigation";
 import { championship } from "./championshipFixtures";

@@ -4,13 +4,16 @@
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
-import type {
-  MatchDetail,
-  MatchEvent,
-  MatchTeamWithStats,
-} from "@/features/matches/types";
-import { groupShotEventsByPlayer } from "@/features/matches/utils";
-import { Tab, TabList, TabPanel, Tabs } from "@/shared/components/primitives";
+import type { MatchDetail } from "@/features/matches/types/MatchDetail";
+import type { MatchEvent } from "@/features/matches/types/MatchEvent";
+import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
+import { groupShotEventsByPlayer } from "@/features/matches/utils/groupShotEventsByPlayer";
+import {
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+} from "@/shared/components/primitives/Tabs";
 
 import { MatchEvents } from "./match-events";
 import { PlayerMatchStats } from "./player-match-stats";

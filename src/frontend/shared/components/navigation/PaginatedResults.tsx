@@ -3,9 +3,10 @@
 
 import { useEffect } from "react";
 
-import { ErrorMessage, LoadingBlock } from "@/shared/components/feedback";
-import { Card } from "@/shared/components/primitives";
-import type { PaginatedResponse } from "@/shared/types";
+import { ErrorMessage } from "@/shared/components/feedback/ErrorMessage";
+import { LoadingBlock } from "@/shared/components/feedback/LoadingBlock";
+import { Card } from "@/shared/components/primitives/Card";
+import type { PaginatedResponse } from "@/shared/types/Pagination";
 
 import { Pagination } from "./Pagination";
 

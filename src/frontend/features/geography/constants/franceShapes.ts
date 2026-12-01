@@ -1,5 +1,5 @@
 // src/frontend/features/geography/constants/franceShapes.ts
-import type { MapShape } from "../types";
+import type { MapShape } from "@/features/geography/types/MapShape";
 
 /**
  * Metropolitan France as SVG paths, for maps drawn without a map library.

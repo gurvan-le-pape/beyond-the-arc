@@ -26,7 +26,7 @@ components/detail/match-card/
   types.ts             ← view types private to the composite
 ```
 
-- Consumers import the folder path (`.../detail/match-card`), never a file inside it. Nothing inside a composite folder is exported from the feature barrel.
+- Consumers import the folder path (`.../detail/match-card`), never a file inside it. Nothing inside a composite folder is imported from outside it.
 - No underscore-prefixed root markers (`_MatchCard.tsx`) and no sibling root file next to the folder (`MatchCard.tsx` beside `match-card/`) — the folder's `index.tsx` *is* the root.
 - A single-file component stays a single PascalCase file; only create a folder when there are private sub-parts.
 - A folder holding only its `index.tsx` is a single-file component in disguise: make it the PascalCase file.
@@ -87,7 +87,7 @@ Every element reached by the keyboard already shows the focus indicator: `global
 
 The feature-level directories (`hooks/`, `types/`, `utils/`, `constants/`) hold only artifacts consumed by **two or more components, or by pages or the `api/` layer**. Anything consumed by exactly one composite lives inside that composite's folder.
 
-- **Promotion rule**: the moment a second consumer appears, the artifact moves up to the feature-level directory (and into the barrel). That's the entire judgement call — don't pre-emptively "share" single-consumer code.
+- **Promotion rule**: the moment a second consumer appears, the artifact moves up to the feature-level directory. That's the entire judgement call — don't pre-emptively "share" single-consumer code.
 - `api/` is always a feature-level layer: the service module (`x.service.ts`) and the Query Options files (`xKeys.ts`, `xQueries.ts`, `useX.ts`) never colocate.
 - Empty layer directories are deleted, not kept with `.gitkeep` placeholders.
 
@@ -120,10 +120,10 @@ Pages (`app/`) sit above every layer and compose sections from any feature. When
 - Sub-features (`competitions/championships`, `organizations/clubs`) belong to their parent and import each other freely.
 - A new feature gets a layer in `FEATURE_LAYERS` in `.dependency-cruiser.cjs`. Until it has one, every import from or into it fails `npm run quality:deps`.
 
-## Barrels
+## Imports
 
-- Barrel directories are defined once in the root `barrelsby.json`; the `enforce-barrel-import` ESLint rule derives its directory list from it, so the two can't drift. Regenerate barrels with `make barrels` / `npm run barrels` after adding files.
-- Barrels are **curated**: they export page-consumed components and shared-layer artifacts. Composite-folder internals are excluded from barrel generation (exclusion patterns in `barrelsby.json`) and blocked from direct import by the `no-cross-composite-import` rule.
+- Import a name from the file that defines it (`@/shared/components/primitives/Grid`), and a composite component by its folder path (`.../detail/match-card`). There are no `index.ts` barrels; `enforce-component-folder-structure` rejects one under `components/`.
+- Composite-folder internals stay private: `no-cross-composite-import` blocks a direct import of anything inside a composite folder from outside it.
 
 ## Naming
 
@@ -298,7 +298,7 @@ A component that reads copy renders through `renderWithIntl` (`testing/renderWit
 
 `styles/contrast.spec.ts` is the one test over the stylesheet rather than code: it reads every colour token in the three themes and fails CI on any promised text/background pair below its WCAG floor. See the design system section of [`frontend.md`](./frontend.md#design-system).
 
-Spec files are excluded from barrel generation and from Sonar coverage sources. So is test data shared between specs, which goes in a `*Fixtures.ts` beside them (`championshipFixtures.ts`, `matchEventsFixtures.ts`): barrelsby skips the suffix, and ESLint lifts `max-params` for its row builders.
+Spec files are excluded from Sonar coverage sources. So is test data shared between specs, which goes in a `*Fixtures.ts` beside them (`championshipFixtures.ts`, `matchEventsFixtures.ts`): ESLint lifts `max-params` for its row builders.
 
 ---
 
@@ -312,7 +312,6 @@ Custom ESLint rules in `src/frontend/eslint-rules/`, wired in `eslint.config.mjs
 | `enforce-file-naming` | camelCase `useX` hook filenames (including `api/`), camelCase constants/utils filenames |
 | `no-cross-composite-import` | Composite folders are only imported via their folder path (`index.tsx`) |
 | `no-mixed-type-file` | `types/` files are purely generated-alias or purely hand-written |
-| `enforce-barrel-import` | Imports go through barrels; directory list derived from `barrelsby.json` |
 | `enforce-file-path-comment` | Every file starts with its own path comment (autofixable) |
 | `no-translator-prop` | The next-intl translator is never typed as a value or passed as a prop |
 | `enforce-named-props` | Component props are a named interface, not an inline object type |
@@ -330,9 +329,8 @@ Three upstream rules carry conventions of their own: `no-restricted-syntax` (no 
 2. Does it draw a club, team, match, side or event? Use the shared domain component (see [The basketball vocabulary](#the-basketball-vocabulary)).
 3. Place hooks/types/helpers by consumer count: one composite → colocate inside it; two+ consumers (or pages/api) → feature-level directory.
 4. Respect the depth cap (≤ 3 below `components/`) — flatten with name prefixes instead of nesting deeper.
-5. New barrel-worthy directory? Add it to `barrelsby.json` (the ESLint barrel rule follows automatically); composite internals get an exclusion pattern.
-6. Strings: resolve the component's own vocabulary inside it (`useTranslations` / `await getTranslations`), and take the caller's content as plain `string` props. Never accept the translator itself as a prop — `no-translator-prop` enforces that half; which side a given string falls on is a judgement call, described under [Internationalisation](./frontend.md#internationalisation) in `frontend.md`.
-7. Props: a local `interface <Component>Props`, members `readonly` and documented where they carry a unit, a coordinate space or a sentinel. See [Props](#props).
-8. Layout: directive, imports, types, constants, helpers, then each component under its props, then trailing exports. See [File layout](#file-layout).
+5. Strings: resolve the component's own vocabulary inside it (`useTranslations` / `await getTranslations`), and take the caller's content as plain `string` props. Never accept the translator itself as a prop — `no-translator-prop` enforces that half; which side a given string falls on is a judgement call, described under [Internationalisation](./frontend.md#internationalisation) in `frontend.md`.
+6. Props: a local `interface <Component>Props`, members `readonly` and documented where they carry a unit, a coordinate space or a sentinel. See [Props](#props).
+7. Layout: directive, imports, types, constants, helpers, then each component under its props, then trailing exports. See [File layout](#file-layout).
 9. Comments: read each one against the line below it, not on its own. Delete restatements; keep constraints. If a comment names a section, extract the section instead. See [Comments](#comments).
 10. Run `npm run lint` — the rules above catch the rest.

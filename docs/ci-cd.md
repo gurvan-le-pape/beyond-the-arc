@@ -67,7 +67,7 @@ Builds the backend, regenerates `docs/openapi.json`, regenerates the frontend's 
 
 #### Barrels drift
 
-`npm run barrels` regenerates every barrel and the job fails on any difference, after a `git add -A` so a barrel that should exist but was never committed counts as drift.
+`npm run barrels` regenerates the backend's `common/` barrels (the frontend has none) and the job fails on any difference, after a `git add -A` so a barrel that should exist but was never committed counts as drift.
 
 #### Migration immutability
 

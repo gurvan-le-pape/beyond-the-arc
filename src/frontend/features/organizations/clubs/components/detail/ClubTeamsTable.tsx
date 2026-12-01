@@ -1,11 +1,15 @@
 // src/frontend/features/organizations/clubs/components/detail/ClubTeamsTable.tsx
 import { useTranslations } from "next-intl";
 
-import type { ClubTeamInfo } from "@/features/organizations/clubs/types";
-import { Section } from "@/shared/components/blocks";
-import { DataTable, type TableColumn } from "@/shared/components/table";
-import { CATEGORY_LIST, Gender } from "@/shared/constants";
-import { formatTeamName } from "@/shared/utils";
+import type { ClubTeamInfo } from "@/features/organizations/clubs/types/ClubDetailed";
+import { Section } from "@/shared/components/blocks/Section";
+import {
+  DataTable,
+  type TableColumn,
+} from "@/shared/components/table/DataTable";
+import { CATEGORY_LIST } from "@/shared/constants/categories";
+import { Gender } from "@/shared/constants/genders";
+import { formatTeamName } from "@/shared/utils/teamName";
 
 const CATEGORY_ORDER: readonly string[] = CATEGORY_LIST;
 const GENDER_ORDER: readonly string[] = [Gender.FEMALE, Gender.MALE];

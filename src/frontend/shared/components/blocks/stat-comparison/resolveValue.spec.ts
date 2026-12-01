@@ -2,7 +2,7 @@
 import { createFormatter } from "next-intl";
 import { describe, expect, it } from "vitest";
 
-import { createStatFormat } from "@/shared/utils";
+import { createStatFormat } from "@/shared/utils/statFormat";
 
 import { getWinner, resolveValue } from "./resolveValue";
 

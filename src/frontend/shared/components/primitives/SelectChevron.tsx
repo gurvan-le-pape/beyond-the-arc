@@ -1,7 +1,7 @@
 // src/frontend/shared/components/primitives/SelectChevron.tsx
 import { ChevronDown } from "lucide-react";
 
-import { cn } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
 
 interface SelectChevronProps {
   /** Rotates the chevron 180° when true. */

@@ -9,7 +9,7 @@ import {
   Tabs as AriaTabs,
 } from "react-aria-components";
 
-import { cn } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
 
 interface TabsProps {
   readonly selectedKey: string;

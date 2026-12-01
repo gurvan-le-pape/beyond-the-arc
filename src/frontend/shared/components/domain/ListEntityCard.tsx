@@ -1,10 +1,11 @@
 // src/frontend/shared/components/domain/ListEntityCard.tsx
 import type { ReactNode } from "react";
 
-import { Card, Dot } from "@/shared/components/primitives";
-import type { CompetitionLevel } from "@/shared/constants";
-import { LEVEL_CONFIG } from "@/shared/constants";
-import { cn } from "@/shared/utils";
+import { Card } from "@/shared/components/primitives/Card";
+import { Dot } from "@/shared/components/primitives/Dot";
+import type { CompetitionLevel } from "@/shared/constants/competition-levels";
+import { LEVEL_CONFIG } from "@/shared/constants/levelConfig";
+import { cn } from "@/shared/utils/cn";
 
 /**
  * Grid wrapper for lists of `ListEntityCard`s.

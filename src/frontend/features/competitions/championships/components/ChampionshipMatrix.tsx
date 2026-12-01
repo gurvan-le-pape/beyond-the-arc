@@ -1,10 +1,11 @@
 // src/frontend/features/competitions/championships/components/ChampionshipMatrix.tsx
 import { useTranslations } from "next-intl";
 
-import type { Championship } from "@/features/competitions/championships/types";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
 import { Link } from "@/navigation";
-import { CATEGORY_LIST, GENDER_LIST } from "@/shared/constants";
-import { cn } from "@/shared/utils";
+import { CATEGORY_LIST } from "@/shared/constants/categories";
+import { GENDER_LIST } from "@/shared/constants/genders";
+import { cn } from "@/shared/utils/cn";
 
 type Tone = "regional" | "departmental" | "national";
 

@@ -1,5 +1,5 @@
 // src/frontend/features/matches/components/detail/player-match-stats/PlayerNameCell.tsx
-import { TableCellLink } from "@/shared/components/table";
+import { TableCellLink } from "@/shared/components/table/DataTable";
 
 interface PlayerNameCellProps {
   readonly playerId: number;

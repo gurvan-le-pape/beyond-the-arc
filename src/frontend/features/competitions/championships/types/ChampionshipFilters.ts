@@ -1,5 +1,7 @@
 // src/frontend/features/competitions/championships/types/ChampionshipFilters.ts
-import type { Category, CompetitionLevel, Gender } from "@/shared/constants";
+import type { Category } from "@/shared/constants/categories";
+import type { CompetitionLevel } from "@/shared/constants/competition-levels";
+import type { Gender } from "@/shared/constants/genders";
 
 export interface ChampionshipFilters {
   level?: CompetitionLevel;

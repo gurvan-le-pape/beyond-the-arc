@@ -4,7 +4,7 @@
 import { List } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@/shared/components/primitives";
+import { Button } from "@/shared/components/primitives/Button";
 
 interface OpenButtonProps {
   readonly onOpen: () => void;

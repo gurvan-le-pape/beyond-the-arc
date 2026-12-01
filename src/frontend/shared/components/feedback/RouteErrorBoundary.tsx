@@ -5,7 +5,7 @@ import * as Sentry from "@sentry/nextjs";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
-import { PageLayout } from "@/shared/components/layout";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
 
 import { ErrorCard } from "./ErrorCard";
 

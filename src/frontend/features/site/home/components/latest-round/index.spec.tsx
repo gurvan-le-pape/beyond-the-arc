@@ -2,9 +2,9 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import type { Championship } from "@/features/competitions/championships/types";
-import type { RecentPool } from "@/features/competitions/pools/types";
-import type { StandingRow } from "@/features/competitions/standings/types";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
+import type { RecentPool } from "@/features/competitions/pools/types/RecentPool";
+import type { StandingRow } from "@/features/competitions/standings/types/StandingRow";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { LatestRound } from "./index";

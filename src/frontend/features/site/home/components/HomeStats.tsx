@@ -1,8 +1,8 @@
 // src/frontend/features/site/home/components/HomeStats.tsx
 import { useFormatter, useTranslations } from "next-intl";
 
-import type { Stats } from "@/features/stats/types";
-import { StatGroup } from "@/shared/components/blocks";
+import type { Stats } from "@/features/stats/types/Stats";
+import { StatGroup } from "@/shared/components/blocks/StatGroup";
 
 /**
  * Keys into the stats payload, in display order; also the `home.stats.*`

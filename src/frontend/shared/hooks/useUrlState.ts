@@ -4,7 +4,11 @@
 import { useSearchParams } from "next/navigation";
 import { useCallback, useMemo } from "react";
 
-import { decodeUrlState, encodeUrlState, type UrlCodecs } from "@/shared/utils";
+import {
+  decodeUrlState,
+  encodeUrlState,
+  type UrlCodecs,
+} from "@/shared/utils/urlStateCodec";
 
 /**
  * Page state kept in the query string, so a filtered view survives a reload,

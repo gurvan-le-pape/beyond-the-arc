@@ -1,8 +1,10 @@
 // src/frontend/features/matches/components/detail/match-events/playFilters.spec.ts
 import { describe, expect, it } from "vitest";
 
-import { Quarter } from "@/features/matches/constants";
-import { EventCategory, EventType, Role } from "@/shared/constants";
+import { Quarter } from "@/features/matches/constants/quarter";
+import { EventCategory } from "@/shared/constants/event-categories";
+import { EventType } from "@/shared/constants/event-types";
+import { Role } from "@/shared/constants/roles";
 
 import { AWAY, event, EVENTS, HOME, playsOf } from "./matchEventsFixtures";
 import {

@@ -1,6 +1,6 @@
 // src/frontend/lib/services/api.ts
-import { ApiError } from "@/shared/types";
-import { toApiError } from "@/shared/utils";
+import { ApiError } from "@/shared/types/Api";
+import { toApiError } from "@/shared/utils/toApiError";
 
 const isServer = typeof window === "undefined";
 

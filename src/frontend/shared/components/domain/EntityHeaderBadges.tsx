@@ -4,8 +4,9 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { Badge } from "@/shared/components/primitives";
-import type { CompetitionLevel, Gender } from "@/shared/constants";
+import { Badge } from "@/shared/components/primitives/Badge";
+import type { CompetitionLevel } from "@/shared/constants/competition-levels";
+import type { Gender } from "@/shared/constants/genders";
 
 interface EntityHeaderBadgesProps {
   readonly category: string;

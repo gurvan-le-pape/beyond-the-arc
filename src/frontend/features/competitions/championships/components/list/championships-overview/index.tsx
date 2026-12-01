@@ -3,10 +3,11 @@
 
 import { useTranslations } from "next-intl";
 
-import { useChampionshipsFilterState } from "@/features/competitions/championships/hooks";
-import { useMapHighlight } from "@/features/organizations/hooks";
-import { ErrorMessage, LoadingBlock } from "@/shared/components/feedback";
-import { MapListLayout } from "@/shared/components/layout";
+import { useChampionshipsFilterState } from "@/features/competitions/championships/hooks/useChampionshipsFilterState";
+import { useMapHighlight } from "@/features/organizations/hooks/useMapHighlight";
+import { ErrorMessage } from "@/shared/components/feedback/ErrorMessage";
+import { LoadingBlock } from "@/shared/components/feedback/LoadingBlock";
+import { MapListLayout } from "@/shared/components/layout/MapListLayout";
 
 import { LEVEL_CONFIG } from "./levelConfig";
 import { OrganiserChampionships } from "./OrganiserChampionships";

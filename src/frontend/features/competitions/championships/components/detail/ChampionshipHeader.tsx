@@ -3,12 +3,14 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Fragment, type ReactNode } from "react";
 
-import { useChampionshipNavigation } from "@/features/competitions/championships/hooks";
-import type { Championship } from "@/features/competitions/championships/types";
-import { buildChampionshipHeading } from "@/features/competitions/championships/utils";
-import { Card, LinkMenu, TextLink } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
-import { CompetitionLevel } from "@/shared/constants";
+import { useChampionshipNavigation } from "@/features/competitions/championships/hooks/useChampionshipNavigation";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
+import { buildChampionshipHeading } from "@/features/competitions/championships/utils/buildChampionshipHeading";
+import { Card } from "@/shared/components/primitives/Card";
+import { LinkMenu } from "@/shared/components/primitives/LinkMenu";
+import { TextLink } from "@/shared/components/primitives/TextLink";
+import { Text } from "@/shared/components/typography/Text";
+import { CompetitionLevel } from "@/shared/constants/competition-levels";
 
 interface ChampionshipHeaderProps {
   readonly championship: Championship;

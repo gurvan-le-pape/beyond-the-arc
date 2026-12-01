@@ -2,8 +2,8 @@
 import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Section } from "@/shared/components/blocks";
-import { Text } from "@/shared/components/typography";
+import { Section } from "@/shared/components/blocks/Section";
+import { Text } from "@/shared/components/typography/Text";
 
 /**
  * Stands in for the stats and events of a match whose result could not be

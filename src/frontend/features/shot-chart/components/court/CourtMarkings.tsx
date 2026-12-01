@@ -23,7 +23,7 @@ import {
   RIM_RADIUS,
   THREE_PT_LINE_DIST,
   THREE_PT_RADIUS,
-} from "../../constants";
+} from "@/features/shot-chart/constants/courtConstants";
 
 /** The geometry every marking shares, in pixels; see `courtGeometry`. */
 interface Court {

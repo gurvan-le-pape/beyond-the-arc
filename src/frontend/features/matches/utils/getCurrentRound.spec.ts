@@ -1,7 +1,7 @@
 // src/frontend/features/matches/utils/getCurrentRound.spec.ts
 import { describe, expect, it } from "vitest";
 
-import type { Match } from "@/features/matches/types";
+import type { Match } from "@/features/matches/types/Match";
 
 import { getCurrentRound } from "./getCurrentRound";
 

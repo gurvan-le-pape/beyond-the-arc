@@ -1,6 +1,7 @@
 // src/frontend/features/matches/api/matches.service.ts
 import { request, ServerRevalidate } from "@/lib/services/api";
-import type { PaginatedResponse, ShotEvent } from "@/shared/types";
+import type { PaginatedResponse } from "@/shared/types/Pagination";
+import type { ShotEvent } from "@/shared/types/ShotEvent";
 
 import type { Match } from "../types/Match";
 import type { MatchDetail } from "../types/MatchDetail";

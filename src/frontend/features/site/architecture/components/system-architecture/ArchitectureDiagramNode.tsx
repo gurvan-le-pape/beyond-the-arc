@@ -1,9 +1,11 @@
 // src/frontend/features/site/architecture/components/system-architecture/ArchitectureDiagramNode.tsx
 import type { LucideIcon } from "lucide-react";
 
-import { Text } from "@/shared/components/typography";
-
-import { STACK_TONE_CLASSES, type StackTone } from "../../constants";
+import {
+  STACK_TONE_CLASSES,
+  type StackTone,
+} from "@/features/site/architecture/constants/stackTones";
+import { Text } from "@/shared/components/typography/Text";
 
 interface ArchitectureDiagramNodeProps {
   readonly icon: LucideIcon;

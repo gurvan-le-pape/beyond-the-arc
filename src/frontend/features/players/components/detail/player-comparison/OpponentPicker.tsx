@@ -4,11 +4,12 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { ComboBox } from "@/shared/components/primitives";
-import type { Category, Gender } from "@/shared/constants";
-import { useDebounce } from "@/shared/hooks";
+import { usePlayerSearch } from "@/features/players/api/usePlayers";
+import { ComboBox } from "@/shared/components/primitives/ComboBox";
+import type { Category } from "@/shared/constants/categories";
+import type { Gender } from "@/shared/constants/genders";
+import { useDebounce } from "@/shared/hooks/useDebounce";
 
-import { usePlayerSearch } from "../../../api";
 import type { Player } from "../../../types/Player";
 
 const playerName = (player: Player) => `#${player.number} ${player.name}`;

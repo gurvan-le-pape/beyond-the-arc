@@ -3,12 +3,11 @@ import { Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import {
-  ProductFeatures,
-  ProductHighlights,
-} from "@/features/site/product/components";
-import { PageHero, PageLayout } from "@/shared/components/layout";
-import type { LocalePageProps } from "@/shared/types";
+import { ProductFeatures } from "@/features/site/product/components/product-features";
+import { ProductHighlights } from "@/features/site/product/components/ProductHighlights";
+import { PageHero } from "@/shared/components/layout/PageHero";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
+import type { LocalePageProps } from "@/shared/types/PageProps";
 
 /**
  * Metadata for the product page.

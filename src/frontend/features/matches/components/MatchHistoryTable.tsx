@@ -5,10 +5,13 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { Section } from "@/shared/components/blocks";
-import { Button } from "@/shared/components/primitives";
-import { DataTable, type TableColumn } from "@/shared/components/table";
-import { MatchStatus } from "@/shared/constants";
+import { Section } from "@/shared/components/blocks/Section";
+import { Button } from "@/shared/components/primitives/Button";
+import {
+  DataTable,
+  type TableColumn,
+} from "@/shared/components/table/DataTable";
+import { MatchStatus } from "@/shared/constants/match-statuses";
 
 /**
  * The shape every match-history row shares. The teams are needed for the row

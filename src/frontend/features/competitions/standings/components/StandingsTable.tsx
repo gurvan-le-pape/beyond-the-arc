@@ -1,10 +1,13 @@
 // src/frontend/features/competitions/standings/components/StandingsTable.tsx
 import { useFormatter, useTranslations } from "next-intl";
 
-import type { StandingRow } from "@/features/competitions/standings/types";
-import { Section } from "@/shared/components/blocks";
-import { DataTable, type TableColumn } from "@/shared/components/table";
-import { formatTeamName } from "@/shared/utils";
+import type { StandingRow } from "@/features/competitions/standings/types/StandingRow";
+import { Section } from "@/shared/components/blocks/Section";
+import {
+  DataTable,
+  type TableColumn,
+} from "@/shared/components/table/DataTable";
+import { formatTeamName } from "@/shared/utils/teamName";
 
 import { FormGuide } from "./FormGuide";
 

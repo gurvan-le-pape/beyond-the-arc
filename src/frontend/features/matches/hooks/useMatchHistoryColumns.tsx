@@ -2,14 +2,14 @@
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useMemo } from "react";
 
-import { Badge } from "@/shared/components/primitives";
-import type { TableColumn } from "@/shared/components/table";
-import { MatchStatus } from "@/shared/constants";
+import { Badge } from "@/shared/components/primitives/Badge";
+import type { TableColumn } from "@/shared/components/table/DataTable";
+import { MatchStatus } from "@/shared/constants/match-statuses";
 import {
   formatMatchDayMonth,
   formatMatchDayTime,
-  matchWinner,
-} from "@/shared/utils";
+} from "@/shared/utils/helpers/date-helpers";
+import { matchWinner } from "@/shared/utils/matchWinner";
 
 interface MatchWithTeams {
   startsAt: Date | string;

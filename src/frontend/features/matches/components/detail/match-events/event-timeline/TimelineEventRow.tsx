@@ -2,9 +2,10 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 
-import type { EventStyle, MatchTeam } from "@/features/matches/types";
-import { TextLink } from "@/shared/components/primitives";
-import { cn } from "@/shared/utils";
+import type { EventStyle } from "@/features/matches/types/EventStyle";
+import type { MatchTeam } from "@/features/matches/types/MatchTeam";
+import { TextLink } from "@/shared/components/primitives/TextLink";
+import { cn } from "@/shared/utils/cn";
 
 import type { Play, PlayReveal } from "../plays";
 import { formatClock } from "../plays";

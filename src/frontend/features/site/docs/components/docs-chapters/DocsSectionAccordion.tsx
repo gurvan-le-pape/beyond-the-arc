@@ -10,9 +10,9 @@ import {
   Heading,
 } from "react-aria-components";
 
-import { IconTile } from "@/shared/components/blocks";
-import { Card } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
+import { IconTile } from "@/shared/components/blocks/IconTile";
+import { Card } from "@/shared/components/primitives/Card";
+import { Text } from "@/shared/components/typography/Text";
 
 interface DocsSectionAccordionProps {
   readonly id: string;

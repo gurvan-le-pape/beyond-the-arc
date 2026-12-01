@@ -1,7 +1,7 @@
 // src/frontend/app/[locale]/(chrome)/error.tsx
 "use client";
 
-import { RouteErrorBoundary } from "@/shared/components/feedback";
+import { RouteErrorBoundary } from "@/shared/components/feedback/RouteErrorBoundary";
 
 /**
  * Catch-all boundary for the chrome routes — home, about, features,

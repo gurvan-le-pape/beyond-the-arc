@@ -1,5 +1,5 @@
 // src/frontend/features/competitions/championships/utils/findLevelAbove.ts
-import type { Championship } from "../types";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
 
 /**
  * The championship one level up from a departmental one: among the league's

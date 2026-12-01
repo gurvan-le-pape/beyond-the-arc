@@ -1,15 +1,13 @@
 // src/frontend/features/organizations/committees/components/detail/CommitteeHeader.tsx
 import { useFormatter, useTranslations } from "next-intl";
 
-import type { Committee } from "@/features/organizations/committees/types";
-import { OrganizationHeader } from "@/features/organizations/components";
-import type { League } from "@/features/organizations/leagues/types";
-import {
-  distinctOfficialName,
-  normalizeDepartmentCode,
-} from "@/features/organizations/utils";
-import { TextLink } from "@/shared/components/primitives";
-import { formatCommitteeName } from "@/shared/utils";
+import type { Committee } from "@/features/organizations/committees/types/Committee";
+import { OrganizationHeader } from "@/features/organizations/components/detail/OrganizationHeader";
+import type { League } from "@/features/organizations/leagues/types/League";
+import { distinctOfficialName } from "@/features/organizations/utils/distinctOfficialName";
+import { normalizeDepartmentCode } from "@/features/organizations/utils/normalizeDepartmentCode";
+import { TextLink } from "@/shared/components/primitives/TextLink";
+import { formatCommitteeName } from "@/shared/utils/formatOrganizationName";
 
 interface CommitteeHeaderProps {
   readonly committee: Committee;

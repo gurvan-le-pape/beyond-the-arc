@@ -1,7 +1,7 @@
 // src/frontend/shared/components/layout/MapListLayout.tsx
 import type { ReactNode } from "react";
 
-import { cn } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
 
 /** The map column's share of the width from `lg`, beside the list's. */
 const SPLITS = {

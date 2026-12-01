@@ -2,13 +2,13 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { usePlayer } from "@/features/players/api";
+import { usePlayer } from "@/features/players/api/usePlayers";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { playerDetail } from "./comparisonFixtures";
 import { OpponentComparison } from "./OpponentComparison";
 
-vi.mock("@/features/players/api", () => ({ usePlayer: vi.fn() }));
+vi.mock("@/features/players/api/usePlayers", () => ({ usePlayer: vi.fn() }));
 
 const PLAYER = playerDetail(4, "Ana", 12.5);
 const OPPONENT = playerDetail(9, "Zoe", 18.3);

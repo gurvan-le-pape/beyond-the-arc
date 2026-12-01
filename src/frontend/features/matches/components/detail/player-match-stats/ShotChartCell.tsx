@@ -3,7 +3,7 @@
 
 import { BarChart2 } from "lucide-react";
 
-import type { NamedEntity } from "@/shared/types";
+import type { NamedEntity } from "@/shared/types/NamedEntity";
 
 interface ShotChartCellProps {
   readonly player: NamedEntity;

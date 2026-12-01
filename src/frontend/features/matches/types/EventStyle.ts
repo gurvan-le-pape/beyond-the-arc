@@ -1,8 +1,8 @@
 // src/frontend/features/matches/types/EventStyle.ts
 import type { LucideIcon } from "lucide-react";
 
-import type { eventConfig } from "@/features/matches/constants";
-import type { EventCategory } from "@/shared/constants";
+import type { eventConfig } from "@/features/matches/constants/eventConfig";
+import type { EventCategory } from "@/shared/constants/event-categories";
 
 /** Every label key declared in `eventConfig`. */
 export type EventLabelKey =

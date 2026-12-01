@@ -1,7 +1,7 @@
 // src/frontend/features/competitions/championships/utils/buildGenderNavigation.ts
-import { type Gender, GENDER_LIST } from "@/shared/constants";
-
-import type { Championship, ChampionshipNavLink } from "../types";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
+import type { ChampionshipNavLink } from "@/features/competitions/championships/types/ChampionshipNavLink";
+import { type Gender, GENDER_LIST } from "@/shared/constants/genders";
 
 /**
  * Links to the same competition for each gender: same category, level and

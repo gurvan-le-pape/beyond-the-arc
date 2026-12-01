@@ -5,9 +5,9 @@ import { X } from "lucide-react";
 import React, { useId, useRef, useState } from "react";
 import { Button, Dialog, DialogTrigger, Popover } from "react-aria-components";
 
-import { cn } from "@/shared/utils";
+import { Text } from "@/shared/components/typography/Text";
+import { cn } from "@/shared/utils/cn";
 
-import { Text } from "../typography";
 import { DROPDOWN_PANEL, DROPDOWN_TRIGGER_BASE } from "./dropdownStyles";
 import { IconButton } from "./IconButton";
 import { SelectChevron } from "./SelectChevron";

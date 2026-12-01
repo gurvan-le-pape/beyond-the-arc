@@ -1,9 +1,8 @@
 // src/frontend/shared/components/feedback/EmptyState.tsx
 import { type HTMLAttributes, type ReactNode } from "react";
 
-import { cn } from "@/shared/utils";
-
-import { Text } from "../typography";
+import { Text } from "@/shared/components/typography/Text";
+import { cn } from "@/shared/utils/cn";
 
 interface EmptyStateProps extends HTMLAttributes<HTMLDivElement> {
   icon?: ReactNode;

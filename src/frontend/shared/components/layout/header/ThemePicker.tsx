@@ -5,7 +5,7 @@ import { Eye, type LucideIcon, Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 
-import { SegmentedControl } from "@/shared/components/primitives";
+import { SegmentedControl } from "@/shared/components/primitives/SegmentedControl";
 
 /** The themes next-themes is configured with, `"system"` aside. */
 type ThemeId = "light" | "dark" | "high-contrast";

@@ -1,9 +1,9 @@
 // src/frontend/features/competitions/championships/components/detail/ChampionshipBreadcrumb.tsx
 import { useTranslations } from "next-intl";
 
-import type { Championship } from "@/features/competitions/championships/types";
-import { buildChampionshipHeading } from "@/features/competitions/championships/utils";
-import { Breadcrumb } from "@/shared/components/navigation";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
+import { buildChampionshipHeading } from "@/features/competitions/championships/utils/buildChampionshipHeading";
+import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
 
 interface ChampionshipBreadcrumbProps {
   readonly championship: Championship;

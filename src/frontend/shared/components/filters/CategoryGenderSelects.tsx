@@ -1,9 +1,10 @@
 // src/frontend/shared/components/filters/CategoryGenderSelects.tsx
 import { useTranslations } from "next-intl";
 
-import { Select } from "@/shared/components/forms";
-import type { Category, Gender } from "@/shared/constants";
-import type { FilterProps } from "@/shared/hooks";
+import { Select } from "@/shared/components/forms/Select";
+import type { Category } from "@/shared/constants/categories";
+import type { Gender } from "@/shared/constants/genders";
+import type { FilterProps } from "@/shared/hooks/useFilterState";
 
 import { useCategoryGenderOptions } from "./useCategoryGenderOptions";
 

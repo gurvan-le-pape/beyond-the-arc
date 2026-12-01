@@ -3,8 +3,9 @@
 
 import { useTranslations } from "next-intl";
 
-import type { MatchTeamStats } from "@/features/matches/types";
-import { Section, StatComparison } from "@/shared/components/blocks";
+import type { MatchTeamStats } from "@/features/matches/types/MatchTeam";
+import { Section } from "@/shared/components/blocks/Section";
+import { StatComparison } from "@/shared/components/blocks/stat-comparison";
 
 interface StatCategory {
   key: string;

@@ -1,8 +1,8 @@
 // src/frontend/features/organizations/hooks/useLocationOptions.ts
 "use client";
 
-import { useCommittees } from "@/features/organizations/committees/api";
-import { useLeagues } from "@/features/organizations/leagues/api";
+import { useCommittees } from "@/features/organizations/committees/api/useCommittees";
+import { useLeagues } from "@/features/organizations/leagues/api/useLeagues";
 
 /**
  * The league and committee lists a location filter offers, plus the first

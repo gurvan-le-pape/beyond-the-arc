@@ -2,9 +2,8 @@
 import { useTranslations } from "next-intl";
 import React from "react";
 
-import { Text } from "@/shared/components/typography";
-
-import { SHOT_COLOR_SCALE } from "../../constants";
+import { SHOT_COLOR_SCALE } from "@/features/shot-chart/constants/colorScales";
+import { Text } from "@/shared/components/typography/Text";
 
 const GRADIENT_STEPS = 32;
 

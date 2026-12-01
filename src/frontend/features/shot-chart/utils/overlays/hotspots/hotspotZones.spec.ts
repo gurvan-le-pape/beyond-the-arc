@@ -11,7 +11,7 @@ import {
   PAINT_HEIGHT,
   PAINT_X0,
   THREE_PT_RADIUS,
-} from "@/features/shot-chart/constants";
+} from "@/features/shot-chart/constants/courtConstants";
 
 import {
   binHotspots,
