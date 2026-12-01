@@ -26,8 +26,8 @@ def test_a_match_ignores_the_state_the_last_one_ended_in(left_over_state):
         match = generator.simulate(roster(100), roster(100 + ROSTER_SIZE), STARTS_AT)
 
         first_play = next(
-            e["event_type"] for e in match.events
-            if e["event_type"] not in ("tip_off", "substitution")
+            e.event_type for e in match.events
+            if e.event_type not in ("tip_off", "substitution")
         )
         # From a possession the first thing to happen is a shot or a dead ball.
         # Only a left-over state can open on a rebound, an inbound or a free throw.

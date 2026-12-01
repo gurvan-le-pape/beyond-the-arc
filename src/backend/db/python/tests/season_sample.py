@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 
 from config import FORFEIT_ODDS
 from generation.match_generator import STAT_COLUMNS, MatchGenerator, draw_forfeit
+from records import Player
 from simulation.match_simulator import MatchSimulator
 
 ROSTER_SIZE = 12
@@ -36,11 +37,8 @@ def build_generator() -> MatchGenerator:
 ROSTER_POSITIONS = ("PG", "SG", "SF", "PF", "C") * 2 + ("SG", "SF")
 
 
-def roster(first_id: int) -> list[tuple[int, str, str]]:
-    return [
-        (first_id + i, f"Player {first_id + i}", position)
-        for i, position in enumerate(ROSTER_POSITIONS)
-    ]
+def roster(first_id: int) -> list[Player]:
+    return [Player(first_id + i, position) for i, position in enumerate(ROSTER_POSITIONS)]
 
 
 def simulate_sample(matches: int, seed: int) -> SampleReport:
@@ -55,7 +53,7 @@ def simulate_sample(matches: int, seed: int) -> SampleReport:
     for index in range(matches):
         base = index * 100
         home, away = roster(base), roster(base + ROSTER_SIZE)
-        positions = {player_id: position for player_id, _, position in home + away}
+        positions = {player.id: player.position for player in home + away}
         result = generator.simulate(home, away, starts_at)
         for player_id, entry in result.box_score.items():
             position = positions[int(player_id)]
@@ -63,7 +61,7 @@ def simulate_sample(matches: int, seed: int) -> SampleReport:
             for column in STAT_COLUMNS:
                 stat_totals[column] += entry[column]
                 position_totals.setdefault(position, Counter())[column] += entry[column]
-        event_totals.update(e["event_type"] for e in result.events)
+        event_totals.update(e.event_type for e in result.events)
 
     team_games = matches * 2
     return SampleReport(

@@ -10,6 +10,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from event_rules import EVENT_PLAYER_ROLES
+from records import Event
 
 
 @dataclass
@@ -148,23 +149,23 @@ def update_match_result(
 # Match events
 # ---------------------------------------------------------------------------
 
-def event_players(event: dict) -> tuple[int | None, int | None]:
+def event_players(event: Event) -> tuple[int | None, int | None]:
     """
     The event's (main, other) player ids, by EVENT_PLAYER_ROLES. Fails on a role
     the table does not name for the event's type, which would otherwise be lost.
     """
-    main_role, other_role = EVENT_PLAYER_ROLES[event["event_type"]]
-    roles = event.get("player_roles", {})
+    main_role, other_role = EVENT_PLAYER_ROLES[event.event_type]
+    roles = event.player_roles
     unexpected = set(roles) - {main_role, other_role}
     if unexpected:
-        raise ValueError(f"{event['event_type']}: unexpected roles {sorted(unexpected)}")
+        raise ValueError(f"{event.event_type}: unexpected roles {sorted(unexpected)}")
     return roles.get(main_role), roles.get(other_role)
 
 
 def insert_match_events_bulk(
     cursor: psycopg.Cursor,
     match_id: int,
-    events: list[dict],
+    events: list[Event],
 ) -> None:
     """
     Insert all of a match's events.
@@ -173,14 +174,14 @@ def insert_match_events_bulk(
     """
     rows = []
     for event in events:
-        location = event.get("shot_location")
+        location = event.shot_location
         player_id, other_player_id = event_players(event)
         rows.append((
             match_id,
-            event["event_type"],
-            event["occurred_at"],
-            location["x"] if location else None,
-            location["y"] if location else None,
+            event.event_type,
+            event.occurred_at,
+            location.x if location else None,
+            location.y if location else None,
             player_id,
             other_player_id,
         ))

@@ -32,6 +32,7 @@ from event_rules import (
     points_scored,
 )
 from generation.playtime_generator import generate as generate_playtime
+from records import Event, Player
 from simulation.match_simulator import GAME_DURATION, MatchSimulator
 
 logger = logging.getLogger(__name__)
@@ -44,7 +45,7 @@ class SimulatedMatch:
     shape, `period_scores` compute_period_scores'.
     """
 
-    events: list[dict]
+    events: list[Event]
     home_score: int
     away_score: int
     overtime: bool
@@ -118,8 +119,8 @@ class MatchGenerator:
 
     def simulate(
         self,
-        home_players: list[tuple[int, str, str]],
-        away_players: list[tuple[int, str, str]],
+        home_players: list[Player],
+        away_players: list[Player],
         starts_at: datetime,
     ) -> SimulatedMatch:
         """
@@ -131,35 +132,31 @@ class MatchGenerator:
 
         all_subs = home_subs + away_subs
 
-        positions = {player_id: position for player_id, _, position in home_players + away_players}
-        match_events, home_score, away_score, final_buzzer = self.simulator.simulate_match(
-            home_playtimes, away_playtimes, starts_at, positions
-        )
-        overtime = final_buzzer > GAME_DURATION
+        positions = {player.id: player.position for player in home_players + away_players}
+        played = self.simulator.simulate_match(home_playtimes, away_playtimes, starts_at, positions)
+        match_events = played.events
+        overtime = played.final_buzzer > GAME_DURATION
         if overtime:
-            _play_on_through_overtime(home_playtimes, final_buzzer)
-            _play_on_through_overtime(away_playtimes, final_buzzer)
+            _play_on_through_overtime(home_playtimes, played.final_buzzer)
+            _play_on_through_overtime(away_playtimes, played.final_buzzer)
 
         # Append substitution events before sorting
         for sub in all_subs:
-            match_events.append({
-                "occurred_at": starts_at + timedelta(seconds=sub["time"]),
-                "event_type": "substitution",
-                "player_roles": {
-                    "exiting_player": sub["exiting_player"],
-                    "entering_player": sub["entering_player"],
-                },
-            })
+            match_events.append(Event(
+                "substitution",
+                {"exiting_player": sub["exiting_player"], "entering_player": sub["entering_player"]},
+                occurred_at=starts_at + timedelta(seconds=sub["time"]),
+            ))
 
-        match_events.sort(key=lambda e: e["occurred_at"])
+        match_events.sort(key=lambda e: e.occurred_at)
 
         return SimulatedMatch(
             events=match_events,
-            home_score=home_score,
-            away_score=away_score,
+            home_score=played.home_score,
+            away_score=played.away_score,
             overtime=overtime,
             box_score=compute_box_score(home_playtimes, away_playtimes, match_events),
-            period_scores=compute_period_scores({player_id for player_id, _, _ in home_players}, match_events),
+            period_scores=compute_period_scores({player.id for player in home_players}, match_events),
         )
 
 
@@ -194,8 +191,8 @@ STAT_COLUMNS = (
 )
 
 
-def _tally_shooter(stats: dict[str, int], event: dict) -> None:
-    event_type = event["event_type"]
+def _tally_shooter(stats: dict[str, int], event: Event) -> None:
+    event_type = event.event_type
     if event_type in MADE_SHOTS:
         category, shot_points = MADE_SHOTS[event_type]
         prefix = SHOT_CATEGORY_STAT_PREFIX[category]
@@ -215,34 +212,35 @@ def _tally_shooter(stats: dict[str, int], event: dict) -> None:
         stats["turnovers"] += 1
 
 
-def _tally_rebounder(stats: dict[str, int], event: dict) -> None:
-    event_type = event["event_type"]
+def _tally_rebounder(stats: dict[str, int], event: Event) -> None:
+    event_type = event.event_type
     if event_type == "offensive_rebound":
         stats["rebounds_offensive"] += 1
     elif event_type == "defensive_rebound":
         stats["rebounds_defensive"] += 1
 
 
-def _tally_fouler(stats: dict[str, int], event: dict) -> None:
+def _tally_fouler(stats: dict[str, int], event: Event) -> None:
     stats["fouls"] += 1
-    if event["event_type"] in OFFENSIVE_FOULS:
+    if event.event_type in OFFENSIVE_FOULS:
         stats["turnovers"] += 1
 
 
-def _tally_victim(stats: dict[str, int], event: dict) -> None:
+def _tally_victim(stats: dict[str, int], event: Event) -> None:
     # The victim of a steal lost the ball; the victim of a foul did not.
-    if event["event_type"] == "steal":
+    if event.event_type == "steal":
         stats["turnovers"] += 1
 
 
-def _tally_blocked(stats: dict[str, int], event: dict) -> None:
-    # A blocked shot is a missed attempt in its own category.
-    prefix = SHOT_CATEGORY_STAT_PREFIX[event.get("shot_category", "two_int")]
+def _tally_blocked(stats: dict[str, int], event: Event) -> None:
+    # A blocked shot is a missed attempt in its own category, which only the
+    # event's shot_category says: the type is the same for every category.
+    prefix = SHOT_CATEGORY_STAT_PREFIX[event.shot_category]
     stats[f"{prefix}_attempted"] += 1
 
 
 def _count(column: str):
-    def tally(stats: dict[str, int], _event: dict) -> None:
+    def tally(stats: dict[str, int], _event: Event) -> None:
         stats[column] += 1
     return tally
 
@@ -265,7 +263,7 @@ _ROLE_TALLIES = {
 def compute_box_score(
     home_playtimes: dict,
     away_playtimes: dict,
-    match_events: list[dict],
+    match_events: list[Event],
 ) -> dict[str, dict]:
     """
     Aggregate the match events into the box score: one entry per player named
@@ -277,7 +275,7 @@ def compute_box_score(
     stats: dict[int, dict[str, int]] = {}
 
     for event in match_events:
-        for role, player_id in event.get("player_roles", {}).items():
+        for role, player_id in event.player_roles.items():
             if player_id is None:
                 continue
             player_stats = stats.setdefault(player_id, dict.fromkeys(STAT_COLUMNS, 0))
@@ -294,7 +292,7 @@ def compute_box_score(
     }
 
 
-def compute_period_scores(home_ids: set[int], match_events: list[dict]) -> tuple[list[int], list[int]]:
+def compute_period_scores(home_ids: set[int], match_events: list[Event]) -> tuple[list[int], list[int]]:
     """
     Each period's points per side, home then away, one entry per period in
     order: Q1–Q4, then each overtime. A period ends on its `quarter_end`, so
@@ -305,13 +303,13 @@ def compute_period_scores(home_ids: set[int], match_events: list[dict]) -> tuple
     away: list[int] = []
     period = {"home": 0, "away": 0}
     for event in match_events:
-        if event["event_type"] == "quarter_end":
+        if event.event_type == "quarter_end":
             home.append(period["home"])
             away.append(period["away"])
             period = {"home": 0, "away": 0}
             continue
-        points = points_scored(event["event_type"])
+        points = points_scored(event.event_type)
         if points:
-            side = "home" if event["player_roles"].get("shooter") in home_ids else "away"
+            side = "home" if event.player_roles.get("shooter") in home_ids else "away"
             period[side] += points
     return home, away

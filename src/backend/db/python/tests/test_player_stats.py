@@ -3,6 +3,7 @@
 from event_rules import DEFENSIVE_FOULS
 from generation.match_generator import compute_box_score
 from simulation.event_generator import EventGenerator
+from records import Event
 
 ATTACKER = 1
 DEFENDER = 2
@@ -25,27 +26,27 @@ def generate(event_type: str) -> dict:
 
 
 def test_a_steal_is_the_victims_turnover():
-    steal = {"event_type": "steal", "player_roles": {"stealer": DEFENDER, "victim": ATTACKER}}
+    steal = Event("steal", {"stealer": DEFENDER, "victim": ATTACKER})
 
     assert turnovers_by_player(steal) == {ATTACKER: 1, DEFENDER: 0}
 
 
 def test_being_fouled_is_not_a_turnover():
     for foul in sorted(DEFENSIVE_FOULS):
-        event = {"event_type": foul, "player_roles": {"fouler": DEFENDER, "victim": ATTACKER}}
+        event = Event(foul, {"fouler": DEFENDER, "victim": ATTACKER})
 
         assert turnovers_by_player(event) == {ATTACKER: 0, DEFENDER: 0}, foul
 
 
 def test_a_violation_is_the_ball_handlers_turnover():
     for violation in ("traveling", "bad_pass", "shot_clock_violation"):
-        event = {"event_type": violation, "player_roles": {"shooter": ATTACKER}}
+        event = Event(violation, {"shooter": ATTACKER})
 
         assert turnovers_by_player(event) == {ATTACKER: 1}, violation
 
 
 def test_the_end_of_a_quarter_involves_no_player():
-    event = {"event_type": "quarter_end", "player_roles": {}}
+    event = Event("quarter_end", {})
 
     assert turnovers_by_player(event) == {}
 
@@ -54,7 +55,7 @@ def test_an_offensive_foul_is_committed_by_an_attacker():
     for foul in ("offensive_foul", "charging_foul", "illegal_screen"):
         event = generate(foul)
 
-        assert event["player_roles"] == {"fouler": ATTACKER, "victim": DEFENDER}, foul
+        assert event.player_roles == {"fouler": ATTACKER, "victim": DEFENDER}, foul
         assert column_by_player("fouls", event) == {ATTACKER: 1, DEFENDER: 0}, foul
         assert turnovers_by_player(event) == {ATTACKER: 1, DEFENDER: 0}, foul
 
@@ -63,5 +64,5 @@ def test_a_defensive_foul_is_committed_by_a_defender():
     for foul in sorted(DEFENSIVE_FOULS):
         event = generate(foul)
 
-        assert event["player_roles"] == {"fouler": DEFENDER, "victim": ATTACKER}, foul
+        assert event.player_roles == {"fouler": DEFENDER, "victim": ATTACKER}, foul
         assert column_by_player("fouls", event) == {ATTACKER: 0, DEFENDER: 1}, foul

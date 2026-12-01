@@ -5,6 +5,8 @@ No business logic — pure SQL in, data out.
 
 import psycopg
 
+from records import Player
+
 
 def fetch_club_ids_for_committee(cursor: psycopg.Cursor, committee_id: int) -> list[int]:
     cursor.execute("SELECT id FROM clubs WHERE committee_id = %s ORDER BY id;", (committee_id,))
@@ -40,10 +42,10 @@ def league_has_teams(cursor: psycopg.Cursor, league_id: int, season_year: str) -
     return cursor.fetchone()[0]
 
 
-def fetch_players_for_team(cursor: psycopg.Cursor, team_id: int) -> list[tuple[int, str, str]]:
-    """Returns list of (player_id, player_name, position)."""
-    cursor.execute("SELECT id, name, position FROM players WHERE team_id = %s;", (team_id,))
-    return cursor.fetchall()
+def fetch_players_for_team(cursor: psycopg.Cursor, team_id: int) -> list[Player]:
+    """The team's players, as the simulator needs them."""
+    cursor.execute("SELECT id, position FROM players WHERE team_id = %s;", (team_id,))
+    return [Player(*row) for row in cursor.fetchall()]
 
 
 def insert_teams(cursor: psycopg.Cursor, rows: list[tuple[int, int, int]]) -> list[int]:
