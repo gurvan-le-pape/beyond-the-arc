@@ -3,7 +3,10 @@ import { useTranslations } from "next-intl";
 
 import type { ClubTeamInfo } from "@/features/organizations/clubs/types/ClubDetailed";
 import { Section } from "@/shared/components/blocks/Section";
-import { DataTable, type TableColumn } from "@/shared/components/table/DataTable";
+import {
+  DataTable,
+  type TableColumn,
+} from "@/shared/components/table/DataTable";
 import { CATEGORY_LIST } from "@/shared/constants/categories";
 import { Gender } from "@/shared/constants/genders";
 import { formatTeamName } from "@/shared/utils/teamName";

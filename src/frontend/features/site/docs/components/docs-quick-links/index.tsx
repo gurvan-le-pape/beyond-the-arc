@@ -3,7 +3,11 @@ import { BookOpen, Download, ExternalLink, Github } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Grid } from "@/shared/components/primitives/Grid";
-import { API_DOCS_URL, CONTACT_MAILTO, GITHUB_REPO_URL } from "@/shared/constants/externalLinks";
+import {
+  API_DOCS_URL,
+  CONTACT_MAILTO,
+  GITHUB_REPO_URL,
+} from "@/shared/constants/externalLinks";
 
 import { DocsQuickLinkCard } from "./DocsQuickLinkCard";
 

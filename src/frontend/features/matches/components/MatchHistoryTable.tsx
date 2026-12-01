@@ -7,7 +7,10 @@ import { useState } from "react";
 
 import { Section } from "@/shared/components/blocks/Section";
 import { Button } from "@/shared/components/primitives/Button";
-import { DataTable, type TableColumn } from "@/shared/components/table/DataTable";
+import {
+  DataTable,
+  type TableColumn,
+} from "@/shared/components/table/DataTable";
 import { MatchStatus } from "@/shared/constants/match-statuses";
 
 /**

@@ -1,6 +1,9 @@
 // src/frontend/features/matches/components/detail/match-events/plays.ts
 import type { MatchEvent } from "@/features/matches/types/MatchEvent";
-import { getEventStyle, getTeamIdFromEvent } from "@/features/matches/utils/eventHelpers";
+import {
+  getEventStyle,
+  getTeamIdFromEvent,
+} from "@/features/matches/utils/eventHelpers";
 import { EventCategory } from "@/shared/constants/event-categories";
 import { EventType } from "@/shared/constants/event-types";
 

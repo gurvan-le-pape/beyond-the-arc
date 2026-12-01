@@ -7,7 +7,10 @@ import React, { useState } from "react";
 import type { TeamPlayerRef } from "@/features/teams/types/TeamDetail";
 import { Section } from "@/shared/components/blocks/Section";
 import { Badge } from "@/shared/components/primitives/Badge";
-import { DataTable, type TableColumn } from "@/shared/components/table/DataTable";
+import {
+  DataTable,
+  type TableColumn,
+} from "@/shared/components/table/DataTable";
 import { positionVariant } from "@/shared/utils/positionVariant";
 import { createStatFormat } from "@/shared/utils/statFormat";
 

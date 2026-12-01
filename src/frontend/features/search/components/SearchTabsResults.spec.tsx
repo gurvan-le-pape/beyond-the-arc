@@ -47,9 +47,13 @@ vi.mock("@/features/matches/hooks/useMatchesFilterState", async (actual) => ({
   ...(await actual<object>()),
   useMatchesFilterState: () => state(),
 }));
-vi.mock("@/features/players/api/usePlayers", () => ({ usePlayers: vi.fn(idle) }));
+vi.mock("@/features/players/api/usePlayers", () => ({
+  usePlayers: vi.fn(idle),
+}));
 vi.mock("@/features/teams/api/useTeams", () => ({ useTeams: vi.fn(idle) }));
-vi.mock("@/features/matches/api/useMatches", () => ({ useMatches: vi.fn(idle) }));
+vi.mock("@/features/matches/api/useMatches", () => ({
+  useMatches: vi.fn(idle),
+}));
 vi.mock("@/features/players/components/list/PlayersFilters", () => ({
   PlayersFilters: () => null,
 }));

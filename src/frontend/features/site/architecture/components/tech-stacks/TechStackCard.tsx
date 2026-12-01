@@ -1,7 +1,10 @@
 // src/frontend/features/site/architecture/components/tech-stacks/TechStackCard.tsx
 import type { LucideIcon } from "lucide-react";
 
-import { STACK_TONE_CLASSES, type StackTone } from "@/features/site/architecture/constants/stackTones";
+import {
+  STACK_TONE_CLASSES,
+  type StackTone,
+} from "@/features/site/architecture/constants/stackTones";
 import { Card } from "@/shared/components/primitives/Card";
 import { Text } from "@/shared/components/typography/Text";
 

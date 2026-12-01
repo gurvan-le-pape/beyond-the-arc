@@ -18,7 +18,10 @@ import { MatchesByRound } from "@/features/matches/components/list/matches-by-ro
 import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
 import { CompetitionLevel } from "@/shared/constants/competition-levels";
-import type { LocalePageProps, SearchParamsProps } from "@/shared/types/PageProps";
+import type {
+  LocalePageProps,
+  SearchParamsProps,
+} from "@/shared/types/PageProps";
 import { handleServerError } from "@/shared/utils/handleServerError";
 import { parseRouteId } from "@/shared/utils/parseRouteId";
 import { withServerErrorMetadata } from "@/shared/utils/withServerErrorMetadata";

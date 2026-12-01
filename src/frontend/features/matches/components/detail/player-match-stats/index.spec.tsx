@@ -4,7 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { MatchPlayerWithStats } from "@/features/matches/types/MatchPlayerStats";
-import type { MatchTeam, MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
+import type {
+  MatchTeam,
+  MatchTeamWithStats,
+} from "@/features/matches/types/MatchTeam";
 import type { NamedEntity } from "@/shared/types/NamedEntity";
 import type { ShotEvent } from "@/shared/types/ShotEvent";
 import { renderWithIntl } from "@/testing/renderWithIntl";

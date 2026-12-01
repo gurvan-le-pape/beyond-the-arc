@@ -6,7 +6,10 @@ import { useTranslations } from "next-intl";
 import { useRef } from "react";
 
 import { ChartType } from "@/features/shot-chart/constants/chartTypes";
-import { downloadPng, shotChartFileName } from "@/features/shot-chart/utils/downloadPng";
+import {
+  downloadPng,
+  shotChartFileName,
+} from "@/features/shot-chart/utils/downloadPng";
 import { Button } from "@/shared/components/primitives/Button";
 import { IconButton } from "@/shared/components/primitives/IconButton";
 import { Text } from "@/shared/components/typography/Text";

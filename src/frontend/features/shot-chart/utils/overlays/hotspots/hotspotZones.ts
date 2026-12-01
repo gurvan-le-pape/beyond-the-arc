@@ -1,5 +1,18 @@
 // src/frontend/features/shot-chart/utils/overlays/hotspots/hotspotZones.ts
-import { ARC_Y, BASKET_X, BASKET_Y, COURT_WIDTH, HALF_COURT_HEIGHT, NO_CHARGE_RADIUS, PAINT_HEIGHT, PAINT_WIDTH, PAINT_X0, PAINT_X1, THREE_PT_LINE_DIST, THREE_PT_RADIUS } from "@/features/shot-chart/constants/courtConstants";
+import {
+  ARC_Y,
+  BASKET_X,
+  BASKET_Y,
+  COURT_WIDTH,
+  HALF_COURT_HEIGHT,
+  NO_CHARGE_RADIUS,
+  PAINT_HEIGHT,
+  PAINT_WIDTH,
+  PAINT_X0,
+  PAINT_X1,
+  THREE_PT_LINE_DIST,
+  THREE_PT_RADIUS,
+} from "@/features/shot-chart/constants/courtConstants";
 import type { ZoneStats } from "@/features/shot-chart/types/ZoneStats";
 import type { ShotEvent } from "@/shared/types/ShotEvent";
 

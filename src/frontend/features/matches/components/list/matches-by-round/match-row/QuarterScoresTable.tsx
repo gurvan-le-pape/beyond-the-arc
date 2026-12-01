@@ -2,7 +2,10 @@
 import { useTranslations } from "next-intl";
 
 import type { Match } from "@/features/matches/types/Match";
-import { DataTable, type TableColumn } from "@/shared/components/table/DataTable";
+import {
+  DataTable,
+  type TableColumn,
+} from "@/shared/components/table/DataTable";
 import { formatTeamName } from "@/shared/utils/teamName";
 
 /** One team's line in the quarter-by-quarter box score. */

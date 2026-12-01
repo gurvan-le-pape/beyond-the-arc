@@ -7,7 +7,10 @@ import { useTranslations } from "next-intl";
 import { useMatches } from "@/features/matches/api/useMatches";
 import { MatchesFilters } from "@/features/matches/components/list/matches-filters";
 import { MatchesCard } from "@/features/matches/components/list/MatchesCard";
-import { toMatchesApiFilters, useMatchesFilterState } from "@/features/matches/hooks/useMatchesFilterState";
+import {
+  toMatchesApiFilters,
+  useMatchesFilterState,
+} from "@/features/matches/hooks/useMatchesFilterState";
 
 import { SearchResultsTab } from "./SearchResultsTab";
 

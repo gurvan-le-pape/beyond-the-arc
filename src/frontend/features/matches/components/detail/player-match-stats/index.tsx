@@ -4,7 +4,10 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import type { MatchTeam, MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
+import type {
+  MatchTeam,
+  MatchTeamWithStats,
+} from "@/features/matches/types/MatchTeam";
 import { ShotModal } from "@/features/shot-chart/components/variants/ShotModal";
 import { Section } from "@/shared/components/blocks/Section";
 import { TextLink } from "@/shared/components/primitives/TextLink";

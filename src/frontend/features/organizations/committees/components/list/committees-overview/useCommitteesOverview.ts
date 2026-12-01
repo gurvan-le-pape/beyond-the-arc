@@ -3,7 +3,11 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import type { ChoroplethDatum } from "@/features/geography/components/ChoroplethMap";
 import type { Committee } from "@/features/organizations/committees/types/Committee";
-import { compareDepartments, departmentCode, matchesDepartment } from "@/features/organizations/utils/organiser";
+import {
+  compareDepartments,
+  departmentCode,
+  matchesDepartment,
+} from "@/features/organizations/utils/organiser";
 import { normalizeString } from "@/shared/utils/normalizeString";
 
 /**

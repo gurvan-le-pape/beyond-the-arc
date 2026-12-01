@@ -4,7 +4,10 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Section } from "@/shared/components/blocks/Section";
 import { Text } from "@/shared/components/typography/Text";
-import { formatMatchDate, formatMatchTime } from "@/shared/utils/helpers/date-helpers";
+import {
+  formatMatchDate,
+  formatMatchTime,
+} from "@/shared/utils/helpers/date-helpers";
 
 interface UpcomingMatchNoticeProps {
   readonly startsAt: Date | string;

@@ -6,7 +6,10 @@ import { useMemo, useState } from "react";
 
 import { SHOT_COLOR_SCALE } from "@/features/shot-chart/constants/colorScales";
 import type { ZoneStats } from "@/features/shot-chart/types/ZoneStats";
-import { HOTSPOT_ZONES, type HotspotZoneKey } from "@/features/shot-chart/utils/overlays/hotspots/hotspotZones";
+import {
+  HOTSPOT_ZONES,
+  type HotspotZoneKey,
+} from "@/features/shot-chart/utils/overlays/hotspots/hotspotZones";
 
 import { HotspotZoneShape } from "./HotspotZoneShape";
 import { TooltipContent, type TooltipState } from "./TooltipContent";

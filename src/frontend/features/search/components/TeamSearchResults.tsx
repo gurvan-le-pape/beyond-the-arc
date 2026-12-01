@@ -7,7 +7,10 @@ import { useTranslations } from "next-intl";
 import { useTeams } from "@/features/teams/api/useTeams";
 import { TeamCard } from "@/features/teams/components/list/TeamCard";
 import { TeamsFilters } from "@/features/teams/components/list/TeamsFilters";
-import { toTeamsApiFilters, useTeamsFilterState } from "@/features/teams/hooks/useTeamsFilterState";
+import {
+  toTeamsApiFilters,
+  useTeamsFilterState,
+} from "@/features/teams/hooks/useTeamsFilterState";
 
 import { SearchResultsTab } from "./SearchResultsTab";
 

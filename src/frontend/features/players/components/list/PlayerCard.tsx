@@ -4,7 +4,10 @@ import { useTranslations } from "next-intl";
 import type { Player } from "@/features/players/types/Player";
 import { EntityCardBadges } from "@/shared/components/domain/EntityCardBadges";
 import { EntityCardBody } from "@/shared/components/domain/EntityCardBody";
-import { getLevelConfig, ListEntityCard } from "@/shared/components/domain/ListEntityCard";
+import {
+  getLevelConfig,
+  ListEntityCard,
+} from "@/shared/components/domain/ListEntityCard";
 import { Text } from "@/shared/components/typography/Text";
 import { cn } from "@/shared/utils/cn";
 import { formatTeamName } from "@/shared/utils/teamName";

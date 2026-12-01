@@ -6,7 +6,10 @@ import type { MouseEvent } from "react";
 
 import { type Locale, LOCALES } from "@/locales";
 import { Link, usePathname, useRouter } from "@/navigation";
-import { segmentGroupClass, segmentOptionVariants } from "@/shared/components/primitives/segmentedStyles";
+import {
+  segmentGroupClass,
+  segmentOptionVariants,
+} from "@/shared/components/primitives/segmentedStyles";
 
 /**
  * Each language named in itself — "Français" to an English reader too — so a
