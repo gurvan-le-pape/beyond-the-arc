@@ -165,7 +165,7 @@ The entire persist step runs within a single transaction. The caller (`Scheduler
 
 ## Match simulator
 
-`MatchSimulator` drives the game using a **finite state machine** whose tables, `GAME_STATES` and `TRANSITION_EVENTS`, are in `simulation/tuning.py`. Every number that shapes how a match plays lives in that one module: the state machine's weights, free-throw and assist rates, the chance a block turns the ball over, the clock seconds each state takes, the position weights and the player level range. Change a value there, and measure it with `tests.season_sample` before and after.
+`MatchSimulator` drives the game using a **finite state machine** whose tables, `GAME_STATES` and `TRANSITION_EVENTS`, are in `simulation/tuning.py`. Every number that shapes how a match plays lives in that one module: the state machine's weights, free-throw and assist rates, the clock seconds each state takes, the position weights and the player level range. Change a value there, and measure it with `tests.season_sample` before and after.
 
 ### States
 
@@ -173,7 +173,7 @@ The entire persist step runs within a single transaction. The caller (`Scheduler
 | -------------- | ---------------------------------------------- |
 | `possession`   | A team has the ball and is advancing           |
 | `shot_attempt` | A shot is being taken                          |
-| `rebound`      | The ball is loose after a missed shot          |
+| `rebound`      | The ball is loose after a miss or a block      |
 | `dead_ball`    | Play is stopped (foul, violation, turnover)    |
 
 ### Transitions
@@ -182,6 +182,8 @@ Each state defines weighted probabilities to the next state. For example, from `
 
 - 77% → `shot_attempt`
 - 23% → `dead_ball` (turnover, foul, etc.)
+
+A shot's event is emitted on the way out of `shot_attempt`, and the state it goes to says how it ended: a missed or blocked shot goes to `rebound`, a made one to `possession` for the other team, and a shooting foul to `dead_ball`. The top of `match_simulator.py` walks through one possession.
 
 Each transition also carries a list of possible events with their own odds (e.g. from `possession` → `dead_ball`: traveling 6%, bad pass 12%, steal 33%, blocking foul 12%, …).
 
