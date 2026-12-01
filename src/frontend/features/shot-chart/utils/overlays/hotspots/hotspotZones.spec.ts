@@ -111,7 +111,9 @@ describe("HOTSPOT_ZONES", () => {
       }
     }
     expect(mismatches).toEqual([]);
-  });
+    // About 84,000 points, each tested against all 13 zones: under coverage
+    // on a CI runner this takes around 5 s, the default limit.
+  }, 30_000);
 
   it("places each label inside its own zone", () => {
     for (const zone of HOTSPOT_ZONES) {
