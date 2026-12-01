@@ -6,6 +6,7 @@ import pytest
 
 from event_rules import AND_ONES, MADE_SHOTS, MISSED_SHOTS, SHOT_CATEGORY_STAT_PREFIX
 from generation.match_generator import STAT_COLUMNS, compute_box_score
+from records import Event
 from simulation.event_generator import EventGenerator
 from tests.season_sample import build_generator, roster
 
@@ -15,7 +16,7 @@ SHOT_EVENTS = set(MADE_SHOTS) | set(MISSED_SHOTS) | {"blocked_shot"}
 
 
 def distance_from_rim(location: dict) -> float:
-    return math.hypot(location["x"] - RIM[0], location["y"] - RIM[1])
+    return math.hypot(location.x - RIM[0], location.y - RIM[1])
 
 
 @pytest.fixture(scope="module")
@@ -34,8 +35,8 @@ def sample_events():
 
 
 def test_every_shot_has_a_location(sample_events):
-    shots = [e for e in sample_events if e["event_type"] in SHOT_EVENTS]
-    unplaced = {e["event_type"] for e in shots if not e.get("shot_location")}
+    shots = [e for e in sample_events if e.event_type in SHOT_EVENTS]
+    unplaced = {e.event_type for e in shots if not e.shot_location}
 
     assert shots
     assert unplaced == set()
@@ -48,7 +49,7 @@ def test_an_and_one_is_placed_in_its_own_zone(event_type):
         event = EventGenerator(state_manager=None).generate_event(
             {"type": event_type}, [1], [2], "home"
         )
-        distance = distance_from_rim(event["shot_location"])
+        distance = distance_from_rim(event.shot_location)
 
         if category == "three":
             assert distance >= THREE_POINT_RADIUS
@@ -58,11 +59,7 @@ def test_an_and_one_is_placed_in_its_own_zone(event_type):
 
 def test_a_blocked_shot_counts_as_an_attempt_in_its_category():
     for category, prefix in SHOT_CATEGORY_STAT_PREFIX.items():
-        blocked = {
-            "event_type": "blocked_shot",
-            "player_roles": {"blocked": 1, "blocker": 2},
-            "shot_category": category,
-        }
+        blocked = Event("blocked_shot", {"blocked": 1, "blocker": 2}, shot_category=category)
         shooter = compute_box_score({1: [(0, 2400)]}, {2: [(0, 2400)]}, [blocked])["1"]
         attempts = {column: shooter[column] for column in STAT_COLUMNS if column.endswith("_attempted")}
 

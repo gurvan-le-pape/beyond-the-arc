@@ -35,7 +35,7 @@ def test_five_players_are_always_on_court():
 def test_starters_are_the_best_player_at_each_position():
     for players, playtimes, _ in rotations(100):
         starters = [pid for pid, intervals in playtimes.items() if intervals and intervals[0][0] == 0]
-        position = {pid: pos for pid, _, pos in players}
+        position = {player.id: player.position for player in players}
 
         assert sorted(position[s] for s in starters) == sorted(["PG", "SG", "SF", "PF", "C"])
         for starter in starters:

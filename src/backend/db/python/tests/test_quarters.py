@@ -29,7 +29,7 @@ def matches():
 
 
 def buzzers(match):
-    return [e["occurred_at"] for e in match.events if e["event_type"] == "quarter_end"]
+    return [e.occurred_at for e in match.events if e.event_type == "quarter_end"]
 
 
 def test_the_sample_contains_overtime(matches):
@@ -51,7 +51,7 @@ def test_no_play_runs_past_a_buzzer_into_the_break(matches):
         for buzzer in buzzers(match)[:-1]:
             in_break = [
                 e for e in match.events
-                if buzzer < e["occurred_at"] < buzzer + timedelta(seconds=1)
+                if buzzer < e.occurred_at < buzzer + timedelta(seconds=1)
             ]
 
             assert in_break == []

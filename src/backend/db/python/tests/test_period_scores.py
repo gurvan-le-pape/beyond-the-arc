@@ -8,13 +8,14 @@ import pytest
 from event_rules import MADE_SHOTS, points_scored
 from generation.match_generator import compute_period_scores
 from tests.season_sample import ROSTER_SIZE, build_generator, roster
+from records import Event
 
 HOME, AWAY = 1, 2
-BUZZER = {"event_type": "quarter_end", "player_roles": {}}
+BUZZER = Event("quarter_end", {})
 
 
 def shot(event_type, shooter):
-    return {"event_type": event_type, "player_roles": {"shooter": shooter}}
+    return Event(event_type, {"shooter": shooter})
 
 
 def test_points_scored_reads_the_shot_tables():
@@ -61,6 +62,6 @@ def test_a_simulated_match_has_a_score_for_every_period(matches):
     assert any(match.overtime for match in matches)
     for match in matches:
         home, away = match.period_scores
-        periods = sum(e["event_type"] == "quarter_end" for e in match.events)
+        periods = sum(e.event_type == "quarter_end" for e in match.events)
         assert len(home) == len(away) == periods
         assert match.overtime == (periods > 4)

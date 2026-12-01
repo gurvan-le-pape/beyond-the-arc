@@ -23,7 +23,7 @@ def clocks_and_matches():
     apply_event = generator.simulator._apply_event
 
     def record_clock(match, event, next_state):
-        if event["event_type"] == "shot_clock_violation":
+        if event.event_type == "shot_clock_violation":
             clocks.append(match.shot_clock)
         return apply_event(match, event, next_state)
 
@@ -34,7 +34,7 @@ def clocks_and_matches():
 def violations(matches):
     for match in matches:
         for index, event in enumerate(match.events):
-            if event["event_type"] == "shot_clock_violation":
+            if event.event_type == "shot_clock_violation":
                 yield event, match.events[index + 1 :]
 
 
@@ -46,14 +46,14 @@ def test_a_violation_only_happens_when_the_clock_has_run_out(clocks_and_matches)
 
 def test_a_violation_names_the_player_who_committed_it(clocks_and_matches):
     _, matches = clocks_and_matches
-    ids = {player_id for player_id, _, _ in HOME + AWAY}
+    ids = {player.id for player in HOME + AWAY}
     for event, _ in violations(matches):
-        assert event["player_roles"]["shooter"] in ids
+        assert event.player_roles["shooter"] in ids
 
 
 def test_play_restarts_from_an_inbound_unless_the_period_ended(clocks_and_matches):
     _, matches = clocks_and_matches
     for _, following in violations(matches):
-        restart = next((e for e in following if e["event_type"] != "substitution"), None)
+        restart = next((e for e in following if e.event_type != "substitution"), None)
         if restart is not None:
-            assert restart["event_type"] in ("inbound", "quarter_end")
+            assert restart.event_type in ("inbound", "quarter_end")

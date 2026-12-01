@@ -189,10 +189,10 @@ Some event categories have sub-events with their own weighted selection — for 
 
 ### Event generation
 
-`EventGenerator` resolves each event type into a full event dict with:
+`EventGenerator` resolves each event type into an `Event` (`records.py`, beside `Player` and the `SimulationResult` a match returns) with:
 
 - **Players** — at most two, by the roles its type names in `EVENT_PLAYER_ROLES` (`event_rules.py`): the main player (shooter, fouler, rebounder, stealer, the player leaving on a substitution) and the other (assister, victim, blocker, the player coming on), drawn from the players on court at that moment, weighted by position and level. They are written to `player_id` and `other_player_id`.
-- **Shot location** — for all shot events, a `(x, y)` coordinate is generated on a FIBA half-court (15m × 14m), written to `shot_x` and `shot_y`. The location is constrained by shot type: interior shots land in the paint, three-pointers are sampled along the arc radius with a small variance, mid-range shots fall between the paint and the three-point line.
+- **Shot location** — for all shot events, a `(x, y)` coordinate is generated on a FIBA half-court (15m × 14m), written to `shot_x` and `shot_y`. The location is constrained by shot type: interior shots land in the paint, three-pointers are sampled along the arc radius with a small variance, mid-range shots fall between the paint and the three-point line. A shot also carries its category (`two_int`, `two_ext` or `three`), which is not persisted: the box score counts a blocked shot under it, since `blocked_shot` is one type for every category.
 
 An event has no text: the frontend writes its own sentence, in the reader's language, from the event type and its players.
 

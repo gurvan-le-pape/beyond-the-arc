@@ -1,7 +1,8 @@
 """Simulates one match as a sequence of events, driven by the tables in simulation.tuning."""
 
 import random
-from datetime import timedelta
+from collections.abc import Callable
+from datetime import datetime, timedelta
 
 from event_rules import (
     AND_ONE_FREE_THROWS,
@@ -13,6 +14,7 @@ from event_rules import (
     SHOOTING_FOUL_FREE_THROWS,
     SHOOTING_FOULS,
 )
+from records import Event, SimulationResult
 from simulation.game_state_manager import GameStateManager
 from simulation.event_generator import EventGenerator
 from simulation.substitution_queue import SubQueue
@@ -43,43 +45,49 @@ OVERTIME_LENGTH = 300  # 5 minutes in seconds
 class _Match:
     """The running state of one simulated match."""
 
-    def __init__(self, starts_at):
+    def __init__(self, starts_at: datetime) -> None:
         self.starts_at = starts_at
-        self.events = []
+        self.events: list[Event] = []
         self.score = {"home": 0, "away": 0}
-        self.possession = None
-        self.tip_off_winner = None
+        self.possession: str | None = None
+        self.tip_off_winner: str | None = None
         self.shot_clock = SHOT_CLOCK
         self.time = 0
         self._last_event_second = -1
         self._milliseconds = 0
 
-    def add_event(self, event, second):
+    def add_event(self, event: Event, second: int) -> Event:
         """Timestamp an event at `second`, a millisecond apart from others in that second."""
         if second != self._last_event_second:
             self._milliseconds = 0
             self._last_event_second = second
         else:
             self._milliseconds += 1
-        event["occurred_at"] = self.starts_at + timedelta(seconds=second, milliseconds=self._milliseconds)
+        event.occurred_at = self.starts_at + timedelta(seconds=second, milliseconds=self._milliseconds)
         self.events.append(event)
         return event
 
-    def switch_possession(self):
+    def switch_possession(self) -> None:
         self.possession = "away" if self.possession == "home" else "home"
 
-    def turn_over(self):
+    def turn_over(self) -> None:
         """The other team gets the ball on a fresh shot clock."""
         self.shot_clock = SHOT_CLOCK
         self.switch_possession()
 
 
 class MatchSimulator:
-    def __init__(self):
+    def __init__(self) -> None:
         self.state_manager = GameStateManager(GAME_STATES, TRANSITION_EVENTS)
         self.event_generator = EventGenerator(self.state_manager)
 
-    def simulate_match(self, home_team_playtimes, away_team_playtimes, match_datetime, player_positions=None):
+    def simulate_match(
+        self,
+        home_team_playtimes: dict[int, list[tuple[int, int]]],
+        away_team_playtimes: dict[int, list[tuple[int, int]]],
+        match_datetime: datetime,
+        player_positions: dict[int, str] | None = None,
+    ) -> SimulationResult:
         self.event_generator.positions = player_positions or {}
         match = _Match(match_datetime)
         # A worker reuses this simulator, and its state manager, for every match.
@@ -120,9 +128,9 @@ class MatchSimulator:
                 self._play_tick(match, home_five, away_five)
             self._end_period(match, buzzer)
 
-        return match.events, match.score["home"], match.score["away"], buzzer
+        return SimulationResult(match.events, match.score["home"], match.score["away"], buzzer)
 
-    def _tip_off(self, match, home_sub, away_sub):
+    def _tip_off(self, match: _Match, home_sub: SubQueue, away_sub: SubQueue) -> None:
         tip_off_winner = random.choice(["home", "away"])
         match.possession = tip_off_winner
         match.tip_off_winner = tip_off_winner
@@ -132,14 +140,10 @@ class MatchSimulator:
         tip_off_player = self.event_generator.pick(
             list(home_sub.active if tip_off_winner == "home" else away_sub.active), "rebound"
         )
-        match.add_event({
-            "occurred_at": None,
-            "event_type": "tip_off",
-            "player_roles": {"winner": tip_off_player},
-        }, 0)
+        match.add_event(Event("tip_off", {"winner": tip_off_player}), 0)
         match.time += 1
 
-    def _end_period(self, match, buzzer):
+    def _end_period(self, match: _Match, buzzer: int) -> None:
         """
         Close a quarter or an overtime period on its buzzer, whatever was in play.
 
@@ -148,14 +152,10 @@ class MatchSimulator:
         loop stops before the next tick. Play resumes one second after the
         buzzer, so every event of a period lies in (start, buzzer].
         """
-        match.add_event({
-            "occurred_at": None,
-            "event_type": "quarter_end",
-            "player_roles": {},
-        }, buzzer)
+        match.add_event(Event("quarter_end"), buzzer)
         match.time = buzzer + 1
 
-    def _start_period(self, match, period):
+    def _start_period(self, match: _Match, period: int) -> None:
         """
         Open every period after the first with a fresh possession, by the
         alternating-possession arrow.
@@ -169,7 +169,7 @@ class MatchSimulator:
         match.shot_clock = SHOT_CLOCK
         self.state_manager.current_state = "possession"
 
-    def _play_tick(self, match, home_list, away_list):
+    def _play_tick(self, match: _Match, home_list: list[int], away_list: list[int]) -> None:
         """Move the game from its current state to the next, emitting that transition's event."""
         if match.shot_clock == 0:
             violation = self.event_generator.generate_event(
@@ -198,10 +198,10 @@ class MatchSimulator:
         match.time += time_spent
         match.shot_clock -= time_spent
 
-    def _apply_event(self, match, event, next_state):
+    def _apply_event(self, match: _Match, event: Event, next_state: str) -> str:
         """Record an event, score it, shoot its free throws, and return the state that follows it."""
         match.add_event(event, match.time)
-        event_type = event["event_type"]
+        event_type = event.event_type
 
         if event_type in MADE_SHOTS:
             match.score[match.possession] += MADE_SHOTS[event_type][1]
@@ -209,7 +209,7 @@ class MatchSimulator:
             match.score[match.possession] += 1
 
         last_ft_made = None
-        shooter_id = event.get("player_roles", {}).get("shooter")
+        shooter_id = event.player_roles.get("shooter")
         num_free_throws = SHOOTING_FOUL_FREE_THROWS.get(event_type, AND_ONE_FREE_THROWS.get(event_type, 0))
         if num_free_throws > 0 and shooter_id:
             ft_points, last_ft_made = self._generate_free_throws(
@@ -219,7 +219,9 @@ class MatchSimulator:
 
         return self._update_shot_clock(match, event_type, last_ft_made, next_state)
 
-    def _update_shot_clock(self, match, event_type, last_ft_made, next_state):
+    def _update_shot_clock(
+        self, match: _Match, event_type: str, last_ft_made: bool | None, next_state: str
+    ) -> str:
         """Apply an event's effect on possession and the shot clock; return the next state."""
         if event_type in POSSESSION_CHANGES or event_type in FIELD_GOALS_MADE:
             match.turn_over()
@@ -243,7 +245,13 @@ class MatchSimulator:
             match.turn_over()
         return next_state
 
-    def _generate_free_throws(self, shooter_id, num_free_throws, current_time, add_event):
+    def _generate_free_throws(
+        self,
+        shooter_id: int,
+        num_free_throws: int,
+        current_time: int,
+        add_event: Callable[[Event, int], Event],
+    ) -> tuple[int, bool | None]:
         """
         Simulate a sequence of free throws for one shooting foul.
         Appends one event per attempt via add_event and returns
@@ -253,18 +261,14 @@ class MatchSimulator:
         last_made = None
         for i in range(num_free_throws):
             made = random.random() < FREE_THROW_PCT
-            add_event({
-                "occurred_at": None,
-                "event_type": "free_throw_made" if made else "free_throw_missed",
-                "player_roles": {"shooter": shooter_id},
-            }, current_time)
+            add_event(Event("free_throw_made" if made else "free_throw_missed", {"shooter": shooter_id}), current_time)
             if made:
                 points += 1
             if i == num_free_throws - 1:
                 last_made = made
         return points, last_made
 
-    def _time_spent_for_state(self, next_state, possession_clock):
+    def _time_spent_for_state(self, next_state: str, possession_clock: int) -> int:
         """
         Random ticks the game clock advances for the state just entered.
 

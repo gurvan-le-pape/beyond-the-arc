@@ -12,6 +12,7 @@ whoever is furthest behind.
 
 import random
 
+from records import Player
 from simulation.player_picker import player_level
 
 GAME_DURATION = 40 * 60  # 40 minutes in seconds
@@ -26,10 +27,10 @@ TARGET_MINUTES = (29, 29, 29, 29, 29, 16, 12, 10, 7, 5, 3, 2)
 ROTATION_INTERVAL = (120, 240)
 
 
-def _rotation_order(players: list[tuple]) -> list[int]:
+def _rotation_order(players: list[Player]) -> list[int]:
     """Starters first (the best player at each position), then the bench by level."""
-    by_level = sorted((p[0] for p in players), key=player_level, reverse=True)
-    position = {p[0]: p[2] for p in players if len(p) > 2}
+    by_level = sorted((p.id for p in players), key=player_level, reverse=True)
+    position = {p.id: p.position for p in players}
 
     starters: list[int] = []
     covered: set[str] = set()
@@ -57,13 +58,13 @@ def _target_seconds(order: list[int]) -> dict[int, float]:
 
 
 def generate(
-    players: list[tuple],
+    players: list[Player],
 ) -> tuple[dict[int, list[tuple[int, int]]], list[dict]]:
     """
     Simulate playtime rotations and substitutions for one team.
 
     Args:
-        players: list of (player_id, player_name, position); position is optional
+        players: the team's roster
 
     Returns:
         playtimes: dict of player_id → list of (start_sec, end_sec) intervals

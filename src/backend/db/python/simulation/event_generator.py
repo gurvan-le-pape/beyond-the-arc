@@ -1,6 +1,7 @@
+import logging
 import math
 import random
-import logging
+from collections.abc import Callable
 
 from event_rules import (
     AND_ONES,
@@ -12,7 +13,9 @@ from event_rules import (
     OFFENSIVE_FOULS,
     SHOOTING_FOUL_CATEGORY,
 )
+from records import Event, ShotLocation
 from simulation import player_picker
+from simulation.game_state_manager import GameStateManager
 from simulation.tuning import ASSIST_RATE, BLOCKED_SHOT_CATEGORY_WEIGHTS, THREE_POINT_DEPTH
 
 
@@ -30,26 +33,39 @@ THREE_PT_MAX_Y = BASELINE_TO_RIM + THREE_PT_RADIUS  # ~8.325
 # Draws before a mid-range location gives up and keeps the last one.
 SHOT_LOCATION_TRIES = 100
 
+# Builds one event from its type and the two fives on court.
+Builder = Callable[[str, list[int], list[int]], Event]
+
+
 class EventGenerator:
-    def __init__(self, state_manager):
+    def __init__(self, state_manager: GameStateManager) -> None:
         self.state_manager = state_manager
         self.logger = logging.getLogger(__name__)
         # player_id -> position, set by the simulator for each match.
         self.positions: dict[int, str] = {}
         self._builders = self._detail_builders()
 
-    def pick(self, players, action):
+    def pick(self, players: list[int], action: str) -> int:
         """The player among `players` who performs `action` — see player_picker."""
         return player_picker.pick(players, action, self.positions)
 
-    def generate_event(self, event, active_home_players, active_away_players, current_possession):
-        """Generate the details of an event based on the event type."""
+    def generate_event(
+        self,
+        event: dict,
+        active_home_players: list[int],
+        active_away_players: list[int],
+        current_possession: str,
+    ) -> Event | None:
+        """
+        Build the event the state machine drew (`event` is its entry in
+        TRANSITION_EVENTS: a `type`, with `odds`), naming its players.
+        """
         if not active_home_players or not active_away_players:
             self.logger.warning("No active players available for event generation.")
             return None
         return self._generate_event_details(event, active_home_players, active_away_players, current_possession)
 
-    def generate_shot_location(self, category):
+    def generate_shot_location(self, category: str) -> ShotLocation:
         """
         Generate a (x, y) shot location in meters on a FIBA half-court (15m x 14m),
         inside the zone of a shot category from event_rules ("two_int", "two_ext", "three").
@@ -83,10 +99,16 @@ class EventGenerator:
         else:
             raise ValueError(f"unknown shot category: {category!r}")
 
-        return {"x": round(x, 2), "y": round(y, 2)}
+        return ShotLocation(round(x, 2), round(y, 2))
     
-    def _generate_event_details(self, event, active_home_players, active_away_players, current_possession):
-        """Generate the full event dict for a given event type."""
+    def _generate_event_details(
+        self,
+        event: dict,
+        active_home_players: list[int],
+        active_away_players: list[int],
+        current_possession: str,
+    ) -> Event | None:
+        """Build the event of the drawn type, with the side in possession attacking."""
         event_type = event["type"]
         offensive = active_home_players if current_possession == "home" else active_away_players
         defensive = active_away_players if current_possession == "home" else active_home_players
@@ -97,7 +119,7 @@ class EventGenerator:
             return None
         return build(event_type, offensive, defensive)
 
-    def _detail_builders(self):
+    def _detail_builders(self) -> dict[str, Builder]:
         """Event type -> the method that builds its details. The groups are disjoint."""
         groups = [
             (AND_ONES, self._and_one),
@@ -116,79 +138,98 @@ class EventGenerator:
         ]
         return {event_type: build for event_types, build in groups for event_type in event_types}
 
-    @staticmethod
-    def _details(event_type, player_roles, **extra):
-        return {"occurred_at": None, "event_type": event_type, "player_roles": player_roles, **extra}
-
-    def _and_one(self, event_type, offensive, defensive):
-        shooter = self.pick(offensive, MADE_SHOTS[event_type][0])
-        fouler = self.pick(defensive, "foul")
-        return self._details(
+    def _shot(self, event_type: str, player_roles: dict[str, int], category: str) -> Event:
+        """A field-goal attempt: located inside its category's zone, and tagged with it."""
+        return Event(
             event_type,
-            {"shooter": shooter, "fouler": fouler},
-            shot_location=self.generate_shot_location(MADE_SHOTS[event_type][0]),
+            player_roles,
+            shot_location=self.generate_shot_location(category),
+            shot_category=category,
         )
 
-    def _shooting_foul(self, event_type, offensive, defensive):
+    def _and_one(
+        self, event_type: str, offensive: list[int], defensive: list[int]
+    ) -> Event:
+        shooter = self.pick(offensive, MADE_SHOTS[event_type][0])
+        fouler = self.pick(defensive, "foul")
+        return self._shot(event_type, {"shooter": shooter, "fouler": fouler}, MADE_SHOTS[event_type][0])
+
+    def _shooting_foul(
+        self, event_type: str, offensive: list[int], defensive: list[int]
+    ) -> Event:
         shooter = self.pick(offensive, SHOOTING_FOUL_CATEGORY[event_type])
         fouler = self.pick(defensive, "foul")
-        return self._details(event_type, {"shooter": shooter, "fouler": fouler})
+        return Event(event_type, {"shooter": shooter, "fouler": fouler})
 
-    def _steal(self, event_type, offensive, defensive):
+    def _steal(
+        self, event_type: str, offensive: list[int], defensive: list[int]
+    ) -> Event:
         stealer = self.pick(defensive, "steal")
         victim = self.pick(offensive, "turnover")
-        return self._details(event_type, {"stealer": stealer, "victim": victim})
+        return Event(event_type, {"stealer": stealer, "victim": victim})
 
-    def _blocked_shot(self, event_type, offensive, defensive):
+    def _blocked_shot(
+        self, event_type: str, offensive: list[int], defensive: list[int]
+    ) -> Event:
         category = random.choices(
             list(BLOCKED_SHOT_CATEGORY_WEIGHTS),
             weights=list(BLOCKED_SHOT_CATEGORY_WEIGHTS.values()),
         )[0]
         shooter = self.pick(offensive, category)
         blocker = self.pick(defensive, "block")
-        return self._details(
-            event_type,
-            {"blocked": shooter, "blocker": blocker},
-            shot_location=self.generate_shot_location(category),
-            # Not persisted: the stat line needs it to count the attempt in
-            # the right column, and the event type alone does not say.
-            shot_category=category,
-        )
+        # The event type alone does not say which category was blocked.
+        return self._shot(event_type, {"blocked": shooter, "blocker": blocker}, category)
 
-    def _offensive_foul(self, event_type, offensive, defensive):
+    def _offensive_foul(
+        self, event_type: str, offensive: list[int], defensive: list[int]
+    ) -> Event:
         fouler = self.pick(offensive, "foul")
         victim = random.choice(defensive)
-        return self._details(event_type, {"fouler": fouler, "victim": victim})
+        return Event(event_type, {"fouler": fouler, "victim": victim})
 
-    def _defensive_foul(self, event_type, offensive, defensive):
+    def _defensive_foul(
+        self, event_type: str, offensive: list[int], defensive: list[int]
+    ) -> Event:
         fouler = self.pick(defensive, "foul")
         victim = random.choice(offensive)
-        return self._details(event_type, {"fouler": fouler, "victim": victim})
+        return Event(event_type, {"fouler": fouler, "victim": victim})
 
-    def _technical_foul(self, event_type, offensive, defensive):
+    def _technical_foul(
+        self, event_type: str, offensive: list[int], defensive: list[int]
+    ) -> Event:
         player = random.choice(offensive + defensive)
-        return self._details(event_type, {"fouler": player})
+        return Event(event_type, {"fouler": player})
 
-    def _inbound(self, event_type, offensive, _defensive):
+    def _inbound(
+        self, event_type: str, offensive: list[int], _defensive: list[int]
+    ) -> Event:
         player = random.choice(offensive)
-        return self._details(event_type, {"shooter": player})
+        return Event(event_type, {"shooter": player})
 
-    def _rebound(self, event_type, offensive, defensive):
+    def _rebound(
+        self, event_type: str, offensive: list[int], defensive: list[int]
+    ) -> Event:
         pool = offensive if event_type == "offensive_rebound" else defensive
         rebounder = self.pick(pool, "rebound")
-        return self._details(event_type, {"rebounder": rebounder})
+        return Event(event_type, {"rebounder": rebounder})
 
-    def _free_throw(self, event_type, offensive, _defensive):
+    def _free_throw(
+        self, event_type: str, offensive: list[int], _defensive: list[int]
+    ) -> Event:
         shooter = random.choice(offensive)
-        return self._details(event_type, {"shooter": shooter})
+        return Event(event_type, {"shooter": shooter})
 
-    def _ball_handler_turnover(self, event_type, offensive, _defensive):
+    def _ball_handler_turnover(
+        self, event_type: str, offensive: list[int], _defensive: list[int]
+    ) -> Event:
         player = self.pick(offensive, "turnover")
-        return self._details(event_type, {"shooter": player})
+        return Event(event_type, {"shooter": player})
 
-    def _made_shot(self, event_type, offensive, _defensive):
+    def _made_shot(
+        self, event_type: str, offensive: list[int], _defensive: list[int]
+    ) -> Event:
         shooter = self.pick(offensive, MADE_SHOTS[event_type][0])
-        roles = {"shooter": shooter}
+        roles: dict[str, int] = {"shooter": shooter}
 
         if random.random() < ASSIST_RATE:
             candidates = [p for p in offensive if p != shooter]
@@ -196,16 +237,10 @@ class EventGenerator:
                 assister = self.pick(candidates, "assist")
                 roles["assister"] = assister
 
-        return self._details(
-            event_type,
-            roles,
-            shot_location=self.generate_shot_location(MADE_SHOTS[event_type][0]),
-        )
+        return self._shot(event_type, roles, MADE_SHOTS[event_type][0])
 
-    def _missed_shot(self, event_type, offensive, _defensive):
+    def _missed_shot(
+        self, event_type: str, offensive: list[int], _defensive: list[int]
+    ) -> Event:
         player = self.pick(offensive, MISSED_SHOTS[event_type])
-        return self._details(
-            event_type,
-            {"shooter": player},
-            shot_location=self.generate_shot_location(MISSED_SHOTS[event_type]),
-        )
+        return self._shot(event_type, {"shooter": player}, MISSED_SHOTS[event_type])
