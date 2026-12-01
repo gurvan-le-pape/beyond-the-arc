@@ -26,27 +26,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/ClubBasicResponseDto"
-                          }
-                        },
-                        "meta": {
-                          "$ref": "#/components/schemas/ApiListMetaDto"
-                        }
-                      },
-                      "required": [
-                        "data",
-                        "meta"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ClubBasicResponseDto"
+                      }
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -153,41 +143,31 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "allOf": [
-                            {
-                              "$ref": "#/components/schemas/PaginatedResponseDto"
-                            },
-                            {
-                              "properties": {
-                                "items": {
-                                  "type": "array",
-                                  "items": {
-                                    "$ref": "#/components/schemas/ClubBasicResponseDto"
-                                  }
-                                }
-                              },
-                              "required": [
-                                "items"
-                              ]
-                            }
-                          ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PaginatedResponseDto"
                         },
-                        "meta": {
-                          "$ref": "#/components/schemas/ApiPageMetaDto"
+                        {
+                          "properties": {
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/ClubBasicResponseDto"
+                              }
+                            }
+                          },
+                          "required": [
+                            "items"
+                          ]
                         }
-                      },
-                      "required": [
-                        "data",
-                        "meta"
                       ]
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -253,20 +233,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/ClubDetailedResponseDto"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ClubDetailedResponseDto"
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -339,27 +313,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/CommitteeResponseDto"
-                          }
-                        },
-                        "meta": {
-                          "$ref": "#/components/schemas/ApiListMetaDto"
-                        }
-                      },
-                      "required": [
-                        "data",
-                        "meta"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CommitteeResponseDto"
+                      }
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -413,20 +377,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/CommitteeDetailResponseDto"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CommitteeDetailResponseDto"
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -477,27 +435,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/LeagueResponseDto"
-                          }
-                        },
-                        "meta": {
-                          "$ref": "#/components/schemas/ApiListMetaDto"
-                        }
-                      },
-                      "required": [
-                        "data",
-                        "meta"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LeagueResponseDto"
+                      }
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -549,20 +497,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/LeagueResponseDto"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LeagueResponseDto"
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -624,20 +566,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/ChampionshipResponseDto"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ChampionshipResponseDto"
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -782,41 +718,31 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "allOf": [
-                            {
-                              "$ref": "#/components/schemas/PaginatedResponseDto"
-                            },
-                            {
-                              "properties": {
-                                "items": {
-                                  "type": "array",
-                                  "items": {
-                                    "$ref": "#/components/schemas/ChampionshipResponseDto"
-                                  }
-                                }
-                              },
-                              "required": [
-                                "items"
-                              ]
-                            }
-                          ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PaginatedResponseDto"
                         },
-                        "meta": {
-                          "$ref": "#/components/schemas/ApiPageMetaDto"
+                        {
+                          "properties": {
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/ChampionshipResponseDto"
+                              }
+                            }
+                          },
+                          "required": [
+                            "items"
+                          ]
                         }
-                      },
-                      "required": [
-                        "data",
-                        "meta"
                       ]
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -859,27 +785,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/RecentPoolResponseDto"
-                          }
-                        },
-                        "meta": {
-                          "$ref": "#/components/schemas/ApiListMetaDto"
-                        }
-                      },
-                      "required": [
-                        "data",
-                        "meta"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RecentPoolResponseDto"
+                      }
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -914,27 +830,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/StandingRowDto"
-                          }
-                        },
-                        "meta": {
-                          "$ref": "#/components/schemas/ApiListMetaDto"
-                        }
-                      },
-                      "required": [
-                        "data",
-                        "meta"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StandingRowDto"
+                      }
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -979,27 +885,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/MatchResponseDto"
-                          }
-                        },
-                        "meta": {
-                          "$ref": "#/components/schemas/ApiListMetaDto"
-                        }
-                      },
-                      "required": [
-                        "data",
-                        "meta"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MatchResponseDto"
+                      }
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -1182,41 +1078,31 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "allOf": [
-                            {
-                              "$ref": "#/components/schemas/PaginatedResponseDto"
-                            },
-                            {
-                              "properties": {
-                                "items": {
-                                  "type": "array",
-                                  "items": {
-                                    "$ref": "#/components/schemas/MatchResponseDto"
-                                  }
-                                }
-                              },
-                              "required": [
-                                "items"
-                              ]
-                            }
-                          ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PaginatedResponseDto"
                         },
-                        "meta": {
-                          "$ref": "#/components/schemas/ApiPageMetaDto"
+                        {
+                          "properties": {
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/MatchResponseDto"
+                              }
+                            }
+                          },
+                          "required": [
+                            "items"
+                          ]
                         }
-                      },
-                      "required": [
-                        "data",
-                        "meta"
                       ]
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -1261,20 +1147,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/MatchDetailResponseDto"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MatchDetailResponseDto"
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -1329,20 +1209,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/MatchPlayerStatsResponseDto"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MatchPlayerStatsResponseDto"
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -1524,41 +1398,31 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "allOf": [
-                            {
-                              "$ref": "#/components/schemas/PaginatedResponseDto"
-                            },
-                            {
-                              "properties": {
-                                "items": {
-                                  "type": "array",
-                                  "items": {
-                                    "$ref": "#/components/schemas/PlayerResponseDto"
-                                  }
-                                }
-                              },
-                              "required": [
-                                "items"
-                              ]
-                            }
-                          ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PaginatedResponseDto"
                         },
-                        "meta": {
-                          "$ref": "#/components/schemas/ApiPageMetaDto"
+                        {
+                          "properties": {
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/PlayerResponseDto"
+                              }
+                            }
+                          },
+                          "required": [
+                            "items"
+                          ]
                         }
-                      },
-                      "required": [
-                        "data",
-                        "meta"
                       ]
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -1613,20 +1477,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/PlayerDetailResponseDto"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PlayerDetailResponseDto"
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -1688,20 +1546,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/PlayerMatchHistoryResponseDto"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PlayerMatchHistoryResponseDto"
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -1763,27 +1615,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/ShotDto"
-                          }
-                        },
-                        "meta": {
-                          "$ref": "#/components/schemas/ApiListMetaDto"
-                        }
-                      },
-                      "required": [
-                        "data",
-                        "meta"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ShotDto"
+                      }
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -1966,41 +1808,31 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "allOf": [
-                            {
-                              "$ref": "#/components/schemas/PaginatedResponseDto"
-                            },
-                            {
-                              "properties": {
-                                "items": {
-                                  "type": "array",
-                                  "items": {
-                                    "$ref": "#/components/schemas/TeamResponseDto"
-                                  }
-                                }
-                              },
-                              "required": [
-                                "items"
-                              ]
-                            }
-                          ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PaginatedResponseDto"
                         },
-                        "meta": {
-                          "$ref": "#/components/schemas/ApiPageMetaDto"
+                        {
+                          "properties": {
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/TeamResponseDto"
+                              }
+                            }
+                          },
+                          "required": [
+                            "items"
+                          ]
                         }
-                      },
-                      "required": [
-                        "data",
-                        "meta"
                       ]
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -2035,20 +1867,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/TeamDetailResponseDto"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TeamDetailResponseDto"
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -2103,20 +1929,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/TeamMatchHistoryResponseDto"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TeamMatchHistoryResponseDto"
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -2171,27 +1991,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/ShotDto"
-                          }
-                        },
-                        "meta": {
-                          "$ref": "#/components/schemas/ApiListMetaDto"
-                        }
-                      },
-                      "required": [
-                        "data",
-                        "meta"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ShotDto"
+                      }
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -2225,20 +2035,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/StatsResponseDto"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StatsResponseDto"
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -2261,20 +2065,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/HealthCheckResultDto"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/HealthCheckResultDto"
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -2285,20 +2083,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/HealthCheckResultDto"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/HealthCheckResultDto"
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -2321,20 +2113,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/LivenessResponseDto"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LivenessResponseDto"
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -2357,20 +2143,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/HealthCheckResultDto"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/HealthCheckResultDto"
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -2381,20 +2161,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/ApiEnvelopeDto"
-                    },
-                    {
-                      "properties": {
-                        "data": {
-                          "$ref": "#/components/schemas/HealthCheckResultDto"
-                        }
-                      },
-                      "required": [
-                        "data"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/HealthCheckResultDto"
                     }
+                  },
+                  "required": [
+                    "data"
                   ]
                 }
               }
@@ -2418,44 +2192,6 @@
   "servers": [],
   "components": {
     "schemas": {
-      "ApiEnvelopeDto": {
-        "type": "object",
-        "properties": {
-          "timestamp": {
-            "type": "string",
-            "description": "When the response was produced, as an ISO 8601 UTC instant",
-            "example": "2026-02-05T10:00:00.000Z"
-          },
-          "path": {
-            "type": "string",
-            "description": "The request path that produced this response, including the /api prefix and any query string",
-            "example": "/api/leagues"
-          },
-          "statusCode": {
-            "type": "number",
-            "description": "HTTP status code, repeated in the body for convenience",
-            "example": 200
-          }
-        },
-        "required": [
-          "timestamp",
-          "path",
-          "statusCode"
-        ]
-      },
-      "ApiListMetaDto": {
-        "type": "object",
-        "properties": {
-          "count": {
-            "type": "number",
-            "description": "Number of items in `data`",
-            "example": 3
-          }
-        },
-        "required": [
-          "count"
-        ]
-      },
       "ClubBasicResponseDto": {
         "type": "object",
         "properties": {
@@ -2560,37 +2296,6 @@
           "error",
           "path",
           "timestamp"
-        ]
-      },
-      "ApiPageMetaDto": {
-        "type": "object",
-        "properties": {
-          "count": {
-            "type": "number",
-            "description": "Number of items on the current page — not the size of the full result set, which is `data.total`",
-            "example": 50
-          },
-          "page": {
-            "type": "number",
-            "description": "Current page (1-based), mirroring `data.page`",
-            "example": 1
-          },
-          "limit": {
-            "type": "number",
-            "description": "Requested page size, mirroring `data.limit`",
-            "example": 50
-          },
-          "totalPages": {
-            "type": "number",
-            "description": "Total number of pages, mirroring `data.totalPages`",
-            "example": 3
-          }
-        },
-        "required": [
-          "count",
-          "page",
-          "limit",
-          "totalPages"
         ]
       },
       "PaginatedResponseDto": {

@@ -6,7 +6,7 @@ import {
   ExceptionFilter,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import { Request, Response } from "express";
+import { Response } from "express";
 
 /**
  * A failed health check is a diagnosis, not an application error.
@@ -21,7 +21,8 @@ import { Request, Response } from "express";
  *
  * This filter is scoped to the health controller and takes precedence there.
  * It emits the same envelope the success path gets from TransformInterceptor,
- * so a healthy and an unhealthy poll differ only in `statusCode` and content.
+ * `{ data }`, so a healthy and an unhealthy poll differ only in HTTP status
+ * and content.
  *
  * It also keeps failed polls out of Sentry. The gates are `checkHeap(300 MB)`
  * and `checkStorage(90 %)` — conditions that persist for as long as they last,
@@ -40,7 +41,6 @@ export class HealthCheckExceptionFilter implements ExceptionFilter {
   catch(exception: ServiceUnavailableException, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
-    const request = ctx.getRequest<Request>();
 
     const statusCode = exception.getStatus();
     const data = exception.getResponse();
@@ -51,11 +51,6 @@ export class HealthCheckExceptionFilter implements ExceptionFilter {
     // happened, and `health` says why.
     attachFailureLog(response, { health: data });
 
-    response.status(statusCode).json({
-      data,
-      timestamp: new Date().toISOString(),
-      path: request.url,
-      statusCode,
-    });
+    response.status(statusCode).json({ data });
   }
 }

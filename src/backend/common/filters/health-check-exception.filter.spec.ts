@@ -65,9 +65,6 @@ describe("HealthCheckExceptionFilter", () => {
     expect(host.response.status).toHaveBeenCalledWith(503);
     expect(host.response.json).toHaveBeenCalledWith({
       data: TERMINUS_PAYLOAD,
-      timestamp: expect.any(String),
-      path: "/api/health",
-      statusCode: 503,
     });
   });
 
@@ -92,12 +89,7 @@ describe("HealthCheckExceptionFilter", () => {
       host as any,
     );
 
-    expect(Object.keys(host.response.json.mock.calls[0][0]).sort()).toEqual([
-      "data",
-      "path",
-      "statusCode",
-      "timestamp",
-    ]);
+    expect(Object.keys(host.response.json.mock.calls[0][0])).toEqual(["data"]);
   });
 
   it("does not send a failed poll to Sentry", () => {

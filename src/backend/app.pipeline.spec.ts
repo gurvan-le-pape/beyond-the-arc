@@ -117,18 +117,15 @@ describe("HTTP pipeline (composed)", () => {
   });
 
   describe("response envelope", () => {
-    it("wraps a list handler's return value and counts it", async () => {
+    it("wraps a handler's return value under data, and sends nothing else", async () => {
       prisma.client.leagues.findMany.mockResolvedValue([leagueRow]);
 
       const res = await request(server).get("/api/leagues").expect(200);
 
-      expect(res.body).toMatchObject({
-        data: [{ id: 1, name: "Ligue Test", clubCount: 7 }],
-        meta: { count: 1 },
-        path: "/api/leagues",
-        statusCode: 200,
-      });
-      expect(typeof res.body.timestamp).toBe("string");
+      expect(Object.keys(res.body)).toEqual(["data"]);
+      expect(res.body.data).toEqual([
+        expect.objectContaining({ id: 1, name: "Ligue Test", clubCount: 7 }),
+      ]);
     });
   });
 
@@ -161,12 +158,8 @@ describe("HTTP pipeline (composed)", () => {
       // cached instead of the payload, the second body would still look
       // right here — which is why the stored value is asserted directly
       // above, and why both assertions are needed to state the property.
-      expect(second.body.data).toEqual(first.body.data);
-      expect(second.body).toMatchObject({
-        meta: { count: 1 },
-        path: "/api/leagues",
-        statusCode: 200,
-      });
+      expect(second.body).toEqual(first.body);
+      expect(Object.keys(second.body)).toEqual(["data"]);
     });
   });
 

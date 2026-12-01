@@ -41,30 +41,13 @@ These conventions are mechanically enforced by `src/backend/app.conventions.spec
 
 ## Response envelope
 
-All responses are wrapped by a global `TransformInterceptor` that produces a consistent envelope:
+All successful responses are wrapped by a global `TransformInterceptor` as `{ data }`, and carry nothing else:
 
 ```json
-{
-  "data": <payload>,
-  "timestamp": "2024-02-05T10:00:00Z",
-  "path": "/api/committees?leagueId=1",
-  "statusCode": 200
-}
+{ "data": <payload> }
 ```
 
-List endpoints additionally include a `meta` object with a `count` field:
-
-```json
-{
-  "data": [...],
-  "meta": { "count": 42 },
-  "timestamp": "2024-02-05T10:00:00Z",
-  "path": "/api/leagues",
-  "statusCode": 200
-}
-```
-
-Paginated endpoints (clubs, championships, teams, players, matches) nest the pagination metadata inside `data` — **and also send a `meta`**, which is the one place the two halves differ: `data.total` is the size of the full result set, `meta.count` is the length of the page in hand.
+`data` takes one of three shapes. A single object or an array is the handler's return value as is. A paginated endpoint (clubs, championships, teams, players, matches) returns a page, which carries its own numbers: `total` is the size of the full result set, `items` the page in hand.
 
 ```json
 {
@@ -74,25 +57,19 @@ Paginated endpoints (clubs, championships, teams, players, matches) nest the pag
     "page": 1,
     "limit": 50,
     "totalPages": 3
-  },
-  "meta": { "count": 50, "page": 1, "limit": 50, "totalPages": 3 },
-  "timestamp": "2024-02-05T10:00:00Z",
-  "path": "/api/players?page=1",
-  "statusCode": 200
+  }
 }
 ```
 
-`meta` is absent entirely from a single-object response — the key is not sent, rather than sent as null.
-
 ### The envelope is in the contract
 
-All three shapes are described in `docs/openapi.json`, and therefore in the generated frontend types. They come from `ApiEnvelopeDto` + `ApiListMetaDto` / `ApiPageMetaDto` in `@common/dto`, composed onto a concrete `data` schema by the three decorators in `@common/decorators`:
+All three shapes are described in `docs/openapi.json`, and therefore in the generated frontend types, by the three decorators in `@common/decorators`:
 
-| decorator                                | `data`                                    | `meta`                               |
-| ---------------------------------------- | ----------------------------------------- | ------------------------------------ |
-| `@ApiEnvelope(Dto, description)`         | one object                                | absent                               |
-| `@ApiEnvelopeList(Dto, description)`     | array                                     | `{ count }`                          |
-| `@ApiEnvelopePage(ItemDto, description)` | `PaginatedResponseDto` with typed `items` | `{ count, page, limit, totalPages }` |
+| decorator                                | `data`                                    |
+| ---------------------------------------- | ----------------------------------------- |
+| `@ApiEnvelope(Dto, description)`         | one object                                |
+| `@ApiEnvelopeList(Dto, description)`     | array                                     |
+| `@ApiEnvelopePage(ItemDto, description)` | `PaginatedResponseDto` with typed `items` |
 
 **A new 200 on an `/api` route uses one of these, not a bare `@ApiResponse`.** `TransformInterceptor` skips exactly one path — `/metrics`, which is outside the global prefix and serves Prometheus text — so every other route is enveloped, and a hand-written `@ApiResponse({ type: Dto })` documents a body the API does not send.
 
@@ -333,9 +310,5 @@ Exposed at `/metrics` (outside the `/api` prefix) for Prometheus scraping. Retur
 **No authentication.** The API is fully public. This is appropriate for a read-only competition data platform, but means there is no mechanism to restrict access to specific endpoints or rate-limit individual clients.
 
 **In-memory cache only.** The cache is in-process with a maximum of 500 entries. It does not survive restarts and is not shared across hypothetical multiple instances. A Redis-backed cache would be needed for any multi-instance deployment.
-
-**Inconsistent pagination envelope.** List endpoints return `meta.count` while paginated endpoints return `data.items`, `data.total`, `data.page`, etc. The two patterns are not unified, which means frontend consumers need to handle both shapes.
-
-Sharper than it reads, now that the envelope is described in the contract rather than only in prose: a paginated endpoint sends the pagination numbers **twice**, once inside `data` and once in `meta`, and they are not the same numbers — `data.total` is the size of the result set while `meta.count` is the length of the page. `page`, `limit` and `totalPages` are straight duplicates. Unifying them is a breaking wire change and is not scheduled; until then, `ApiPageMetaDto`'s property descriptions say which is which.
 
 **No search endpoint.** Global search across teams, players, and matches (as used by the frontend search page) is handled by multiple parallel requests to the filtered list endpoints rather than a dedicated search endpoint. This works at the current scale but is not efficient.
