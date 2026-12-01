@@ -12,20 +12,10 @@ from simulation.tuning import GAME_STATES, TRANSITION_EVENTS
 
 def next_state(state: str) -> str:
     """Draw the state that follows `state`, by GAME_STATES' weights."""
-    transitions = GAME_STATES.get(state, {})
+    transitions = GAME_STATES.get(state)
     if not transitions:
         raise ValueError(f"No transitions defined for state '{state}'.")
-
-    total = sum(transitions.values())
-    if total == 0:
-        raise ValueError(f"Probabilities for state '{state}' sum to zero.")
-
-    normalized = {k: v / total for k, v in transitions.items()}
-    return random.choices(
-        list(normalized.keys()),
-        weights=list(normalized.values()),
-        k=1,
-    )[0]
+    return random.choices(list(transitions), weights=list(transitions.values()))[0]
 
 
 def event_for(state: str, following: str) -> dict | None:
