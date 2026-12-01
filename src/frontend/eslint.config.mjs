@@ -15,23 +15,7 @@ import noCrossCompositeImport from "./eslint-rules/no-cross-composite-import.js"
 import noMixedTypeFile from "./eslint-rules/no-mixed-type-file.js";
 import noTranslatorProp from "./eslint-rules/no-translator-prop.js";
 import enforceNamedProps from "./eslint-rules/enforce-named-props.js";
-import featureLayers from "./eslint-rules/enforce-feature-layers.js";
 import componentFileLayout from "./eslint-rules/enforce-component-file-layout.js";
-
-// The feature layers of docs/frontend-conventions.md#feature-layers. A feature
-// imports only from features on a lower layer; shared/ sits below all of them.
-const FEATURE_LAYERS = {
-  geography: 1,
-  stats: 1,
-  "shot-chart": 1,
-  organizations: 2,
-  competitions: 3,
-  matches: 4,
-  teams: 5,
-  players: 5,
-  search: 6,
-  site: 6,
-};
 
 // One way to put a number on screen: next-intl's formatter, or
 // `createStatFormat` over it for per-game averages and percentages.
@@ -90,7 +74,6 @@ export default [
           "no-mixed-type-file": noMixedTypeFile,
           "no-translator-prop": noTranslatorProp,
           "enforce-named-props": enforceNamedProps,
-          "enforce-feature-layers": featureLayers,
           "enforce-component-file-layout": componentFileLayout,
         },
       },
@@ -194,10 +177,6 @@ export default [
       "local-rules/no-mixed-type-file": "error",
       "local-rules/no-translator-prop": "error",
       "local-rules/enforce-named-props": "error",
-      "local-rules/enforce-feature-layers": [
-        "error",
-        { layers: FEATURE_LAYERS },
-      ],
     },
   },
   // `@param`/`@returns` are required for ordinary functions but not for

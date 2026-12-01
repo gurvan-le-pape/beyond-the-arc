@@ -79,7 +79,7 @@ Pull requests only. Lints the `migration.sql` files the pull request adds for st
 
 #### Dependency rules
 
-Runs `npm run quality:deps` from the repo root: dependency-cruiser (`.dependency-cruiser.cjs`) over each application, failing on a cycle, on `shared/utils` importing `shared/components`, or on `common` importing `modules`. Type-only imports count. Needs only the root install.
+Runs `npm run quality:deps` from the repo root: dependency-cruiser (`.dependency-cruiser.cjs`) over each application, failing on a cycle, on a frontend feature importing one on its own [feature layer](./frontend-conventions.md#feature-layers) or above, on a feature folder with no layer, on `shared/` importing a feature, on `shared/utils` importing `shared/components`, or on `common` importing `modules`. Type-only imports count. Needs only the root install.
 
 ### infra
 
