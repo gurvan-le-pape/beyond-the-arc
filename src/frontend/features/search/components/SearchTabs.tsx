@@ -3,8 +3,8 @@
 
 import { useTranslations } from "next-intl";
 
-import { QueryTabs } from "@/shared/components/navigation";
-import { TabPanel } from "@/shared/components/primitives";
+import { QueryTabs } from "@/shared/components/navigation/QueryTabs";
+import { TabPanel } from "@/shared/components/primitives/Tabs";
 
 import { MatchSearchResults } from "./MatchSearchResults";
 import { PlayerSearchResults } from "./PlayerSearchResults";

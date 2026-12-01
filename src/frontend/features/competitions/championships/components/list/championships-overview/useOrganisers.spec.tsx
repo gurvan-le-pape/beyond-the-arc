@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useOrganisers } from "./useOrganisers";
 
-vi.mock("@/features/organizations/leagues/api", () => ({
+vi.mock("@/features/organizations/leagues/api/useLeagues", () => ({
   useLeagues: () => ({
     data: [
       { id: 2, region: { code: "84", name: "Auvergne-Rhône-Alpes" } },
@@ -14,7 +14,7 @@ vi.mock("@/features/organizations/leagues/api", () => ({
     refetch: vi.fn(),
   }),
 }));
-vi.mock("@/features/organizations/committees/api", () => ({
+vi.mock("@/features/organizations/committees/api/useCommittees", () => ({
   useCommittees: () => ({
     data: [
       { id: 20, leagueId: 2, department: { code: "2A", name: "Corse-du-Sud" } },

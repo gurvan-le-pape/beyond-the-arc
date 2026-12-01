@@ -1,7 +1,8 @@
 // src/frontend/shared/components/domain/ClubMark.tsx
 import type { CSSProperties } from "react";
 
-import { clubHue, clubInitials, cn } from "@/shared/utils";
+import { clubHue, clubInitials } from "@/shared/utils/clubMark";
+import { cn } from "@/shared/utils/cn";
 
 const SIZE_CLASSES = {
   xl: "w-16 h-16 text-xl",

@@ -1,9 +1,9 @@
 // src/frontend/features/site/about/components/AboutData.tsx
 import { useTranslations } from "next-intl";
 
-import type { Stats } from "@/features/stats/types";
-import { Card } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
+import type { Stats } from "@/features/stats/types/Stats";
+import { Card } from "@/shared/components/primitives/Card";
+import { Text } from "@/shared/components/typography/Text";
 
 interface AboutDataProps {
   readonly stats: Stats;

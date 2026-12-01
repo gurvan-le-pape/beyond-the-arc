@@ -1,9 +1,8 @@
 // src/frontend/shared/components/layout/PageHero.tsx
 import type { LucideIcon } from "lucide-react";
 
-import { Text } from "@/shared/components/typography";
-
-import { IconTile } from "../blocks";
+import { IconTile } from "@/shared/components/blocks/IconTile";
+import { Text } from "@/shared/components/typography/Text";
 
 interface PageHeroProps {
   /**

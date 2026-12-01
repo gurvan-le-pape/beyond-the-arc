@@ -2,8 +2,9 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { Card, TextLink } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
+import { Card } from "@/shared/components/primitives/Card";
+import { TextLink } from "@/shared/components/primitives/TextLink";
+import { Text } from "@/shared/components/typography/Text";
 
 /** `t.rich` renderer linking a message's chunk to the architecture page. */
 function architectureLink(chunks: ReactNode) {

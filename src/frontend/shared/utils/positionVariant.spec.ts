@@ -1,7 +1,7 @@
 // src/frontend/shared/utils/positionVariant.spec.ts
 import { describe, expect, it } from "vitest";
 
-import { Position } from "@/shared/constants";
+import { Position } from "@/shared/constants/positions";
 
 import { positionVariant } from "./positionVariant";
 

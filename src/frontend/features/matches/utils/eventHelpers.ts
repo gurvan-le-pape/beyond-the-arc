@@ -1,12 +1,13 @@
 // src/frontend/features/matches/utils/eventHelpers.ts
 import { Circle } from "lucide-react";
 
-import {
-  EVENT_CATEGORY_COLOR,
-  eventConfig,
-} from "@/features/matches/constants";
-import type { EventStyle, MatchEvent } from "@/features/matches/types";
-import { EventCategory, EventType, Role } from "@/shared/constants";
+import { EVENT_CATEGORY_COLOR } from "@/features/matches/constants/eventColors";
+import { eventConfig } from "@/features/matches/constants/eventConfig";
+import type { EventStyle } from "@/features/matches/types/EventStyle";
+import type { MatchEvent } from "@/features/matches/types/MatchEvent";
+import { EventCategory } from "@/shared/constants/event-categories";
+import { EventType } from "@/shared/constants/event-types";
+import { Role } from "@/shared/constants/roles";
 
 // ---------------------------------------------------------------------------
 // Event-style lookup

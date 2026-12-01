@@ -5,14 +5,15 @@ import { Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 
-import { useCommittees } from "@/features/organizations/committees/api";
-import { useLeagues } from "@/features/organizations/leagues/api";
-import { normalizeDepartmentCode } from "@/features/organizations/utils";
-import { EmptyState, LoadingBlock } from "@/shared/components/feedback";
-import { MapListLayout } from "@/shared/components/layout";
-import { PaginatedResults } from "@/shared/components/navigation";
+import { useClubs } from "@/features/organizations/clubs/api/useClubs";
+import { useCommittees } from "@/features/organizations/committees/api/useCommittees";
+import { useLeagues } from "@/features/organizations/leagues/api/useLeagues";
+import { normalizeDepartmentCode } from "@/features/organizations/utils/normalizeDepartmentCode";
+import { EmptyState } from "@/shared/components/feedback/EmptyState";
+import { LoadingBlock } from "@/shared/components/feedback/LoadingBlock";
+import { MapListLayout } from "@/shared/components/layout/MapListLayout";
+import { PaginatedResults } from "@/shared/components/navigation/PaginatedResults";
 
-import { useClubs } from "../../../api";
 import type { ClubBasic } from "../../../types/ClubBasic";
 import { ClubsFilters } from "./ClubsFilters";
 import { type ClubPlaces, ClubsTable } from "./ClubsTable";

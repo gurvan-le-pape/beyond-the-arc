@@ -3,13 +3,13 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 
-import { ChoroplethMap } from "@/features/geography/components";
-import { FRANCE_FRAME, FRANCE_REGIONS } from "@/features/geography/constants";
-import { useMapHighlight } from "@/features/organizations/hooks";
-import { regionShapeCode } from "@/features/organizations/utils";
-import { MapListLayout } from "@/shared/components/layout";
+import { ChoroplethMap } from "@/features/geography/components/ChoroplethMap";
+import { FRANCE_FRAME, FRANCE_REGIONS } from "@/features/geography/constants/franceShapes";
+import { useMapHighlight } from "@/features/organizations/hooks/useMapHighlight";
+import type { League } from "@/features/organizations/leagues/types/League";
+import { regionShapeCode } from "@/features/organizations/utils/regionShapeCode";
+import { MapListLayout } from "@/shared/components/layout/MapListLayout";
 
-import type { League } from "../../../types";
 import { LeagueRow } from "./LeagueRow";
 
 interface LeaguesOverviewProps {

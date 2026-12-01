@@ -1,7 +1,7 @@
 // src/frontend/features/players/api/playersQueries.ts
 import type { QueryFunctionContext } from "@tanstack/react-query";
 
-import { CACHE_TIERS } from "@/shared/constants";
+import { CACHE_TIERS } from "@/shared/constants/cache-tiers";
 
 import type { PlayerFilters } from "../types/PlayerFilters";
 import type { PlayerSearchFilters } from "../types/PlayerSearchFilters";

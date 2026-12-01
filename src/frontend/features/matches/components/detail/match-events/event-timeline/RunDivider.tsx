@@ -1,7 +1,7 @@
 // src/frontend/features/matches/components/detail/match-events/event-timeline/RunDivider.tsx
 import { useTranslations } from "next-intl";
 
-import { cn } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
 
 interface RunDividerProps {
   /** Points scored in a row. */

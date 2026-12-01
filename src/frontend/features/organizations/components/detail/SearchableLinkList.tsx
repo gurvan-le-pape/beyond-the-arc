@@ -4,10 +4,10 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { Section } from "@/shared/components/blocks";
-import { NoMatch } from "@/shared/components/feedback";
-import { SearchField } from "@/shared/components/forms";
-import { TextLink } from "@/shared/components/primitives";
+import { Section } from "@/shared/components/blocks/Section";
+import { NoMatch } from "@/shared/components/feedback/NoMatch";
+import { SearchField } from "@/shared/components/forms/SearchField";
+import { TextLink } from "@/shared/components/primitives/TextLink";
 
 interface SearchableLinkListItem {
   id: number;

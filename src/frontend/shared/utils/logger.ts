@@ -1,7 +1,7 @@
 // src/frontend/shared/utils/logger.ts
 import * as Sentry from "@sentry/nextjs";
 
-import { ApiError } from "@/shared/types";
+import { ApiError } from "@/shared/types/Api";
 
 export const logger = {
   /**

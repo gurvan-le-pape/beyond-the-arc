@@ -32,8 +32,8 @@ module.exports = {
         'No "{{ folder }}/" directories inside components/. Component-private files live directly in their composite folder; shared ones in the feature-level directory.',
       depthExceeded:
         "Maximum folder depth below components/ is {{ maxDepth }} (found {{ depth }}). Flatten into siblings and express ownership with name prefixes.",
-      barrelOnlyAtRoot:
-        "index.ts barrels only exist at the components/ root. A composite folder's root is index.tsx.",
+      noBarrel:
+        "No index.ts barrels: import from the file that defines the name. A composite folder's root is index.tsx.",
       colocatedOutsideComposite:
         'Colocated file "{{ file }}" is only allowed inside a composite folder (one containing an index.tsx). Move it into the composite it belongs to, or to the feature-level directory if shared.',
       invalidFileName:
@@ -91,9 +91,7 @@ module.exports = {
         }
 
         if (effectiveName === "index.ts") {
-          if (dirs.length > 0) {
-            context.report({ node, messageId: "barrelOnlyAtRoot" });
-          }
+          context.report({ node, messageId: "noBarrel" });
           return;
         }
         if (

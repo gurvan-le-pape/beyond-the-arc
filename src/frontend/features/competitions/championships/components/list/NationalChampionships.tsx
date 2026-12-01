@@ -4,13 +4,11 @@
 import { Trophy } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { useChampionships } from "@/features/competitions/championships/api";
-import {
-  EmptyState,
-  ErrorMessage,
-  LoadingBlock,
-} from "@/shared/components/feedback";
-import { CompetitionLevel } from "@/shared/constants";
+import { useChampionships } from "@/features/competitions/championships/api/useChampionships";
+import { EmptyState } from "@/shared/components/feedback/EmptyState";
+import { ErrorMessage } from "@/shared/components/feedback/ErrorMessage";
+import { LoadingBlock } from "@/shared/components/feedback/LoadingBlock";
+import { CompetitionLevel } from "@/shared/constants/competition-levels";
 
 import { ChampionshipMatrix } from "../ChampionshipMatrix";
 

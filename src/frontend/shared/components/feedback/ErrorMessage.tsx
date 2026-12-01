@@ -4,10 +4,10 @@
 import { useTranslations } from "next-intl";
 import { type HTMLAttributes, useState } from "react";
 
-import { cn, logger } from "@/shared/utils";
-
-import { Button } from "../primitives";
-import { Text } from "../typography";
+import { Button } from "@/shared/components/primitives/Button";
+import { Text } from "@/shared/components/typography/Text";
+import { cn } from "@/shared/utils/cn";
+import { logger } from "@/shared/utils/logger";
 
 interface ErrorMessageProps extends HTMLAttributes<HTMLDivElement> {
   message: string;

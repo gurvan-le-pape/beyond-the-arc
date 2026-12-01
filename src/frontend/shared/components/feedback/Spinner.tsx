@@ -1,7 +1,7 @@
 // src/frontend/shared/components/feedback/Spinner.tsx
 import { useTranslations } from "next-intl";
 
-import { cn } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
 
 interface SpinnerProps {
   readonly size?: "sm" | "md" | "lg";

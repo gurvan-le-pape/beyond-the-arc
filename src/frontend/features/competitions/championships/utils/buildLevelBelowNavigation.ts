@@ -1,5 +1,6 @@
 // src/frontend/features/competitions/championships/utils/buildLevelBelowNavigation.ts
-import type { Championship, ChampionshipNavLink } from "../types";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
+import type { ChampionshipNavLink } from "@/features/competitions/championships/types/ChampionshipNavLink";
 
 /**
  * Links from a regional championship down to the departmental level: one per

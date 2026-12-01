@@ -1,9 +1,10 @@
 // src/frontend/shared/components/filters/useCommonFilterChips.ts
 import { useTranslations } from "next-intl";
 
-import type { Category, Gender } from "@/shared/constants";
-import { CompetitionLevel as Level } from "@/shared/constants";
-import type { FilterProps } from "@/shared/hooks";
+import type { Category } from "@/shared/constants/categories";
+import { CompetitionLevel as Level } from "@/shared/constants/competition-levels";
+import type { Gender } from "@/shared/constants/genders";
+import type { FilterProps } from "@/shared/hooks/useFilterState";
 
 import type { ActiveFilterChip } from "./ActiveFilterChips";
 import type { LevelLocationValues } from "./LevelLocationFilters";

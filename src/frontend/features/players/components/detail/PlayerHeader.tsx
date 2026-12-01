@@ -2,13 +2,12 @@
 import { differenceInYears, parseISO } from "date-fns";
 import { getTranslations } from "next-intl/server";
 
-import {
-  ClubMarkLink,
-  EntityHeader,
-  type EntityHeaderStat,
-} from "@/shared/components/domain";
-import { Badge, TextLink } from "@/shared/components/primitives";
-import { formatTeamName, positionVariant } from "@/shared/utils";
+import { ClubMarkLink } from "@/shared/components/domain/ClubMarkLink";
+import { EntityHeader, type EntityHeaderStat } from "@/shared/components/domain/EntityHeader";
+import { Badge } from "@/shared/components/primitives/Badge";
+import { TextLink } from "@/shared/components/primitives/TextLink";
+import { positionVariant } from "@/shared/utils/positionVariant";
+import { formatTeamName } from "@/shared/utils/teamName";
 
 import type { Player } from "../../types/Player";
 import { PlayerAvatar } from "../PlayerAvatar";

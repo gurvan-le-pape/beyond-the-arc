@@ -1,5 +1,5 @@
 // src/frontend/features/matches/components/detail/match-events/match-flow/matchFlow.ts
-import type { MatchEvent } from "@/features/matches/types";
+import type { MatchEvent } from "@/features/matches/types/MatchEvent";
 
 import { gameSeconds, type Play, type Run, scoringStreaks } from "../plays";
 

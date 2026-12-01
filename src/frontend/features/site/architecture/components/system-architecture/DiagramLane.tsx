@@ -1,7 +1,7 @@
 // src/frontend/features/site/architecture/components/system-architecture/DiagramLane.tsx
 import type { ReactNode } from "react";
 
-import { Text } from "@/shared/components/typography";
+import { Text } from "@/shared/components/typography/Text";
 
 interface DiagramLaneProps {
   /** What flows along the lane ("A page request"). */

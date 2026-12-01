@@ -5,8 +5,9 @@ import { Download } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 
-import { Button, Grid } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
+import { Button } from "@/shared/components/primitives/Button";
+import { Grid } from "@/shared/components/primitives/Grid";
+import { Text } from "@/shared/components/typography/Text";
 
 const DATABASE_TABLES = [
   { name: "Championships", descKey: "docs.database.tables.championships" },

@@ -9,13 +9,13 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Select } from "@/shared/components/forms";
-import { Button, IconButton } from "@/shared/components/primitives";
-import { PAGE_SIZES } from "@/shared/constants";
-import type { Pagination as PaginationType } from "@/shared/types";
-import { pageNumbers } from "@/shared/utils";
-
-import { Text } from "../typography";
+import { Select } from "@/shared/components/forms/Select";
+import { Button } from "@/shared/components/primitives/Button";
+import { IconButton } from "@/shared/components/primitives/IconButton";
+import { Text } from "@/shared/components/typography/Text";
+import { PAGE_SIZES } from "@/shared/constants/pagination";
+import type { Pagination as PaginationType } from "@/shared/types/Pagination";
+import { pageNumbers } from "@/shared/utils/pageNumbers";
 
 interface PaginationProps {
   readonly pagination: PaginationType;

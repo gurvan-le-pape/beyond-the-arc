@@ -1,6 +1,6 @@
 // src/frontend/features/teams/hooks/useTeamMatchHistoryColumns.tsx
-import { useMatchHistoryColumns } from "@/features/matches/hooks";
-import type { TableColumn } from "@/shared/components/table";
+import { useMatchHistoryColumns } from "@/features/matches/hooks/useMatchHistoryColumns";
+import type { TableColumn } from "@/shared/components/table/DataTable";
 
 import type { Team } from "../types/Team";
 import type { TeamMatchHistory } from "../types/TeamMatchHistory";

@@ -3,31 +3,25 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { championshipsService } from "@/features/competitions/championships/api";
-import {
-  ChampionshipBreadcrumb,
-  ChampionshipHeader,
-  ChampionshipPoolSelect,
-  ChampionshipSections,
-} from "@/features/competitions/championships/components";
-import {
-  buildChampionshipTitle,
-  resolveOrganizationId,
-  resolvePoolId,
-} from "@/features/competitions/championships/utils";
-import { standingsService } from "@/features/competitions/standings/api";
-import { StandingsTable } from "@/features/competitions/standings/components";
-import { matchesService } from "@/features/matches/api";
-import { MatchesByRound } from "@/features/matches/components";
-import { withServerErrorState } from "@/shared/components/feedback";
-import { PageLayout } from "@/shared/components/layout";
-import { CompetitionLevel } from "@/shared/constants";
-import type { LocalePageProps, SearchParamsProps } from "@/shared/types";
-import {
-  handleServerError,
-  parseRouteId,
-  withServerErrorMetadata,
-} from "@/shared/utils";
+import { championshipsService } from "@/features/competitions/championships/api/championships.service";
+import { ChampionshipBreadcrumb } from "@/features/competitions/championships/components/detail/ChampionshipBreadcrumb";
+import { ChampionshipHeader } from "@/features/competitions/championships/components/detail/ChampionshipHeader";
+import { ChampionshipPoolSelect } from "@/features/competitions/championships/components/detail/ChampionshipPoolSelect";
+import { ChampionshipSections } from "@/features/competitions/championships/components/detail/ChampionshipSections";
+import { buildChampionshipTitle } from "@/features/competitions/championships/utils/buildChampionshipTitle";
+import { resolveOrganizationId } from "@/features/competitions/championships/utils/resolveOrganizationId";
+import { resolvePoolId } from "@/features/competitions/championships/utils/resolvePoolId";
+import { standingsService } from "@/features/competitions/standings/api/standings.service";
+import { StandingsTable } from "@/features/competitions/standings/components/StandingsTable";
+import { matchesService } from "@/features/matches/api/matches.service";
+import { MatchesByRound } from "@/features/matches/components/list/matches-by-round";
+import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
+import { CompetitionLevel } from "@/shared/constants/competition-levels";
+import type { LocalePageProps, SearchParamsProps } from "@/shared/types/PageProps";
+import { handleServerError } from "@/shared/utils/handleServerError";
+import { parseRouteId } from "@/shared/utils/parseRouteId";
+import { withServerErrorMetadata } from "@/shared/utils/withServerErrorMetadata";
 
 // No route directives, and none needed: reading `?pool=` is a request-time API,
 // which already renders this route per request and already keeps it out of the

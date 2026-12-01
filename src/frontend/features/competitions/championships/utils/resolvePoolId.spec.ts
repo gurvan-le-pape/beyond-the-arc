@@ -1,7 +1,8 @@
 // src/frontend/features/competitions/championships/utils/resolvePoolId.spec.ts
 import { describe, expect, it } from "vitest";
 
-import type { ChampionshipPool } from "../types";
+import type { ChampionshipPool } from "@/features/competitions/championships/types/Championship";
+
 import { resolvePoolId } from "./resolvePoolId";
 
 const pools = [{ id: 7 }, { id: 8 }, { id: 9 }] as ChampionshipPool[];

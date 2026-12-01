@@ -4,13 +4,14 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import type { MatchTeam, MatchTeamWithStats } from "@/features/matches/types";
-import { ShotModal } from "@/features/shot-chart/components";
-import { Section } from "@/shared/components/blocks";
-import { TextLink } from "@/shared/components/primitives";
-import { DataTable } from "@/shared/components/table";
-import { Text } from "@/shared/components/typography";
-import type { NamedEntity, ShotEvent } from "@/shared/types";
+import type { MatchTeam, MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
+import { ShotModal } from "@/features/shot-chart/components/variants/ShotModal";
+import { Section } from "@/shared/components/blocks/Section";
+import { TextLink } from "@/shared/components/primitives/TextLink";
+import { DataTable } from "@/shared/components/table/DataTable";
+import { Text } from "@/shared/components/typography/Text";
+import type { NamedEntity } from "@/shared/types/NamedEntity";
+import type { ShotEvent } from "@/shared/types/ShotEvent";
 
 import { usePlayerStatColumns } from "./usePlayerStatColumns";
 

@@ -2,7 +2,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { PaginatedResponse } from "@/shared/types";
+import type { PaginatedResponse } from "@/shared/types/Pagination";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { SearchResultsTab } from "./SearchResultsTab";

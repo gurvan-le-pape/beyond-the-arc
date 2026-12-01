@@ -3,7 +3,7 @@
 
 import { memo, useCallback } from "react";
 
-import { ListItem } from "@/shared/components/primitives";
+import { ListItem } from "@/shared/components/primitives/ListItem";
 
 import type { ClubBasic } from "../../../../types/ClubBasic";
 

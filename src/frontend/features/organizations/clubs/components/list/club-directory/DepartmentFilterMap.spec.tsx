@@ -2,7 +2,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { Committee } from "@/features/organizations/committees/types";
+import type { Committee } from "@/features/organizations/committees/types/Committee";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { DepartmentFilterMap } from "./DepartmentFilterMap";

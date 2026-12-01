@@ -1,9 +1,9 @@
 // src/frontend/features/matches/components/detail/MatchBreadcrumb.tsx
 import { useTranslations } from "next-intl";
 
-import { buildChampionshipTitle } from "@/features/competitions/championships/utils";
-import type { MatchPoolRef } from "@/features/matches/types";
-import { Breadcrumb } from "@/shared/components/navigation";
+import { buildChampionshipTitle } from "@/features/competitions/championships/utils/buildChampionshipTitle";
+import type { MatchPoolRef } from "@/features/matches/types/MatchPoolRef";
+import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
 
 interface MatchBreadcrumbProps {
   /** The match's pool, with the championship it belongs to. */

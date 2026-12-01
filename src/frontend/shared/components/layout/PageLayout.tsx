@@ -1,5 +1,5 @@
 // src/frontend/shared/components/layout/PageLayout.tsx
-import { cn } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
 
 interface PageLayoutProps {
   children: React.ReactNode;

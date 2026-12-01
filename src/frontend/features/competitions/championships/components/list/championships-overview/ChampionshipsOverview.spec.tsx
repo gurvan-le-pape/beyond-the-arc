@@ -9,7 +9,7 @@ import { useOrganisers } from "./useOrganisers";
 
 vi.mock("./useOrganisers", () => ({ useOrganisers: vi.fn() }));
 vi.mock("./OrganiserMap", () => ({ OrganiserMap: () => null }));
-vi.mock("@/features/competitions/championships/hooks", () => ({
+vi.mock("@/features/competitions/championships/hooks/useChampionshipsFilterState", () => ({
   useChampionshipsFilterState: () => ({ filters: {}, set: vi.fn() }),
 }));
 

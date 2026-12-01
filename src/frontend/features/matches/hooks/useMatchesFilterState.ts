@@ -1,14 +1,12 @@
 // src/frontend/features/matches/hooks/useMatchesFilterState.ts
 "use client";
 
-import type { MatchFilters } from "@/features/matches/types";
-import {
-  CATEGORY_LIST,
-  COMPETITION_LEVEL_LIST,
-  GENDER_LIST,
-} from "@/shared/constants";
-import { useFilterState } from "@/shared/hooks";
-import { dateParam, enumParam, intParam, textParam } from "@/shared/utils";
+import type { MatchFilters } from "@/features/matches/types/MatchFilters";
+import { CATEGORY_LIST } from "@/shared/constants/categories";
+import { COMPETITION_LEVEL_LIST } from "@/shared/constants/competition-levels";
+import { GENDER_LIST } from "@/shared/constants/genders";
+import { useFilterState } from "@/shared/hooks/useFilterState";
+import { dateParam, enumParam, intParam, textParam } from "@/shared/utils/urlStateCodec";
 
 /** The matches tab's query parameters, one codec each. */
 const CODECS = {

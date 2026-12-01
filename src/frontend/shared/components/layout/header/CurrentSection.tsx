@@ -4,7 +4,7 @@
 import { useTranslations } from "next-intl";
 
 import { Link, usePathname } from "@/navigation";
-import { navItems } from "@/shared/constants";
+import { navItems } from "@/shared/constants/navConfig";
 
 import { isActivePath } from "./isActivePath";
 

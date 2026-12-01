@@ -2,9 +2,9 @@
 import { ArrowRight } from "lucide-react";
 
 import { Link } from "@/navigation";
-import type { BadgeProps } from "@/shared/components/primitives";
-import { Badge } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
+import type { BadgeProps } from "@/shared/components/primitives/Badge";
+import { Badge } from "@/shared/components/primitives/Badge";
+import { Text } from "@/shared/components/typography/Text";
 
 interface ExploreCardProps {
   readonly href: string;

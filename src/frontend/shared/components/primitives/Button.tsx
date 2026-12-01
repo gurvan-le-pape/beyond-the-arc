@@ -8,12 +8,8 @@ import {
   type ButtonProps as AriaButtonProps,
 } from "react-aria-components";
 
-import { cn } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
 
-// Narrow path, not the `../feedback` barrel: that barrel re-exports
-// `ErrorCard` and `ErrorMessage`, which import this file, so the barrel form
-// closes a runtime import cycle (Button → feedback/index → ErrorCard → Button)
-// and drags the whole feedback + layout graph in behind it.
 import { Spinner } from "../feedback/Spinner";
 import { buttonVariants } from "./buttonStyles";
 

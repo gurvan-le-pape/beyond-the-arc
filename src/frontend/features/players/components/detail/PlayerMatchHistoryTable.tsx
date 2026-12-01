@@ -3,9 +3,9 @@
 
 import { useTranslations } from "next-intl";
 
-import { MatchHistoryTable } from "@/features/matches/components";
+import { MatchHistoryTable } from "@/features/matches/components/MatchHistoryTable";
+import { usePlayerMatchHistoryColumns } from "@/features/players/hooks/usePlayerMatchHistoryColumns";
 
-import { usePlayerMatchHistoryColumns } from "../../hooks";
 import type { Player } from "../../types/Player";
 import type { PlayerMatchHistory } from "../../types/PlayerMatchHistory";
 

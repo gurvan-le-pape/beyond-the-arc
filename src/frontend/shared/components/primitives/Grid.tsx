@@ -1,7 +1,7 @@
 // src/frontend/shared/components/primitives/Grid.tsx
 import { Children, isValidElement, type ReactNode } from "react";
 
-import { cn } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
 
 /** How many columns the grid has, from one breakpoint up. */
 export type GridColumnCount = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;

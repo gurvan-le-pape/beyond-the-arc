@@ -1,7 +1,8 @@
 // src/frontend/features/matches/components/detail/match-events/match-flow/index.tsx
 import { useMemo } from "react";
 
-import type { MatchEvent, MatchTeam } from "@/features/matches/types";
+import type { MatchEvent } from "@/features/matches/types/MatchEvent";
+import type { MatchTeam } from "@/features/matches/types/MatchTeam";
 
 import type { Play } from "../plays";
 import { FlowChart } from "./FlowChart";

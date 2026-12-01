@@ -1,17 +1,14 @@
 // src/frontend/features/organizations/clubs/components/map/clubs-map/useMapData.ts
 import { useMemo } from "react";
 
-import {
-  useDepartmentsGeoJson,
-  useRegionsGeoJson,
-} from "@/features/geography/api";
-import type { GeoJsonData } from "@/features/geography/types";
-import { useCommittees } from "@/features/organizations/committees/api";
-import type { Committee } from "@/features/organizations/committees/types";
-import { useLeagues } from "@/features/organizations/leagues/api";
-import type { League } from "@/features/organizations/leagues/types";
+import { useDepartmentsGeoJson, useRegionsGeoJson } from "@/features/geography/api/useGeometries";
+import type { GeoJsonData } from "@/features/geography/types/GeoJson";
+import { useAllClubs } from "@/features/organizations/clubs/api/useClubs";
+import { useCommittees } from "@/features/organizations/committees/api/useCommittees";
+import type { Committee } from "@/features/organizations/committees/types/Committee";
+import { useLeagues } from "@/features/organizations/leagues/api/useLeagues";
+import type { League } from "@/features/organizations/leagues/types/League";
 
-import { useAllClubs } from "../../../api";
 import type { ClubBasic } from "../../../types/ClubBasic";
 
 export interface UseMapDataReturn {

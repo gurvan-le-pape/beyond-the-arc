@@ -2,15 +2,15 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { committeesService } from "@/features/organizations/committees/api";
-import { CommitteesOverview } from "@/features/organizations/committees/components";
-import { leaguesService } from "@/features/organizations/leagues/api";
-import { withServerErrorState } from "@/shared/components/feedback";
-import { PageLayout } from "@/shared/components/layout";
-import { Breadcrumb } from "@/shared/components/navigation";
-import { Text } from "@/shared/components/typography";
-import type { LocalePageProps } from "@/shared/types";
-import { handleServerError } from "@/shared/utils";
+import { committeesService } from "@/features/organizations/committees/api/committees.service";
+import { CommitteesOverview } from "@/features/organizations/committees/components/list/committees-overview";
+import { leaguesService } from "@/features/organizations/leagues/api/leagues.service";
+import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
+import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
+import { Text } from "@/shared/components/typography/Text";
+import type { LocalePageProps } from "@/shared/types/PageProps";
+import { handleServerError } from "@/shared/utils/handleServerError";
 
 // Fetches server-side, so it stays out of the prerender pass - the image build
 // has no backend. The committee and league lists are cached for 24h by

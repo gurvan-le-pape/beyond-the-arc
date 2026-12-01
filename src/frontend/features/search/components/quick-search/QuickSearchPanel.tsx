@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Autocomplete } from "react-aria-components";
 
-import { SearchField } from "@/shared/components/forms";
+import { SearchField } from "@/shared/components/forms/SearchField";
 
 import { QuickSearchResults } from "./QuickSearchResults";
 import { useQuickSearch } from "./useQuickSearch";

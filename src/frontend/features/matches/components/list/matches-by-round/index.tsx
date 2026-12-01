@@ -4,11 +4,12 @@
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
-import type { Match } from "@/features/matches/types";
-import { getCurrentRound, getSortedRounds } from "@/features/matches/utils";
-import { Section } from "@/shared/components/blocks";
-import { Card } from "@/shared/components/primitives";
-import { groupBy } from "@/shared/utils";
+import type { Match } from "@/features/matches/types/Match";
+import { getCurrentRound } from "@/features/matches/utils/getCurrentRound";
+import { getSortedRounds } from "@/features/matches/utils/getSortedRounds";
+import { Section } from "@/shared/components/blocks/Section";
+import { Card } from "@/shared/components/primitives/Card";
+import { groupBy } from "@/shared/utils/grouping";
 
 import { MatchesSection } from "./MatchesSection";
 import { RoundSelector } from "./RoundSelector";

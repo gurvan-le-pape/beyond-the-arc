@@ -1,8 +1,9 @@
 // src/frontend/features/competitions/championships/components/list/championships-overview/OrganiserList.tsx
-import type { MapHighlightRowProps } from "@/features/organizations/hooks";
-import type { Organiser } from "@/features/organizations/utils";
+import type { MapHighlightRowProps } from "@/features/organizations/hooks/useMapHighlight";
+import type { Organiser } from "@/features/organizations/utils/organiser";
 import { Link } from "@/navigation";
-import { cn, onPlainClick } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
+import { onPlainClick } from "@/shared/utils/onPlainClick";
 
 const ACTIVE = {
   regional: "bg-tint-regional",

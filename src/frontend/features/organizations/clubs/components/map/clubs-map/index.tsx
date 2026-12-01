@@ -4,10 +4,10 @@
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 
-import type { Committee } from "@/features/organizations/committees/types";
-import type { League } from "@/features/organizations/leagues/types";
-import { Spinner } from "@/shared/components/feedback";
-import { Text } from "@/shared/components/typography";
+import type { Committee } from "@/features/organizations/committees/types/Committee";
+import type { League } from "@/features/organizations/leagues/types/League";
+import { Spinner } from "@/shared/components/feedback/Spinner";
+import { Text } from "@/shared/components/typography/Text";
 
 import type { ClubBasic } from "../../../types/ClubBasic";
 

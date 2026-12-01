@@ -1,6 +1,6 @@
 // src/frontend/features/competitions/championships/components/list/championships-overview/levelConfig.ts
-import { FRANCE_REGIONS } from "@/features/geography/constants";
-import { DEPARTMENT_SHAPES } from "@/features/organizations/utils";
+import { FRANCE_REGIONS } from "@/features/geography/constants/franceShapes";
+import { DEPARTMENT_SHAPES } from "@/features/organizations/utils/departmentShapes";
 
 /** What differs between the regional and departmental tabs. */
 export const LEVEL_CONFIG = {

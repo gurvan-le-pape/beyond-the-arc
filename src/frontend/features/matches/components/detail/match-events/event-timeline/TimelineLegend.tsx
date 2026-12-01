@@ -1,6 +1,6 @@
 // src/frontend/features/matches/components/detail/match-events/event-timeline/TimelineLegend.tsx
 
-import type { MatchTeam } from "@/features/matches/types";
+import type { MatchTeam } from "@/features/matches/types/MatchTeam";
 
 interface TimelineLegendProps {
   readonly homeTeam: MatchTeam;

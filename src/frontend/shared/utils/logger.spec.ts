@@ -2,7 +2,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ApiError } from "@/shared/types";
+import { ApiError } from "@/shared/types/Api";
 
 import { logger } from "./logger";
 

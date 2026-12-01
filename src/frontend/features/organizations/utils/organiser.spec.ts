@@ -1,8 +1,8 @@
 // src/frontend/features/organizations/utils/organiser.spec.ts
 import { describe, expect, it } from "vitest";
 
-import type { Committee } from "@/features/organizations/committees/types";
-import type { League } from "@/features/organizations/leagues/types";
+import type { Committee } from "@/features/organizations/committees/types/Committee";
+import type { League } from "@/features/organizations/leagues/types/League";
 
 import {
   compareDepartments,

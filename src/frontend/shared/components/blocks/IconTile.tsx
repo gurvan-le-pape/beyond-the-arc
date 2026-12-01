@@ -2,7 +2,7 @@
 import { cva } from "class-variance-authority";
 import type { LucideIcon } from "lucide-react";
 
-import { cn } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
 
 const tileVariants = cva(
   "inline-flex items-center justify-center shrink-0 rounded-lg bg-tint-primary text-ink-primary",

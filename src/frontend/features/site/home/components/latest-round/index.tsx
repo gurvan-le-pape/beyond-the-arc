@@ -2,19 +2,17 @@
 import { ArrowRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
-import type { Championship } from "@/features/competitions/championships/types";
-import {
-  buildChampionshipHeading,
-  buildChampionshipOrganizer,
-} from "@/features/competitions/championships/utils";
-import type { RecentPool } from "@/features/competitions/pools/types";
-import { StandingsTable } from "@/features/competitions/standings/components";
-import type { StandingRow } from "@/features/competitions/standings/types";
-import type { Match } from "@/features/matches/types";
-import { TextLink } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
-import { MatchStatus } from "@/shared/constants";
-import { formatMatchDay } from "@/shared/utils";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
+import { buildChampionshipHeading } from "@/features/competitions/championships/utils/buildChampionshipHeading";
+import { buildChampionshipOrganizer } from "@/features/competitions/championships/utils/buildChampionshipOrganizer";
+import type { RecentPool } from "@/features/competitions/pools/types/RecentPool";
+import { StandingsTable } from "@/features/competitions/standings/components/StandingsTable";
+import type { StandingRow } from "@/features/competitions/standings/types/StandingRow";
+import type { Match } from "@/features/matches/types/Match";
+import { TextLink } from "@/shared/components/primitives/TextLink";
+import { Text } from "@/shared/components/typography/Text";
+import { MatchStatus } from "@/shared/constants/match-statuses";
+import { formatMatchDay } from "@/shared/utils/helpers/date-helpers";
 
 import { RoundResults } from "./RoundResults";
 

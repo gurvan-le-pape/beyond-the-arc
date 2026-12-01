@@ -4,11 +4,12 @@
 import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { useChampionships } from "@/features/competitions/championships/api";
-import type { Championship } from "@/features/competitions/championships/types";
-import type { Organiser } from "@/features/organizations/utils";
-import { ErrorMessage, LoadingBlock } from "@/shared/components/feedback";
-import { Button } from "@/shared/components/primitives";
+import { useChampionships } from "@/features/competitions/championships/api/useChampionships";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
+import type { Organiser } from "@/features/organizations/utils/organiser";
+import { ErrorMessage } from "@/shared/components/feedback/ErrorMessage";
+import { LoadingBlock } from "@/shared/components/feedback/LoadingBlock";
+import { Button } from "@/shared/components/primitives/Button";
 
 import { ChampionshipMatrix } from "../../ChampionshipMatrix";
 import { LEVEL_CONFIG } from "./levelConfig";

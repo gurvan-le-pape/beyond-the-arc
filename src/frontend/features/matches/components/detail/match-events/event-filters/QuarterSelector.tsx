@@ -1,8 +1,8 @@
 // src/frontend/features/matches/components/detail/match-events/event-filters/QuarterSelector.tsx
 import { useTranslations } from "next-intl";
 
-import { Quarter, QUARTER_LIST } from "@/features/matches/constants";
-import { SegmentedControl } from "@/shared/components/primitives";
+import { Quarter, QUARTER_LIST } from "@/features/matches/constants/quarter";
+import { SegmentedControl } from "@/shared/components/primitives/SegmentedControl";
 
 interface QuarterSelectorProps {
   readonly selected: Quarter;

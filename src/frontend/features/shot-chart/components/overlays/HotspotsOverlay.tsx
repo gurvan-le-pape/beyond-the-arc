@@ -4,13 +4,10 @@
 import { scaleSequential } from "d3-scale";
 import { useMemo, useState } from "react";
 
-import type { ZoneStats } from "@/features/shot-chart/types";
-import {
-  HOTSPOT_ZONES,
-  type HotspotZoneKey,
-} from "@/features/shot-chart/utils";
+import { SHOT_COLOR_SCALE } from "@/features/shot-chart/constants/colorScales";
+import type { ZoneStats } from "@/features/shot-chart/types/ZoneStats";
+import { HOTSPOT_ZONES, type HotspotZoneKey } from "@/features/shot-chart/utils/overlays/hotspots/hotspotZones";
 
-import { SHOT_COLOR_SCALE } from "../../constants";
 import { HotspotZoneShape } from "./HotspotZoneShape";
 import { TooltipContent, type TooltipState } from "./TooltipContent";
 

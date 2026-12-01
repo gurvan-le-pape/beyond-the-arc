@@ -1,8 +1,9 @@
 // src/frontend/app/[locale]/(fullscreen)/layout.tsx
 import { setRequestLocale } from "next-intl/server";
 
-import { QuickSearch } from "@/features/search/components";
-import { Header, SkipLink } from "@/shared/components/layout";
+import { QuickSearch } from "@/features/search/components/quick-search";
+import { Header } from "@/shared/components/layout/header/Header";
+import { SkipLink } from "@/shared/components/layout/SkipLink";
 
 interface FullscreenLayoutProps {
   readonly children: React.ReactNode;

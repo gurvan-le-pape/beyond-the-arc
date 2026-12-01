@@ -2,13 +2,13 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { OrganizationTypes } from "@/features/organizations/components";
-import { statsService } from "@/features/stats/api";
-import { withServerErrorState } from "@/shared/components/feedback";
-import { PageLayout } from "@/shared/components/layout";
-import { Text } from "@/shared/components/typography";
-import type { LocalePageProps } from "@/shared/types";
-import { handleServerError } from "@/shared/utils";
+import { OrganizationTypes } from "@/features/organizations/components/organization-types";
+import { statsService } from "@/features/stats/api/stats.service";
+import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
+import { Text } from "@/shared/components/typography/Text";
+import type { LocalePageProps } from "@/shared/types/PageProps";
+import { handleServerError } from "@/shared/utils/handleServerError";
 
 // Fetches server-side, so it stays out of the prerender pass - the image build
 // has no backend. The counts are cached by `request`, so a render here is a

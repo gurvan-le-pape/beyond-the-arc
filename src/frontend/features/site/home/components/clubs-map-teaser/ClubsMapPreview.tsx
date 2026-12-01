@@ -3,8 +3,8 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/navigation";
-import { TextLink } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
+import { TextLink } from "@/shared/components/primitives/TextLink";
+import { Text } from "@/shared/components/typography/Text";
 
 /**
  * The map preview, one capture per theme. Each is a still of `/map` taken in

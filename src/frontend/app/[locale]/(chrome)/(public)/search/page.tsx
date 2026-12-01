@@ -2,10 +2,10 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { SearchTabs } from "@/features/search/components";
-import { PageLayout } from "@/shared/components/layout";
-import { Text } from "@/shared/components/typography";
-import type { LocalePageProps } from "@/shared/types";
+import { SearchTabs } from "@/features/search/components/SearchTabs";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
+import { Text } from "@/shared/components/typography/Text";
+import type { LocalePageProps } from "@/shared/types/PageProps";
 
 /**
  * Metadata for the search page.

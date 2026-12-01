@@ -1,7 +1,7 @@
 // src/frontend/features/organizations/committees/api/useCommittees.ts
 import { useQuery } from "@tanstack/react-query";
 
-import type { ApiError } from "@/shared/types";
+import type { ApiError } from "@/shared/types/Api";
 
 import type { Committee } from "../types/Committee";
 import type { CommitteeFilters } from "../types/CommitteeFilters";

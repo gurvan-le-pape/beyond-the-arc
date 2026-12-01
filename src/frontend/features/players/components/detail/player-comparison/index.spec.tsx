@@ -2,7 +2,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { Player } from "@/features/players/types";
+import type { Player } from "@/features/players/types/Player";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { playerDetail } from "./comparisonFixtures";

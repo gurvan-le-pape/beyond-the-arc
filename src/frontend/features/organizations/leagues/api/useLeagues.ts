@@ -1,7 +1,7 @@
 // src/frontend/features/organizations/leagues/api/useLeagues.ts
 import { useQuery } from "@tanstack/react-query";
 
-import type { ApiError } from "@/shared/types";
+import type { ApiError } from "@/shared/types/Api";
 
 import type { League } from "../types/League";
 import { leaguesQueries } from "./leaguesQueries";

@@ -2,13 +2,13 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { ForfeitBadge } from "@/features/matches/components";
-import type { Match } from "@/features/matches/types";
-import { matchupSide } from "@/features/matches/utils";
-import { Section } from "@/shared/components/blocks";
-import { Matchup } from "@/shared/components/domain";
-import { Card } from "@/shared/components/primitives";
-import { cn } from "@/shared/utils";
+import { ForfeitBadge } from "@/features/matches/components/ForfeitBadge";
+import type { Match } from "@/features/matches/types/Match";
+import { matchupSide } from "@/features/matches/utils/matchupSide";
+import { Section } from "@/shared/components/blocks/Section";
+import { Matchup } from "@/shared/components/domain/matches/Matchup";
+import { Card } from "@/shared/components/primitives/Card";
+import { cn } from "@/shared/utils/cn";
 
 /**
  * Results shown on a phone, where the cards stack one per row; wider screens

@@ -3,7 +3,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { MatchHistoryTable } from "@/features/matches/components";
+import { MatchHistoryTable } from "@/features/matches/components/MatchHistoryTable";
 
 import { useTeamMatchHistoryColumns } from "../../../hooks/useTeamMatchHistoryColumns";
 import type { Team } from "../../../types/Team";

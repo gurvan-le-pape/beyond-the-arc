@@ -1,7 +1,7 @@
 // src/frontend/app/[locale]/(chrome)/(public)/error.tsx
 "use client";
 
-import { RouteErrorBoundary } from "@/shared/components/feedback";
+import { RouteErrorBoundary } from "@/shared/components/feedback/RouteErrorBoundary";
 
 /**
  * The error boundary for every public data page.

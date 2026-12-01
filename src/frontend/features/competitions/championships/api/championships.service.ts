@@ -1,6 +1,6 @@
 // src/frontend/features/competitions/championships/api/championships.service.ts
 import { request, ServerRevalidate } from "@/lib/services/api";
-import type { PaginatedResponse } from "@/shared/types";
+import type { PaginatedResponse } from "@/shared/types/Pagination";
 
 import type { Championship } from "../types/Championship";
 import type { ChampionshipFilters } from "../types/ChampionshipFilters";

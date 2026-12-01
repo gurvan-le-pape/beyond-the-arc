@@ -1,14 +1,12 @@
 // src/frontend/features/teams/hooks/useTeamsFilterState.ts
 "use client";
 
-import type { TeamFilters } from "@/features/teams/types";
-import {
-  CATEGORY_LIST,
-  COMPETITION_LEVEL_LIST,
-  GENDER_LIST,
-} from "@/shared/constants";
-import { useFilterState } from "@/shared/hooks";
-import { enumParam, intParam, textParam } from "@/shared/utils";
+import type { TeamFilters } from "@/features/teams/types/TeamFilters";
+import { CATEGORY_LIST } from "@/shared/constants/categories";
+import { COMPETITION_LEVEL_LIST } from "@/shared/constants/competition-levels";
+import { GENDER_LIST } from "@/shared/constants/genders";
+import { useFilterState } from "@/shared/hooks/useFilterState";
+import { enumParam, intParam, textParam } from "@/shared/utils/urlStateCodec";
 
 /** The teams tab's query parameters, one codec each. */
 const CODECS = {

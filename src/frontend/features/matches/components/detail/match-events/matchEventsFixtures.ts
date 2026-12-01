@@ -1,6 +1,7 @@
 // src/frontend/features/matches/components/detail/match-events/matchEventsFixtures.ts
-import type { MatchEvent } from "@/features/matches/types";
-import { EventType, Role } from "@/shared/constants";
+import type { MatchEvent } from "@/features/matches/types/MatchEvent";
+import { EventType } from "@/shared/constants/event-types";
+import { Role } from "@/shared/constants/roles";
 
 import { groupPlays, type Play, scoreEvents } from "./plays";
 

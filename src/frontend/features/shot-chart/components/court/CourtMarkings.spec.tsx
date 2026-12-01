@@ -3,13 +3,8 @@ import { render } from "@testing-library/react";
 import { scaleLinear } from "d3-scale";
 import { describe, expect, it } from "vitest";
 
-import {
-  COURT_WIDTH,
-  HALF_COURT_HEIGHT,
-  PAINT_HEIGHT,
-  PAINT_X0,
-  THREE_PT_LINE_DIST,
-} from "../../constants";
+import { COURT_WIDTH, HALF_COURT_HEIGHT, PAINT_HEIGHT, PAINT_X0, THREE_PT_LINE_DIST } from "@/features/shot-chart/constants/courtConstants";
+
 import { CourtMarkings } from "./CourtMarkings";
 
 const WIDTH = 300;

@@ -2,8 +2,8 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import type { MatchTeam } from "@/features/matches/types";
-import { cn } from "@/shared/utils";
+import type { MatchTeam } from "@/features/matches/types/MatchTeam";
+import { cn } from "@/shared/utils/cn";
 
 import { formatClock } from "../plays";
 import type { MatchSummary } from "./matchFlow";

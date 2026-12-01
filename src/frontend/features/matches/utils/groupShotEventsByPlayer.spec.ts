@@ -1,8 +1,8 @@
 // src/frontend/features/matches/utils/groupShotEventsByPlayer.spec.ts
 import { describe, expect, it } from "vitest";
 
-import type { MatchEvent } from "@/features/matches/types";
-import { Role } from "@/shared/constants";
+import type { MatchEvent } from "@/features/matches/types/MatchEvent";
+import { Role } from "@/shared/constants/roles";
 
 import { groupShotEventsByPlayer } from "./groupShotEventsByPlayer";
 

@@ -1,7 +1,7 @@
 // src/frontend/features/organizations/leagues/api/leaguesQueries.ts
 import type { QueryFunctionContext } from "@tanstack/react-query";
 
-import { CACHE_TIERS } from "@/shared/constants";
+import { CACHE_TIERS } from "@/shared/constants/cache-tiers";
 
 import { leaguesService } from "./leagues.service";
 import { leaguesKeys } from "./leaguesKeys";

@@ -1,10 +1,10 @@
 // src/frontend/features/shot-chart/components/variants/SeasonShotChart.tsx
 
-import { Section } from "@/shared/components/blocks";
-import { Text } from "@/shared/components/typography";
-import type { ShotEvent } from "@/shared/types";
+import { ChartType } from "@/features/shot-chart/constants/chartTypes";
+import { Section } from "@/shared/components/blocks/Section";
+import { Text } from "@/shared/components/typography/Text";
+import type { ShotEvent } from "@/shared/types/ShotEvent";
 
-import { ChartType } from "../../constants";
 import { ShotChart } from "../shot-chart";
 
 interface SeasonShotChartProps {

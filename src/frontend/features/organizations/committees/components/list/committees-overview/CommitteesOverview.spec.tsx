@@ -2,9 +2,9 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import type { Committee } from "@/features/organizations/committees/types/Committee";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
-import type { Committee } from "../../../types";
 import { CommitteesOverview } from "./index";
 
 function committee(id: number, code: string, name: string, leagueId: number) {

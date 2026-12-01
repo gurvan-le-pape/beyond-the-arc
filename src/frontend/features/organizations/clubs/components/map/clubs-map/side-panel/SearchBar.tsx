@@ -4,7 +4,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 
-import { SearchField } from "@/shared/components/forms";
+import { SearchField } from "@/shared/components/forms/SearchField";
 
 /**
  * Whether a keypress aimed at `target` is typing: a text field, a select, or

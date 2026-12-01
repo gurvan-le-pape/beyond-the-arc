@@ -1,7 +1,7 @@
 // src/frontend/shared/utils/toApiError.ts
-import { REQUEST_ID_HEADER } from "@/shared/constants";
-import type { ApiErrorResponse } from "@/shared/types";
-import { ApiError } from "@/shared/types";
+import { REQUEST_ID_HEADER } from "@/shared/constants/request-id-header";
+import type { ApiErrorResponse } from "@/shared/types/Api";
+import { ApiError } from "@/shared/types/Api";
 
 /**
  * Builds the `ApiError` for a non-2xx response from the response itself — its

@@ -2,10 +2,10 @@
 import { useTranslations } from "next-intl";
 import { type HTMLAttributes } from "react";
 
-import { cn } from "@/shared/utils";
+import { Text } from "@/shared/components/typography/Text";
+import { cn } from "@/shared/utils/cn";
 
 import { TextLink } from "../primitives/TextLink";
-import { Text } from "../typography";
 
 interface InfoBoxProps extends Omit<
   HTMLAttributes<HTMLDivElement>,

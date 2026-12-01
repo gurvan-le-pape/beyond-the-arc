@@ -1,5 +1,5 @@
 // src/frontend/features/shot-chart/utils/shotSummary.ts
-import type { ShotEvent } from "@/shared/types";
+import type { ShotEvent } from "@/shared/types/ShotEvent";
 
 /** How many shots were taken and made, for the chart's text description. */
 export interface ShotSummary {

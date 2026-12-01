@@ -1,5 +1,6 @@
 // src/frontend/features/competitions/championships/utils/buildDivisionNavigation.ts
-import type { Championship, ChampionshipNavLink } from "../types";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
+import type { ChampionshipNavLink } from "@/features/competitions/championships/types/ChampionshipNavLink";
 
 /**
  * Links to the other divisions of the same category, gender and level.

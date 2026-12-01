@@ -1,8 +1,10 @@
 // src/frontend/app/[locale]/(chrome)/layout.tsx
 import { setRequestLocale } from "next-intl/server";
 
-import { QuickSearch } from "@/features/search/components";
-import { Footer, Header, SkipLink } from "@/shared/components/layout";
+import { QuickSearch } from "@/features/search/components/quick-search";
+import { Footer } from "@/shared/components/layout/footer/Footer";
+import { Header } from "@/shared/components/layout/header/Header";
+import { SkipLink } from "@/shared/components/layout/SkipLink";
 
 interface ChromeLayoutProps {
   readonly children: React.ReactNode;

@@ -1,5 +1,5 @@
 // src/frontend/features/matches/components/detail/match-events/event-timeline/periods.ts
-import type { MatchDetail } from "@/features/matches/types";
+import type { MatchDetail } from "@/features/matches/types/MatchDetail";
 
 import type { Play } from "../plays";
 

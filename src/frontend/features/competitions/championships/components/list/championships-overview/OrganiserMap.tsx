@@ -3,10 +3,10 @@
 
 import { useTranslations } from "next-intl";
 
-import type { ChoroplethDatum } from "@/features/geography/components";
-import { ChoroplethMap } from "@/features/geography/components";
-import { FRANCE_FRAME } from "@/features/geography/constants";
-import type { Organiser } from "@/features/organizations/utils";
+import type { ChoroplethDatum } from "@/features/geography/components/ChoroplethMap";
+import { ChoroplethMap } from "@/features/geography/components/ChoroplethMap";
+import { FRANCE_FRAME } from "@/features/geography/constants/franceShapes";
+import type { Organiser } from "@/features/organizations/utils/organiser";
 
 import { LEVEL_CONFIG } from "./levelConfig";
 import type { OrganiserLevel } from "./useOrganisers";

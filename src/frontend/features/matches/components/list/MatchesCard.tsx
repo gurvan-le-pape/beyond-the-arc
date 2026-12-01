@@ -1,19 +1,17 @@
 // src/frontend/features/matches/components/list/MatchesCard.tsx
 import { useLocale, useTranslations } from "next-intl";
 
-import {
-  EntityCardBadges,
-  getLevelConfig,
-  ListEntityCard,
-  Matchup,
-} from "@/shared/components/domain";
-import { Badge } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
-import { MatchStatus } from "@/shared/constants";
-import { cn, formatMatchDate, formatMatchTime } from "@/shared/utils";
+import type { Match } from "@/features/matches/types/Match";
+import { matchupSide } from "@/features/matches/utils/matchupSide";
+import { EntityCardBadges } from "@/shared/components/domain/EntityCardBadges";
+import { getLevelConfig, ListEntityCard } from "@/shared/components/domain/ListEntityCard";
+import { Matchup } from "@/shared/components/domain/matches/Matchup";
+import { Badge } from "@/shared/components/primitives/Badge";
+import { Text } from "@/shared/components/typography/Text";
+import { MatchStatus } from "@/shared/constants/match-statuses";
+import { cn } from "@/shared/utils/cn";
+import { formatMatchDate, formatMatchTime } from "@/shared/utils/helpers/date-helpers";
 
-import type { Match } from "../../types";
-import { matchupSide } from "../../utils";
 import { ForfeitBadge } from "../ForfeitBadge";
 
 interface MatchesCardProps {

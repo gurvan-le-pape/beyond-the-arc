@@ -2,21 +2,17 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { matchesService } from "@/features/matches/api";
-import {
-  MatchBody,
-  MatchBreadcrumb,
-  MatchHero,
-} from "@/features/matches/components";
-import { buildMatchTeam } from "@/features/matches/utils";
-import { withServerErrorState } from "@/shared/components/feedback";
-import { PageLayout } from "@/shared/components/layout";
-import type { LocalePageProps } from "@/shared/types";
-import {
-  handleServerError,
-  parseRouteId,
-  withServerErrorMetadata,
-} from "@/shared/utils";
+import { matchesService } from "@/features/matches/api/matches.service";
+import { MatchBody } from "@/features/matches/components/detail/MatchBody";
+import { MatchBreadcrumb } from "@/features/matches/components/detail/MatchBreadcrumb";
+import { MatchHero } from "@/features/matches/components/detail/MatchHero";
+import { buildMatchTeam } from "@/features/matches/utils/buildMatchTeam";
+import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
+import type { LocalePageProps } from "@/shared/types/PageProps";
+import { handleServerError } from "@/shared/utils/handleServerError";
+import { parseRouteId } from "@/shared/utils/parseRouteId";
+import { withServerErrorMetadata } from "@/shared/utils/withServerErrorMetadata";
 
 /**
  * Pre-build list for match detail: always empty. Returning `[]` opts the

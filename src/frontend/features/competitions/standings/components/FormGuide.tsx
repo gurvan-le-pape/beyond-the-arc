@@ -1,8 +1,8 @@
 // src/frontend/features/competitions/standings/components/FormGuide.tsx
 import { useTranslations } from "next-intl";
 
-import type { StandingRow } from "@/features/competitions/standings/types";
-import { cn } from "@/shared/utils";
+import type { StandingRow } from "@/features/competitions/standings/types/StandingRow";
+import { cn } from "@/shared/utils/cn";
 
 const RESULTS = {
   W: {

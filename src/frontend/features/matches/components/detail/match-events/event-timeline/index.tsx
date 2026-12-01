@@ -4,12 +4,10 @@
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
-import type {
-  EventStyle,
-  MatchDetail,
-  MatchTeam,
-} from "@/features/matches/types";
-import { Text } from "@/shared/components/typography";
+import type { EventStyle } from "@/features/matches/types/EventStyle";
+import type { MatchDetail } from "@/features/matches/types/MatchDetail";
+import type { MatchTeam } from "@/features/matches/types/MatchTeam";
+import { Text } from "@/shared/components/typography/Text";
 
 import type { Play, PlayReveal } from "../plays";
 import { groupByPeriod, scorePeriods } from "./periods";

@@ -1,6 +1,7 @@
 // src/frontend/features/teams/components/detail/TeamHeader.tsx
-import { ClubMarkLink, EntityHeader } from "@/shared/components/domain";
-import { formatTeamName } from "@/shared/utils";
+import { ClubMarkLink } from "@/shared/components/domain/ClubMarkLink";
+import { EntityHeader } from "@/shared/components/domain/EntityHeader";
+import { formatTeamName } from "@/shared/utils/teamName";
 
 import type { Team } from "../../types/Team";
 

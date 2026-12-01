@@ -1,7 +1,8 @@
 // src/frontend/app/providers.tsx
 "use client";
 
-import { QueryProvider, ThemeProvider } from "@/lib/providers";
+import { QueryProvider } from "@/lib/providers/query-client-provider";
+import { ThemeProvider } from "@/lib/providers/theme-provider";
 
 interface ProvidersProps {
   readonly children: React.ReactNode;

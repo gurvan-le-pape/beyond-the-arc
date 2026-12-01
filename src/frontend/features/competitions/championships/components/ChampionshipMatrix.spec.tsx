@@ -2,7 +2,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import type { Championship } from "@/features/competitions/championships/types";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { ChampionshipMatrix } from "./ChampionshipMatrix";

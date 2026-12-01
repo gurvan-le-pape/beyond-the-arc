@@ -1,9 +1,9 @@
 // src/frontend/features/shot-chart/components/overlays/HotspotZoneShape.tsx
 import type React from "react";
 
-import { COURT_COLOURS } from "@/features/shot-chart/constants";
-import type { ZoneStats } from "@/features/shot-chart/types";
-import type { HotspotZone } from "@/features/shot-chart/utils";
+import { COURT_COLOURS } from "@/features/shot-chart/constants/courtConstants";
+import type { ZoneStats } from "@/features/shot-chart/types/ZoneStats";
+import type { HotspotZone } from "@/features/shot-chart/utils/overlays/hotspots/hotspotZones";
 
 import { ZoneStatLabel } from "./ZoneStatLabel";
 

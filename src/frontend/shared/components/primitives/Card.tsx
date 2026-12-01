@@ -3,9 +3,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { type HTMLAttributes, type ReactNode } from "react";
 
 import { Link } from "@/navigation";
-import { cn } from "@/shared/utils";
-
-import { Text } from "../typography";
+import { Text } from "@/shared/components/typography/Text";
+import { cn } from "@/shared/utils/cn";
 
 interface CardBaseProps
   extends HTMLAttributes<HTMLElement>, VariantProps<typeof cardVariants> {

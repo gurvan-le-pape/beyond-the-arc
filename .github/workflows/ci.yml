@@ -304,10 +304,9 @@ jobs:
             exit 1
           }
 
-      # barrels:lint runs eslint over both applications' barrels, so all three projects
-      # are installed.
+      # The backend's common/ barrels; barrels:lint runs the backend's eslint over them.
       - name: Barrels drift
-        if: ${{ !cancelled() && steps.backend.outcome == 'success' && steps.frontend.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.backend.outcome == 'success' }}
         run: |
           npm run barrels
           # `git add -A` first: `git diff` alone does not see an untracked barrel.

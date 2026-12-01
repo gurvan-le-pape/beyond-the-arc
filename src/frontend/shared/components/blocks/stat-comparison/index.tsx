@@ -16,8 +16,9 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 
-import { Text } from "@/shared/components/typography";
-import { cn, createStatFormat } from "@/shared/utils";
+import { Text } from "@/shared/components/typography/Text";
+import { cn } from "@/shared/utils/cn";
+import { createStatFormat } from "@/shared/utils/statFormat";
 
 import { DualBar } from "./DualBar";
 import { MirroredBars } from "./MirroredBars";

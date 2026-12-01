@@ -2,11 +2,13 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { StatGroup } from "@/shared/components/blocks";
-import { Card, TextLink } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
-import type { CompetitionLevel, Gender } from "@/shared/constants";
-import { cn } from "@/shared/utils";
+import { StatGroup } from "@/shared/components/blocks/StatGroup";
+import { Card } from "@/shared/components/primitives/Card";
+import { TextLink } from "@/shared/components/primitives/TextLink";
+import { Text } from "@/shared/components/typography/Text";
+import type { CompetitionLevel } from "@/shared/constants/competition-levels";
+import type { Gender } from "@/shared/constants/genders";
+import { cn } from "@/shared/utils/cn";
 
 import { EntityHeaderBadges } from "./EntityHeaderBadges";
 

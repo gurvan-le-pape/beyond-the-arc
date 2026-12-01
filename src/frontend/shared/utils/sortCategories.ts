@@ -1,6 +1,6 @@
 // src/frontend/shared/utils/sortCategories.ts
 
-import type { Category } from "@/shared/constants";
+import type { Category } from "@/shared/constants/categories";
 
 /**
  * Orders age categories by their number — U11 before U13 before U15 — rather

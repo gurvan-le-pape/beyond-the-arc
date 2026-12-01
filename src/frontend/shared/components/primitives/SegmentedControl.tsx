@@ -4,7 +4,7 @@
 import type { ReactNode } from "react";
 import { Radio, RadioGroup } from "react-aria-components";
 
-import { cn } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
 
 import { segmentGroupClass, segmentOptionVariants } from "./segmentedStyles";
 

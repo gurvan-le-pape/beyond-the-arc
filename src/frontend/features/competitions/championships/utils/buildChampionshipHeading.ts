@@ -1,5 +1,5 @@
 // src/frontend/features/competitions/championships/utils/buildChampionshipHeading.ts
-import type { Championship } from "@/features/competitions/championships/types";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
 
 export interface ChampionshipTitleLabels {
   /** Translated gender label, e.g. `common.gender.male`. */

@@ -1,8 +1,8 @@
 // src/frontend/features/site/home/components/explore-shortcuts/index.tsx
 import { useTranslations } from "next-intl";
 
-import { Grid } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
+import { Grid } from "@/shared/components/primitives/Grid";
+import { Text } from "@/shared/components/typography/Text";
 
 import { ExploreCard } from "./ExploreCard";
 

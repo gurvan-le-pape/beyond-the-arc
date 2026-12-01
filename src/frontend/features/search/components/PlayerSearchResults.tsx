@@ -4,12 +4,10 @@
 import { User } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { usePlayers } from "@/features/players/api";
-import { PlayerCard, PlayersFilters } from "@/features/players/components";
-import {
-  toPlayersApiFilters,
-  usePlayersFilterState,
-} from "@/features/players/hooks";
+import { usePlayers } from "@/features/players/api/usePlayers";
+import { PlayerCard } from "@/features/players/components/list/PlayerCard";
+import { PlayersFilters } from "@/features/players/components/list/PlayersFilters";
+import { toPlayersApiFilters, usePlayersFilterState } from "@/features/players/hooks/usePlayersFilterState";
 
 import { SearchResultsTab } from "./SearchResultsTab";
 

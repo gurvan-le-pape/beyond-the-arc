@@ -4,25 +4,22 @@
 import { Calendar } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { useChampionshipCascadeOptions } from "@/features/competitions/championships/hooks";
-import type { MatchesFilterValues } from "@/features/matches/hooks";
-import {
-  useDropUnknownLocation,
-  useLocationOptions,
-} from "@/features/organizations/hooks";
-import { ErrorMessage } from "@/shared/components/feedback";
-import type { ActiveFilterChip } from "@/shared/components/filters";
-import {
-  CascadeSelect,
-  CategoryGenderSelects,
-  FiltersShell,
-  isLocationSelected,
-  LevelLocationFilters,
-  useCommonFilterChips,
-} from "@/shared/components/filters";
-import { DebouncedSearchField, TextField } from "@/shared/components/forms";
-import { Grid } from "@/shared/components/primitives";
-import type { FilterProps } from "@/shared/hooks";
+import { useChampionshipCascadeOptions } from "@/features/competitions/championships/hooks/useChampionshipCascadeOptions";
+import type { MatchesFilterValues } from "@/features/matches/hooks/useMatchesFilterState";
+import { useDropUnknownLocation } from "@/features/organizations/hooks/useDropUnknownLocation";
+import { useLocationOptions } from "@/features/organizations/hooks/useLocationOptions";
+import { ErrorMessage } from "@/shared/components/feedback/ErrorMessage";
+import type { ActiveFilterChip } from "@/shared/components/filters/ActiveFilterChips";
+import { CascadeSelect } from "@/shared/components/filters/CascadeSelect";
+import { CategoryGenderSelects } from "@/shared/components/filters/CategoryGenderSelects";
+import { FiltersShell } from "@/shared/components/filters/FiltersShell";
+import { isLocationSelected } from "@/shared/components/filters/isLocationSelected";
+import { LevelLocationFilters } from "@/shared/components/filters/LevelLocationFilters";
+import { useCommonFilterChips } from "@/shared/components/filters/useCommonFilterChips";
+import { DebouncedSearchField } from "@/shared/components/forms/DebouncedSearchField";
+import { TextField } from "@/shared/components/forms/TextField";
+import { Grid } from "@/shared/components/primitives/Grid";
+import type { FilterProps } from "@/shared/hooks/useFilterState";
 
 interface MatchesFiltersProps extends FilterProps<MatchesFilterValues> {
   readonly onReset: () => void;

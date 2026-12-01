@@ -4,7 +4,7 @@
 import { MapPinOff, SearchX } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { EmptyState } from "@/shared/components/feedback";
+import { EmptyState } from "@/shared/components/feedback/EmptyState";
 
 interface ClubListEmptyStateProps {
   /** The active search query, if any — switches the copy between the

@@ -1,7 +1,7 @@
 // src/frontend/app/[locale]/(chrome)/not-found.tsx
 "use client";
 
-import { RouteNotFound } from "@/shared/components/feedback";
+import { RouteNotFound } from "@/shared/components/feedback/RouteNotFound";
 
 /**
  * Rendered when a chrome route calls `notFound()` — an unknown match,

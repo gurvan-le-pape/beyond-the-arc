@@ -1,13 +1,11 @@
 // src/frontend/features/matches/components/detail/match-events/event-timeline/usePlayDescription.ts
 import { useFormatter, useTranslations } from "next-intl";
 
-import type { EventStyle } from "@/features/matches/types";
-import {
-  describeEvent,
-  type EventDescriptionToken,
-  tokenizeEventDescription,
-} from "@/features/matches/utils";
-import { EventType, Role } from "@/shared/constants";
+import type { EventStyle } from "@/features/matches/types/EventStyle";
+import { describeEvent } from "@/features/matches/utils/eventDescription";
+import { type EventDescriptionToken, tokenizeEventDescription } from "@/features/matches/utils/eventHelpers";
+import { EventType } from "@/shared/constants/event-types";
+import { Role } from "@/shared/constants/roles";
 
 import type { Play, ScoredMatchEvent } from "../plays";
 

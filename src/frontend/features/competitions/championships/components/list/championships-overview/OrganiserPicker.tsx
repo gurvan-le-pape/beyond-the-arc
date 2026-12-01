@@ -4,12 +4,12 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import type { MapHighlightRowProps } from "@/features/organizations/hooks";
-import type { Organiser } from "@/features/organizations/utils";
-import { matchesDepartment } from "@/features/organizations/utils";
-import { NoMatch } from "@/shared/components/feedback";
-import { SearchField } from "@/shared/components/forms";
-import { normalizeString } from "@/shared/utils";
+import type { MapHighlightRowProps } from "@/features/organizations/hooks/useMapHighlight";
+import type { Organiser } from "@/features/organizations/utils/organiser";
+import { matchesDepartment } from "@/features/organizations/utils/organiser";
+import { NoMatch } from "@/shared/components/feedback/NoMatch";
+import { SearchField } from "@/shared/components/forms/SearchField";
+import { normalizeString } from "@/shared/utils/normalizeString";
 
 import { LEVEL_CONFIG } from "./levelConfig";
 import { OrganiserList } from "./OrganiserList";

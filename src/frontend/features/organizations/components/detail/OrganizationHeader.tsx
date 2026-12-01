@@ -1,11 +1,12 @@
 // src/frontend/features/organizations/components/detail/OrganizationHeader.tsx
 import type { ReactNode } from "react";
 
-import { StatGroup } from "@/shared/components/blocks";
-import { ClubMark } from "@/shared/components/domain";
-import { Card, ImageWithFallback } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
-import { formatNameToFileName } from "@/shared/utils";
+import { StatGroup } from "@/shared/components/blocks/StatGroup";
+import { ClubMark } from "@/shared/components/domain/ClubMark";
+import { Card } from "@/shared/components/primitives/Card";
+import { ImageWithFallback } from "@/shared/components/primitives/ImageWithFallback";
+import { Text } from "@/shared/components/typography/Text";
+import { formatNameToFileName } from "@/shared/utils/formatNameToFileName";
 
 type OrganizationImageFolder = "clubs" | "leagues" | "committees";
 

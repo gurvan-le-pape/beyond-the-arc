@@ -2,8 +2,8 @@
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/navigation";
-import { buttonVariants } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
+import { buttonVariants } from "@/shared/components/primitives/buttonStyles";
+import { Text } from "@/shared/components/typography/Text";
 
 import { ClubsMapPreview } from "./ClubsMapPreview";
 

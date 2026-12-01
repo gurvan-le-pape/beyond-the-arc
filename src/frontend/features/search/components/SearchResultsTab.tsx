@@ -5,12 +5,12 @@ import { Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ComponentType, ReactNode } from "react";
 
-import { LIST_ENTITY_CARD_GRID } from "@/shared/components/domain";
-import { EmptyState } from "@/shared/components/feedback";
-import { PaginatedResults } from "@/shared/components/navigation";
-import type { FilterProps } from "@/shared/hooks";
-import type { PaginatedResponse } from "@/shared/types";
-import { hasCriteria } from "@/shared/utils";
+import { LIST_ENTITY_CARD_GRID } from "@/shared/components/domain/ListEntityCard";
+import { EmptyState } from "@/shared/components/feedback/EmptyState";
+import { PaginatedResults } from "@/shared/components/navigation/PaginatedResults";
+import type { FilterProps } from "@/shared/hooks/useFilterState";
+import type { PaginatedResponse } from "@/shared/types/Pagination";
+import { hasCriteria } from "@/shared/utils/hasCriteria";
 
 /** A list's filters and pagination, as its `use*FilterState` hook returns them. */
 interface SearchFilterState<V> extends FilterProps<V> {

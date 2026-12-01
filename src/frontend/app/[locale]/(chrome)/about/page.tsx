@@ -3,12 +3,14 @@ import { Target } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { AboutData, AboutStack } from "@/features/site/about/components";
-import { statsService } from "@/features/stats/api";
-import { withServerErrorState } from "@/shared/components/feedback";
-import { PageHero, PageLayout } from "@/shared/components/layout";
-import type { LocalePageProps } from "@/shared/types";
-import { handleServerError } from "@/shared/utils";
+import { AboutData } from "@/features/site/about/components/AboutData";
+import { AboutStack } from "@/features/site/about/components/AboutStack";
+import { statsService } from "@/features/stats/api/stats.service";
+import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
+import { PageHero } from "@/shared/components/layout/PageHero";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
+import type { LocalePageProps } from "@/shared/types/PageProps";
+import { handleServerError } from "@/shared/utils/handleServerError";
 
 // Fetches server-side, so it stays out of the prerender pass - the image build
 // has no backend. The counts are cached by `request`, so a render here is a

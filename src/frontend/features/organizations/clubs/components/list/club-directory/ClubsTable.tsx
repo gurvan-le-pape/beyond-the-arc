@@ -1,7 +1,7 @@
 // src/frontend/features/organizations/clubs/components/list/club-directory/ClubsTable.tsx
 import { useTranslations } from "next-intl";
 
-import { DataTable, type TableColumn } from "@/shared/components/table";
+import { DataTable, type TableColumn } from "@/shared/components/table/DataTable";
 
 import type { ClubBasic } from "../../../types/ClubBasic";
 

@@ -1,9 +1,9 @@
 // src/frontend/app/sitemap.ts
 import type { MetadataRoute } from "next";
 
-import { clubsService } from "@/features/organizations/clubs/api";
-import { committeesService } from "@/features/organizations/committees/api";
-import { leaguesService } from "@/features/organizations/leagues/api";
+import { clubsService } from "@/features/organizations/clubs/api/clubs.service";
+import { committeesService } from "@/features/organizations/committees/api/committees.service";
+import { leaguesService } from "@/features/organizations/leagues/api/leagues.service";
 
 import { LOCALES } from "../locales";
 

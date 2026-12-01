@@ -1,5 +1,5 @@
 // src/frontend/features/matches/constants/eventColors.ts
-import { EventCategory } from "@/shared/constants";
+import { EventCategory } from "@/shared/constants/event-categories";
 
 /**
  * The colour of a match event is a property of its **category**, not of the

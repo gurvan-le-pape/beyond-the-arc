@@ -1,7 +1,7 @@
 // src/frontend/features/shot-chart/components/headers/ScatterHeader.tsx
 import { useTranslations } from "next-intl";
 
-import { Text } from "@/shared/components/typography";
+import { Text } from "@/shared/components/typography/Text";
 
 /**
  * The scatter chart's legend. The glyphs must stay in sync with

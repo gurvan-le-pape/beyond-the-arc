@@ -1,7 +1,7 @@
 // src/frontend/features/shot-chart/utils/shotSummary.spec.ts
 import { describe, expect, it } from "vitest";
 
-import type { ShotEvent } from "@/shared/types";
+import type { ShotEvent } from "@/shared/types/ShotEvent";
 
 import { summarizeShots } from "./shotSummary";
 

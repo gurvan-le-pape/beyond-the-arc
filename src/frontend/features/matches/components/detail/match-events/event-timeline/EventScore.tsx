@@ -1,8 +1,8 @@
 // src/frontend/features/matches/components/detail/match-events/event-timeline/EventScore.tsx
 import { useTranslations } from "next-intl";
 
-import { Badge } from "@/shared/components/primitives";
-import { cn } from "@/shared/utils";
+import { Badge } from "@/shared/components/primitives/Badge";
+import { cn } from "@/shared/utils/cn";
 
 import type { Play } from "../plays";
 

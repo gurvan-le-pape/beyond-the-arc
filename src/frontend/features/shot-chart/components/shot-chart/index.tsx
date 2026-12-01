@@ -5,14 +5,12 @@ import { scaleLinear } from "d3-scale";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId, useMemo } from "react";
 
-import {
-  ChartType,
-  COURT_WIDTH,
-  HALF_COURT_HEIGHT,
-} from "@/features/shot-chart/constants";
-import { binHotspots, summarizeShots } from "@/features/shot-chart/utils";
-import type { ShotEvent } from "@/shared/types";
-import { createStatFormat } from "@/shared/utils";
+import { ChartType } from "@/features/shot-chart/constants/chartTypes";
+import { COURT_WIDTH, HALF_COURT_HEIGHT } from "@/features/shot-chart/constants/courtConstants";
+import { binHotspots } from "@/features/shot-chart/utils/overlays/hotspots/hotspotZones";
+import { summarizeShots } from "@/features/shot-chart/utils/shotSummary";
+import type { ShotEvent } from "@/shared/types/ShotEvent";
+import { createStatFormat } from "@/shared/utils/statFormat";
 
 import { CourtMarkings } from "../court/CourtMarkings";
 import { HotspotsHeader } from "../headers/HotspotsHeader";

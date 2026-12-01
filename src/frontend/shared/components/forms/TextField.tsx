@@ -8,12 +8,8 @@ import {
   TextField as AriaTextField,
 } from "react-aria-components";
 
-import {
-  FIELD_BOX,
-  FIELD_ICON,
-  FIELD_LABEL,
-} from "@/shared/components/primitives";
-import { cn } from "@/shared/utils";
+import { FIELD_BOX, FIELD_ICON, FIELD_LABEL } from "@/shared/components/primitives/fieldStyles";
+import { cn } from "@/shared/utils/cn";
 
 export interface TextFieldProps {
   readonly label: string;

@@ -1,6 +1,7 @@
 // src/frontend/features/matches/components/detail/MatchBody.tsx
-import type { MatchDetail, MatchTeamWithStats } from "@/features/matches/types";
-import { MatchStatus } from "@/shared/constants";
+import type { MatchDetail } from "@/features/matches/types/MatchDetail";
+import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
+import { MatchStatus } from "@/shared/constants/match-statuses";
 
 import { ForfeitNotice } from "./ForfeitNotice";
 import { MatchSummaryTabs } from "./MatchSummaryTabs";

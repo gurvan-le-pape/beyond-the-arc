@@ -4,8 +4,10 @@
 import { BookOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { DocsChapters, DocsQuickLinks } from "@/features/site/docs/components";
-import { PageHero, PageLayout } from "@/shared/components/layout";
+import { DocsChapters } from "@/features/site/docs/components/docs-chapters";
+import { DocsQuickLinks } from "@/features/site/docs/components/docs-quick-links";
+import { PageHero } from "@/shared/components/layout/PageHero";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
 
 /**
  * The documentation page: quick links and the collapsible chapters.

@@ -1,7 +1,8 @@
 // src/frontend/features/matches/components/detail/match-events/plays.ts
-import type { MatchEvent } from "@/features/matches/types";
-import { getEventStyle, getTeamIdFromEvent } from "@/features/matches/utils";
-import { EventCategory, EventType } from "@/shared/constants";
+import type { MatchEvent } from "@/features/matches/types/MatchEvent";
+import { getEventStyle, getTeamIdFromEvent } from "@/features/matches/utils/eventHelpers";
+import { EventCategory } from "@/shared/constants/event-categories";
+import { EventType } from "@/shared/constants/event-types";
 
 /** How many periods a match has before overtime. */
 export const REGULATION_QUARTERS = 4;

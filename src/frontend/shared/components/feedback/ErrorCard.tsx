@@ -2,10 +2,11 @@
 import { SearchX, X } from "lucide-react";
 
 import { Link } from "@/navigation";
-import { cn } from "@/shared/utils";
-
-import { Button, buttonVariants, Card } from "../primitives";
-import { Text } from "../typography";
+import { Button } from "@/shared/components/primitives/Button";
+import { buttonVariants } from "@/shared/components/primitives/buttonStyles";
+import { Card } from "@/shared/components/primitives/Card";
+import { Text } from "@/shared/components/typography/Text";
+import { cn } from "@/shared/utils/cn";
 
 /**
  * Badge and icon per tone. Kept out of the component so the two never drift

@@ -3,7 +3,7 @@ import type { GeoJSONSource } from "maplibre-gl";
 import { useCallback, useMemo, useState } from "react";
 import type { MapLayerMouseEvent } from "react-map-gl/maplibre";
 
-import { logger } from "@/shared/utils";
+import { logger } from "@/shared/utils/logger";
 
 import type { ClubBasic } from "../../../types/ClubBasic";
 

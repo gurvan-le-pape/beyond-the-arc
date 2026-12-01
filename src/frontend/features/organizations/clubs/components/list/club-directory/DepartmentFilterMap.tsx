@@ -4,15 +4,13 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
-import type { ChoroplethDatum } from "@/features/geography/components";
-import { ChoroplethMap } from "@/features/geography/components";
-import { FRANCE_FRAME } from "@/features/geography/constants";
-import type { Committee } from "@/features/organizations/committees/types";
-import {
-  DEPARTMENT_SHAPES,
-  departmentCode,
-} from "@/features/organizations/utils";
-import type { FilterProps } from "@/shared/hooks";
+import type { ChoroplethDatum } from "@/features/geography/components/ChoroplethMap";
+import { ChoroplethMap } from "@/features/geography/components/ChoroplethMap";
+import { FRANCE_FRAME } from "@/features/geography/constants/franceShapes";
+import type { Committee } from "@/features/organizations/committees/types/Committee";
+import { DEPARTMENT_SHAPES } from "@/features/organizations/utils/departmentShapes";
+import { departmentCode } from "@/features/organizations/utils/organiser";
+import type { FilterProps } from "@/shared/hooks/useFilterState";
 
 import type { ClubsFilterValues } from "./useClubsFilterState";
 

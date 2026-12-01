@@ -1,11 +1,11 @@
 // src/frontend/features/search/components/quick-search/useQuickSearch.ts
 import { useQuery } from "@tanstack/react-query";
 
-import { clubsQueries } from "@/features/organizations/clubs/api";
-import { playersQueries } from "@/features/players/api";
-import { teamsQueries } from "@/features/teams/api";
-import { CACHE_TIERS } from "@/shared/constants";
-import { useDebounce } from "@/shared/hooks";
+import { clubsQueries } from "@/features/organizations/clubs/api/clubsQueries";
+import { playersQueries } from "@/features/players/api/playersQueries";
+import { teamsQueries } from "@/features/teams/api/teamsQueries";
+import { CACHE_TIERS } from "@/shared/constants/cache-tiers";
+import { useDebounce } from "@/shared/hooks/useDebounce";
 
 /** Shorter terms match too much to be worth a request. */
 const MIN_LENGTH = 2;

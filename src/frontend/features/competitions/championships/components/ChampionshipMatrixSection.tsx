@@ -2,8 +2,8 @@
 import { useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
 
-import type { Championship } from "@/features/competitions/championships/types";
-import { Section } from "@/shared/components/blocks";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
+import { Section } from "@/shared/components/blocks/Section";
 
 import { ChampionshipMatrix } from "./ChampionshipMatrix";
 

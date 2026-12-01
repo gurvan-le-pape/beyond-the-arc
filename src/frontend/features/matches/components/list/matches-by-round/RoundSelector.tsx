@@ -4,7 +4,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { IconButton } from "@/shared/components/primitives";
+import { IconButton } from "@/shared/components/primitives/IconButton";
 
 interface RoundSelectorProps {
   readonly rounds: number[];

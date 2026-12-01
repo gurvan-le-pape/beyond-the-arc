@@ -1,5 +1,5 @@
 // src/frontend/features/teams/utils/splitMatchHistory.ts
-import { MatchStatus } from "@/shared/constants";
+import { MatchStatus } from "@/shared/constants/match-statuses";
 
 import type { TeamMatchHistory } from "../types/TeamMatchHistory";
 

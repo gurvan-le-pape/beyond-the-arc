@@ -1,8 +1,8 @@
 // src/frontend/features/competitions/championships/utils/buildCategoryNavigation.ts
-import type { Category } from "@/shared/constants";
-import { sortCategories } from "@/shared/utils";
-
-import type { Championship, ChampionshipNavLink } from "../types";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
+import type { ChampionshipNavLink } from "@/features/competitions/championships/types/ChampionshipNavLink";
+import type { Category } from "@/shared/constants/categories";
+import { sortCategories } from "@/shared/utils/sortCategories";
 
 /**
  * Links to the same competition in every other category, for one gender.

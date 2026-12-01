@@ -39,7 +39,7 @@ dev-frontend:
 dev-backend:
 	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) exec backend npm run start:dev
 
-# Generate barrel files (index.ts) for frontend and backend
+# Generate the backend's barrel files (common/*/index.ts)
 barrels:
 	npm run barrels
 

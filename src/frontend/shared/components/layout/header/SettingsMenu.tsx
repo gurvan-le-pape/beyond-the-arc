@@ -6,7 +6,8 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Dialog, DialogTrigger, Popover } from "react-aria-components";
 
-import { DROPDOWN_PANEL, IconButton } from "@/shared/components/primitives";
+import { DROPDOWN_PANEL } from "@/shared/components/primitives/dropdownStyles";
+import { IconButton } from "@/shared/components/primitives/IconButton";
 
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { ThemePicker } from "./ThemePicker";

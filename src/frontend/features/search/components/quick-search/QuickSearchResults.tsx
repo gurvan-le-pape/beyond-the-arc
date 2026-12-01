@@ -12,10 +12,10 @@ import {
   ListBoxSection,
 } from "react-aria-components";
 
-import type { ClubBasic } from "@/features/organizations/clubs/types";
-import type { Player } from "@/features/players/types";
-import type { Team } from "@/features/teams/types";
-import { formatTeamName } from "@/shared/utils";
+import type { ClubBasic } from "@/features/organizations/clubs/types/ClubBasic";
+import type { Player } from "@/features/players/types/Player";
+import type { Team } from "@/features/teams/types/Team";
+import { formatTeamName } from "@/shared/utils/teamName";
 
 const ROW_BASE =
   "flex gap-x-4 rounded-lg px-3 py-2 cursor-pointer text-sm text-text-heading focus-visible:outline-none data-[focused]:bg-tint-primary data-[focused]:text-ink-primary";

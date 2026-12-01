@@ -1,15 +1,13 @@
 // src/frontend/features/players/components/list/PlayerCard.tsx
 import { useTranslations } from "next-intl";
 
-import type { Player } from "@/features/players/types";
-import {
-  EntityCardBadges,
-  EntityCardBody,
-  getLevelConfig,
-  ListEntityCard,
-} from "@/shared/components/domain";
-import { Text } from "@/shared/components/typography";
-import { cn, formatTeamName } from "@/shared/utils";
+import type { Player } from "@/features/players/types/Player";
+import { EntityCardBadges } from "@/shared/components/domain/EntityCardBadges";
+import { EntityCardBody } from "@/shared/components/domain/EntityCardBody";
+import { getLevelConfig, ListEntityCard } from "@/shared/components/domain/ListEntityCard";
+import { Text } from "@/shared/components/typography/Text";
+import { cn } from "@/shared/utils/cn";
+import { formatTeamName } from "@/shared/utils/teamName";
 
 interface PlayerCardProps {
   readonly player: Player;

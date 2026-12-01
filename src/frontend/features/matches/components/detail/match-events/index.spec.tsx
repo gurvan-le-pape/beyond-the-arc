@@ -2,7 +2,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import type { MatchTeamWithStats } from "@/features/matches/types";
+import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { MatchEvents } from "./index";

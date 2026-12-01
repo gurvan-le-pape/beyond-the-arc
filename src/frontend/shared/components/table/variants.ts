@@ -6,7 +6,7 @@ import { cva } from "class-variance-authority";
  * from call sites — the pattern the rest of the design system already uses
  * (see primitives/Button.tsx, primitives/Card.tsx).
  *
- * Private to the table module: nothing here is exported from the barrel.
+ * Private to the table module: only `DataTable` imports it.
  */
 
 // ---------------------------------------------------------------------------

@@ -4,9 +4,9 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { useClubSearch } from "@/features/organizations/clubs/api";
-import { ComboBox } from "@/shared/components/primitives";
-import { useDebounce } from "@/shared/hooks";
+import { useClubSearch } from "@/features/organizations/clubs/api/useClubs";
+import { ComboBox } from "@/shared/components/primitives/ComboBox";
+import { useDebounce } from "@/shared/hooks/useDebounce";
 
 interface ClubComboBoxFilterProps {
   readonly committeeId: number | undefined;

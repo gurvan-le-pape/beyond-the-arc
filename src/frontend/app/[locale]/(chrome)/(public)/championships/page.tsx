@@ -2,10 +2,10 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { ChampionshipLevelTabs } from "@/features/competitions/championships/components";
-import { PageLayout } from "@/shared/components/layout";
-import { Text } from "@/shared/components/typography";
-import type { LocalePageProps } from "@/shared/types";
+import { ChampionshipLevelTabs } from "@/features/competitions/championships/components/list/ChampionshipLevelTabs";
+import { PageLayout } from "@/shared/components/layout/PageLayout";
+import { Text } from "@/shared/components/typography/Text";
+import type { LocalePageProps } from "@/shared/types/PageProps";
 
 /**
  * Metadata for the championships listing.

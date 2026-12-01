@@ -1,8 +1,8 @@
 // src/frontend/features/site/home/components/competition-levels/index.tsx
 import { useTranslations } from "next-intl";
 
-import type { Stats } from "@/features/stats/types";
-import { Text } from "@/shared/components/typography";
+import type { Stats } from "@/features/stats/types/Stats";
+import { Text } from "@/shared/components/typography/Text";
 
 import { LevelRow } from "./LevelRow";
 

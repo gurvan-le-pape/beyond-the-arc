@@ -1,12 +1,8 @@
 // src/frontend/features/competitions/championships/components/list/championships-overview/useOrganisers.ts
-import { useCommittees } from "@/features/organizations/committees/api";
-import { useLeagues } from "@/features/organizations/leagues/api";
-import {
-  compareDepartments,
-  organiserFromCommittee,
-  organiserFromLeague,
-} from "@/features/organizations/utils";
-import { CompetitionLevel } from "@/shared/constants";
+import { useCommittees } from "@/features/organizations/committees/api/useCommittees";
+import { useLeagues } from "@/features/organizations/leagues/api/useLeagues";
+import { compareDepartments, organiserFromCommittee, organiserFromLeague } from "@/features/organizations/utils/organiser";
+import { CompetitionLevel } from "@/shared/constants/competition-levels";
 
 export type OrganiserLevel =
   | typeof CompetitionLevel.REGIONAL

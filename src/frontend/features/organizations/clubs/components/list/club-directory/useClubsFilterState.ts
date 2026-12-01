@@ -1,8 +1,8 @@
 // src/frontend/features/organizations/clubs/components/list/club-directory/useClubsFilterState.ts
 "use client";
 
-import { useFilterState } from "@/shared/hooks";
-import { intParam, textParam } from "@/shared/utils";
+import { useFilterState } from "@/shared/hooks/useFilterState";
+import { intParam, textParam } from "@/shared/utils/urlStateCodec";
 
 /** The clubs directory's query parameters, one codec each. */
 const CODECS = {

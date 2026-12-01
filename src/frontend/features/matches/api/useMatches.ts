@@ -1,7 +1,8 @@
 // src/frontend/features/matches/api/useMatches.ts
 import { useQuery } from "@tanstack/react-query";
 
-import type { ApiError, PaginatedResponse } from "@/shared/types";
+import type { ApiError } from "@/shared/types/Api";
+import type { PaginatedResponse } from "@/shared/types/Pagination";
 
 import type { Match } from "../types/Match";
 import type { MatchFilters } from "../types/MatchFilters";

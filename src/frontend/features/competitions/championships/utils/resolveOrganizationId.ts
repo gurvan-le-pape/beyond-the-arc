@@ -1,7 +1,6 @@
 // src/frontend/features/competitions/championships/utils/resolveOrganizationId.ts
-import { CompetitionLevel } from "@/shared/constants";
-
-import type { Championship } from "../types";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
+import { CompetitionLevel } from "@/shared/constants/competition-levels";
 
 /**
  * The organization a championship belongs to: its committee when the level is

@@ -14,7 +14,7 @@ import {
   Text as AriaText,
 } from "react-aria-components";
 
-import { cn } from "@/shared/utils";
+import { cn } from "@/shared/utils/cn";
 
 import {
   DROPDOWN_EMPTY,

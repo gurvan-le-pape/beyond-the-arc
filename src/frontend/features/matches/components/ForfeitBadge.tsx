@@ -1,7 +1,7 @@
 // src/frontend/features/matches/components/ForfeitBadge.tsx
 import { useTranslations } from "next-intl";
 
-import { Badge } from "@/shared/components/primitives";
+import { Badge } from "@/shared/components/primitives/Badge";
 
 interface ForfeitBadgeProps {
   readonly className?: string;

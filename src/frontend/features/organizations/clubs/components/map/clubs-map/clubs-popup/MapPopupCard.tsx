@@ -3,8 +3,8 @@ import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { IconButton } from "@/shared/components/primitives";
-import { Text } from "@/shared/components/typography";
+import { IconButton } from "@/shared/components/primitives/IconButton";
+import { Text } from "@/shared/components/typography/Text";
 
 interface MapPopupCardProps {
   readonly title: string;

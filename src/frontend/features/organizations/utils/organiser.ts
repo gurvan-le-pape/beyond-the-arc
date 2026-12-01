@@ -1,7 +1,7 @@
 // src/frontend/features/organizations/utils/organiser.ts
-import type { Committee } from "@/features/organizations/committees/types";
-import type { League } from "@/features/organizations/leagues/types";
-import { normalizeString } from "@/shared/utils";
+import type { Committee } from "@/features/organizations/committees/types/Committee";
+import type { League } from "@/features/organizations/leagues/types/League";
+import { normalizeString } from "@/shared/utils/normalizeString";
 
 import { normalizeDepartmentCode } from "./normalizeDepartmentCode";
 import { regionShapeCode } from "./regionShapeCode";

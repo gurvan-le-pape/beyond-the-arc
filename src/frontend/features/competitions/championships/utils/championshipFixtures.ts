@@ -1,9 +1,9 @@
 // src/frontend/features/competitions/championships/utils/championshipFixtures.ts
-import type { Championship } from "../types";
+import type { Championship } from "@/features/competitions/championships/types/Championship";
 
 /**
  * A regional U18 men's division 1 championship, with whatever a test
- * overrides. Test-only: excluded from the barrel by its `Fixtures` suffix.
+ * overrides. Test-only, so excluded from coverage by its `Fixtures` suffix.
  *
  * @param id - the championship id, which the builders put in each `href`
  * @param overrides - the fields the test is about

@@ -1,9 +1,8 @@
 // src/frontend/shared/components/blocks/Section.tsx
 import type { ReactNode } from "react";
 
-import { cn } from "@/shared/utils";
-
-import { Text } from "../typography";
+import { Text } from "@/shared/components/typography/Text";
+import { cn } from "@/shared/utils/cn";
 
 interface SectionTitleProps {
   readonly title: ReactNode;
