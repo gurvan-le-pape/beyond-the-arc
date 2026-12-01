@@ -74,22 +74,55 @@ def scheduler(monkeypatch):
     return module
 
 
-def test_poll_dispatches_only_the_matches_it_moved_to_generating(scheduler, monkeypatch):
+def test_claiming_moves_only_due_scheduled_matches_in_one_statement():
+    cursor = MagicMock()
+    cursor.fetchall.return_value = []
+
+    match_repository.claim_due_matches(cursor)
+
+    cursor.execute.assert_called_once()
+    sql = cursor.execute.call_args.args[0]
+    assert "UPDATE matches m SET status = 'generating'" in sql
+    assert "m.starts_at <= NOW() AND m.status = 'scheduled'" in sql
+    assert "RETURNING" in sql
+
+
+def test_claimed_matches_come_back_earliest_first():
+    later = datetime(2026, 11, 6, 21, tzinfo=UTC)
+    earlier = datetime(2026, 11, 6, 20, tzinfo=UTC)
+    cursor = MagicMock()
+    cursor.fetchall.return_value = [
+        (3, 1, 2, later, "regional"),
+        (2, 1, 2, earlier, "national"),
+        (1, 1, 2, later, "regional"),
+    ]
+
+    claimed = match_repository.claim_due_matches(cursor)
+
+    assert [m.id for m in claimed] == [2, 1, 3]
+    assert claimed[0] == ScheduledMatch(2, 1, 2, earlier, "national")
+
+
+def test_poll_dispatches_every_claimed_match(scheduler, monkeypatch):
     monkeypatch.setattr(
-        scheduler.match_repository, "fetch_due_matches", lambda _cursor: [match(1), match(2)]
-    )
-    monkeypatch.setattr(
-        scheduler.match_repository,
-        "transition_match_status",
-        lambda _cursor, match_id, _expected, _new: match_id == 2,
+        scheduler.match_repository, "claim_due_matches", lambda _cursor: [match(1), match(2)]
     )
     instance = scheduler.Scheduler.__new__(scheduler.Scheduler)
     instance.executor = MagicMock()
 
     instance._poll()
 
-    instance.executor.submit.assert_called_once()
-    assert instance.executor.submit.call_args.args[1].id == 2
+    assert [call.args[1].id for call in instance.executor.submit.call_args_list] == [1, 2]
+
+
+def test_poll_with_nothing_due_dispatches_nothing(scheduler, monkeypatch):
+    monkeypatch.setattr(scheduler.match_repository, "claim_due_matches", lambda _cursor: [])
+    instance = scheduler.Scheduler.__new__(scheduler.Scheduler)
+    instance.executor = MagicMock()
+
+    instance._poll()
+
+    instance.executor.submit.assert_not_called()
 
 
 def test_a_failed_run_marks_only_a_generating_match_failed(scheduler, monkeypatch):
