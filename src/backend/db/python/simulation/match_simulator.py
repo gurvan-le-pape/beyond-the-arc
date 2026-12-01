@@ -15,13 +15,12 @@ from event_rules import (
     SHOOTING_FOULS,
 )
 from records import Event, SimulationResult
-from simulation.game_state_manager import GameStateManager
+from simulation import state_machine
 from simulation.event_generator import EventGenerator
 from simulation.substitution_queue import SubQueue
 from simulation.tuning import (
     BLOCK_TURNOVER_ODDS,
     FREE_THROW_PCT,
-    GAME_STATES,
     POSSESSION_SECONDS,
     REBOUND_SECONDS,
     SHOT_CLOCK_RESERVE,
@@ -51,6 +50,8 @@ class _Match:
         self.score = {"home": 0, "away": 0}
         self.possession: str | None = None
         self.tip_off_winner: str | None = None
+        # Where the state machine is: every match opens on a possession.
+        self.state = "possession"
         self.shot_clock = SHOT_CLOCK
         self.time = 0
         self._last_event_second = -1
@@ -78,8 +79,7 @@ class _Match:
 
 class MatchSimulator:
     def __init__(self) -> None:
-        self.state_manager = GameStateManager(GAME_STATES, TRANSITION_EVENTS)
-        self.event_generator = EventGenerator(self.state_manager)
+        self.event_generator = EventGenerator()
 
     def simulate_match(
         self,
@@ -90,8 +90,6 @@ class MatchSimulator:
     ) -> SimulationResult:
         self.event_generator.positions = player_positions or {}
         match = _Match(match_datetime)
-        # A worker reuses this simulator, and its state manager, for every match.
-        self.state_manager.current_state = "possession"
 
         home_sub = SubQueue(home_team_playtimes)
         away_sub = SubQueue(away_team_playtimes)
@@ -167,7 +165,7 @@ class MatchSimulator:
         loser = "away" if match.tip_off_winner == "home" else "home"
         match.possession = match.tip_off_winner if period % 2 == 1 else loser
         match.shot_clock = SHOT_CLOCK
-        self.state_manager.current_state = "possession"
+        match.state = "possession"
 
     def _play_tick(self, match: _Match, home_list: list[int], away_list: list[int]) -> None:
         """Move the game from its current state to the next, emitting that transition's event."""
@@ -175,15 +173,15 @@ class MatchSimulator:
             violation = self.event_generator.generate_event(
                 {"type": "shot_clock_violation"}, home_list, away_list, match.possession
             )
-            self.state_manager.current_state = self._apply_event(match, violation, "dead_ball")
+            match.state = self._apply_event(match, violation, "dead_ball")
             return
 
-        next_state = self.state_manager.get_next_state()
-        transitions = self.state_manager.transition_events.get(self.state_manager.current_state, {})
+        next_state = state_machine.next_state(match.state)
+        transitions = TRANSITION_EVENTS.get(match.state, {})
         if transitions.get(next_state):
-            event = self.state_manager.get_event_for_transition(next_state)
+            event = state_machine.event_for(match.state, next_state)
             if event is None:
-                self.state_manager.current_state = next_state
+                match.state = next_state
                 return
             generated_event = self.event_generator.generate_event(
                 event, home_list, away_list, match.possession
@@ -191,7 +189,7 @@ class MatchSimulator:
             if generated_event:
                 next_state = self._apply_event(match, generated_event, next_state)
 
-        self.state_manager.current_state = next_state
+        match.state = next_state
 
         # Advance game clock
         time_spent = min(self._time_spent_for_state(next_state, match.shot_clock), match.shot_clock)

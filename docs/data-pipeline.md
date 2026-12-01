@@ -36,7 +36,7 @@ The pipeline is entirely self-contained: it connects directly to PostgreSQL via 
 │                       └── MatchGenerator                  │
 │                               ├── playtime_generator      │
 │                               └── MatchSimulator          │
-│                                       ├── GameStateManager│
+│                                       ├── state_machine   │
 │                                       └── EventGenerator  │
 └───────────────────────────────────────────────────────────┘
                         │
