@@ -3,7 +3,10 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import type { StandingRow } from "@/features/competitions/standings/types/StandingRow";
 import { Section } from "@/shared/components/blocks/Section";
-import { DataTable, type TableColumn } from "@/shared/components/table/DataTable";
+import {
+  DataTable,
+  type TableColumn,
+} from "@/shared/components/table/DataTable";
 import { formatTeamName } from "@/shared/utils/teamName";
 
 import { FormGuide } from "./FormGuide";

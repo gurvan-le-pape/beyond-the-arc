@@ -1,7 +1,17 @@
 // src/frontend/features/shot-chart/utils/overlays/hotspots/hotspotZones.spec.ts
 import { describe, expect, it } from "vitest";
 
-import { ARC_Y, BASKET_X, BASKET_Y, COURT_WIDTH, HALF_COURT_HEIGHT, NO_CHARGE_RADIUS, PAINT_HEIGHT, PAINT_X0, THREE_PT_RADIUS } from "@/features/shot-chart/constants/courtConstants";
+import {
+  ARC_Y,
+  BASKET_X,
+  BASKET_Y,
+  COURT_WIDTH,
+  HALF_COURT_HEIGHT,
+  NO_CHARGE_RADIUS,
+  PAINT_HEIGHT,
+  PAINT_X0,
+  THREE_PT_RADIUS,
+} from "@/features/shot-chart/constants/courtConstants";
 
 import {
   binHotspots,

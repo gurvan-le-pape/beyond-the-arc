@@ -1,6 +1,9 @@
 // src/frontend/features/matches/utils/buildMatchTeam.ts
 import type { MatchPlayerWithStats } from "@/features/matches/types/MatchPlayerStats";
-import type { MatchTeamStats, MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
+import type {
+  MatchTeamStats,
+  MatchTeamWithStats,
+} from "@/features/matches/types/MatchTeam";
 import type { MatchTeamRef } from "@/features/matches/types/MatchTeamRef";
 import { formatTeamName } from "@/shared/utils/teamName";
 

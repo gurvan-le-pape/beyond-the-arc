@@ -138,9 +138,7 @@ describe("request — the HTTP contract", () => {
       "fetch",
       vi
         .fn()
-        .mockResolvedValueOnce(
-          Response.json({ data: { id: 7 }, statusCode: 200, path: "/x" }),
-        )
+        .mockResolvedValueOnce(Response.json({ data: { id: 7 } }))
         .mockResolvedValueOnce(Response.json([1, 2])),
     );
     const request = await loadRequest("server");

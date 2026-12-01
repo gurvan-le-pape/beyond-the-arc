@@ -2,7 +2,10 @@
 import centroid from "@turf/centroid";
 import type { FeatureCollection, Point } from "geojson";
 
-import type { BoundaryProperties, GeoJsonData } from "@/features/geography/types/GeoJson";
+import type {
+  BoundaryProperties,
+  GeoJsonData,
+} from "@/features/geography/types/GeoJson";
 import { logger } from "@/shared/utils/logger";
 
 import type { ClubBasic } from "../../../../types/ClubBasic";

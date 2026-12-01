@@ -6,7 +6,10 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useId, useMemo } from "react";
 
 import { ChartType } from "@/features/shot-chart/constants/chartTypes";
-import { COURT_WIDTH, HALF_COURT_HEIGHT } from "@/features/shot-chart/constants/courtConstants";
+import {
+  COURT_WIDTH,
+  HALF_COURT_HEIGHT,
+} from "@/features/shot-chart/constants/courtConstants";
 import { binHotspots } from "@/features/shot-chart/utils/overlays/hotspots/hotspotZones";
 import { summarizeShots } from "@/features/shot-chart/utils/shotSummary";
 import type { ShotEvent } from "@/shared/types/ShotEvent";

@@ -3,7 +3,10 @@ import { useFormatter, useTranslations } from "next-intl";
 
 import type { EventStyle } from "@/features/matches/types/EventStyle";
 import { describeEvent } from "@/features/matches/utils/eventDescription";
-import { type EventDescriptionToken, tokenizeEventDescription } from "@/features/matches/utils/eventHelpers";
+import {
+  type EventDescriptionToken,
+  tokenizeEventDescription,
+} from "@/features/matches/utils/eventHelpers";
 import { EventType } from "@/shared/constants/event-types";
 import { Role } from "@/shared/constants/roles";
 

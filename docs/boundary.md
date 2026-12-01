@@ -30,7 +30,7 @@ The period lengths are mirrored, not shared: `QUARTER_LENGTH` and `OVERTIME_LENG
 
 ## 2. The response envelope
 
-`TransformInterceptor` (`src/backend/common/interceptors/transform.interceptor.ts`) wraps every response in `{ data, timestamp, path, statusCode }`, and paginated results nest `items` inside `data`. The frontend unwraps `data` in one place — `request` in `src/frontend/lib/services/api.ts`, which every request from the server or the browser goes through — and the generated types describe the unwrapped payload.
+`TransformInterceptor` (`src/backend/common/interceptors/transform.interceptor.ts`) wraps every successful response in `{ data }`, and paginated results nest `items` inside `data`. The frontend unwraps `data` in one place — `request` in `src/frontend/lib/services/api.ts`, which every request from the server or the browser goes through — and the generated types describe the unwrapped payload.
 
 **Breaks when:** the envelope changes shape. Every fetch fails at runtime with no type error.
 

@@ -1,7 +1,10 @@
 // src/frontend/features/organizations/clubs/components/map/clubs-map/useMapData.ts
 import { useMemo } from "react";
 
-import { useDepartmentsGeoJson, useRegionsGeoJson } from "@/features/geography/api/useGeometries";
+import {
+  useDepartmentsGeoJson,
+  useRegionsGeoJson,
+} from "@/features/geography/api/useGeometries";
 import type { GeoJsonData } from "@/features/geography/types/GeoJson";
 import { useAllClubs } from "@/features/organizations/clubs/api/useClubs";
 import { useCommittees } from "@/features/organizations/committees/api/useCommittees";

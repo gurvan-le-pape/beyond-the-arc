@@ -5,7 +5,10 @@ import { type ReactNode, useMemo } from "react";
 import { Badge } from "@/shared/components/primitives/Badge";
 import type { TableColumn } from "@/shared/components/table/DataTable";
 import { MatchStatus } from "@/shared/constants/match-statuses";
-import { formatMatchDayMonth, formatMatchDayTime } from "@/shared/utils/helpers/date-helpers";
+import {
+  formatMatchDayMonth,
+  formatMatchDayTime,
+} from "@/shared/utils/helpers/date-helpers";
 import { matchWinner } from "@/shared/utils/matchWinner";
 
 interface MatchWithTeams {

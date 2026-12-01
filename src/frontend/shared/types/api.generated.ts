@@ -555,30 +555,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        ApiEnvelopeDto: {
-            /**
-             * @description When the response was produced, as an ISO 8601 UTC instant
-             * @example 2026-02-05T10:00:00.000Z
-             */
-            timestamp: string;
-            /**
-             * @description The request path that produced this response, including the /api prefix and any query string
-             * @example /api/leagues
-             */
-            path: string;
-            /**
-             * @description HTTP status code, repeated in the body for convenience
-             * @example 200
-             */
-            statusCode: number;
-        };
-        ApiListMetaDto: {
-            /**
-             * @description Number of items in `data`
-             * @example 3
-             */
-            count: number;
-        };
         ClubBasicResponseDto: {
             /**
              * @description Club ID
@@ -647,28 +623,6 @@ export interface components {
              * @example 2026-02-05T10:00:00.000Z
              */
             timestamp: string;
-        };
-        ApiPageMetaDto: {
-            /**
-             * @description Number of items on the current page — not the size of the full result set, which is `data.total`
-             * @example 50
-             */
-            count: number;
-            /**
-             * @description Current page (1-based), mirroring `data.page`
-             * @example 1
-             */
-            page: number;
-            /**
-             * @description Requested page size, mirroring `data.limit`
-             * @example 50
-             */
-            limit: number;
-            /**
-             * @description Total number of pages, mirroring `data.totalPages`
-             * @example 3
-             */
-            totalPages: number;
         };
         PaginatedResponseDto: {
             /** @description Page of result items */
@@ -2548,9 +2502,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["ClubBasicResponseDto"][];
-                        meta: components["schemas"]["ApiListMetaDto"];
                     };
                 };
             };
@@ -2593,11 +2546,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["PaginatedResponseDto"] & {
                             items: components["schemas"]["ClubBasicResponseDto"][];
                         };
-                        meta: components["schemas"]["ApiPageMetaDto"];
                     };
                 };
             };
@@ -2652,7 +2604,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["ClubDetailedResponseDto"];
                     };
                 };
@@ -2713,9 +2665,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["CommitteeResponseDto"][];
-                        meta: components["schemas"]["ApiListMetaDto"];
                     };
                 };
             };
@@ -2759,7 +2710,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["CommitteeDetailResponseDto"];
                     };
                 };
@@ -2808,9 +2759,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["LeagueResponseDto"][];
-                        meta: components["schemas"]["ApiListMetaDto"];
                     };
                 };
             };
@@ -2852,7 +2802,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["LeagueResponseDto"];
                     };
                 };
@@ -2904,7 +2854,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["ChampionshipResponseDto"];
                     };
                 };
@@ -2968,11 +2918,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["PaginatedResponseDto"] & {
                             items: components["schemas"]["ChampionshipResponseDto"][];
                         };
-                        meta: components["schemas"]["ApiPageMetaDto"];
                     };
                 };
             };
@@ -3013,9 +2962,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["RecentPoolResponseDto"][];
-                        meta: components["schemas"]["ApiListMetaDto"];
                     };
                 };
             };
@@ -3039,9 +2987,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["StandingRowDto"][];
-                        meta: components["schemas"]["ApiListMetaDto"];
                     };
                 };
             };
@@ -3074,9 +3021,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["MatchResponseDto"][];
-                        meta: components["schemas"]["ApiListMetaDto"];
                     };
                 };
             };
@@ -3131,11 +3077,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["PaginatedResponseDto"] & {
                             items: components["schemas"]["MatchResponseDto"][];
                         };
-                        meta: components["schemas"]["ApiPageMetaDto"];
                     };
                 };
             };
@@ -3168,7 +3113,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["MatchDetailResponseDto"];
                     };
                 };
@@ -3211,7 +3156,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["MatchPlayerStatsResponseDto"];
                     };
                 };
@@ -3274,11 +3219,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["PaginatedResponseDto"] & {
                             items: components["schemas"]["PlayerResponseDto"][];
                         };
-                        meta: components["schemas"]["ApiPageMetaDto"];
                     };
                 };
             };
@@ -3323,7 +3267,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["PlayerDetailResponseDto"];
                     };
                 };
@@ -3375,7 +3319,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["PlayerMatchHistoryResponseDto"];
                     };
                 };
@@ -3427,9 +3371,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["ShotDto"][];
-                        meta: components["schemas"]["ApiListMetaDto"];
                     };
                 };
             };
@@ -3484,11 +3427,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["PaginatedResponseDto"] & {
                             items: components["schemas"]["TeamResponseDto"][];
                         };
-                        meta: components["schemas"]["ApiPageMetaDto"];
                     };
                 };
             };
@@ -3512,7 +3454,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["TeamDetailResponseDto"];
                     };
                 };
@@ -3555,7 +3497,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["TeamMatchHistoryResponseDto"];
                     };
                 };
@@ -3598,9 +3540,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["ShotDto"][];
-                        meta: components["schemas"]["ApiListMetaDto"];
                     };
                 };
             };
@@ -3630,7 +3571,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["StatsResponseDto"];
                     };
                 };
@@ -3652,7 +3593,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["HealthCheckResultDto"];
                     };
                 };
@@ -3663,7 +3604,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["HealthCheckResultDto"];
                     };
                 };
@@ -3685,7 +3626,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["LivenessResponseDto"];
                     };
                 };
@@ -3707,7 +3648,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["HealthCheckResultDto"];
                     };
                 };
@@ -3718,7 +3659,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiEnvelopeDto"] & {
+                    "application/json": {
                         data: components["schemas"]["HealthCheckResultDto"];
                     };
                 };

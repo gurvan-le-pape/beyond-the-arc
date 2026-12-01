@@ -6,7 +6,12 @@ import { useTranslations } from "next-intl";
 
 import { Link } from "@/navigation";
 import { Text } from "@/shared/components/typography/Text";
-import { CONTACT_MAILTO, GITHUB_PROFILE_URL, GITHUB_REPO_URL, LINKEDIN_URL } from "@/shared/constants/externalLinks";
+import {
+  CONTACT_MAILTO,
+  GITHUB_PROFILE_URL,
+  GITHUB_REPO_URL,
+  LINKEDIN_URL,
+} from "@/shared/constants/externalLinks";
 
 /**
  * The site footer: brand blurb, social links, two link groups, and a closing

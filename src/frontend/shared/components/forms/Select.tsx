@@ -11,8 +11,16 @@ import {
   SelectValue,
 } from "react-aria-components";
 
-import type { ComboBoxOption, OptionValue } from "@/shared/components/primitives/ComboBox";
-import { DROPDOWN_LIST, DROPDOWN_OPTION, DROPDOWN_POPUP, DROPDOWN_TRIGGER_BASE } from "@/shared/components/primitives/dropdownStyles";
+import type {
+  ComboBoxOption,
+  OptionValue,
+} from "@/shared/components/primitives/ComboBox";
+import {
+  DROPDOWN_LIST,
+  DROPDOWN_OPTION,
+  DROPDOWN_POPUP,
+  DROPDOWN_TRIGGER_BASE,
+} from "@/shared/components/primitives/dropdownStyles";
 import { FIELD_LABEL } from "@/shared/components/primitives/fieldStyles";
 import { SelectChevron } from "@/shared/components/primitives/SelectChevron";
 import { cn } from "@/shared/utils/cn";

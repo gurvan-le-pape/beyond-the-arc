@@ -3,8 +3,15 @@
 
 import { useCallback, useMemo } from "react";
 
-import { type FilterCascades, withDependentsCleared } from "@/shared/utils/filterCascade";
-import { intParam, pageSizeParam, type UrlCodecs } from "@/shared/utils/urlStateCodec";
+import {
+  type FilterCascades,
+  withDependentsCleared,
+} from "@/shared/utils/filterCascade";
+import {
+  intParam,
+  pageSizeParam,
+  type UrlCodecs,
+} from "@/shared/utils/urlStateCodec";
 
 import { useUrlState } from "./useUrlState";
 
