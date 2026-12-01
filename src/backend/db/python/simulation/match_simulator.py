@@ -1,4 +1,24 @@
-"""Simulates one match as a sequence of events, driven by the tables in simulation.tuning."""
+"""
+Simulates one match as a sequence of events, driven by the tables in simulation.tuning.
+
+One possession, walked through. The match is always in one of four states,
+and each tick draws the next one; an event, if the transition has one, is
+emitted on the way there:
+
+1. `possession` (POSSESSION_SECONDS): the offence brings the ball up. It
+   goes on to `shot_attempt` with no event, or to `dead_ball` with a
+   turnover or a foul.
+2. `shot_attempt` (SHOT_SECONDS): the shot itself is emitted on the way
+   out, and where it goes says how it ended. A missed or blocked shot goes
+   to `rebound`; a made one to `possession`, for the other team; a shooting
+   foul to `dead_ball`, after its free throws.
+3. `rebound` (REBOUND_SECONDS): an offensive or a defensive rebound, then
+   `possession` for whichever side got it.
+4. `dead_ball`: an inbound, then `possession`.
+
+The shot clock runs through all of it: when it reaches 0 the offence is
+called for a shot clock violation instead.
+"""
 
 import random
 from collections.abc import Callable
@@ -19,7 +39,6 @@ from simulation import state_machine
 from simulation.event_generator import EventGenerator
 from simulation.substitution_queue import SubQueue
 from simulation.tuning import (
-    BLOCK_TURNOVER_ODDS,
     FREE_THROW_PCT,
     POSSESSION_SECONDS,
     REBOUND_SECONDS,
@@ -232,8 +251,6 @@ class MatchSimulator:
                 return "rebound"
             match.switch_possession()
             return "dead_ball"
-        elif event_type == "blocked_shot" and random.random() < BLOCK_TURNOVER_ODDS:
-            match.turn_over()
         return next_state
 
     def _generate_free_throws(

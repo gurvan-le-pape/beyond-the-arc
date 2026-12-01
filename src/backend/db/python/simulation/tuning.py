@@ -13,15 +13,16 @@ before and after: the simulator's behaviour is only visible in aggregate.
 # ---------------------------------------------------------------------------
 
 # State -> next state -> weight. A possession ends in a shot or a dead ball; a
-# shot is rebounded, scores (the ball changes hands), or draws a foul.
+# shot is rebounded (missed or blocked), scores (the ball changes hands), or
+# draws a foul. See match_simulator for one possession walked through.
 GAME_STATES = {
     "possession": {
         "shot_attempt": 0.77,
         "dead_ball": 0.23
     },
     "shot_attempt": {
-        "rebound": 0.43,
-        "possession": 0.41,
+        "rebound": 0.482,
+        "possession": 0.358,
         "dead_ball": 0.16
     },
     "rebound": {
@@ -137,16 +138,20 @@ TRANSITION_EVENTS = {
                         "odds": 0.3
                     }
                 ]
+            },
+            {
+                "type": "blocked_shot",
+                "odds": 0.121
             }
         ],
         "possession": [
             {
                 "type": "2_point",
-                "odds": 0.74,
+                "odds": 0.702,
                 "sub_events": [
                     {
                         "type": "2_point_int",
-                        "odds": 0.72,
+                        "odds": 0.662,
                         "sub_events": [
                             {
                                 "type": "made_layup",
@@ -155,16 +160,12 @@ TRANSITION_EVENTS = {
                             {
                                 "type": "made_dunk",
                                 "odds": 0.3
-                            },
-                            {
-                                "type": "blocked_shot",
-                                "odds": 0.22
                             }
                         ]
                     },
                     {
                         "type": "2_point_ext",
-                        "odds": 0.28,
+                        "odds": 0.338,
                         "sub_events": [
                             {
                                 "type": "made_fadeaway",
@@ -180,7 +181,7 @@ TRANSITION_EVENTS = {
             },
             {
                 "type": "3_point",
-                "odds": 0.26,
+                "odds": 0.298,
                 "sub_events": [
                     {
                         "type": "made_catch_and_shoot_three",
@@ -248,9 +249,6 @@ TRANSITION_EVENTS = {
 
 # Chance that each free throw goes in.
 FREE_THROW_PCT = 0.75
-
-# Chance that a blocked shot ends with the defence holding the ball.
-BLOCK_TURNOVER_ODDS = 0.5
 
 # Chance that a made field goal is assisted, when a teammate is on court.
 ASSIST_RATE = 0.6
