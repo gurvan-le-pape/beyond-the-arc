@@ -15,7 +15,6 @@ from event_rules import (
 )
 from records import Event, ShotLocation
 from simulation import player_picker
-from simulation.game_state_manager import GameStateManager
 from simulation.tuning import ASSIST_RATE, BLOCKED_SHOT_CATEGORY_WEIGHTS, THREE_POINT_DEPTH
 
 
@@ -38,8 +37,7 @@ Builder = Callable[[str, list[int], list[int]], Event]
 
 
 class EventGenerator:
-    def __init__(self, state_manager: GameStateManager) -> None:
-        self.state_manager = state_manager
+    def __init__(self) -> None:
         self.logger = logging.getLogger(__name__)
         # player_id -> position, set by the simulator for each match.
         self.positions: dict[int, str] = {}
