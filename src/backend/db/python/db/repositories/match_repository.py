@@ -42,19 +42,27 @@ def insert_scheduled_matches_bulk(
     )
 
 
-def fetch_due_matches(cursor: psycopg.Cursor) -> list[ScheduledMatch]:
-    """Fetch all matches that are due but not yet generated, with their championship's level."""
+def claim_due_matches(cursor: psycopg.Cursor) -> list[ScheduledMatch]:
+    """
+    Move every due `scheduled` match to `generating` and return them, with their
+    championship's level, earliest first.
+
+    One statement, so the read and the claim cannot be separated: a match is
+    returned only if this statement moved it out of `scheduled`.
+    """
     cursor.execute(
         """
-        SELECT m.id, m.home_team_id, m.away_team_id, m.starts_at, c.level
-        FROM matches m
-        JOIN teams t ON t.id = m.home_team_id
+        UPDATE matches m SET status = 'generating'
+        FROM teams t
         JOIN pools p ON p.id = t.pool_id
         JOIN championships c ON c.id = p.championship_id
-        WHERE m.starts_at <= NOW() AND m.status = 'scheduled'
-        ORDER BY m.starts_at ASC;
+        WHERE t.id = m.home_team_id
+          AND m.starts_at <= NOW() AND m.status = 'scheduled'
+        RETURNING m.id, m.home_team_id, m.away_team_id, m.starts_at, c.level;
         """
     )
+    # RETURNING has no ORDER BY.
+    rows = sorted(cursor.fetchall(), key=lambda row: (row[3], row[0]))
     return [
         ScheduledMatch(
             id=row[0],
@@ -63,7 +71,7 @@ def fetch_due_matches(cursor: psycopg.Cursor) -> list[ScheduledMatch]:
             starts_at=row[3],
             level=row[4],
         )
-        for row in cursor.fetchall()
+        for row in rows
     ]
 
 

@@ -149,13 +149,7 @@ class Scheduler:
 
     def _poll(self) -> None:
         with connection.get_pool().connection() as conn, conn.cursor() as cursor:
-            due = [
-                match
-                for match in match_repository.fetch_due_matches(cursor)
-                if match_repository.transition_match_status(
-                    cursor, match.id, "scheduled", "generating"
-                )
-            ]
+            due = match_repository.claim_due_matches(cursor)
 
         for match in due:
             self.executor.submit(_generate_worker, match)
