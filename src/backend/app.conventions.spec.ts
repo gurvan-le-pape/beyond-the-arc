@@ -197,8 +197,31 @@ function validatedProps(target: NewableFunction): string[] {
   ];
 }
 
-/** `$ref` every enveloped response composes onto. */
-const ENVELOPE_REF = "#/components/schemas/ApiEnvelopeDto";
+/**
+ * The `data` schema of a response documented as the `{ data }` envelope, or
+ * `undefined` when the response is documented as anything else.
+ */
+function envelopedData(schema: unknown): Record<string, unknown> | undefined {
+  const envelope = schema as {
+    type?: string;
+    properties?: Record<string, Record<string, unknown>>;
+    required?: string[];
+  } | null;
+  if (envelope?.type !== "object" || !envelope.properties) return undefined;
+  const keys = Object.keys(envelope.properties);
+  if (keys.length !== 1 || !envelope.required?.includes("data")) {
+    return undefined;
+  }
+  return envelope.properties.data;
+}
+
+/** Whether an enveloped `data` schema is an array or a page: a list. */
+function isList(data: Record<string, unknown>): boolean {
+  return (
+    data.type === "array" ||
+    JSON.stringify(data).includes("#/components/schemas/PaginatedResponseDto")
+  );
+}
 
 interface SuccessResponse {
   path: string;
@@ -559,7 +582,7 @@ describe("API conventions", () => {
     // and the document would still look plausible.
     const offenders = successResponses().filter(
       ({ path, schema }) =>
-        path !== METRICS_PATH && !JSON.stringify(schema).includes(ENVELOPE_REF),
+        path !== METRICS_PATH && envelopedData(schema) === undefined,
     );
 
     expect(offenders.map(({ path, status }) => `${path} ${status}`)).toEqual(
@@ -568,20 +591,18 @@ describe("API conventions", () => {
   });
 
   it("only by-id endpoints declare a 404; list endpoints return an empty array", () => {
-    // The response shape is explicit in the document: a 200 carrying
-    // `ApiListMetaDto` or `ApiPageMetaDto` is a list, and a
+    // The response shape is explicit in the document: a 200 whose `data` is
+    // an array or a `PaginatedResponseDto` is a list, and a
     // list has nothing to 404 on: an unknown id yields the same empty array
     // as a real id with no rows.
     //
     // "Has a path param" is *not* the discriminator: `/api/pools/{poolId}/matches`
     // has one and is still a list — an unknown pool returns 200 with
-    // `{"data":[],"meta":{"count":0}}`, never a 404.
+    // `{"data":[]}`, never a 404.
     const listsWith404 = successResponses()
       .filter(({ schema }) => {
-        const text = JSON.stringify(schema);
-        return (
-          text.includes("ApiListMetaDto") || text.includes("ApiPageMetaDto")
-        );
+        const data = envelopedData(schema);
+        return data !== undefined && isList(data);
       })
       .filter(({ responses }) => "404" in responses)
       .map(({ path }) => path);
@@ -594,12 +615,8 @@ describe("API conventions", () => {
     // probes) are excluded — there is no id to miss.
     const byIdWithout404 = successResponses()
       .filter(({ schema }) => {
-        const text = JSON.stringify(schema);
-        return (
-          text.includes(ENVELOPE_REF) &&
-          !text.includes("ApiListMetaDto") &&
-          !text.includes("ApiPageMetaDto")
-        );
+        const data = envelopedData(schema);
+        return data !== undefined && !isList(data);
       })
       .filter(
         ({ pathParams, responses }) => pathParams > 0 && !("404" in responses),
