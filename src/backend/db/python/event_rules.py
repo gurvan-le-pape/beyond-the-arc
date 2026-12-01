@@ -103,14 +103,6 @@ POSSESSION_CHANGES = (
     frozenset(BALL_HANDLER_TURNOVERS) | {"steal"} | frozenset(OFFENSIVE_FOULS) | {"defensive_rebound"}
 )
 
-# A blocked shot's category, drawn with these weights: most blocks are on
-# shots at the rim, few on jump shots.
-BLOCKED_SHOT_CATEGORY_WEIGHTS = {
-    "two_int": 0.7,
-    "two_ext": 0.2,
-    "three": 0.1,
-}
-
 # The players an event names: (main, other), by role. An event stores its main
 # player in `match_events.player_id` and the other in `other_player_id`; a None
 # role is never set. The main player of a shot is the one who took it, so a

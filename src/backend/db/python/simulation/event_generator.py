@@ -5,7 +5,6 @@ import logging
 from event_rules import (
     AND_ONES,
     BALL_HANDLER_TURNOVERS,
-    BLOCKED_SHOT_CATEGORY_WEIGHTS,
     DEFENSIVE_FOULS,
     FIELD_GOALS_MADE,
     MADE_SHOTS,
@@ -14,7 +13,22 @@ from event_rules import (
     SHOOTING_FOUL_CATEGORY,
 )
 from simulation import player_picker
+from simulation.tuning import ASSIST_RATE, BLOCKED_SHOT_CATEGORY_WEIGHTS, THREE_POINT_DEPTH
 
+
+# FIBA half-court geometry, in metres: x across the court, y from the baseline.
+COURT_WIDTH = 15.0
+BASELINE_TO_RIM = 1.575
+RIM_X = COURT_WIDTH / 2  # 7.5
+PAINT_WIDTH = 4.9
+PAINT_LEFT = (COURT_WIDTH - PAINT_WIDTH) / 2  # 5.05
+PAINT_RIGHT = (COURT_WIDTH + PAINT_WIDTH) / 2  # 9.95
+PAINT_HEIGHT = 5.8
+THREE_PT_RADIUS = 6.75
+THREE_PT_MAX_Y = BASELINE_TO_RIM + THREE_PT_RADIUS  # ~8.325
+
+# Draws before a mid-range location gives up and keeps the last one.
+SHOT_LOCATION_TRIES = 100
 
 class EventGenerator:
     def __init__(self, state_manager):
@@ -40,23 +54,13 @@ class EventGenerator:
         Generate a (x, y) shot location in meters on a FIBA half-court (15m x 14m),
         inside the zone of a shot category from event_rules ("two_int", "two_ext", "three").
         """
-        COURT_WIDTH = 15.0
-        BASELINE_TO_RIM = 1.575
-        RIM_X = COURT_WIDTH / 2  # 7.5
-        PAINT_WIDTH = 4.9
-        PAINT_LEFT = (COURT_WIDTH - PAINT_WIDTH) / 2   # 5.05
-        PAINT_RIGHT = (COURT_WIDTH + PAINT_WIDTH) / 2  # 9.95
-        PAINT_HEIGHT = 5.8
-        THREE_PT_RADIUS = 6.75
-        THREE_PT_MAX_Y = BASELINE_TO_RIM + THREE_PT_RADIUS  # ~8.325
-
         if category == "two_int":
             x = random.uniform(PAINT_LEFT, PAINT_RIGHT)
             y = random.uniform(BASELINE_TO_RIM, PAINT_HEIGHT)
 
         elif category == "two_ext":
             # Midrange: outside paint but inside three-point arc
-            for _ in range(100):
+            for _ in range(SHOT_LOCATION_TRIES):
                 # Sample within the bounding box of the three-point arc
                 x = random.uniform(0, COURT_WIDTH)
                 y = random.uniform(BASELINE_TO_RIM, THREE_PT_MAX_Y)
@@ -69,7 +73,7 @@ class EventGenerator:
         elif category == "three":
             # Sample angle from 0 to π (left to right, facing the basket from above)
             angle = random.uniform(0, math.pi)
-            r = random.uniform(THREE_PT_RADIUS, THREE_PT_RADIUS + 0.8)
+            r = random.uniform(THREE_PT_RADIUS, THREE_PT_RADIUS + THREE_POINT_DEPTH)
             # angle=0 → right sideline, angle=π/2 → top of arc, angle=π → left sideline
             x = RIM_X + r * math.cos(math.pi - angle)
             y = BASELINE_TO_RIM + r * math.sin(angle)
@@ -186,7 +190,7 @@ class EventGenerator:
         shooter = self.pick(offensive, MADE_SHOTS[event_type][0])
         roles = {"shooter": shooter}
 
-        if random.random() < 0.6:
+        if random.random() < ASSIST_RATE:
             candidates = [p for p in offensive if p != shooter]
             if candidates:
                 assister = self.pick(candidates, "assist")

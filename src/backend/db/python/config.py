@@ -1,5 +1,3 @@
-import os
-
 SEASON_YEAR = "2026-2027"
 SEASON_START_WEEK = 39
 SEASON_START_YEAR = 2026
@@ -18,8 +16,6 @@ FORFEIT_ODDS = {
 }
 # A forfeit is recorded as this score for the team that showed up, to 0.
 FORFEIT_SCORE = 20
-
-GAME_CONFIG_PATH = os.path.join(os.path.dirname(__file__), "simulation", "game_config.json")
 
 POSITIONS = ["PG", "SG", "SF", "PF", "C"]
 
