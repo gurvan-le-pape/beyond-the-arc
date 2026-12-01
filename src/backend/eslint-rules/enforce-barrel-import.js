@@ -5,12 +5,11 @@ const path = require("node:path");
 // the rule is `fixable`, so a stale entry would make `eslint --fix` rewrite a
 // working import into one that cannot resolve.
 //
-// Scanning the tree rather than reading the root `barrelsby.json` — which is
-// what the frontend rule does — is deliberate. The backend dev container
-// mounts only `src/backend`, so reaching up to the repo root would fail there
-// exactly as the frontend equivalent already does. Disk is also the better
-// authority for this rule: it enforces "import through the barrel that
-// exists", and it cannot disagree with itself.
+// Scanning the tree rather than reading the root `barrelsby.json` is
+// deliberate: the backend dev container mounts only `src/backend`, so the
+// repo root is out of reach there. Disk is also the better authority for this
+// rule: it enforces "import through the barrel that exists", and it cannot
+// disagree with itself.
 const BACKEND_ROOT = path.join(__dirname, "..");
 
 // Directory -> path alias, from tsconfig.json's `paths`.

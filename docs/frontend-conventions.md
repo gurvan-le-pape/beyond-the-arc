@@ -304,7 +304,7 @@ Spec files are excluded from Sonar coverage sources. So is test data shared betw
 
 ## Enforcement
 
-Custom ESLint rules in `src/frontend/eslint-rules/`, wired in `eslint.config.mjs` at **error** severity:
+Custom ESLint rules in `src/frontend/eslint-rules/`, wired in `eslint.config.mjs` at **error** severity. Each has a `RuleTester` spec beside it (`<rule>.spec.ts`), and they share their path and naming helpers through `utils.js`:
 
 | Rule | Enforces |
 | --- | --- |

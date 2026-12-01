@@ -1,3 +1,5 @@
+const { frontendFile, testedFileName } = require("./utils");
+
 const HOOK_FILE = /^use[A-Z][A-Za-z0-9]*\.tsx?$/;
 const CAMEL_CASE = /^[a-z][a-zA-Z0-9]*\.tsx?$/;
 const CAMEL_CASE_TS_ONLY = /^[a-z][a-zA-Z0-9]*\.ts$/;
@@ -24,20 +26,17 @@ module.exports = {
     },
   },
   create(context) {
-    const filename = context.getFilename().replaceAll("\\", "/");
+    const file = frontendFile(context);
     if (
-      !filename.includes("src/frontend") ||
-      !filename.includes("/features/") ||
-      filename.includes("/components/")
+      !file?.relative.startsWith("features/") ||
+      file.relative.includes("/components/")
     ) {
       return {};
     }
 
-    const segments = filename.split("/");
+    const segments = file.relative.split("/");
     const basename = segments[segments.length - 1];
-    // Evaluate test files against the rules of the file they test
-    const effectiveName = basename.replace(/\.(test|spec)(?=\.tsx?$)/, "");
-    if (effectiveName === "index.ts") return {};
+    const effectiveName = testedFileName(basename);
 
     const layer = ["api", "hooks", "constants", "utils", "types"].find((dir) =>
       segments.includes(dir),
