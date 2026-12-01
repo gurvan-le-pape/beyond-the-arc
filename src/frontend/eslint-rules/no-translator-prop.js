@@ -1,3 +1,5 @@
+const { frontendFile } = require("./utils");
+
 const TRANSLATOR_FNS = new Set(["useTranslations", "getTranslations"]);
 
 /**
@@ -27,10 +29,9 @@ module.exports = {
     },
   },
   create(context) {
-    const filename = context.getFilename().replaceAll("\\", "/");
-    if (!filename.includes("src/frontend")) return {};
+    if (!frontendFile(context)) return {};
 
-    const sourceCode = context.sourceCode ?? context.getSourceCode();
+    const { sourceCode } = context;
 
     // `const t = useTranslations(...)` / `const t = await getTranslations(...)`
     const translatorInit = (init) => {

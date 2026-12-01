@@ -1,13 +1,6 @@
-const fs = require("node:fs");
 const path = require("node:path");
 
-const compositeDirCache = new Map();
-const isCompositeDir = (dir) => {
-  if (!compositeDirCache.has(dir)) {
-    compositeDirCache.set(dir, fs.existsSync(path.join(dir, "index.tsx")));
-  }
-  return compositeDirCache.get(dir);
-};
+const { frontendFile, isCompositeDir } = require("./utils");
 
 module.exports = {
   meta: {
@@ -22,13 +15,9 @@ module.exports = {
     },
   },
   create(context) {
-    const filename = context.getFilename().replaceAll("\\", "/");
-    if (!filename.includes("src/frontend")) return {};
-
-    const frontendRoot = filename.slice(
-      0,
-      filename.indexOf("src/frontend") + "src/frontend".length,
-    );
+    const file = frontendFile(context);
+    if (!file) return {};
+    const { filename, root: frontendRoot } = file;
 
     return {
       ImportDeclaration(node) {

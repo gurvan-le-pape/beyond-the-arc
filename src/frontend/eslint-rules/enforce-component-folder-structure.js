@@ -1,5 +1,6 @@
-const fs = require("node:fs");
 const path = require("node:path");
+
+const { frontendFile, isCompositeDir, testedFileName } = require("./utils");
 
 const MAX_DEPTH = 3;
 const FORBIDDEN_DIR_NAMES = new Set(["utils", "types", "hooks"]);
@@ -7,14 +8,6 @@ const KEBAB_CASE = /^[a-z][a-z0-9-]*$/;
 const PASCAL_CASE_TSX = /^[A-Z][A-Za-z0-9]*\.tsx$/;
 const HOOK_FILE = /^use[A-Z][A-Za-z0-9]*\.tsx?$/;
 const CAMEL_CASE_TS = /^[a-z][a-zA-Z0-9]*\.tsx?$/;
-
-const compositeDirCache = new Map();
-const isCompositeDir = (dir) => {
-  if (!compositeDirCache.has(dir)) {
-    compositeDirCache.set(dir, fs.existsSync(path.join(dir, "index.tsx")));
-  }
-  return compositeDirCache.get(dir);
-};
 
 module.exports = {
   meta: {
@@ -41,24 +34,21 @@ module.exports = {
     },
   },
   create(context) {
-    const filename = context.getFilename().replaceAll("\\", "/");
-    const marker = "/features/";
+    const file = frontendFile(context);
     if (
-      !filename.includes("src/frontend") ||
-      !filename.includes(marker) ||
-      !filename.includes("/components/")
+      !file?.relative.startsWith("features/") ||
+      !file.relative.includes("/components/")
     ) {
       return {};
     }
 
-    const afterComponents = filename.slice(
-      filename.indexOf("/components/") + "/components/".length,
+    const afterComponents = file.relative.slice(
+      file.relative.indexOf("/components/") + "/components/".length,
     );
     const segments = afterComponents.split("/");
     const basename = segments[segments.length - 1];
     const dirs = segments.slice(0, -1);
-    // Evaluate test files against the rules of the file they test
-    const effectiveName = basename.replace(/\.(test|spec)(?=\.tsx?$)/, "");
+    const effectiveName = testedFileName(basename);
 
     return {
       Program(node) {
@@ -103,7 +93,7 @@ module.exports = {
 
         // Everything else (types.ts, useX.ts(x), camelCase helpers) is a
         // colocated file: only valid inside a composite folder.
-        if (!isCompositeDir(path.dirname(filename))) {
+        if (!isCompositeDir(path.dirname(file.filename))) {
           context.report({
             node,
             messageId: "colocatedOutsideComposite",

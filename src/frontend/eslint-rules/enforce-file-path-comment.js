@@ -1,3 +1,5 @@
+const { frontendFile } = require("./utils");
+
 module.exports = {
   meta: {
     type: "suggestion",
@@ -13,13 +15,9 @@ module.exports = {
     },
   },
   create(context) {
-    const filename = context.getFilename();
-
-    if (!filename.includes("src/frontend")) return {};
-
-    const match = filename.match(/src\/frontend\/(.*)/);
-    if (!match) return {};
-    const expectedPath = `src/frontend/${match[1]}`;
+    const file = frontendFile(context);
+    if (!file) return {};
+    const expectedPath = `src/frontend/${file.relative}`;
 
     const isPathComment = (text) =>
       text.trim().startsWith("src/frontend/") ||
@@ -30,8 +28,7 @@ module.exports = {
 
     return {
       Program(node) {
-        const sourceCode = context.getSourceCode();
-        const comments = sourceCode.getAllComments();
+        const comments = context.sourceCode.getAllComments();
         const firstComment = comments[0];
         const isFirst = firstComment?.loc.start.line === 1;
 

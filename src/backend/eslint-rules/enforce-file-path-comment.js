@@ -13,7 +13,7 @@ module.exports = {
     },
   },
   create(context) {
-    const filename = context.getFilename();
+    const { filename } = context;
 
     if (!filename.includes("src/backend")) return {};
 
@@ -30,8 +30,7 @@ module.exports = {
 
     return {
       Program(node) {
-        const sourceCode = context.getSourceCode();
-        const comments = sourceCode.getAllComments();
+        const comments = context.sourceCode.getAllComments();
         const firstComment = comments[0];
         const isFirst = firstComment?.loc.start.line === 1;
 

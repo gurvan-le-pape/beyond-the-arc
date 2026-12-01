@@ -1,3 +1,5 @@
+const { frontendFile } = require("./utils");
+
 module.exports = {
   meta: {
     type: "suggestion",
@@ -11,12 +13,8 @@ module.exports = {
     },
   },
   create(context) {
-    const filename = context.getFilename().replaceAll("\\", "/");
-    if (
-      !filename.includes("src/frontend") ||
-      !/\/features\/.*\/types\/[^/]+\.ts$/.test(filename) ||
-      filename.endsWith("/index.ts")
-    ) {
+    const file = frontendFile(context);
+    if (!file || !/^features\/.*\/types\/[^/]+\.ts$/.test(file.relative)) {
       return {};
     }
 
@@ -25,12 +23,7 @@ module.exports = {
 
     return {
       ImportDeclaration(node) {
-        const source = node.source.value;
-        if (
-          source.includes("api.generated") ||
-          (source === "@/shared/types" &&
-            node.specifiers.some((s) => s.imported?.name === "components"))
-        ) {
+        if (node.source.value.includes("api.generated")) {
           importsGenerated = true;
         }
       },

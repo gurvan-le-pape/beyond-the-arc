@@ -35,8 +35,7 @@ const SECTIONS = [
   "trailing export",
 ];
 
-const isComponentName = (name) =>
-  typeof name === "string" && /^[A-Z]/.test(name);
+const { isComponentName } = require("./utils");
 
 const isFunctionInit = (init) => {
   if (!init) return false;
@@ -199,8 +198,7 @@ module.exports = {
     },
   },
   create(context) {
-    const filename = context.getFilename().replaceAll("\\", "/");
-    if (!filename.endsWith(".tsx")) return {};
+    if (!context.filename.endsWith(".tsx")) return {};
 
     return {
       Program(program) {

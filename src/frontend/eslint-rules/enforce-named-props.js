@@ -18,8 +18,7 @@
  * literal is the right shape there.
  */
 
-const isComponentName = (name) =>
-  typeof name === "string" && /^[A-Z]/.test(name);
+const { isComponentName } = require("./utils");
 
 module.exports = {
   meta: {
@@ -34,8 +33,7 @@ module.exports = {
     },
   },
   create(context) {
-    const filename = context.getFilename().replaceAll("\\", "/");
-    if (!filename.endsWith(".tsx")) return {};
+    if (!context.filename.endsWith(".tsx")) return {};
 
     /** Reports when `annotation` is an inline object type. */
     const check = (annotation, name, node) => {
