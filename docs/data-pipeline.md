@@ -165,7 +165,7 @@ The entire persist step runs within a single transaction. The caller (`Scheduler
 
 ## Match simulator
 
-`MatchSimulator` drives the game using a **finite state machine** defined in `game_config.json`. The simulator is fully configuration-driven — changing the JSON changes the game without touching Python code.
+`MatchSimulator` drives the game using a **finite state machine** whose tables, `GAME_STATES` and `TRANSITION_EVENTS`, are in `simulation/tuning.py`. Every number that shapes how a match plays lives in that one module: the state machine's weights, free-throw and assist rates, the chance a block turns the ball over, the clock seconds each state takes, the position weights and the player level range. Change a value there, and measure it with `tests.season_sample` before and after.
 
 ### States
 
@@ -235,7 +235,7 @@ Bulk inserts — scheduled matches, teams, players and a match's events — use 
 | Season start       | `config.py`                   | Week 39, 2026                    |
 | Categories         | `config.py`                   | U11, U13, U15, U18, U21, Seniors |
 | Genders            | `config.py`                   | male, female                     |
-| Game state machine | `simulation/game_config.json` | Weights and event lists          |
+| Simulator tunables | `simulation/tuning.py`        | State machine weights and event lists, rates, clock seconds, position weights |
 | Forfeit odds       | `config.py`                   | 1.5% departmental, 0.5% regional, 0.1% national |
 | Forfeit score      | `config.py`                   | 20–0                             |
 | Poll interval      | `scheduler.py`                | 60 seconds                       |

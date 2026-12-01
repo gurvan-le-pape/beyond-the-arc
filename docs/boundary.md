@@ -43,7 +43,7 @@ Event types, roles, positions, genders, categories and competition levels each e
 | database | CHECK constraints in `src/backend/prisma/migrations/` — the source of truth: event types, genders and levels in `0_init`, categories and positions in `20261016120000_check_category_and_position`; roles have none |
 | backend | `src/backend/common/constants/` |
 | frontend | `src/frontend/shared/constants/` (the kebab-case files) |
-| scheduler | `src/backend/db/python/event_rules.py` and `simulation/game_config.json` |
+| scheduler | `src/backend/db/python/event_rules.py` and `simulation/tuning.py` |
 
 The generated API types carry the backend's values as string unions, but the frontend constants are not typed against them. The competition time zone follows the same posture; see [The competition time zone is mirrored in three languages, on purpose](./architecture.md#the-competition-time-zone-is-mirrored-in-three-languages-on-purpose).
 

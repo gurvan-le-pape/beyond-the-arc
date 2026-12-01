@@ -5,7 +5,8 @@ from collections import Counter
 from datetime import datetime, timezone
 from statistics import mean
 
-from simulation.player_picker import PLAYER_LEVEL_RANGE, pick, player_level
+from simulation.player_picker import pick, player_level
+from simulation.tuning import PLAYER_LEVEL_RANGE
 from tests.season_sample import build_generator, roster
 
 

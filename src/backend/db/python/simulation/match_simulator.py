@@ -1,4 +1,4 @@
-"""Simulates one match as a sequence of events, driven by game_config.json."""
+"""Simulates one match as a sequence of events, driven by the tables in simulation.tuning."""
 
 import random
 from datetime import timedelta
@@ -16,6 +16,16 @@ from event_rules import (
 from simulation.game_state_manager import GameStateManager
 from simulation.event_generator import EventGenerator
 from simulation.substitution_queue import SubQueue
+from simulation.tuning import (
+    BLOCK_TURNOVER_ODDS,
+    FREE_THROW_PCT,
+    GAME_STATES,
+    POSSESSION_SECONDS,
+    REBOUND_SECONDS,
+    SHOT_CLOCK_RESERVE,
+    SHOT_SECONDS,
+    TRANSITION_EVENTS,
+)
 
 
 # FIBA shot clock: 24 s for a new possession, 14 s after an offensive rebound.
@@ -65,8 +75,8 @@ class _Match:
 
 
 class MatchSimulator:
-    def __init__(self, game_states, transition_events):
-        self.state_manager = GameStateManager(game_states, transition_events)
+    def __init__(self):
+        self.state_manager = GameStateManager(GAME_STATES, TRANSITION_EVENTS)
         self.event_generator = EventGenerator(self.state_manager)
 
     def simulate_match(self, home_team_playtimes, away_team_playtimes, match_datetime, player_positions=None):
@@ -229,7 +239,7 @@ class MatchSimulator:
                 return "rebound"
             match.switch_possession()
             return "dead_ball"
-        elif event_type == "blocked_shot" and random.random() < 0.5:
+        elif event_type == "blocked_shot" and random.random() < BLOCK_TURNOVER_ODDS:
             match.turn_over()
         return next_state
 
@@ -242,7 +252,7 @@ class MatchSimulator:
         points = 0
         last_made = None
         for i in range(num_free_throws):
-            made = random.random() < 0.75
+            made = random.random() < FREE_THROW_PCT
             add_event({
                 "occurred_at": None,
                 "event_type": "free_throw_made" if made else "free_throw_missed",
@@ -258,18 +268,19 @@ class MatchSimulator:
         """
         Random ticks the game clock advances for the state just entered.
 
-        A possession takes 10–15 s on a full clock. With less left, the offence
-        plays to the clock and keeps 6 s: the shot attempt that follows takes
-        2–5 s, and the shot itself is only emitted on the tick after it, so the
-        clock must still be running then. A clock that does reach 0 is the only
+        A possession takes POSSESSION_SECONDS on a full clock. With less left,
+        the offence plays to the clock and keeps SHOT_CLOCK_RESERVE: the shot
+        attempt that follows takes SHOT_SECONDS, and the shot itself is only
+        emitted on the tick after it, so the clock must still be running then. A clock that does reach 0 is the only
         source of a `shot_clock_violation`, in `_play_tick`.
         """
         if next_state == "possession":
-            latest = max(1, possession_clock - 6)
-            return random.randint(min(10, latest), min(15, latest))
+            latest = max(1, possession_clock - SHOT_CLOCK_RESERVE)
+            shortest, longest = POSSESSION_SECONDS
+            return random.randint(min(shortest, latest), min(longest, latest))
         elif next_state == "shot_attempt":
-            return random.randint(2, 5)
+            return random.randint(*SHOT_SECONDS)
         elif next_state == "rebound":
-            return random.randint(1, 3)
+            return random.randint(*REBOUND_SECONDS)
         else:  # dead_ball
             return 0

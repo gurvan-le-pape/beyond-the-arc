@@ -7,13 +7,12 @@ matches between two synthetic 12-player rosters, reduced to the per-team,
 per-game figures a box score would show.
 """
 
-import json
 import random
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
-from config import FORFEIT_ODDS, GAME_CONFIG_PATH
+from config import FORFEIT_ODDS
 from generation.match_generator import STAT_COLUMNS, MatchGenerator, draw_forfeit
 from simulation.match_simulator import MatchSimulator
 
@@ -30,10 +29,7 @@ class SampleReport:
 
 
 def build_generator() -> MatchGenerator:
-    with open(GAME_CONFIG_PATH) as f:
-        game_config = json.load(f)
-    simulator = MatchSimulator(game_config["game_states"], game_config["transition_events"])
-    return MatchGenerator(simulator)
+    return MatchGenerator(MatchSimulator())
 
 
 # Two of each position, then a spare guard and forward: a balanced 12.

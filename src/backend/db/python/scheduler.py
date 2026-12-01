@@ -5,14 +5,12 @@ Simulation is CPU-bound, so matches run in a process pool, one GIL per
 worker. Each worker opens its own DB connection pool on first use.
 """
 
-import json
 import logging
 import os
 import signal
 import time
 from concurrent.futures import ProcessPoolExecutor
 
-from config import GAME_CONFIG_PATH
 from db import connection
 from db.repositories import match_repository
 from db.repositories.match_repository import ScheduledMatch
@@ -41,16 +39,8 @@ def _worker_init() -> None:
     )
     connection.initialize()
 
-    with open(GAME_CONFIG_PATH) as f:
-        game_config = json.load(f)
-
-    simulator = MatchSimulator(
-        game_config["game_states"],
-        game_config["transition_events"],
-    )
-
     global _match_generator
-    _match_generator = MatchGenerator(simulator)
+    _match_generator = MatchGenerator(MatchSimulator())
     logger.info(f"Worker initialised (PID {os.getpid()}).")
 
 
