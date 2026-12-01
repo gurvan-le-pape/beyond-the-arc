@@ -25,7 +25,6 @@ from simulation.tuning import (
     REBOUND_SECONDS,
     SHOT_CLOCK_RESERVE,
     SHOT_SECONDS,
-    TRANSITION_EVENTS,
 )
 
 
@@ -177,18 +176,12 @@ class MatchSimulator:
             return
 
         next_state = state_machine.next_state(match.state)
-        transitions = TRANSITION_EVENTS.get(match.state, {})
-        if transitions.get(next_state):
-            event = state_machine.event_for(match.state, next_state)
-            if event is None:
-                match.state = next_state
-                return
-            generated_event = self.event_generator.generate_event(
-                event, home_list, away_list, match.possession
-            )
-            if generated_event:
-                next_state = self._apply_event(match, generated_event, next_state)
-
+        # None: the transition happens with no event, like bringing the ball up.
+        drawn = state_machine.event_for(match.state, next_state)
+        if drawn is not None:
+            event = self.event_generator.generate_event(drawn, home_list, away_list, match.possession)
+            if event is not None:
+                next_state = self._apply_event(match, event, next_state)
         match.state = next_state
 
         # Advance game clock
