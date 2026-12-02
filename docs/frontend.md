@@ -155,7 +155,7 @@ a genuinely new answer to "how often does this change?":
 | Data                                                               | Tier          | `staleTime` | `gcTime` | Rationale                                                                                                           |
 | ------------------------------------------------------------------ | ------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
 | Anything that sets neither (`QueryClient` default)                 | —             | 1 min       | 5 min    | A floor, not a policy — every tier below states its own                                                             |
-| Name-search results (players, clubs; the header's quick search)    | `nameSearch`  | 1 min       | 2 min    | A result set is consulted once and rarely returned to                                                               |
+| Name-search results (clubs, teams, players)                        | `nameSearch`  | 1 min       | 2 min    | A result set is consulted once and rarely returned to                                                               |
 | Matches — list                                                     | `matches`     | 2 min       | 5 min    | The scheduler writes results continuously                                                                           |
 | One player's detail, with their season stats                       | `playerStats` | 2 min       | 10 min   | Changes with every match the player plays, kept as long as other player data                                        |
 | Entity metadata — championships, players, teams, clubs, committees | `entity`      | 5 min       | 10 min   | Changes rarely within a session                                                                                     |
@@ -165,10 +165,7 @@ a genuinely new answer to "how often does this change?":
 
 Each tier is an entry of `CACHE_TIERS` (`shared/constants/cache-tiers.ts`).
 A `features/*/api/*Queries.ts` options factory spreads one tier into each
-query, and the hooks never set a lifetime of their own. The one exception is
-the header's quick search, whose `useQuickSearch.ts`
-(`features/search/components/quick-search/`) spreads `CACHE_TIERS.nameSearch`
-over the list queries it reuses.
+query, and the hooks never set a lifetime of their own.
 
 The `gcTime` column applies in the browser only. During a server render the
 `QueryProvider` builds a client that pins every query's `gcTime` to `Infinity`,

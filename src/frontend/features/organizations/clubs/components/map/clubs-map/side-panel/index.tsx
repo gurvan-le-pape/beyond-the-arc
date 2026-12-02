@@ -62,6 +62,9 @@ export const SidePanel = memo(function SidePanel({
       {!isOpen && <OpenButton onOpen={handleToggleOpen} />}
 
       <div
+        // Off-screen is not hidden: without inert the closed panel's search
+        // field and every club row stay in the tab order.
+        inert={!isOpen}
         className="fixed top-16 right-0 h-[calc(100vh-4rem)] surface-subtle shadow-2xl z-drawer w-full sm:w-96 transition-transform duration-300 ease-in-out"
         style={{
           transform: isOpen ? "translateX(0)" : "translateX(100%)",
