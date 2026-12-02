@@ -21,7 +21,7 @@ def module(monkeypatch):
 def instance(module, monkeypatch):
     instance = module.Scheduler()
     monkeypatch.setattr(instance, "_recover_stuck_matches", lambda: None)
-    monkeypatch.setattr(instance, "_ensure_season_setup", lambda: None)
+    monkeypatch.setattr(module, "setup_season", lambda: None)
     return instance
 
 
@@ -52,7 +52,7 @@ def test_sigterm_between_polls_stops_the_wait(module, instance, monkeypatch):
 def test_sigterm_during_startup_exits_at_once(module, instance, monkeypatch):
     exit_now = MagicMock(side_effect=SystemExit)
     monkeypatch.setattr(module.os, "_exit", exit_now)
-    monkeypatch.setattr(instance, "_ensure_season_setup", send_sigterm)
+    monkeypatch.setattr(module, "setup_season", send_sigterm)
 
     with pytest.raises(SystemExit):
         instance.run()

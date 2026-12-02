@@ -37,12 +37,12 @@ def steps(monkeypatch):
     repository = season_generator.team_repository
     monkeypatch.setattr(repository, "fetch_committee_ids_for_league", lambda _cursor, _league: [1])
     monkeypatch.setattr(repository, "fetch_club_ids_for_committee", lambda _cursor, _committee: [1, 2, 3])
-    monkeypatch.setattr(season_generator.SeasonGenerator, "_create_championships", calls._create_championships)
+    monkeypatch.setattr(season_generator, "_create_championships", calls._create_championships)
     return calls
 
 
 def test_the_only_commit_comes_after_the_last_championship(steps):
-    season_generator.SeasonGenerator()._setup_league(1)
+    season_generator._setup_league(1)
 
     names = [call[0] for call in steps.mock_calls]
     assert names.count("conn.commit") == 1
@@ -62,9 +62,8 @@ def test_a_failure_anywhere_commits_nothing(steps, failing_call):
 
     steps._create_championships.side_effect = create
 
-    generator = season_generator.SeasonGenerator()
     with pytest.raises(RuntimeError):
-        generator._setup_league(1)
+        season_generator._setup_league(1)
 
     steps.conn.commit.assert_not_called()
     steps.conn.rollback.assert_called_once()
