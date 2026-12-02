@@ -7,11 +7,8 @@ machine's state belongs to each match, so there is nothing to carry over.
 """
 
 import random
-from datetime import UTC, datetime
 
-from tests.season_sample import ROSTER_SIZE, build_generator, roster
-
-STARTS_AT = datetime(2026, 1, 10, 20, 0, tzinfo=UTC)
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
 
 
 def test_every_match_a_simulator_plays_opens_on_a_possession():

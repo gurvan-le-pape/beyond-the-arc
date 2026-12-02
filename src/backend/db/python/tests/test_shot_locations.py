@@ -1,7 +1,7 @@
 """Every shot is placed on the court, in the zone of its category."""
 
 import math
-from datetime import UTC
+import random
 
 import pytest
 
@@ -9,7 +9,7 @@ from event_rules import AND_ONES, MADE_SHOTS, MISSED_SHOTS, SHOT_CATEGORY_STAT_P
 from generation.match_generator import STAT_COLUMNS, compute_box_score
 from records import Event
 from simulation.event_generator import EventGenerator
-from tests.season_sample import build_generator, roster
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
 
 RIM = (7.5, 1.575)
 THREE_POINT_RADIUS = 6.75
@@ -22,15 +22,11 @@ def distance_from_rim(location: dict) -> float:
 
 @pytest.fixture(scope="module")
 def sample_events():
-    import random
-    from datetime import datetime
-
     random.seed(11)
     generator = build_generator()
-    starts_at = datetime(2026, 1, 10, 20, 0, tzinfo=UTC)
     events = []
     for index in range(50):
-        result = generator.simulate(roster(index * 100), roster(index * 100 + 12), starts_at)
+        result = generator.simulate(roster(index * 100), roster(index * 100 + ROSTER_SIZE), STARTS_AT)
         events.extend(result.events)
     return events
 

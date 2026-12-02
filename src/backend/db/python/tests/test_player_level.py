@@ -2,12 +2,11 @@
 
 import random
 from collections import Counter
-from datetime import UTC, datetime
 from statistics import mean
 
 from simulation.player_picker import pick, player_level
 from simulation.tuning import PLAYER_LEVEL_RANGE
-from tests.season_sample import build_generator, roster
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
 
 
 def test_a_players_level_is_stable_and_in_range():
@@ -34,10 +33,9 @@ def test_level_scales_a_players_share_but_not_their_fouls():
 def test_better_players_score_more():
     random.seed(13)
     generator = build_generator()
-    starts_at = datetime(2026, 1, 10, 20, 0, tzinfo=UTC)
     top, bottom = [], []
     for index in range(150):
-        result = generator.simulate(roster(index * 100), roster(index * 100 + 12), starts_at)
+        result = generator.simulate(roster(index * 100), roster(index * 100 + ROSTER_SIZE), STARTS_AT)
         for player_id, entry in result.box_score.items():
             level = player_level(int(player_id))
             if level > 1.15:

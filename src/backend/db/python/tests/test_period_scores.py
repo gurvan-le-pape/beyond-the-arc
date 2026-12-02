@@ -1,14 +1,13 @@
 """The period scores a match is saved with: one entry per period, per side."""
 
 import random
-from datetime import UTC, datetime
 
 import pytest
 
 from event_rules import MADE_SHOTS, points_scored
 from generation.match_generator import compute_period_scores
 from records import Event
-from tests.season_sample import ROSTER_SIZE, build_generator, roster
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
 
 HOME, AWAY = 1, 2
 BUZZER = Event("quarter_end", {})
@@ -48,8 +47,7 @@ def test_nothing_after_the_last_buzzer_counts():
 def matches():
     random.seed(11)
     generator = build_generator()
-    starts_at = datetime(2026, 1, 10, 20, 0, tzinfo=UTC)
-    return [generator.simulate(roster(i * 100), roster(i * 100 + ROSTER_SIZE), starts_at) for i in range(100)]
+    return [generator.simulate(roster(i * 100), roster(i * 100 + ROSTER_SIZE), STARTS_AT) for i in range(100)]
 
 
 def test_a_simulated_matchs_periods_add_up_to_its_final_score(matches):

@@ -1,10 +1,9 @@
 """
 Box-score rates over a seeded sample of simulated matches.
 
-The bounds are realistic ranges for an amateur team over one 40-minute game,
-wide enough that a change of seed does not cross them and narrow enough that
-the simulator's earlier behaviour (9.3 shot clock violations, 20.7 turnovers,
-52% from three, 1.8 steals) does.
+The bounds are realistic ranges for an amateur team over one 40-minute game:
+wide enough that a change of seed does not cross them, and narrow enough to
+catch a simulator that turns the ball over or makes its threes far too often.
 """
 
 import pytest
