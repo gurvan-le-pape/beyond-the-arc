@@ -16,10 +16,7 @@ import type { PlayerMatchHistory } from "../types/PlayerMatchHistory";
  * fits the screen instead of scrolling past the other six.
  *
  * `player` is read only for its team id, which the opponent column needs to
- * tell the other side, and the venue, from this player's point of view. **A
- * player with no team falls back to `-1`**, an id that matches nothing, so
- * every match renders as an away game against its home team rather than
- * throwing.
+ * tell the other side, and the venue, from this player's point of view.
  *
  * Memoised on the player and locale — the returned array is a new reference
  * only when one of those changes, which is what keeps `DataTable` from
@@ -33,7 +30,7 @@ export function usePlayerMatchHistoryColumns(
 ): TableColumn<PlayerMatchHistory>[] {
   const t = useTranslations("common");
   const matchColumns = useMatchHistoryColumns<PlayerMatchHistory>(
-    player.team?.id ?? -1,
+    player.team.id,
   );
 
   return useMemo<TableColumn<PlayerMatchHistory>[]>(

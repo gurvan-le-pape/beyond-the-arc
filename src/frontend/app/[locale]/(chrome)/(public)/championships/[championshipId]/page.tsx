@@ -96,8 +96,7 @@ async function ChampionshipsDetailPage({
     }),
     // The same category and gender at the other level of the same league:
     // regional from a departmental championship, departmental from a
-    // regional one. National championships belong to no league.
-    championship.level !== CompetitionLevel.NATIONAL &&
+    // regional one.
     championship.leagueId !== null
       ? championshipsService.getAll({
           level: isDepartmental

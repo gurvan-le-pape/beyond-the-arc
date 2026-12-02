@@ -24,12 +24,6 @@ interface PlayerHeaderProps {
  * badges and the player's position, links to the team and its pool's standings,
  * the club mark, and a band with age, height and weight.
  *
- * **Requires a fully hydrated player.** It reads `player.team.club` without
- * optional chaining, so a player whose team or club is absent throws rather
- * than degrading. Only the detail response (`getById`) carries that depth — a
- * player from a list response will not. `PlayerCard` optional-chains the same
- * path precisely because it renders the shallower shape.
- *
  * An **async server component**: it awaits its own translations, so it cannot be
  * rendered inside a client boundary.
  */

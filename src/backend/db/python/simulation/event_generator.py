@@ -1,4 +1,3 @@
-import logging
 import math
 import random
 from collections.abc import Callable
@@ -37,10 +36,10 @@ Builder = Callable[[str, list[int], list[int]], Event]
 
 
 class EventGenerator:
-    def __init__(self) -> None:
-        self.logger = logging.getLogger(__name__)
-        # player_id -> position, set by the simulator for each match.
-        self.positions: dict[int, str] = {}
+    """Builds one match's events, picking players by their positions (player_id -> position)."""
+
+    def __init__(self, positions: dict[int, str] | None = None) -> None:
+        self.positions = positions or {}
         self._builders = self._detail_builders()
 
     def pick(self, players: list[int], action: str) -> int:
@@ -53,15 +52,17 @@ class EventGenerator:
         active_home_players: list[int],
         active_away_players: list[int],
         current_possession: str,
-    ) -> Event | None:
+    ) -> Event:
         """
         Build the event the state machine drew (`event` is its entry in
-        TRANSITION_EVENTS: a `type`, with `odds`), naming its players.
+        TRANSITION_EVENTS: a `type`, with its `weight`), naming its players, with
+        the side in possession attacking. Both fives must be on court; a type
+        with no builder raises KeyError.
         """
-        if not active_home_players or not active_away_players:
-            self.logger.warning("No active players available for event generation.")
-            return None
-        return self._generate_event_details(event, active_home_players, active_away_players, current_possession)
+        event_type = event["type"]
+        offensive = active_home_players if current_possession == "home" else active_away_players
+        defensive = active_away_players if current_possession == "home" else active_home_players
+        return self._builders[event_type](event_type, offensive, defensive)
 
     def generate_shot_location(self, category: str) -> ShotLocation:
         """
@@ -99,24 +100,6 @@ class EventGenerator:
 
         return ShotLocation(round(x, 2), round(y, 2))
     
-    def _generate_event_details(
-        self,
-        event: dict,
-        active_home_players: list[int],
-        active_away_players: list[int],
-        current_possession: str,
-    ) -> Event | None:
-        """Build the event of the drawn type, with the side in possession attacking."""
-        event_type = event["type"]
-        offensive = active_home_players if current_possession == "home" else active_away_players
-        defensive = active_away_players if current_possession == "home" else active_home_players
-
-        build = self._builders.get(event_type)
-        if build is None:
-            self.logger.warning(f"Unhandled event type: {event_type}")
-            return None
-        return build(event_type, offensive, defensive)
-
     def _detail_builders(self) -> dict[str, Builder]:
         """Event type -> the method that builds its details. The groups are disjoint."""
         groups = [

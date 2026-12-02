@@ -10,6 +10,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from generation import season_generator
+
 # Three committees: one small, one mid-sized, one large enough for several
 # regional divisions once the league's three committees are pooled.
 CLUBS = {1: list(range(1, 6)), 2: list(range(100, 141)), 3: list(range(200, 461))}
@@ -17,15 +19,7 @@ COMMITTEE_OF_CLUB = {club: committee for committee, clubs in CLUBS.items() for c
 
 
 @pytest.fixture
-def season_generator(monkeypatch):
-    monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
-    from generation import season_generator as module
-
-    return module
-
-
-@pytest.fixture
-def db(season_generator, monkeypatch):
+def db(monkeypatch):
     """In-memory tables, filled by the repository functions season setup calls."""
     tables = MagicMock()
     tables.championships = {}
@@ -71,7 +65,7 @@ def db(season_generator, monkeypatch):
     )
     monkeypatch.setattr(season_generator.connection, "get_pool", lambda: MagicMock())
     random.seed(2026)
-    season_generator.SeasonGenerator().run()
+    season_generator.setup_season()
     return tables
 
 
@@ -145,8 +139,8 @@ def test_every_team_has_a_roster_of_twelve(db):
     assert set(rosters.values()) == {12}
 
 
-def test_a_rerun_creates_nothing(season_generator, db):
+def test_a_rerun_creates_nothing(db):
     before = (len(db.championships), len(db.teams), len(db.matches))
-    season_generator.SeasonGenerator().run()
+    season_generator.setup_season()
     after = (len(db.championships), len(db.teams), len(db.matches))
     assert after == before

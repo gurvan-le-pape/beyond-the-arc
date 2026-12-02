@@ -12,18 +12,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-
-@pytest.fixture
-def season_generator(monkeypatch):
-    # db.connection reads DATABASE_URL on import. Nothing here connects to it.
-    monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
-    from generation import season_generator as module
-
-    return module
+from generation import season_generator
 
 
 @pytest.fixture
-def steps(season_generator, monkeypatch):
+def steps(monkeypatch):
     """The connection and the setup steps, recorded in the order they are called."""
     calls = MagicMock()
 
@@ -44,12 +37,12 @@ def steps(season_generator, monkeypatch):
     repository = season_generator.team_repository
     monkeypatch.setattr(repository, "fetch_committee_ids_for_league", lambda _cursor, _league: [1])
     monkeypatch.setattr(repository, "fetch_club_ids_for_committee", lambda _cursor, _committee: [1, 2, 3])
-    monkeypatch.setattr(season_generator.SeasonGenerator, "_create_championships", calls._create_championships)
+    monkeypatch.setattr(season_generator, "_create_championships", calls._create_championships)
     return calls
 
 
-def test_the_only_commit_comes_after_the_last_championship(season_generator, steps):
-    season_generator.SeasonGenerator()._setup_league(1)
+def test_the_only_commit_comes_after_the_last_championship(steps):
+    season_generator._setup_league(1)
 
     names = [call[0] for call in steps.mock_calls]
     assert names.count("conn.commit") == 1
@@ -58,7 +51,7 @@ def test_the_only_commit_comes_after_the_last_championship(season_generator, ste
 
 
 @pytest.mark.parametrize("failing_call", [1, 20])
-def test_a_failure_anywhere_commits_nothing(season_generator, steps, failing_call):
+def test_a_failure_anywhere_commits_nothing(steps, failing_call):
     calls = 0
 
     def create(*_args):
@@ -69,9 +62,8 @@ def test_a_failure_anywhere_commits_nothing(season_generator, steps, failing_cal
 
     steps._create_championships.side_effect = create
 
-    generator = season_generator.SeasonGenerator()
     with pytest.raises(RuntimeError):
-        generator._setup_league(1)
+        season_generator._setup_league(1)
 
     steps.conn.commit.assert_not_called()
     steps.conn.rollback.assert_called_once()

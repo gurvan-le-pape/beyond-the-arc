@@ -1,22 +1,18 @@
 // src/backend/modules/organizations/clubs/clubs.controller.ts
 import { CACHE_TTL } from "@common/constants";
 import {
+  ApiBadQuery,
   ApiEnvelope,
   ApiEnvelopeList,
   ApiEnvelopePage,
+  ApiIdParam,
+  ApiNotFound,
 } from "@common/decorators";
-import { ApiErrorResponseDto, PaginatedResponseDto } from "@common/dto";
+import { PaginatedResponseDto } from "@common/dto";
 import { CacheInterceptor } from "@common/interceptors";
 import { ParseEntityIdPipe } from "@common/pipes";
-import {
-  Controller,
-  Get,
-  HttpStatus,
-  Param,
-  Query,
-  UseInterceptors,
-} from "@nestjs/common";
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
+import { Controller, Get, Param, Query, UseInterceptors } from "@nestjs/common";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 
 import { ClubsService } from "./clubs.service";
 import { GetClubsQueryDto } from "./dto/clubs.query.dto";
@@ -38,11 +34,6 @@ export class ClubsController {
       "Retrieves all clubs without any filtering or pagination. Intended for map initialization where all club coordinates are needed at once. Results are cached for 5 minutes.",
   })
   @ApiEnvelopeList(ClubBasicResponseDto, "Flat list of all clubs")
-  @ApiResponse({
-    status: HttpStatus.INTERNAL_SERVER_ERROR,
-    description: "Internal server error",
-    type: ApiErrorResponseDto,
-  })
   async getAllClubs(): Promise<ClubBasicResponseDto[]> {
     return this.clubsService.findAllClubs();
   }
@@ -58,27 +49,7 @@ export class ClubsController {
     ClubBasicResponseDto,
     "Paginated list of clubs matching the filters",
   )
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: "Invalid query parameters",
-    type: ApiErrorResponseDto,
-    example: {
-      statusCode: 400,
-      message: [
-        "Level must be one of: regional, departmental",
-        "committeeId must be a number",
-        "page must not be less than 1",
-      ],
-      error: "Bad Request",
-      path: "/api/clubs?level=invalid&committeeId=abc",
-      timestamp: "2024-02-05T10:00:00Z",
-    },
-  })
-  @ApiResponse({
-    status: HttpStatus.INTERNAL_SERVER_ERROR,
-    description: "Internal server error",
-    type: ApiErrorResponseDto,
-  })
+  @ApiBadQuery()
   async getClubs(
     @Query() query: GetClubsQueryDto,
   ): Promise<PaginatedResponseDto<ClubBasicResponseDto>> {
@@ -91,35 +62,9 @@ export class ClubsController {
     description:
       "Retrieves detailed information about a specific club including all teams, pools, and each team's standing",
   })
-  @ApiParam({
-    name: "id",
-    description: "Club ID",
-    type: Number,
-    example: 1,
-  })
+  @ApiIdParam("id", "Club")
   @ApiEnvelope(ClubDetailedResponseDto, "Club successfully retrieved")
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: "Club not found",
-    type: ApiErrorResponseDto,
-    example: {
-      statusCode: 404,
-      message: "Club with ID 999 not found",
-      error: "Not Found",
-      path: "/api/clubs/999",
-      timestamp: "2024-02-05T10:00:00Z",
-    },
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: "Invalid ID format",
-    type: ApiErrorResponseDto,
-  })
-  @ApiResponse({
-    status: HttpStatus.INTERNAL_SERVER_ERROR,
-    description: "Internal server error",
-    type: ApiErrorResponseDto,
-  })
+  @ApiNotFound("Club")
   async getClubById(
     @Param("id", ParseEntityIdPipe) id: number,
   ): Promise<ClubDetailedResponseDto> {

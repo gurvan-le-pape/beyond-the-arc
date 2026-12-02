@@ -4,35 +4,28 @@ Database connection pool using psycopg3 (psycopg).
 
 import logging
 import os
-import time
 
 from psycopg_pool import ConnectionPool
 
 logger = logging.getLogger(__name__)
 
-DATABASE_URL = os.environ["DATABASE_URL"]
-
 _pool: ConnectionPool | None = None
 
+# Seconds to wait for the first connection before startup fails.
+CONNECT_TIMEOUT = 60
 
-def initialize(retries: int = 5, delay: int = 5) -> None:
+
+def initialize() -> None:
+    """
+    Open this process's pool and wait for its first connection, so an
+    unreachable database fails startup (and the container restarts) instead of
+    surfacing on the first query. Each process — the scheduler and each of its
+    workers — uses one connection at a time.
+    """
     global _pool
-    for attempt in range(retries):
-        try:
-            _pool = ConnectionPool(
-                conninfo=DATABASE_URL,
-                min_size=4,
-                max_size=32,
-                open=True,
-            )
-            logger.info("Connection pool initialized.")
-            return
-        except Exception as e:
-            logger.warning(f"Pool init attempt {attempt + 1} failed: {e}")
-            if attempt < retries - 1:
-                time.sleep(delay)
-            else:
-                raise
+    _pool = ConnectionPool(conninfo=os.environ["DATABASE_URL"], min_size=1, max_size=2, open=True)
+    _pool.wait(timeout=CONNECT_TIMEOUT)
+    logger.info("Connection pool initialized.")
 
 
 def get_pool() -> ConnectionPool:
