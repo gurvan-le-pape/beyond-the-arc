@@ -2,8 +2,8 @@
 
 from event_rules import DEFENSIVE_FOULS
 from generation.match_generator import compute_box_score
-from simulation.event_generator import EventGenerator
 from records import Event
+from simulation.event_generator import EventGenerator
 
 ATTACKER = 1
 DEFENDER = 2

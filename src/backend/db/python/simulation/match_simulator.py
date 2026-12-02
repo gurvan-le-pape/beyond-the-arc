@@ -45,7 +45,6 @@ from simulation.tuning import (
     SHOT_SECONDS,
 )
 
-
 # FIBA shot clock: 24 s for a new possession, 14 s after an offensive rebound.
 SHOT_CLOCK = 24
 SHOT_CLOCK_AFTER_OFFENSIVE_REBOUND = 14

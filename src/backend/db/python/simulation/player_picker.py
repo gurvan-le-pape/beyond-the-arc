@@ -16,7 +16,6 @@ from functools import lru_cache
 
 from simulation.tuning import PLAYER_LEVEL_RANGE, POSITION_WEIGHTS
 
-
 # Actions a player's level does not scale: a better player does not foul more.
 LEVEL_NEUTRAL_ACTIONS = {"foul"}
 

@@ -193,11 +193,10 @@ jobs:
       - name: Run tests
         run: python -m pytest
 
-      # A measurement: its findings do not fail the job, and neither does a crash.
-      - name: Ruff report
+      # Runs even when a test fails, so one push reports both.
+      - name: Ruff
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        continue-on-error: true
-        run: ruff check --exit-zero --no-cache --output-format concise .
+        run: ruff check --no-cache --output-format concise .
 
   # ============================================================================
   # CONTRACTS: MIGRATIONS, OPENAPI, BARRELS, DEPENDENCY RULES

@@ -1,9 +1,9 @@
-# Pyflakes and complexity, reported rather than enforced: CI runs `ruff check
-# --exit-zero` (see the `scheduler` job in .github/workflows/ci.yml).
+# Enforced in CI (the `scheduler` job in .github/workflows/ci.yml): Pyflakes,
+# complexity, import order, pyupgrade, bugbear and pycodestyle warnings.
 target-version = "py314"
 
 [lint]
-select = ["F", "C901"]
+select = ["F", "C901", "I", "UP", "B", "W"]
 
 [lint.mccabe]
 max-complexity = 10

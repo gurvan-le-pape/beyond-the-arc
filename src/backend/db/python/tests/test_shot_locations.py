@@ -1,6 +1,7 @@
 """Every shot is placed on the court, in the zone of its category."""
 
 import math
+from datetime import UTC
 
 import pytest
 
@@ -22,11 +23,11 @@ def distance_from_rim(location: dict) -> float:
 @pytest.fixture(scope="module")
 def sample_events():
     import random
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     random.seed(11)
     generator = build_generator()
-    starts_at = datetime(2026, 1, 10, 20, 0, tzinfo=timezone.utc)
+    starts_at = datetime(2026, 1, 10, 20, 0, tzinfo=UTC)
     events = []
     for index in range(50):
         result = generator.simulate(roster(index * 100), roster(index * 100 + 12), starts_at)

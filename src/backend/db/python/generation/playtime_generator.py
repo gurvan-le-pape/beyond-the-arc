@@ -54,7 +54,17 @@ def _rotation_order(players: list[Player]) -> list[int]:
 def _target_seconds(order: list[int]) -> dict[int, float]:
     minutes = [TARGET_MINUTES[min(rank, len(TARGET_MINUTES) - 1)] for rank in range(len(order))]
     scale = ON_COURT * GAME_DURATION / (sum(minutes) * 60)
-    return {player_id: m * 60 * scale for player_id, m in zip(order, minutes)}
+    return {player_id: m * 60 * scale for player_id, m in zip(order, minutes, strict=True)}
+
+
+def _pace(
+    now: int, played: dict[int, float], stint_start: dict[int, int], target: dict[int, float]
+) -> dict[int, float]:
+    """Seconds each player has played beyond their target pace at `now` (negative: behind)."""
+    return {
+        pid: played[pid] + (now - stint_start[pid] if pid in stint_start else 0) - target[pid] * now / GAME_DURATION
+        for pid in played
+    }
 
 
 def generate(
@@ -89,15 +99,11 @@ def generate(
         if now >= GAME_DURATION or not bench:
             break
 
-        def ahead(pid: int) -> float:
-            # Seconds played beyond the target pace at `now` (negative: behind).
-            on_court = now - stint_start[pid] if pid in stint_start else 0
-            return played[pid] + on_court - target[pid] * now / GAME_DURATION
-
         for _ in range(random.randint(1, 2)):
-            exiting = max(active, key=ahead)
-            entering = min(bench, key=ahead)
-            if ahead(entering) >= 0 or ahead(exiting) <= ahead(entering):
+            ahead = _pace(now, played, stint_start, target)
+            exiting = max(active, key=ahead.__getitem__)
+            entering = min(bench, key=ahead.__getitem__)
+            if ahead[entering] >= 0 or ahead[exiting] <= ahead[entering]:
                 break
 
             started = stint_start.pop(exiting)

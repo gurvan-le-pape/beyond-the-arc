@@ -45,7 +45,7 @@ def test_starters_are_the_best_player_at_each_position():
 
 def test_starters_play_most_of_the_game_and_the_last_bench_spots_little():
     starters, last_bench = [], []
-    for players, playtimes, _ in rotations(200):
+    for _players, playtimes, _ in rotations(200):
         ranked = sorted(playtimes, key=lambda pid: minutes(playtimes[pid]), reverse=True)
         starters.extend(minutes(playtimes[pid]) for pid in ranked[:ON_COURT])
         last_bench.extend(minutes(playtimes[pid]) for pid in ranked[-3:])

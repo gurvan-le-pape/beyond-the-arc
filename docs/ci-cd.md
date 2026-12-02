@@ -28,7 +28,7 @@ infra ───────────┤
 scheduler ───────┘
 ```
 
-Jobs run in parallel, as many at once as there are runners. `sonarcloud` needs `backend` and `frontend` for their coverage reports. `gate` lists in `needs:` every job that can stop a merge or a deploy, and `deploy` needs `gate` alone, so `sonarcloud`, which is advisory, cannot hold a release. Advisory steps inside a job (squawk, knip and jscpd, ruff) are `continue-on-error`.
+Jobs run in parallel, as many at once as there are runners. `sonarcloud` needs `backend` and `frontend` for their coverage reports. `gate` lists in `needs:` every job that can stop a merge or a deploy, and `deploy` needs `gate` alone, so `sonarcloud`, which is advisory, cannot hold a release. Advisory steps inside a job (squawk, knip and jscpd) are `continue-on-error`.
 
 Actions are pinned by commit SHA, with the version in a comment. Nothing updates them automatically: Dependabot runs on `ubuntu-latest`, which this repository does not use (see [Runners](#runners)), so it has no configuration here. The [update report](#update-report) lists the new versions. Bump the SHA and the comment by hand. `npm-audit` still reports vulnerable npm packages.
 
@@ -55,7 +55,7 @@ Built like `backend`: one `npm ci`, then `npm run lint`, `npm run format:check`,
 
 ### scheduler
 
-The scheduler's pytest suite, on Python 3.14 (the version of the scheduler image's base) with `requirements-dev.txt`. Its ruff step is a [measurement](#measurements).
+The scheduler's pytest suite, on Python 3.14 (the version of the scheduler image's base) with `requirements-dev.txt`, then ruff (`src/backend/db/python/ruff.toml`: pyflakes, complexity, import order, pyupgrade, bugbear and pycodestyle warnings), which fails the job on any finding. It runs even when a test fails.
 
 ### contracts
 
@@ -126,7 +126,7 @@ The images are `backend` (`prod` target of `docker/backend/Dockerfile`), `backen
 
 ### Measurements
 
-Read in the job log. The quality step of `contracts` runs `npm run quality` from the repo root: knip (unused files, exports, dependencies; `knip.json` in each application) and jscpd (`.jscpd.json`). The ruff step of `scheduler` runs ruff's pyflakes and complexity checks over the scheduler (`src/backend/db/python/ruff.toml`). Findings fail neither. The one exception is duplication above jscpd's 3% threshold, which `continue-on-error` keeps from failing the job, as it does a tool that crashes. To make one of them blocking, remove `--no-exit-code` (knip) or `--exit-zero` (ruff) and the step's `continue-on-error`.
+Read in the job log. The quality step of `contracts` runs `npm run quality` from the repo root: knip (unused files, exports, dependencies; `knip.json` in each application) and jscpd (`.jscpd.json`). Findings fail neither. The one exception is duplication above jscpd's 3% threshold, which `continue-on-error` keeps from failing the job, as it does a tool that crashes. To make one of them blocking, remove `--no-exit-code` (knip) and the step's `continue-on-error`.
 
 ### Image scan
 

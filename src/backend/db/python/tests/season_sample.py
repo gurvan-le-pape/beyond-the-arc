@@ -10,7 +10,7 @@ per-game figures a box score would show.
 import random
 from collections import Counter
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from config import FORFEIT_ODDS
 from generation.match_generator import STAT_COLUMNS, MatchGenerator, draw_forfeit
@@ -44,7 +44,7 @@ def roster(first_id: int) -> list[Player]:
 def simulate_sample(matches: int, seed: int) -> SampleReport:
     random.seed(seed)
     generator = build_generator()
-    starts_at = datetime(2026, 1, 10, 20, 0, tzinfo=timezone.utc)
+    starts_at = datetime(2026, 1, 10, 20, 0, tzinfo=UTC)
 
     stat_totals: Counter[str] = Counter()
     event_totals: Counter[str] = Counter()
