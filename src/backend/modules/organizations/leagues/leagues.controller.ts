@@ -1,17 +1,15 @@
 // src/backend/modules/organizations/leagues/leagues.controller.ts
 import { CACHE_TTL } from "@common/constants";
-import { ApiEnvelope, ApiEnvelopeList } from "@common/decorators";
-import { ApiErrorResponseDto } from "@common/dto";
+import {
+  ApiEnvelope,
+  ApiEnvelopeList,
+  ApiIdParam,
+  ApiNotFound,
+} from "@common/decorators";
 import { CacheInterceptor } from "@common/interceptors";
 import { ParseEntityIdPipe } from "@common/pipes";
-import {
-  Controller,
-  Get,
-  HttpStatus,
-  Param,
-  UseInterceptors,
-} from "@nestjs/common";
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
+import { Controller, Get, Param, UseInterceptors } from "@nestjs/common";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 
 import { LeagueResponseDto } from "./dto/leagues.response.dto";
 import { LeaguesService } from "./leagues.service";
@@ -32,18 +30,6 @@ export class LeaguesController {
     LeagueResponseDto,
     "List of regional leagues successfully retrieved",
   )
-  @ApiResponse({
-    status: HttpStatus.INTERNAL_SERVER_ERROR,
-    description: "Internal server error",
-    type: ApiErrorResponseDto,
-    example: {
-      statusCode: 500,
-      message: "Internal server error",
-      error: "Internal Server Error",
-      path: "/api/leagues",
-      timestamp: "2024-02-05T10:00:00Z",
-    },
-  })
   async getAllLeagues(): Promise<LeagueResponseDto[]> {
     return this.leaguesService.findAllLeagues();
   }
@@ -54,30 +40,9 @@ export class LeaguesController {
     description:
       "Retrieves detailed information about a specific regional league",
   })
-  @ApiParam({
-    name: "id",
-    description: "League ID",
-    type: Number,
-    example: 1,
-  })
+  @ApiIdParam("id", "League")
   @ApiEnvelope(LeagueResponseDto, "League successfully retrieved")
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: "League not found",
-    type: ApiErrorResponseDto,
-    example: {
-      statusCode: 404,
-      message: "League with ID 999 not found",
-      error: "Not Found",
-      path: "/api/leagues/999",
-      timestamp: "2024-02-05T10:00:00Z",
-    },
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: "Invalid ID format",
-    type: ApiErrorResponseDto,
-  })
+  @ApiNotFound("League")
   async getLeagueById(
     @Param("id", ParseEntityIdPipe) id: number,
   ): Promise<LeagueResponseDto> {
