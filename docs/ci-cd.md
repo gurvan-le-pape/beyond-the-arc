@@ -122,7 +122,7 @@ A run has exactly one of the two:
 - **`images-check`**, everywhere but `main`, has no secret and no write access, and removes its images. It builds the frontend with placeholder URLs. A BuildKit secret is not part of the cache key, so with the same build args `main` would reuse a frontend built by a pull request, whose source maps never reached Sentry.
 - **`images`**, on `main`, runs in the `build` environment, which accepts `main` only, and fails if `SENTRY_AUTH_TOKEN` is not set there. It pushes each image as `:<commit sha>`, once they all started, checks that the digest in the registry is the one that was started, and publishes the four digests as a job output. `deployment: false` keeps it out of the deployments list; the environment's branch restriction still applies.
 
-The images are `backend` (`prod` target of `docker/backend/Dockerfile`), `backend-migrate` (`migrate` target of the same file, sharing its cached layers), `scheduler` (`docker/python-script/Dockerfile`) and `frontend` (`prod` target, with `NEXT_PUBLIC_API_URL` and `FRONTEND_URL` as build args and `SENTRY_AUTH_TOKEN` as a BuildKit secret, never a build arg, which would persist in the pushed image config).
+The images are `backend` (`prod` target of `docker/backend/Dockerfile`), `backend-migrate` (`migrate` target of the same file, sharing its cached layers), `scheduler` (`docker/scheduler/Dockerfile`) and `frontend` (`prod` target, with `NEXT_PUBLIC_API_URL` and `FRONTEND_URL` as build args and `SENTRY_AUTH_TOKEN` as a BuildKit secret, never a build arg, which would persist in the pushed image config).
 
 ### Measurements
 

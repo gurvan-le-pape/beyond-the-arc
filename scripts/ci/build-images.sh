@@ -19,7 +19,7 @@ fi
 docker build -f docker/backend/Dockerfile --target prod \
   --build-arg "GIT_SHA=$tag" -t "$prefix/backend:$tag" .
 docker build -f docker/backend/Dockerfile --target migrate -t "$prefix/backend-migrate:$tag" .
-docker build -f docker/python-script/Dockerfile -t "$prefix/scheduler:$tag" .
+docker build -f docker/scheduler/Dockerfile -t "$prefix/scheduler:$tag" .
 
 # A BuildKit secret, never a build arg, which would persist in the pushed image. Under
 # $RUNNER_TEMP in CI, which the runner empties after the job.
