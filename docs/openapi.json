@@ -2401,13 +2401,11 @@
         "properties": {
           "rank": {
             "type": "number",
-            "nullable": true,
             "description": "Position in pool standings",
             "example": 1
           },
           "poolSize": {
             "type": "number",
-            "nullable": true,
             "description": "Total number of teams in the pool",
             "example": 8
           },
