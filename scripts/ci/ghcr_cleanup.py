@@ -22,6 +22,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
+# The images scripts/ci/images.sh lists.
 PACKAGES = ("backend", "backend-migrate", "scheduler", "frontend")
 KEEP = 30
 MIN_AGE_DAYS = 2

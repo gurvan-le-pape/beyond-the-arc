@@ -349,7 +349,7 @@ jobs:
 
       - name: Remove the images
         if: always()
-        run: docker image rm "$PREFIX"/{backend,backend-migrate,scheduler,frontend}:"$TAG" || true
+        run: scripts/ci/images.sh "$PREFIX" "$TAG" | xargs docker image rm || true
 
   # Pushes this commit's tag only, after the images started. `deploy` moves `latest`.
   #
@@ -411,7 +411,7 @@ jobs:
         id: push
         run: |
           digests=""
-          for n in backend backend-migrate scheduler frontend; do
+          for n in $(scripts/ci/images.sh); do
             docker push --quiet "$IMAGE/$n:$SHA"
             started=$(docker image inspect -f '{{.Id}}' "$IMAGE/$n:$SHA")
             pushed=$(docker buildx imagetools inspect --format '{{json .Manifest.Digest}}' "$IMAGE/$n:$SHA" | tr -d '"')
@@ -426,7 +426,7 @@ jobs:
 
       - name: Remove the images
         if: always()
-        run: docker image rm "$IMAGE"/{backend,backend-migrate,scheduler,frontend}:"$SHA" || true
+        run: scripts/ci/images.sh "$IMAGE" "$SHA" | xargs docker image rm || true
 
   # ============================================================================
   # WORKFLOWS AND SHELL SCRIPTS
