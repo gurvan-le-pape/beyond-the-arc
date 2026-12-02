@@ -1,7 +1,6 @@
 FROM node:24-alpine AS base
 WORKDIR /app
-# Every container runs on UTC. Date logic must not depend on where the
-# host happens to be — see .claude/rules/dates-and-timezones.md.
+# See docs/architecture.md, "The competition time zone".
 ENV TZ=UTC
 COPY src/backend/package*.json ./
 COPY src/backend/prisma ./prisma
@@ -32,8 +31,7 @@ RUN npm run build
 # runs under plain node.
 FROM node:24-alpine AS prod
 WORKDIR /app
-# Every container runs on UTC. Date logic must not depend on where the
-# host happens to be — see .claude/rules/dates-and-timezones.md.
+# See docs/architecture.md, "The competition time zone".
 ENV TZ=UTC
 ENV NODE_ENV=production
 COPY src/backend/package*.json ./
