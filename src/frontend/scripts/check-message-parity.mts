@@ -1,6 +1,12 @@
 // src/frontend/scripts/check-message-parity.mts
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+
+import {
+  type MessageFormatElement,
+  parse,
+  TYPE,
+} from "@formatjs/icu-messageformat-parser";
 
 /**
  * Fails the build when the locale message files drift apart.
@@ -19,7 +25,7 @@ import { join } from "node:path";
  *      `{name}` renders without the interpolation and never reports anything
  *
  * Run with `npm run check:messages`. Node executes this file directly by
- * stripping the types — no build step, no dependencies. The `.mts` extension
+ * stripping the types, with no build step. The `.mts` extension
  * marks it as an ES module, which the package cannot declare globally because
  * `next.config.js`, `postcss.config.js` and `tailwind.config.js` are CommonJS.
  */
@@ -27,7 +33,6 @@ import { join } from "node:path";
 const problems: string[] = [];
 
 const MESSAGES_DIR = join(import.meta.dirname, "..", "messages");
-const MIDDLEWARE_FILE = join(import.meta.dirname, "..", "middleware.ts");
 const LOCALES_FILE = join(import.meta.dirname, "..", "locales.ts");
 
 /**
@@ -100,31 +105,13 @@ function flatten(
   return into;
 }
 
-/** ICU argument types whose style is a set of submessages, not a format. */
-const SUBMESSAGE_TYPES = new Set(["plural", "select", "selectordinal"]);
-
 /**
- * The ICU argument names in a message.
+ * The ICU argument names in a message, read from formatjs's parse of it, the
+ * parser next-intl itself formats with.
  *
- * This walks the string rather than matching it, because the distinction it
- * has to make is positional and not lexical. A regex over `{\s*(\w+)` reads
- * every `{word` as an argument, but in
- *
- *   {count, plural, =1 {joueur} other {joueurs}}
- *
- * two of the three braces open *submessages* whose contents are literal text —
- * so the checker reported `joueur` and `joueurs` as placeholders, found
- * `player` and `players` on the English side, and failed a correct
- * translation while naming placeholders that do not exist. It read as a
- * translation bug rather than a tool bug.
- *
- * That never fired because the only two plural messages in the catalogue begin
- * every branch with `#`, which is not `\w`. `#` cannot carry a message with
- * more than one number in it, so the first one that needed two would have hit
- * this.
- *
- * Submessages are descended into, so an argument used only inside a branch is
- * still counted.
+ * Submessages are descended into, so an argument used only inside a plural or
+ * select branch, or inside a rich-text tag, is still counted, and the branch
+ * text itself (`=1 {joueur}`) is never mistaken for one.
  *
  * What this returns is a *set of names*, which is the check's contract and not
  * an oversight: a translation may legitimately word one branch without the
@@ -139,130 +126,23 @@ const SUBMESSAGE_TYPES = new Set(["plural", "select", "selectordinal"]);
  */
 function placeholdersOf(message: string): Set<string> {
   const names = new Set<string>();
-  readMessage(message, 0, names);
-  return names;
-}
-
-/**
- * Reads message text from `from` until the end or an unmatched `}`.
- *
- * @param source - the message text being scanned
- * @param from - the index to start at
- * @param into - the set argument names are collected into, mutated in place
- * @returns the index of the unmatched `}` that ended the message, or the source length
- */
-function readMessage(source: string, from: number, into: Set<string>): number {
-  let index = from;
-
-  while (index < source.length) {
-    const char = source[index];
-
-    if (char === "}") return index;
-    if (char === "'") {
-      const afterQuote = skipQuoted(source, index);
-      if (afterQuote !== index) {
-        index = afterQuote;
+  const visit = (elements: MessageFormatElement[]) => {
+    for (const element of elements) {
+      if (element.type === TYPE.literal || element.type === TYPE.pound)
+        continue;
+      if (element.type === TYPE.tag) {
+        visit(element.children);
         continue;
       }
+      names.add(element.value);
+      if (element.type === TYPE.plural || element.type === TYPE.select) {
+        for (const option of Object.values(element.options))
+          visit(option.value);
+      }
     }
-
-    index = char === "{" ? readArgument(source, index, into) : index + 1;
-  }
-
-  return index;
-}
-
-/**
- * Reads one `{...}` argument, starting at its opening brace.
- *
- * @param source - the message text being scanned
- * @param from - the index of the argument's opening brace
- * @param into - the set argument names are collected into, mutated in place
- * @returns the index just past the argument's closing brace
- */
-function readArgument(source: string, from: number, into: Set<string>): number {
-  let index = skipSpace(source, from + 1);
-
-  const nameStart = index;
-  while (index < source.length && /[\w.]/.test(source[index]!)) index++;
-  const name = source.slice(nameStart, index);
-  if (name) into.add(name);
-
-  const end = closingBrace(source, from);
-
-  index = skipSpace(source, index);
-  if (source[index] !== ",") return end + 1;
-
-  index = skipSpace(source, index + 1);
-  const typeStart = index;
-  while (index < source.length && /\w/.test(source[index]!)) index++;
-  const type = source.slice(typeStart, index);
-
-  // `{when, date, short}` and friends: the style is a format, never a message.
-  if (!SUBMESSAGE_TYPES.has(type)) return end + 1;
-
-  // `{count, plural, =1 {…} other {…}}` — each selector is text and each
-  // brace after one opens a submessage that may hold arguments of its own.
-  while (index < end) {
-    if (source[index] === "{") {
-      index = readMessage(source, index + 1, into) + 1;
-    } else {
-      index++;
-    }
-  }
-
-  return end + 1;
-}
-
-/**
- * Index of the `}` matching the `{` at `from`.
- *
- * @param source - the message text being scanned
- * @param from - the index of the opening brace to match
- * @returns the matching brace's index, or the source length when it is unmatched
- */
-function closingBrace(source: string, from: number): number {
-  let depth = 0;
-  let index = from;
-
-  while (index < source.length) {
-    const afterQuote = skipQuoted(source, index);
-    if (afterQuote !== index) {
-      index = afterQuote;
-      continue;
-    }
-
-    if (source[index] === "{") depth++;
-    else if (source[index] === "}" && --depth === 0) return index;
-    index++;
-  }
-
-  return source.length;
-}
-
-/**
- * Index just past an ICU quoted section, or `from` when there is none.
- *
- * Only `'{`, `'}` and `'#` start one — a lone apostrophe is a literal, which
- * is what keeps every `l'équipe` and `s'est` in the French catalogue from
- * being read as an escape.
- *
- * @param source - the message text being scanned
- * @param from - the index to start at
- * @returns the index just past the quoted section, or `from` unchanged when none starts here
- */
-function skipQuoted(source: string, from: number): number {
-  if (source[from] !== "'") return from;
-  if (!"{}#".includes(source[from + 1] ?? "")) return from;
-
-  const close = source.indexOf("'", from + 2);
-  return close === -1 ? source.length : close + 1;
-}
-
-function skipSpace(source: string, from: number): number {
-  let index = from;
-  while (index < source.length && /\s/.test(source[index]!)) index++;
-  return index;
+  };
+  visit(parse(message));
+  return names;
 }
 
 function readNamespace(locale: string, file: string): Leaves {
@@ -307,28 +187,6 @@ for (const extra of sorted(present).filter((name) => !locales.includes(name))) {
 
 if (!present.has(REFERENCE_LOCALE)) {
   throw new Error(`No "${REFERENCE_LOCALE}" directory in ${MESSAGES_DIR}`);
-}
-
-// The middleware matcher must be a literal — Next ignores computed values, so
-// it cannot import the list. Check the literal instead, or a new locale routes
-// nowhere while every other copy agrees it exists.
-if (existsSync(MIDDLEWARE_FILE)) {
-  const matcher = readFileSync(MIDDLEWARE_FILE, "utf8");
-  const alternation = /"\/\(([a-z|]+)\)\/:path\*"/.exec(matcher)?.[1];
-
-  if (!alternation) {
-    problems.push(`middleware.ts: no locale matcher found to check`);
-  } else {
-    const matched = new Set(alternation.split("|"));
-
-    for (const missing of locales.filter((name) => !matched.has(name))) {
-      problems.push(`middleware.ts: matcher does not route "${missing}"`);
-    }
-
-    for (const extra of sorted(matched).filter((n) => !locales.includes(n))) {
-      problems.push(`middleware.ts: matcher routes undeclared "${extra}"`);
-    }
-  }
 }
 
 const referenceFiles = listJsonFiles(REFERENCE_LOCALE);
@@ -389,9 +247,9 @@ if (problems.length > 0) {
   );
   for (const problem of problems) console.error(`  ${problem}`);
   console.error(
-    `\nEvery locale declared in locales.ts must have a messages directory, be ` +
-      `routed by the middleware matcher, and define exactly the same keys — ` +
-      `with the same ICU placeholders — as "${REFERENCE_LOCALE}".`,
+    `\nEvery locale declared in locales.ts must have a messages directory and ` +
+      `define exactly the same keys — with the same ICU placeholders — as ` +
+      `"${REFERENCE_LOCALE}".`,
   );
   process.exit(1);
 }

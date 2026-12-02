@@ -11,8 +11,7 @@ import type { TeamMatchHistory } from "../types/TeamMatchHistory";
  * `{ withResult: false }`, since they have no result to show.
  *
  * `team` is read only for its id, which the opponent column uses to render each
- * fixture from this team's side. Unlike the player equivalent there is no
- * fallback id — a team always has one.
+ * fixture from this team's side.
  *
  * @param team - the team the table belongs to; supplies the opponent's perspective
  * @param options - `withResult: false` drops the result column, for fixtures

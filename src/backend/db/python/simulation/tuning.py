@@ -33,59 +33,60 @@ GAME_STATES = {
     }
 }
 
-# State -> next state -> the events that make that transition, weighted by
-# `odds`. An event with `sub_events` is a category: one of its sub-events is
-# drawn in its place, recursively.
+# State -> next state -> the events that make that transition, each with a
+# relative `weight`: an event's chance is its weight over its siblings' total,
+# and a list need not sum to 1. An event with `sub_events` is a category: one
+# of its sub-events is drawn in its place, recursively.
 TRANSITION_EVENTS = {
     "possession": {
         "dead_ball": [
             {
                 "type": "traveling",
-                "odds": 0.06
+                "weight": 0.06
             },
             {
                 "type": "carrying",
-                "odds": 0.02
+                "weight": 0.02
             },
             {
                 "type": "double_dribble",
-                "odds": 0.03
+                "weight": 0.03
             },
             {
                 "type": "bad_pass",
-                "odds": 0.12
+                "weight": 0.12
             },
             {
                 "type": "steal",
-                "odds": 0.33
+                "weight": 0.33
             },
             {
                 "type": "offensive_foul",
-                "odds": 0.02
+                "weight": 0.02
             },
             {
                 "type": "blocking_foul",
-                "odds": 0.12
+                "weight": 0.12
             },
             {
                 "type": "pushing_foul",
-                "odds": 0.12
+                "weight": 0.12
             },
             {
                 "type": "reaching_foul",
-                "odds": 0.07
+                "weight": 0.07
             },
             {
                 "type": "charging_foul",
-                "odds": 0.02
+                "weight": 0.02
             },
             {
                 "type": "illegal_screen",
-                "odds": 0.005
+                "weight": 0.005
             },
             {
                 "type": "technical_foul",
-                "odds": 0.005
+                "weight": 0.005
             }
         ]
     },
@@ -93,33 +94,33 @@ TRANSITION_EVENTS = {
         "rebound": [
             {
                 "type": "2_point",
-                "odds": 0.53,
+                "weight": 0.53,
                 "sub_events": [
                     {
                         "type": "2_point_int",
-                        "odds": 0.45,
+                        "weight": 0.45,
                         "sub_events": [
                             {
                                 "type": "missed_layup",
-                                "odds": 0.4
+                                "weight": 0.4
                             },
                             {
                                 "type": "missed_dunk",
-                                "odds": 0.3
+                                "weight": 0.3
                             }
                         ]
                     },
                     {
                         "type": "2_point_ext",
-                        "odds": 0.55,
+                        "weight": 0.55,
                         "sub_events": [
                             {
                                 "type": "missed_fadeaway",
-                                "odds": 0.3
+                                "weight": 0.3
                             },
                             {
                                 "type": "missed_pull_up_jump_shot",
-                                "odds": 0.3
+                                "weight": 0.3
                             }
                         ]
                     }
@@ -127,53 +128,53 @@ TRANSITION_EVENTS = {
             },
             {
                 "type": "3_point",
-                "odds": 0.47,
+                "weight": 0.47,
                 "sub_events": [
                     {
                         "type": "missed_catch_and_shoot_three",
-                        "odds": 0.4
+                        "weight": 0.4
                     },
                     {
                         "type": "missed_step_back_three",
-                        "odds": 0.3
+                        "weight": 0.3
                     }
                 ]
             },
             {
                 "type": "blocked_shot",
-                "odds": 0.121
+                "weight": 0.121
             }
         ],
         "possession": [
             {
                 "type": "2_point",
-                "odds": 0.702,
+                "weight": 0.702,
                 "sub_events": [
                     {
                         "type": "2_point_int",
-                        "odds": 0.662,
+                        "weight": 0.662,
                         "sub_events": [
                             {
                                 "type": "made_layup",
-                                "odds": 0.4
+                                "weight": 0.4
                             },
                             {
                                 "type": "made_dunk",
-                                "odds": 0.3
+                                "weight": 0.3
                             }
                         ]
                     },
                     {
                         "type": "2_point_ext",
-                        "odds": 0.338,
+                        "weight": 0.338,
                         "sub_events": [
                             {
                                 "type": "made_fadeaway",
-                                "odds": 0.3
+                                "weight": 0.3
                             },
                             {
                                 "type": "made_pull_up_jump_shot",
-                                "odds": 0.3
+                                "weight": 0.3
                             }
                         ]
                     }
@@ -181,15 +182,15 @@ TRANSITION_EVENTS = {
             },
             {
                 "type": "3_point",
-                "odds": 0.298,
+                "weight": 0.298,
                 "sub_events": [
                     {
                         "type": "made_catch_and_shoot_three",
-                        "odds": 0.4
+                        "weight": 0.4
                     },
                     {
                         "type": "made_step_back_three",
-                        "odds": 0.3
+                        "weight": 0.3
                     }
                 ]
             }
@@ -197,27 +198,27 @@ TRANSITION_EVENTS = {
         "dead_ball": [
             {
                 "type": "3_point_shooting_foul",
-                "odds": 0.143
+                "weight": 0.143
             },
             {
                 "type": "2_point_ext_shooting_foul",
-                "odds": 0.286
+                "weight": 0.286
             },
             {
                 "type": "2_point_int_shooting_foul",
-                "odds": 0.286
+                "weight": 0.286
             },
             {
                 "type": "3_point_and_1",
-                "odds": 0.071
+                "weight": 0.071
             },
             {
                 "type": "2_point_ext_and_1",
-                "odds": 0.143
+                "weight": 0.143
             },
             {
                 "type": "2_point_int_and_1",
-                "odds": 0.071
+                "weight": 0.071
             }
         ]
     },
@@ -225,11 +226,11 @@ TRANSITION_EVENTS = {
         "possession": [
             {
                 "type": "offensive_rebound",
-                "odds": 0.28
+                "weight": 0.28
             },
             {
                 "type": "defensive_rebound",
-                "odds": 0.72
+                "weight": 0.72
             }
         ]
     },
@@ -237,7 +238,7 @@ TRANSITION_EVENTS = {
         "possession": [
             {
                 "type": "inbound",
-                "odds": 1.0
+                "weight": 1.0
             }
         ]
     }

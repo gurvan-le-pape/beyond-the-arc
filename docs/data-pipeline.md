@@ -185,7 +185,7 @@ Each state defines weighted probabilities to the next state. For example, from `
 
 A shot's event is emitted on the way out of `shot_attempt`, and the state it goes to says how it ended: a missed or blocked shot goes to `rebound`, a made one to `possession` for the other team, and a shooting foul to `dead_ball`. The top of `match_simulator.py` walks through one possession.
 
-Each transition also carries a list of possible events with their own odds (e.g. from `possession` → `dead_ball`: traveling 6%, bad pass 12%, steal 33%, blocking foul 12%, …).
+Each transition also carries a list of possible events, each with a relative weight: its chance is its weight over the total of the list, which need not be 1. From `possession` → `dead_ball`, for example, the weights add up to 0.92, so a steal (0.33) is drawn 36% of the time and a travel (0.06) 6.5%.
 
 Some event categories have sub-events with their own weighted selection — for instance, a 2-point shot attempt resolves into either interior (`int`) or exterior (`ext`), then into specific shot types (layup, dunk, fadeaway, pull-up jumper).
 

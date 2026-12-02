@@ -155,7 +155,7 @@ a genuinely new answer to "how often does this change?":
 | Data                                                               | Tier          | `staleTime` | `gcTime` | Rationale                                                                                                           |
 | ------------------------------------------------------------------ | ------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
 | Anything that sets neither (`QueryClient` default)                 | —             | 1 min       | 5 min    | A floor, not a policy — every tier below states its own                                                             |
-| Name-search results (players, clubs; the header's quick search)    | `nameSearch`  | 1 min       | 2 min    | A result set is consulted once and rarely returned to                                                               |
+| Name-search results (clubs, teams, players)                        | `nameSearch`  | 1 min       | 2 min    | A result set is consulted once and rarely returned to                                                               |
 | Matches — list                                                     | `matches`     | 2 min       | 5 min    | The scheduler writes results continuously                                                                           |
 | One player's detail, with their season stats                       | `playerStats` | 2 min       | 10 min   | Changes with every match the player plays, kept as long as other player data                                        |
 | Entity metadata — championships, players, teams, clubs, committees | `entity`      | 5 min       | 10 min   | Changes rarely within a session                                                                                     |
@@ -165,10 +165,7 @@ a genuinely new answer to "how often does this change?":
 
 Each tier is an entry of `CACHE_TIERS` (`shared/constants/cache-tiers.ts`).
 A `features/*/api/*Queries.ts` options factory spreads one tier into each
-query, and the hooks never set a lifetime of their own. The one exception is
-the header's quick search, whose `useQuickSearch.ts`
-(`features/search/components/quick-search/`) spreads `CACHE_TIERS.nameSearch`
-over the list queries it reuses.
+query, and the hooks never set a lifetime of their own.
 
 The `gcTime` column applies in the browser only. During a server render the
 `QueryProvider` builds a client that pins every query's `gcTime` to `Infinity`,
@@ -445,7 +442,7 @@ A `SidePanel` sits over the map and provides a search input. Results come from `
 
 ## Shot chart
 
-The shot chart is a custom SVG renderer built in React, using D3 for coordinate scaling and geometry. It renders a FIBA half-court (15m × 14m) from scratch as composable SVG components, then overlays shot data in one of three display modes.
+The shot chart is a custom SVG renderer built in React, using D3 for coordinate scaling and geometry. It renders a FIBA half-court (15m × 14m) from scratch as composable SVG components, then overlays shot data in one of two display modes.
 
 ### Court rendering
 
@@ -478,7 +475,7 @@ The hotspot zones live in `utils/overlays/hotspots/hotspotZones.ts`. Thirteen zo
 
 ### Rendering context
 
-The shot chart is always a client component — SVG rendering and D3 scaling require DOM dimensions. The chart takes plain `ShotEvent` points (`x`, `y`, `made`, from `shared/types`) and knows nothing about match events, so `shot-chart` imports from no other feature. The team and player shot endpoints return those points as they are, `made` decided on the backend (`MADE_SHOT_TYPES`); a match's shots come from its events, which `groupShotEventsByPlayer` reduces to points by the event config's category. Tooltip positioning is handled by `getTooltipPosition.ts`, which keeps the tooltip within the SVG bounds regardless of where on the court the user hovers.
+The chart itself (`ShotChart`, `components/shot-chart/index.tsx`) is a client component: it sizes the SVG from its container's measured width. `SeasonShotChart`, the wrapper the team and player pages use, is not, so those pages render it from a server component. The chart takes plain `ShotEvent` points (`x`, `y`, `made`, from `shared/types`) and knows nothing about match events, so `shot-chart` imports from no other feature. The team and player shot endpoints return those points as they are, `made` decided on the backend (`MADE_SHOT_TYPES`); a match's shots come from its events, which `groupShotEventsByPlayer` reduces to points by the event config's category. Tooltip positioning is handled by `getTooltipPosition.ts`, which keeps the tooltip within the SVG bounds regardless of where on the court the user hovers.
 
 ---
 
@@ -538,4 +535,4 @@ Every failed request throws an `ApiError`, on the server and in the browser alik
 
 **Internationalisation covers two locales.** The app supports `en` and `fr`, declared once in `locales.ts` and read from there by `navigation.ts` (next-intl routing), `i18n.ts` (request-config validation), the `[locale]` layout (`generateStaticParams` and its 404 guard) and `sitemap.ts`. Adding a locale means editing that one file and adding `messages/<locale>/*.json`.
 
-The one copy that cannot read it is the middleware `matcher`, which Next requires to be a static literal — a computed value is ignored. `npm run check:messages` closes that gap: it reads the declared list and fails when a locale has no messages directory, when a directory exists for a locale nobody declared, or when the matcher does not route a declared locale. It compares against the declared list, not against the directories on disk — discovering locales by listing directories is what lets an entire locale be deleted with nothing left to compare against.
+The middleware `matcher` names no locale: it matches every path without a dot, so a new locale is routed with nothing to edit. `npm run check:messages` reads the declared list and fails when a locale has no messages directory, when a directory exists for a locale nobody declared, when a key is missing on one side, or when a translation drops or adds an ICU argument (read with `@formatjs/icu-messageformat-parser`, the parser next-intl formats with). It compares against the declared list, not against the directories on disk — discovering locales by listing directories is what lets an entire locale be deleted with nothing left to compare against.

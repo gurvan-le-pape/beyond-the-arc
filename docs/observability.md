@@ -6,7 +6,7 @@
 
 ## Overview
 
-The observability stack is built from five tools that cover different concerns:
+The observability stack, one row per concern:
 
 | Concern         | Tool               | Scope                               |
 | --------------- | ------------------ | ----------------------------------- |
@@ -75,7 +75,7 @@ A real line, whole. `req` keeps an allowlist of four headers (above) and `res` k
   "req": {
     "id": "1871d672-be27-49e0-b392-544ee6da7cda",
     "method": "GET",
-    "url": "/api/matches/team/661/events",
+    "url": "/api/matches/661",
     "headers": {
       "host": "backend:4000",
       "user-agent": "Mozilla/5.0 …",
@@ -348,7 +348,7 @@ Verified end to end: stopping the database moves the backend to `unhealthy` afte
 
 **The correlation id stops at the API boundary.** It is minted per *backend* request, so the document request the browser made has no id of its own and one page render fans out into several unrelated ids. An id generated at the edge and passed both upstream and back to the client would close this, which would also give a user something quotable when an SSR render fails — the error boundary never sees the backend's id, since a production build replaces a server-thrown error with a generic message plus a `digest` before the client receives it. The edge is now Traefik, which has no built-in request id like Nginx's `$request_id`: it would take a Traefik plugin, or the frontend minting the id for its own fetches.
 
-**Availability now covers the frontend, the backend and the database; the scheduler, Loki, Promtail and Grafana are still unwatched.** `up` covers only what instruments itself (`backend`, `node`, `prometheus`, and the exporter jobs), which is why the healthchecks alone never closed this: a Docker health status is not a metric and nothing read it. The `blackbox-http`/`blackbox-tcp` probes are what closed it, for the three services a user notices first — verified by stopping the frontend container, which took `probe_success` to 0 while every `up` series stayed at 1. The scheduler remains deliberate (`docs/data-pipeline.md`); Grafana's `:3001/metrics` is the obvious next target.
+**Availability now covers the frontend, the backend and the database; the scheduler, Loki, Promtail and Grafana are still unwatched.** `up` covers only what instruments itself (`backend`, `node`, `prometheus`, and the exporter jobs), which is why the healthchecks alone never closed this: a Docker health status is not a metric and nothing read it. The `blackbox-http`/`blackbox-tcp` probes are what closed it, for the three services a user notices first — verified by stopping the frontend container, which took `probe_success` to 0 while every `up` series stayed at 1. The scheduler exposes no metrics or health endpoint to probe, so it stays unwatched; Grafana's `:3001/metrics` is the obvious next target.
 
 **No alerting on scheduler failures.** The Python scheduler logs to stdout (captured by Loki) but there are no Grafana alert rules targeting scheduler log output. A failed match or a crashed scheduler would not trigger a notification — it would only be visible by inspecting Loki logs or the database directly.
 

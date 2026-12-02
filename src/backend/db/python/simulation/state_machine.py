@@ -21,7 +21,7 @@ def next_state(state: str) -> str:
 def event_for(state: str, following: str) -> dict | None:
     """
     Draw the event that makes the transition from `state` to `following`, by
-    TRANSITION_EVENTS' odds, resolving a category into one of its sub-events.
+    TRANSITION_EVENTS' weights, resolving a category into one of its sub-events.
     None when that transition has no event.
     """
     events = TRANSITION_EVENTS.get(state, {}).get(following, [])
@@ -31,7 +31,7 @@ def event_for(state: str, following: str) -> dict | None:
     def select_event(event_list: list[dict]) -> dict:
         selected = random.choices(
             event_list,
-            weights=[e["odds"] for e in event_list],
+            weights=[e["weight"] for e in event_list],
             k=1,
         )[0]
         if "sub_events" in selected:
