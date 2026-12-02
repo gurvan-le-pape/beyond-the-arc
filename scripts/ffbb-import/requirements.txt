@@ -2,12 +2,6 @@
 # with transitive dependencies included — same rule and same reason as
 # src/backend/db/python/requirements.txt.
 #
-# These two scripts import `requests` and nothing else outside the standard
-# library, and they had been running against whatever happened to be in a venv
-# nobody could reproduce: the venv is gitignored, it was never mentioned in any
-# manifest, and `make refresh-static-data` calls `venv/bin/python3` directly.
-# A clean clone therefore could not run the documented command at all.
-#
 # `make venv` builds the environment this file describes.
 #
 # Regenerate (from the repo root):

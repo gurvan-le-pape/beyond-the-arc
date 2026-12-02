@@ -57,14 +57,9 @@ refresh-static-data: venv/.stamp
 	venv/bin/python3 scripts/ffbb-import/scrape.py
 	venv/bin/python3 scripts/ffbb-import/build_migration.py
 
-# The virtualenv the two host-side scraper scripts run in. Gitignored, so it is
-# built from a pinned manifest rather than assumed to exist - before this
-# target, `refresh-static-data` called venv/bin/python3 on a directory that no
-# clean clone had, and `requests` was declared in no manifest anywhere.
-# Idempotent: re-running only reinstalls when the manifest is newer than the
-# stamp. The stamp is the real target, not the directory - `venv/` exists as
-# soon as it is created, and make would then call a bare `venv:` target
-# up to date whatever the manifest said.
+# The virtualenv the two host-side scraper scripts run in, built from a pinned
+# manifest. The stamp file is the target, so make reinstalls when the manifest
+# changes: the directory exists as soon as it is created.
 venv: venv/.stamp
 venv/.stamp: scripts/ffbb-import/requirements.txt
 	python3 -m venv venv
