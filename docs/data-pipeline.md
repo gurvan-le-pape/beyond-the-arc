@@ -27,7 +27,7 @@ The pipeline is entirely self-contained: it connects directly to PostgreSQL via 
 │       │                                                   │
 │       └── Scheduler                                       │
 │               │                                           │
-│               ├── SeasonGenerator (once per season)       │
+│               ├── setup_season() (once per season)        │
 │               │       ├── teams + players                 │
 │               │       ├── championships + pools           │
 │               │       └── match schedule                  │
@@ -90,7 +90,7 @@ The database schema and modelling decisions are covered in → [`data-model.md`]
 `Scheduler` does two things on startup, then enters a poll loop:
 
 1. **Recover stuck matches** — any match left in `generating` status from a previous crash is reset to `scheduled` so it will be retried. This makes the service safe to restart at any time.
-2. **Ensure season setup** — delegates to `SeasonGenerator`, which is idempotent (see below).
+2. **Ensure season setup** — calls `season_generator.setup_season()`, which is idempotent (see below).
 
 After startup, it polls the database every 60 seconds for matches whose `starts_at` has passed and dispatches them for generation via a `ProcessPoolExecutor` (8 workers by default) — separate processes, not threads, since match simulation is CPU-bound and would otherwise be serialised by the GIL.
 
@@ -114,7 +114,7 @@ Every write names the status it expects, so a match that has moved on is left al
 
 ## Season generator
 
-`SeasonGenerator` runs once per season and builds the entire competition structure from scratch. It is **idempotent**: each league is set up in one transaction, and a league that already has teams in this season's championships is skipped, so an interrupted run resumes at the first league it had not committed.
+`setup_season()` (`generation/season_generator.py`) runs once per season and builds the entire competition structure from scratch. It is **idempotent**: each league is set up in one transaction, and a league that already has teams in this season's championships is skipped, so an interrupted run resumes at the first league it had not committed.
 
 For each league, then each gender and category:
 

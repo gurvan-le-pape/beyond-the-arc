@@ -71,7 +71,7 @@ def db(season_generator, monkeypatch):
     )
     monkeypatch.setattr(season_generator.connection, "get_pool", lambda: MagicMock())
     random.seed(2026)
-    season_generator.SeasonGenerator().run()
+    season_generator.setup_season()
     return tables
 
 
@@ -147,6 +147,6 @@ def test_every_team_has_a_roster_of_twelve(db):
 
 def test_a_rerun_creates_nothing(season_generator, db):
     before = (len(db.championships), len(db.teams), len(db.matches))
-    season_generator.SeasonGenerator().run()
+    season_generator.setup_season()
     after = (len(db.championships), len(db.teams), len(db.matches))
     assert after == before
