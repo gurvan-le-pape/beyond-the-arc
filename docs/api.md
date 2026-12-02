@@ -111,6 +111,8 @@ Validation errors return an array of messages:
 }
 ```
 
+**A route documents only the errors it decides itself**, with the three decorators in `common/decorators/api-errors.decorator.ts`: `@ApiIdParam(name, entity)` for an integer id path parameter and its 400, `@ApiNotFound(entity)` for a by-id route's 404, `@ApiBadQuery()` for a route with a query DTO. Each points at `ApiErrorResponseDto` with no example body, since a hand-typed message drifts from what the validators produce. A 500 can come from any route, so no route documents one.
+
 ---
 
 ## Caching
@@ -155,7 +157,7 @@ Response DTO rules that keep the generated types truthful:
 
 1. Query params: one DTO class in `dto/`, extending `PaginationQueryDto` if paginated, or `CompetitionScopeQueryDto` if it also takes level, committee, league, category and gender with their standard descriptions. The controller passes it to the service as is, and the service takes that DTO as its parameter type, so there is no parallel filter type where a field could be dropped; `@IsInt` for integers, `@IsEnum` for enum values, `search` for name search. No inline pipes on `@Query()`.
 2. Response: real DTO classes for every nested shape; enums and nullability per the rules above.
-3. List endpoints return `[]` when empty; only by-id endpoints throw `NotFoundException`.
+3. List endpoints return `[]` when empty; only by-id endpoints throw `NotFoundException`. Errors: `@ApiIdParam` per id path parameter, `@ApiNotFound` on by-id routes, `@ApiBadQuery` with a query DTO (see Error responses).
 4. Paginated: the `orderBy` ends with `{ id: "asc" }`.
 5. Barrel imports for `@common/*` (`@common/dto`) and the file-path header comment — both lint-enforced. A feature's own DTOs are imported by file, `./dto/x.dto`.
 6. Pick the cache TTL tier that matches the data (see Caching above).
@@ -311,4 +313,4 @@ Exposed at `/metrics` (outside the `/api` prefix) for Prometheus scraping. Retur
 
 **In-memory cache only.** The cache is in-process with a maximum of 500 entries. It does not survive restarts and is not shared across hypothetical multiple instances. A Redis-backed cache would be needed for any multi-instance deployment.
 
-**No search endpoint.** Global search across teams, players, and matches (as used by the frontend search page) is handled by multiple parallel requests to the filtered list endpoints rather than a dedicated search endpoint. This works at the current scale but is not efficient.
+**No search endpoint.** Search goes through the list endpoints' `search` parameter. The Explore page has one tab per endpoint (players, teams, matches), and the header's quick search sends three requests in parallel, to clubs, teams and players. This works at the current scale but is not efficient.

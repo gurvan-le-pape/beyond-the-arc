@@ -1,18 +1,17 @@
 // src/backend/modules/competitions/championships/championships.controller.ts
 import { CACHE_TTL } from "@common/constants";
-import { ApiEnvelope, ApiEnvelopePage } from "@common/decorators";
-import { ApiErrorResponseDto, PaginatedResponseDto } from "@common/dto";
+import {
+  ApiBadQuery,
+  ApiEnvelope,
+  ApiEnvelopePage,
+  ApiIdParam,
+  ApiNotFound,
+} from "@common/decorators";
+import { PaginatedResponseDto } from "@common/dto";
 import { CacheInterceptor } from "@common/interceptors";
 import { ParseEntityIdPipe } from "@common/pipes";
-import {
-  Controller,
-  Get,
-  HttpStatus,
-  Param,
-  Query,
-  UseInterceptors,
-} from "@nestjs/common";
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
+import { Controller, Get, Param, Query, UseInterceptors } from "@nestjs/common";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 
 import { ChampionshipsService } from "./championships.service";
 import { GetChampionshipsQueryDto } from "./dto/championships.query.dto";
@@ -28,30 +27,9 @@ export class ChampionshipsController {
     summary: "Get championship by ID",
     description: "Retrieves detailed information about a specific championship",
   })
-  @ApiParam({
-    name: "id",
-    description: "Championship ID",
-    type: Number,
-    example: 1,
-  })
+  @ApiIdParam("id", "Championship")
   @ApiEnvelope(ChampionshipResponseDto, "Championship successfully retrieved")
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: "Championship not found",
-    type: ApiErrorResponseDto,
-    example: {
-      statusCode: 404,
-      message: "Championship with ID 999 not found",
-      error: "Not Found",
-      path: "/api/championships/999",
-      timestamp: "2024-02-05T10:00:00Z",
-    },
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: "Invalid ID format",
-    type: ApiErrorResponseDto,
-  })
+  @ApiNotFound("Championship")
   async getChampionshipById(
     @Param("id", ParseEntityIdPipe) id: number,
   ): Promise<ChampionshipResponseDto> {
@@ -69,18 +47,7 @@ export class ChampionshipsController {
     ChampionshipResponseDto,
     "Paginated list of championships successfully retrieved",
   )
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: "Invalid query parameters",
-    type: ApiErrorResponseDto,
-    example: {
-      statusCode: 400,
-      message: ["level must be a valid enum value"],
-      error: "Bad Request",
-      path: "/api/championships?level=invalid",
-      timestamp: "2024-02-05T10:00:00Z",
-    },
-  })
+  @ApiBadQuery()
   async getChampionships(
     @Query() query: GetChampionshipsQueryDto,
   ): Promise<PaginatedResponseDto<ChampionshipResponseDto>> {

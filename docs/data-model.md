@@ -68,7 +68,7 @@ A championship is divided into pools (lettered A, B, C, …). The `(championship
 
 A team row is one club's entry into **one pool**, and through it one championship and one season. Its category, gender and season are its championship's, so the row stores none of them: a club's "team 2" that is U18 this year and Seniors next year is two rows, each in its own pool. Nothing is overwritten in place.
 
-`pool_id` is required and `ON DELETE RESTRICT`, so a pool that still has teams cannot be deleted. The `number` field distinguishes a club's first team from its reserves — only first teams (`number = 1`) are eligible for regional and national championships — and `(pool_id, club_id, number)` is unique.
+`pool_id` is required and `ON DELETE RESTRICT`, so a pool that still has teams cannot be deleted. `club_id` is `ON DELETE CASCADE ON UPDATE CASCADE`: removing a club removes its teams, and renumbering clubs renumbers their teams' references. The `number` field distinguishes a club's first team from its reserves — only first teams (`number = 1`) are eligible for regional and national championships — and `(pool_id, club_id, number)` is unique.
 
 ### Players
 
@@ -157,6 +157,8 @@ The migrations from `20261107120000_wipe_generated_data` on simplified the schem
 | `20261108140000_box_score_on_matches` | `player_match_stats` | `box_score` on the match |
 
 `1_seed_static_data` still inserts gyms, regions and departments on a fresh database; the migrations above fold them away right after.
+
+Later migrations changed data or added columns, not tables: `20261108150000_forfeit_result` (forfeits), the four `20261125…` ones (club positions, the entries that are not clubs, and `20261125150000_renumber_clubs`, which numbers the remaining clubs from 1 and re-adds `teams_club_id_fkey` with the cascades above; see [`data-pipeline.md`](./data-pipeline.md)), and `20261129120000_match_period_scores`.
 
 ---
 

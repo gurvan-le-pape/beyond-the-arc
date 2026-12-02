@@ -21,15 +21,8 @@ interface PlayerCardProps {
  * number in the body, category/gender/level as badges, linking to the detail
  * page.
  *
- * **Tolerates a player with no team.** Every path through `player.team` is
- * optional-chained and falls back to a translated "not available" label,
- * because list responses do not always carry the nested club and championship.
- * `PlayerHeader` reads the same `Player` type without chaining and requires
- * the fully hydrated detail shape — the two disagree deliberately, and feeding
- * this component's data to that one throws.
  *
- * The level drives the accent colour through `getLevelConfig`, so a player whose
- * team has no championship renders in the neutral default rather than failing.
+ * The level drives the accent colour through `getLevelConfig`.
  */
 export function PlayerCard({ player }: PlayerCardProps) {
   const tCommon = useTranslations("common");
@@ -42,8 +35,7 @@ export function PlayerCard({ player }: PlayerCardProps) {
 
   const config = getLevelConfig(level);
 
-  const clubTeamLabel =
-    formatTeamName(clubName, player.team.number) || tCommon("notAvailable");
+  const clubTeamLabel = formatTeamName(clubName, player.team.number);
 
   return (
     <ListEntityCard

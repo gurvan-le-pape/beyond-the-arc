@@ -18,7 +18,8 @@ interface ClubsPopupProps {
 
 /**
  * The popup over the selected clubs' point: one club's card, or the list of
- * every club sharing that point. Nothing while no club is selected.
+ * every club sharing that point. Nothing while no club is selected, or for a
+ * club with no coordinates.
  *
  * The department is the first club's, through its committee; clubs on one
  * point are in one town, so it holds for all of them.
@@ -26,14 +27,15 @@ interface ClubsPopupProps {
 export function ClubsPopup({ clubs, departments, onClose }: ClubsPopupProps) {
   if (clubs.length === 0) return null;
   const [first] = clubs;
+  if (first.longitude === null || first.latitude === null) return null;
   const departmentName =
     departments.find((d) => d.id === first.committeeId)?.department.name ??
     null;
 
   return (
     <Popup
-      longitude={first.longitude!}
-      latitude={first.latitude!}
+      longitude={first.longitude}
+      latitude={first.latitude}
       onClose={onClose}
       // The card brings its own close button and width; MapLibre's default
       // caps every popup at 240px.

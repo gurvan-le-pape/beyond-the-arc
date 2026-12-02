@@ -13,7 +13,7 @@ Key features include:
 - Championship pages with standings, pools, and match results
 - Player and team profile pages with shot charts
 - Match pages with detailed statistics
-- A global search across teams, players, and matches
+- Search: an Explore page with a tab each for players, teams and matches, and a quick search in the header over clubs, teams and players
 - An interactive map of France with region and department boundaries, letting users browse clubs geographically
 
 The data is a mix of static reference data (the competition structure, organisations, geography) and dynamically generated data (match results, player statistics, shot charts), reflecting the reality of a platform where some things rarely change and others are produced continuously.
@@ -71,9 +71,11 @@ Production runs on single-node k3s, every component deployed by Argo CD from thi
 .
 ├── src/
 │   ├── backend/          # NestJS API
-│   ├── frontend/         # Next.js app
-│   └── backend/db/python # Data pipeline (scheduler, generators, simulators)
-├── docker/               # Dockerfiles, Compose files, shared observability config
+│   │   └── db/python/    # Data pipeline (scheduler, generators, simulators)
+│   └── frontend/         # Next.js app
+├── docker/               # Dockerfiles, Compose files (dev, prod), deploy.sh,
+│                         # nginx, and config/ shared by both observability stacks
+├── scripts/              # ci/ (CI helper scripts), ffbb-import/ (the static-data scraper)
 ├── infra/
 │   ├── k8s/              # everything in the cluster, deployed by Argo CD
 │   ├── ansible/          # the hosts
@@ -109,6 +111,33 @@ Notable frontend decisions are covered in → [`frontend.md`](./frontend.md)
 The NestJS backend exposes a REST API consumed by the frontend. It uses Prisma as the ORM against PostgreSQL.
 
 The API is documented via Swagger (`@nestjs/swagger`), available at `/api/docs` on the backend. Hand-written documentation for API design decisions (endpoint structure, response shaping, pagination) is in → [`api.md`](./api.md)
+
+### Request lifecycle
+
+A `GET /api/players/42` passes through these steps in this order. Every piece lives in `src/backend/common/`, and all but the cache are global, wired in `configureApp` (`common/utils/app-bootstrap.util.ts`) and `app.module.ts`.
+
+```
+request
+  │  pino-http             one log line per request, with its x-request-id
+  ▼
+UndeclaredQueryGuard       guards/       400 for any query string on a route with no query DTO
+  ▼
+TransformInterceptor       interceptors/ outermost: wraps the result as { data }
+HttpMetricsInterceptor     interceptors/ request count and duration, for Prometheus
+CacheInterceptor           interceptors/ per route, keyed by URL; a hit returns here
+  ▼
+ValidationPipe             (global)      the query DTO: whitelist, transform, 400 on anything else
+ParseEntityIdPipe          pipes/        an int4 id or a 400
+  ▼
+controller → service → Prisma → PostgreSQL
+  ▼
+… back out through the interceptors: the cache stores the bare payload, Transform adds { data }
+
+any exception, from any step:
+AllExceptionsFilter        filters/      the error body (never enveloped), Sentry for 5xx
+```
+
+Nest runs guards, then interceptors, then pipes, so a cache hit skips validation and the handler. That is safe because only a request that passed validation ever fills the cache, and the guard has already rejected junk parameters that would add keys. The health routes' 503 goes through `HealthCheckExceptionFilter` instead and is enveloped. The conventions each step enforces are in [`api.md`](./api.md), and the logging and metrics are in [`observability.md`](./observability.md).
 
 ---
 
