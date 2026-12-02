@@ -41,7 +41,8 @@ describe("HTTP pipeline (composed)", () => {
     id: 1,
     name: "Ligue Test",
     address: null,
-    region: { id: 10, name: "Region Test", code: "RT" },
+    regionCode: "RT",
+    regionName: "Region Test",
     committees: [
       { _count: { clubs: 3 }, clubs: [{ code: "ARA0001001" }] },
       { _count: { clubs: 4 }, clubs: [{ code: "ARA0003001" }] },
@@ -124,7 +125,12 @@ describe("HTTP pipeline (composed)", () => {
 
       expect(Object.keys(res.body)).toEqual(["data"]);
       expect(res.body.data).toEqual([
-        expect.objectContaining({ id: 1, name: "Ligue Test", clubCount: 7 }),
+        expect.objectContaining({
+          id: 1,
+          name: "Ligue Test",
+          clubCount: 7,
+          region: { code: "RT", name: "Region Test" },
+        }),
       ]);
     });
   });
