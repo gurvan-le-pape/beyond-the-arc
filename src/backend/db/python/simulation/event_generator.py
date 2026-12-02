@@ -55,9 +55,9 @@ class EventGenerator:
     ) -> Event:
         """
         Build the event the state machine drew (`event` is its entry in
-        TRANSITION_EVENTS: a `type`, with `odds`), naming its players, with the
-        side in possession attacking. Both fives must be on court; a type with
-        no builder raises KeyError.
+        TRANSITION_EVENTS: a `type`, with its `weight`), naming its players, with
+        the side in possession attacking. Both fives must be on court; a type
+        with no builder raises KeyError.
         """
         event_type = event["type"]
         offensive = active_home_players if current_possession == "home" else active_away_players
