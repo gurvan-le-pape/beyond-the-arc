@@ -22,11 +22,7 @@ export class GetClubsQueryDto extends PaginationQueryDto {
     example: CompetitionLevel.REGIONAL,
   })
   @IsOptional()
-  @IsEnum(CompetitionLevel, {
-    message: `Level must be one of: ${Object.values(CompetitionLevel).join(
-      ", ",
-    )}`,
-  })
+  @IsEnum(CompetitionLevel)
   level?: CompetitionLevel;
 
   @ApiPropertyOptional({

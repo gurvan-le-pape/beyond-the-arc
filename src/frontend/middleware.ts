@@ -6,14 +6,8 @@ import { routing } from "./navigation";
 export default createMiddleware(routing);
 
 export const config = {
-  // The locale alternation below is the one copy of the locale set that cannot
-  // read locales.ts: Next requires `matcher` to be statically analysable and
-  // ignores computed values. `npm run check:messages` parses this literal and
-  // fails when it does not match the declared list, so adding a locale without
-  // touching this line is caught rather than silently unrouted.
-  matcher: [
-    "/",
-    "/(fr|en)/:path*",
-    "/((?!robots.txt|sitemap.xml|_next|.*[.].*).*)",
-  ],
+  // Every page path, with or without a locale prefix; not Next's own files or
+  // anything with a dot (static assets, robots.txt, sitemap.xml). No route has
+  // a dot in it: ids are numeric. Next requires the matcher to be a literal.
+  matcher: ["/", "/((?!_next|.*[.].*).*)"],
 };

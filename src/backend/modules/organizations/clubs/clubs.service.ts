@@ -19,6 +19,7 @@ import type { GetClubsQueryDto } from "./dto/clubs.query.dto";
 import {
   ClubBasicResponseDto,
   ClubDetailedResponseDto,
+  TeamStandingDto,
 } from "./dto/clubs.response.dto";
 
 /**
@@ -276,7 +277,7 @@ export class ClubsService {
     };
   }
 
-  private mapStanding(standing: RankedStanding) {
+  private mapStanding(standing: RankedStanding): TeamStandingDto {
     return {
       rank: standing.rank,
       poolSize: standing.poolSize,

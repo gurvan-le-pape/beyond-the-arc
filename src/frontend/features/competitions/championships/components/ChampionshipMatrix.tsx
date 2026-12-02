@@ -7,12 +7,11 @@ import { CATEGORY_LIST } from "@/shared/constants/categories";
 import { GENDER_LIST } from "@/shared/constants/genders";
 import { cn } from "@/shared/utils/cn";
 
-type Tone = "regional" | "departmental" | "national";
+type Tone = "regional" | "departmental";
 
 const TONE_HOVER: Record<Tone, string> = {
   regional: "hover:border-solid-regional hover:bg-tint-regional",
   departmental: "hover:border-solid-departmental hover:bg-tint-departmental",
-  national: "hover:border-solid-primary hover:bg-tint-primary",
 };
 
 interface MatrixCellProps {
