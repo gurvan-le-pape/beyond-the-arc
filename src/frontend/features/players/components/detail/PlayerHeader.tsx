@@ -40,6 +40,7 @@ export async function PlayerHeader({ player }: PlayerHeaderProps) {
   const { name, number, position, heightCm, weightKg, birthdate, team } =
     player;
   const club = team.club;
+  const teamName = formatTeamName(club.name, team.number);
 
   // Age is a calendar question, not a duration: a 365.25-day year drifts
   // against real leap placement and flips the age a day early. `birthdate` is
@@ -93,9 +94,9 @@ export async function PlayerHeader({ player }: PlayerHeaderProps) {
         <TextLink
           href={`/teams/${player.teamId}`}
           variant="plain"
-          ariaLabel={tCommon("team.seeTeam", { number: team.number })}
+          ariaLabel={tCommon("team.seeTeam", { name: teamName })}
         >
-          {formatTeamName(club.name, team.number)}
+          {teamName}
         </TextLink>
       }
       aside={<ClubMarkLink clubId={club.id} clubName={club.name} />}

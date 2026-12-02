@@ -7,8 +7,8 @@ import { useTranslations } from "next-intl";
 import { EmptyState } from "@/shared/components/feedback/EmptyState";
 
 interface ClubListEmptyStateProps {
-  /** The active search query, if any — switches the copy between the
-   * no-results and no-clubs-in-view states. */
+  /** The active search query, if any: with one, the search found nothing;
+   * without, there are no clubs at all (the list does not follow the map). */
   readonly query: string;
 }
 
@@ -26,7 +26,6 @@ export function ClubListEmptyState({ query }: ClubListEmptyStateProps) {
     <EmptyState
       icon={<MapPinOff className="h-10 w-10" aria-hidden="true" />}
       title={t("map.noClubsFound")}
-      description={t("map.zoomToSeeClubs")}
     />
   );
 }
