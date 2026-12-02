@@ -445,7 +445,7 @@ A `SidePanel` sits over the map and provides a search input. Results come from `
 
 ## Shot chart
 
-The shot chart is a custom SVG renderer built in React, using D3 for coordinate scaling and geometry. It renders a FIBA half-court (15m × 14m) from scratch as composable SVG components, then overlays shot data in one of three display modes.
+The shot chart is a custom SVG renderer built in React, using D3 for coordinate scaling and geometry. It renders a FIBA half-court (15m × 14m) from scratch as composable SVG components, then overlays shot data in one of two display modes.
 
 ### Court rendering
 
@@ -478,7 +478,7 @@ The hotspot zones live in `utils/overlays/hotspots/hotspotZones.ts`. Thirteen zo
 
 ### Rendering context
 
-The shot chart is always a client component — SVG rendering and D3 scaling require DOM dimensions. The chart takes plain `ShotEvent` points (`x`, `y`, `made`, from `shared/types`) and knows nothing about match events, so `shot-chart` imports from no other feature. The team and player shot endpoints return those points as they are, `made` decided on the backend (`MADE_SHOT_TYPES`); a match's shots come from its events, which `groupShotEventsByPlayer` reduces to points by the event config's category. Tooltip positioning is handled by `getTooltipPosition.ts`, which keeps the tooltip within the SVG bounds regardless of where on the court the user hovers.
+The chart itself (`ShotChart`, `components/shot-chart/index.tsx`) is a client component: it sizes the SVG from its container's measured width. `SeasonShotChart`, the wrapper the team and player pages use, is not, so those pages render it from a server component. The chart takes plain `ShotEvent` points (`x`, `y`, `made`, from `shared/types`) and knows nothing about match events, so `shot-chart` imports from no other feature. The team and player shot endpoints return those points as they are, `made` decided on the backend (`MADE_SHOT_TYPES`); a match's shots come from its events, which `groupShotEventsByPlayer` reduces to points by the event config's category. Tooltip positioning is handled by `getTooltipPosition.ts`, which keeps the tooltip within the SVG bounds regardless of where on the court the user hovers.
 
 ---
 
