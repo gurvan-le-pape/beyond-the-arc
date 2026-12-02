@@ -129,11 +129,6 @@
       "count": 1
     }
   },
-  "features/players/hooks/usePlayerMatchHistoryColumns.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
-    }
-  },
   "features/shot-chart/components/shot-chart/index.tsx": {
     "complexity": {
       "count": 1

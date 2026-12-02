@@ -35,15 +35,16 @@ describe("CourtMarkings", () => {
   it("draws every marking of a FIBA half court", () => {
     const svg = renderCourt();
 
-    // boundary, paint, two blocks
+    // boundary (its top edge the half-court line, its bottom the baseline),
+    // paint, two blocks
     expect(svg.querySelectorAll("rect")).toHaveLength(4);
     // rim
     expect(svg.querySelectorAll("circle")).toHaveLength(1);
     // free-throw and no-charge half circles, centre circle, three-point arc
     expect(svg.querySelectorAll("path")).toHaveLength(4);
-    // half-court line, baseline, backboard, stem, free-throw line,
-    // 2 no-charge sides, 6 lane ticks, 2 three-point corner lines
-    expect(svg.querySelectorAll("line")).toHaveLength(15);
+    // backboard, stem, free-throw line, 2 no-charge sides, 6 lane ticks,
+    // 2 three-point corner lines
+    expect(svg.querySelectorAll("line")).toHaveLength(13);
   });
 
   it("draws the lines 5 cm wide at the chart's scale", () => {

@@ -66,7 +66,7 @@ export function TeamCard({ team }: TeamCardProps) {
       }
     >
       <EntityCardBody
-        title={teamName || tCommon("notAvailable")}
+        title={teamName}
         committee={team.club.committee}
         level={level}
       />
