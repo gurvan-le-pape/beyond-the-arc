@@ -174,7 +174,7 @@ The `base` stage installs dependencies (`npm ci`) so they are cached separately 
 
 ### migrate — Prisma Migrate
 
-The backend Dockerfile's `migrate` target: the dependency stage with `prisma migrate deploy` as its command. Migrations live in `src/backend/prisma/migrations/`: `0_init` (the baseline, including the trigger and partial-index SQL Prisma's schema language cannot express), `1_seed_static_data` (the reference data), then one directory per schema change. `migrate deploy` applies whatever `_prisma_migrations` says is missing, so a change reaches an existing database as well as a new one.
+The backend Dockerfile's `migrate` target: the dependency stage with `prisma migrate deploy` as its command. Migrations live in `src/backend/prisma/migrations/`: `0_init` (the baseline, including the SQL Prisma's schema language cannot express: CHECK constraints, partial indexes, and the leaderboard triggers that `20261107160000_drop_leaderboards` later dropped), `1_seed_static_data` (the reference data), then one directory per schema change. `migrate deploy` applies whatever `_prisma_migrations` says is missing, so a change reaches an existing database as well as a new one.
 
 ### scheduler — non-root Python
 
