@@ -110,6 +110,33 @@ The NestJS backend exposes a REST API consumed by the frontend. It uses Prisma a
 
 The API is documented via Swagger (`@nestjs/swagger`), available at `/api/docs` on the backend. Hand-written documentation for API design decisions (endpoint structure, response shaping, pagination) is in → [`api.md`](./api.md)
 
+### Request lifecycle
+
+A `GET /api/players/42` passes through these steps in this order. Every piece lives in `src/backend/common/`, and all but the cache are global, wired in `configureApp` (`common/utils/app-bootstrap.util.ts`) and `app.module.ts`.
+
+```
+request
+  │  pino-http             one log line per request, with its x-request-id
+  ▼
+UndeclaredQueryGuard       guards/       400 for any query string on a route with no query DTO
+  ▼
+TransformInterceptor       interceptors/ outermost: wraps the result as { data }
+HttpMetricsInterceptor     interceptors/ request count and duration, for Prometheus
+CacheInterceptor           interceptors/ per route, keyed by URL; a hit returns here
+  ▼
+ValidationPipe             (global)      the query DTO: whitelist, transform, 400 on anything else
+ParseEntityIdPipe          pipes/        an int4 id or a 400
+  ▼
+controller → service → Prisma → PostgreSQL
+  ▼
+… back out through the interceptors: the cache stores the bare payload, Transform adds { data }
+
+any exception, from any step:
+AllExceptionsFilter        filters/      the error body (never enveloped), Sentry for 5xx
+```
+
+Nest runs guards, then interceptors, then pipes, so a cache hit skips validation and the handler. That is safe because only a request that passed validation ever fills the cache, and the guard has already rejected junk parameters that would add keys. The health routes' 503 goes through `HealthCheckExceptionFilter` instead and is enveloped. The conventions each step enforces are in [`api.md`](./api.md), and the logging and metrics are in [`observability.md`](./observability.md).
+
 ---
 
 ## Data model
