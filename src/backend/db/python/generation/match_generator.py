@@ -96,7 +96,7 @@ class MatchGenerator:
         )
         match_repository.insert_match_events_bulk(cursor, match.id, result.events)
 
-        logger.info(f"Match {match.id}: generated ({result.home_score}–{result.away_score}).")
+        logger.info("Match %s: generated (%s–%s).", match.id, result.home_score, result.away_score)
 
     @staticmethod
     def _record_forfeit(cursor, match: ScheduledMatch, forfeiter: str) -> None:
@@ -115,7 +115,7 @@ class MatchGenerator:
             box_score={},
             period_scores=([], []),
         )
-        logger.info(f"Match {match.id}: forfeited by the {forfeiter} team ({home_score}–{away_score}).")
+        logger.info("Match %s: forfeited by the %s team (%s–%s).", match.id, forfeiter, home_score, away_score)
 
     def simulate(
         self,
