@@ -31,12 +31,17 @@ MAX_WORKERS = 8
 _match_generator: MatchGenerator | None = None
 
 
-def _worker_init() -> None:
-    """Called once when each worker process starts."""
+def configure_logging() -> None:
+    """One log format for the scheduler and each of its worker processes."""
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     )
+
+
+def _worker_init() -> None:
+    """Called once when each worker process starts."""
+    configure_logging()
     connection.initialize()
 
     global _match_generator
