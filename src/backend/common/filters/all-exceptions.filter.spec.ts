@@ -187,16 +187,16 @@ describe("AllExceptionsFilter", () => {
       );
       const body = host.response.json.mock.calls[0][0];
       expect(body.message).toBe("Internal server error");
-      expect(body.error).toBe("InternalServerError");
+      expect(body.error).toBe("Internal Server Error");
     });
 
-    it("keeps the real message and error name in development", () => {
+    it("keeps the real message, and the status name, in development", () => {
       process.env.NODE_ENV = "development";
       const host = makeHost();
       filter.catch(new Error("something broke"), host as never);
       const body = host.response.json.mock.calls[0][0];
       expect(body.message).toBe("something broke");
-      expect(body.error).toBe("Error");
+      expect(body.error).toBe("Internal Server Error");
     });
 
     it("logs the real message even when the response is sanitized", () => {
@@ -387,22 +387,22 @@ describe("AllExceptionsFilter", () => {
   });
 
   // -------------------------------------------------------------------------
-  // httpStatusToErrorName (via public surface: response body)
+  // Status names (via public surface: response body)
   // -------------------------------------------------------------------------
 
-  describe("httpStatusToErrorName", () => {
+  describe("status names", () => {
     const cases: [number, string][] = [
-      [200, "Ok"],
-      [400, "BadRequest"],
+      [400, "Bad Request"],
       [401, "Unauthorized"],
       [403, "Forbidden"],
-      [404, "NotFound"],
+      [404, "Not Found"],
       [409, "Conflict"],
-      [422, "UnprocessableEntity"],
-      [500, "InternalServerError"],
-      [502, "BadGateway"],
-      [503, "ServiceUnavailable"],
-      [504, "GatewayTimeout"],
+      [422, "Unprocessable Entity"],
+      [500, "Internal Server Error"],
+      [502, "Bad Gateway"],
+      [503, "Service Unavailable"],
+      [504, "Gateway Timeout"],
+      [599, "Unknown Error"],
     ];
 
     it.each(cases)("status %i → error name %s", (statusCode, expectedError) => {
@@ -425,7 +425,7 @@ describe("AllExceptionsFilter", () => {
       expect(body).toMatchObject({
         statusCode: 404,
         message: "Not Found",
-        error: "NotFound",
+        error: "Not Found",
         path: "/api/items",
         timestamp: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
       });
