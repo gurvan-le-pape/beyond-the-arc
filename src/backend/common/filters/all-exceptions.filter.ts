@@ -1,4 +1,6 @@
 // src/backend/common/filters/all-exceptions.filter.ts
+import { STATUS_CODES } from "node:http";
+
 import { ApiErrorResponseDto } from "@common/dto";
 import { attachFailureLog } from "@common/utils";
 import {
@@ -61,6 +63,17 @@ function isProgrammerError(exception: unknown): boolean {
   );
 }
 
+/**
+ * The HTTP status name for a status code, as Node and Nest's own exceptions
+ * write it: 404 → "Not Found", 500 → "Internal Server Error".
+ *
+ * @param statusCode - the response's status code
+ * @returns the status name, or "Unknown Error" for a code Node does not name
+ */
+function statusName(statusCode: number): string {
+  return STATUS_CODES[statusCode] ?? "Unknown Error";
+}
+
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
@@ -87,28 +100,25 @@ export class AllExceptionsFilter implements ExceptionFilter {
   ): ErrorResponse {
     let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
     let message: string | string[] = "Internal server error";
-    // Default covers the `string` exception case and any unknown throw type.
-    // HttpException and Error branches overwrite this with a more specific value.
-    let error = this.httpStatusToErrorName(HttpStatus.INTERNAL_SERVER_ERROR);
+    let error = statusName(statusCode);
 
     if (exception instanceof HttpException) {
       statusCode = exception.getStatus();
-      // Fall back to the status-derived name; may be overridden below if the
-      // response object carries an explicit `error` field.
-      error = this.httpStatusToErrorName(statusCode);
+      // Nest's own exceptions carry the same name as `error`; an exception
+      // thrown with an explicit `error` field keeps it.
+      error = statusName(statusCode);
 
       const parsed = this.parseHttpExceptionResponse(exception);
       message = parsed.message ?? message;
       error = parsed.error ?? error;
     } else if (process.env.NODE_ENV === "development") {
       // Unexpected errors (Prisma failures, TypeErrors, string throws) keep
-      // their real message in development only. In production both the name
-      // and the message can reveal internals (driver errors carry query
-      // fragments; even "PrismaClientKnownRequestError" is information) —
-      // clients get the generic 500 while the full exception goes to the
-      // logs and Sentry.
+      // their real message in development only: in production it can reveal
+      // internals (driver errors carry query fragments), so clients get the
+      // generic 500 while the full exception goes to the logs and Sentry.
+      // `error` stays the status name either way; the dev `details.stack`
+      // names the class.
       if (exception instanceof Error) {
-        error = exception.name;
         message = exception.message;
       } else if (typeof exception === "string") {
         message = exception;
@@ -175,28 +185,6 @@ export class AllExceptionsFilter implements ExceptionFilter {
       message,
       error: typeof error === "string" ? error : undefined,
     };
-  }
-
-  /**
-   * Converts an HTTP status code to a PascalCase error name string.
-   * e.g. 404 → "NotFound", 422 → "UnprocessableEntity"
-   *
-   * Implementation note: TypeScript numeric enums are bidirectionally mapped
-   * at runtime, so `HttpStatus[404]` yields `"NOT_FOUND"`. This is a
-   * well-specified TypeScript behaviour (§8.4), not an implementation detail
-   * we stumbled into — but it does mean this breaks if NestJS ever migrates
-   * HttpStatus away from a numeric enum. A runtime guard (`typeof key ===
-   * "string"`) is already present via the `key` narrowing below.
-   */
-  private httpStatusToErrorName(statusCode: number): string {
-    const key = HttpStatus[statusCode] as string | undefined;
-    if (!key) return "UnknownError";
-
-    // HttpStatus enum keys are UPPER_SNAKE_CASE; convert to PascalCase.
-    return key
-      .toLowerCase()
-      .replaceAll(/_([a-z])/g, (_, char: string) => char.toUpperCase())
-      .replace(/^[a-z]/, (char) => char.toUpperCase());
   }
 
   /**
