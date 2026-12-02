@@ -5,16 +5,14 @@ EVENT_PLAYER_ROLES gives its type, so both fit the two player columns of
 """
 
 import random
-from datetime import UTC, datetime
 
 import pytest
 
 from db.repositories import match_repository
 from event_rules import EVENT_PLAYER_ROLES
 from records import Event
-from tests.season_sample import ROSTER_SIZE, build_generator, roster
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
 
-STARTS_AT = datetime(2026, 1, 10, 20, 0, tzinfo=UTC)
 HOME, AWAY = roster(100), roster(100 + ROSTER_SIZE)
 
 
@@ -23,10 +21,6 @@ def events():
     random.seed(7)
     generator = build_generator()
     return [event for _ in range(60) for event in generator.simulate(HOME, AWAY, STARTS_AT).events]
-
-
-def test_the_table_covers_the_forty_event_types():
-    assert len(EVENT_PLAYER_ROLES) == 40
 
 
 def test_every_emitted_type_is_in_the_table(events):

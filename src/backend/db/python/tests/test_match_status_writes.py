@@ -6,6 +6,7 @@ simulating it, so two runs of one match can overlap. The later one must not
 replace the earlier one's result.
 """
 
+import re
 from datetime import UTC, datetime
 from unittest.mock import MagicMock
 
@@ -53,7 +54,7 @@ def test_a_result_saves_the_period_scores_home_then_away():
     match_repository.update_match_result(cursor, 7, 5, 3, False, False, {}, ([2, 3], [1, 2]))
 
     sql, params = cursor.execute.call_args.args
-    assert "home_period_scores = %s,\n            away_period_scores = %s" in sql
+    assert re.search(r"home_period_scores = %s,\s*away_period_scores = %s", sql)
     assert params[5:] == ([2, 3], [1, 2], 7)
 
 

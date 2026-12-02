@@ -1,15 +1,12 @@
 """The records the simulator produces: what an event and a player carry."""
 
 import random
-from datetime import UTC, datetime
 from unittest.mock import MagicMock
 
 from db.repositories import team_repository
 from event_rules import MADE_SHOTS, MISSED_SHOTS
 from records import Event, Player, SimulationResult
-from tests.season_sample import ROSTER_SIZE, build_generator, roster
-
-STARTS_AT = datetime(2026, 1, 10, 20, 0, tzinfo=UTC)
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
 
 
 def simulated_events() -> list[Event]:

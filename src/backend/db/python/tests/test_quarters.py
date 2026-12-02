@@ -6,7 +6,7 @@ The frontend splits a match into periods by elapsed time, so the
 """
 
 import random
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 import pytest
 
@@ -17,9 +17,8 @@ from simulation.match_simulator import (
     QUARTER_LENGTH,
     QUARTERS,
 )
-from tests.season_sample import ROSTER_SIZE, build_generator, roster
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
 
-STARTS_AT = datetime(2026, 1, 10, 20, 0, tzinfo=UTC)
 REGULATION_BUZZERS = [STARTS_AT + timedelta(seconds=QUARTER_LENGTH * q) for q in range(1, QUARTERS + 1)]
 
 

@@ -37,6 +37,10 @@ def build_generator() -> MatchGenerator:
 ROSTER_POSITIONS = ("PG", "SG", "SF", "PF", "C") * 2 + ("SG", "SF")
 
 
+# Every sample match tips off at the same Saturday-evening time.
+STARTS_AT = datetime(2026, 1, 10, 20, 0, tzinfo=UTC)
+
+
 def roster(first_id: int) -> list[Player]:
     return [Player(first_id + i, position) for i, position in enumerate(ROSTER_POSITIONS)]
 
@@ -44,7 +48,6 @@ def roster(first_id: int) -> list[Player]:
 def simulate_sample(matches: int, seed: int) -> SampleReport:
     random.seed(seed)
     generator = build_generator()
-    starts_at = datetime(2026, 1, 10, 20, 0, tzinfo=UTC)
 
     stat_totals: Counter[str] = Counter()
     event_totals: Counter[str] = Counter()
@@ -54,7 +57,7 @@ def simulate_sample(matches: int, seed: int) -> SampleReport:
         base = index * 100
         home, away = roster(base), roster(base + ROSTER_SIZE)
         positions = {player.id: player.position for player in home + away}
-        result = generator.simulate(home, away, starts_at)
+        result = generator.simulate(home, away, STARTS_AT)
         for player_id, entry in result.box_score.items():
             position = positions[int(player_id)]
             position_games[position] += 1

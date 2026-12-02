@@ -4,13 +4,11 @@ violation: a named player, a dead ball, then an inbound for the other team.
 """
 
 import random
-from datetime import UTC, datetime
 
 import pytest
 
-from tests.season_sample import ROSTER_SIZE, build_generator, roster
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
 
-STARTS_AT = datetime(2026, 1, 10, 20, 0, tzinfo=UTC)
 HOME, AWAY = roster(100), roster(100 + ROSTER_SIZE)
 
 
