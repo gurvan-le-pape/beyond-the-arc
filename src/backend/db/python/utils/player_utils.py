@@ -3,7 +3,13 @@ from datetime import date, timedelta
 
 from faker import Faker
 
-from config import AGE_RANGES, HEIGHT_RANGES, POSITIONS, SEASON_START_YEAR, WEIGHT_RANGES
+from config import (
+    AGE_RANGES,
+    HEIGHT_RANGES,
+    POSITIONS,
+    SEASON_START_YEAR,
+    WEIGHT_RANGES,
+)
 
 _faker = Faker("fr_FR")
 

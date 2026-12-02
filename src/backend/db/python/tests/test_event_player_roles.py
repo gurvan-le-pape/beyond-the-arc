@@ -5,16 +5,16 @@ EVENT_PLAYER_ROLES gives its type, so both fit the two player columns of
 """
 
 import random
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
-from event_rules import EVENT_PLAYER_ROLES
-from tests.season_sample import ROSTER_SIZE, build_generator, roster
-from records import Event
 from db.repositories import match_repository
+from event_rules import EVENT_PLAYER_ROLES
+from records import Event
+from tests.season_sample import ROSTER_SIZE, build_generator, roster
 
-STARTS_AT = datetime(2026, 1, 10, 20, 0, tzinfo=timezone.utc)
+STARTS_AT = datetime(2026, 1, 10, 20, 0, tzinfo=UTC)
 HOME, AWAY = roster(100), roster(100 + ROSTER_SIZE)
 
 

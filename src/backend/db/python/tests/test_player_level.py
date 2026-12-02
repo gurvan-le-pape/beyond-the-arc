@@ -2,7 +2,7 @@
 
 import random
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from statistics import mean
 
 from simulation.player_picker import pick, player_level
@@ -34,7 +34,7 @@ def test_level_scales_a_players_share_but_not_their_fouls():
 def test_better_players_score_more():
     random.seed(13)
     generator = build_generator()
-    starts_at = datetime(2026, 1, 10, 20, 0, tzinfo=timezone.utc)
+    starts_at = datetime(2026, 1, 10, 20, 0, tzinfo=UTC)
     top, bottom = [], []
     for index in range(150):
         result = generator.simulate(roster(index * 100), roster(index * 100 + 12), starts_at)

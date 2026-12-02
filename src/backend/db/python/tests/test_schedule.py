@@ -1,7 +1,12 @@
 """Every match is played on a weekend, at one of the listed tip-off times, and a pool's
 matchday count follows from its team count."""
 
-from utils.schedule_utils import PARIS, SLOT_OPTIONS, build_round_robin_schedule, compute_matchday_datetime
+from utils.schedule_utils import (
+    PARIS,
+    SLOT_OPTIONS,
+    build_round_robin_schedule,
+    compute_matchday_datetime,
+)
 
 SLOT_TIMES = {(hour, minute) for _, hour, minute in SLOT_OPTIONS}
 

@@ -14,8 +14,11 @@ from event_rules import (
 )
 from records import Event, ShotLocation
 from simulation import player_picker
-from simulation.tuning import ASSIST_RATE, BLOCKED_SHOT_CATEGORY_WEIGHTS, THREE_POINT_DEPTH
-
+from simulation.tuning import (
+    ASSIST_RATE,
+    BLOCKED_SHOT_CATEGORY_WEIGHTS,
+    THREE_POINT_DEPTH,
+)
 
 # FIBA half-court geometry, in metres: x across the court, y from the baseline.
 COURT_WIDTH = 15.0
@@ -99,7 +102,7 @@ class EventGenerator:
             raise ValueError(f"unknown shot category: {category!r}")
 
         return ShotLocation(round(x, 2), round(y, 2))
-    
+
     def _detail_builders(self) -> dict[str, Builder]:
         """Event type -> the method that builds its details. The groups are disjoint."""
         groups = [
