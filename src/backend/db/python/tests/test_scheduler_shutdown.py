@@ -9,8 +9,6 @@ import pytest
 
 @pytest.fixture
 def module(monkeypatch):
-    # db.connection reads DATABASE_URL on import. Nothing here connects to it.
-    monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
     import scheduler
 
     monkeypatch.setattr(scheduler, "ProcessPoolExecutor", MagicMock())

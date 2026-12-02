@@ -12,18 +12,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-
-@pytest.fixture
-def season_generator(monkeypatch):
-    # db.connection reads DATABASE_URL on import. Nothing here connects to it.
-    monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
-    from generation import season_generator as module
-
-    return module
+from generation import season_generator
 
 
 @pytest.fixture
-def steps(season_generator, monkeypatch):
+def steps(monkeypatch):
     """The connection and the setup steps, recorded in the order they are called."""
     calls = MagicMock()
 
@@ -48,7 +41,7 @@ def steps(season_generator, monkeypatch):
     return calls
 
 
-def test_the_only_commit_comes_after_the_last_championship(season_generator, steps):
+def test_the_only_commit_comes_after_the_last_championship(steps):
     season_generator._setup_league(1)
 
     names = [call[0] for call in steps.mock_calls]
@@ -58,7 +51,7 @@ def test_the_only_commit_comes_after_the_last_championship(season_generator, ste
 
 
 @pytest.mark.parametrize("failing_call", [1, 20])
-def test_a_failure_anywhere_commits_nothing(season_generator, steps, failing_call):
+def test_a_failure_anywhere_commits_nothing(steps, failing_call):
     calls = 0
 
     def create(*_args):
