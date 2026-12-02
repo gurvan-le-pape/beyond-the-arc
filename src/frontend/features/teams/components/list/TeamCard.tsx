@@ -38,13 +38,14 @@ export function TeamCard({ team }: TeamCardProps) {
   const poolLetter = team.pool.letter;
   const category = team.category;
   const gender = team.gender;
+  const teamName = formatTeamName(clubName, team.number);
 
   const config = getLevelConfig(level);
 
   return (
     <ListEntityCard
       href={`/teams/${team.id}`}
-      ariaLabel={tCommon("team.seeTeam", { number: team.number })}
+      ariaLabel={tCommon("team.seeTeam", { name: teamName })}
       level={level}
       headerLeft={
         <Text
@@ -65,7 +66,7 @@ export function TeamCard({ team }: TeamCardProps) {
       }
     >
       <EntityCardBody
-        title={formatTeamName(clubName, team.number) || tCommon("notAvailable")}
+        title={teamName || tCommon("notAvailable")}
         committee={team.club.committee}
         level={level}
       />
