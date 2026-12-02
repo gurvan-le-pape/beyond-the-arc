@@ -62,8 +62,10 @@ OVERTIME_LENGTH = 300  # 5 minutes in seconds
 class _Match:
     """The running state of one simulated match."""
 
-    def __init__(self, starts_at: datetime) -> None:
+    def __init__(self, starts_at: datetime, generator: EventGenerator) -> None:
         self.starts_at = starts_at
+        # Builds this match's events, knowing its players' positions.
+        self.generator = generator
         self.events: list[Event] = []
         self.score = {"home": 0, "away": 0}
         self.possession: str | None = None
@@ -96,9 +98,6 @@ class _Match:
 
 
 class MatchSimulator:
-    def __init__(self) -> None:
-        self.event_generator = EventGenerator()
-
     def simulate_match(
         self,
         home_team_playtimes: dict[int, list[tuple[int, int]]],
@@ -106,8 +105,7 @@ class MatchSimulator:
         match_datetime: datetime,
         player_positions: dict[int, str] | None = None,
     ) -> SimulationResult:
-        self.event_generator.positions = player_positions or {}
-        match = _Match(match_datetime)
+        match = _Match(match_datetime, EventGenerator(player_positions))
 
         home_sub = SubQueue(home_team_playtimes)
         away_sub = SubQueue(away_team_playtimes)
@@ -153,7 +151,7 @@ class MatchSimulator:
         if not (home_sub.active and away_sub.active):
             return
 
-        tip_off_player = self.event_generator.pick(
+        tip_off_player = match.generator.pick(
             list(home_sub.active if tip_off_winner == "home" else away_sub.active), "rebound"
         )
         match.add_event(Event("tip_off", {"winner": tip_off_player}), 0)
@@ -188,7 +186,7 @@ class MatchSimulator:
     def _play_tick(self, match: _Match, home_list: list[int], away_list: list[int]) -> None:
         """Move the game from its current state to the next, emitting that transition's event."""
         if match.shot_clock == 0:
-            violation = self.event_generator.generate_event(
+            violation = match.generator.generate_event(
                 {"type": "shot_clock_violation"}, home_list, away_list, match.possession
             )
             match.state = self._apply_event(match, violation, "dead_ball")
@@ -198,9 +196,8 @@ class MatchSimulator:
         # None: the transition happens with no event, like bringing the ball up.
         drawn = state_machine.event_for(match.state, next_state)
         if drawn is not None:
-            event = self.event_generator.generate_event(drawn, home_list, away_list, match.possession)
-            if event is not None:
-                next_state = self._apply_event(match, event, next_state)
+            event = match.generator.generate_event(drawn, home_list, away_list, match.possession)
+            next_state = self._apply_event(match, event, next_state)
         match.state = next_state
 
         # Advance game clock
