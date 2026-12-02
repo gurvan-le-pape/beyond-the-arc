@@ -41,16 +41,6 @@
                 }
               }
             }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
-                }
-              }
-            }
           }
         },
         "summary": "Get all clubs without filtering",
@@ -179,27 +169,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
-                },
-                "example": {
-                  "statusCode": 400,
-                  "message": [
-                    "Level must be one of: regional, departmental",
-                    "committeeId must be a number",
-                    "page must not be less than 1"
-                  ],
-                  "error": "Bad Request",
-                  "path": "/api/clubs?level=invalid&committeeId=abc",
-                  "timestamp": "2024-02-05T10:00:00Z"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
             }
@@ -262,23 +231,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
-                },
-                "example": {
-                  "statusCode": 404,
-                  "message": "Club with ID 999 not found",
-                  "error": "Not Found",
-                  "path": "/api/clubs/999",
-                  "timestamp": "2024-02-05T10:00:00Z"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
             }
@@ -335,15 +287,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
-                },
-                "example": {
-                  "statusCode": 400,
-                  "message": [
-                    "leagueId must be a valid number string"
-                  ],
-                  "error": "Bad Request",
-                  "path": "/api/committees?leagueId=abc",
-                  "timestamp": "2024-02-05T10:00:00Z"
                 }
               }
             }
@@ -406,13 +349,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
-                },
-                "example": {
-                  "statusCode": 404,
-                  "message": "Committee with ID 999 not found",
-                  "error": "Not Found",
-                  "path": "/api/committees/999",
-                  "timestamp": "2024-02-05T10:00:00Z"
                 }
               }
             }
@@ -447,23 +383,6 @@
                   "required": [
                     "data"
                   ]
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
-                },
-                "example": {
-                  "statusCode": 500,
-                  "message": "Internal server error",
-                  "error": "Internal Server Error",
-                  "path": "/api/leagues",
-                  "timestamp": "2024-02-05T10:00:00Z"
                 }
               }
             }
@@ -526,13 +445,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
-                },
-                "example": {
-                  "statusCode": 404,
-                  "message": "League with ID 999 not found",
-                  "error": "Not Found",
-                  "path": "/api/leagues/999",
-                  "timestamp": "2024-02-05T10:00:00Z"
                 }
               }
             }
@@ -595,13 +507,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
-                },
-                "example": {
-                  "statusCode": 404,
-                  "message": "Championship with ID 999 not found",
-                  "error": "Not Found",
-                  "path": "/api/championships/999",
-                  "timestamp": "2024-02-05T10:00:00Z"
                 }
               }
             }
@@ -754,15 +659,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
-                },
-                "example": {
-                  "statusCode": 400,
-                  "message": [
-                    "level must be a valid enum value"
-                  ],
-                  "error": "Bad Request",
-                  "path": "/api/championships?level=invalid",
-                  "timestamp": "2024-02-05T10:00:00Z"
                 }
               }
             }
@@ -1434,16 +1330,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
-                },
-                "example": {
-                  "statusCode": 400,
-                  "message": [
-                    "level must be either \"regional\" or \"departmental\"",
-                    "clubId must be a valid number"
-                  ],
-                  "error": "Bad Request",
-                  "path": "/api/players?level=invalid&clubId=abc",
-                  "timestamp": "2024-02-05T10:00:00Z"
                 }
               }
             }
@@ -1506,13 +1392,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
-                },
-                "example": {
-                  "statusCode": 404,
-                  "message": "Player with ID 999 not found",
-                  "error": "Not Found",
-                  "path": "/api/players/999",
-                  "timestamp": "2024-02-05T10:00:00Z"
                 }
               }
             }
@@ -1575,13 +1454,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponseDto"
-                },
-                "example": {
-                  "statusCode": 404,
-                  "message": "Player with ID 999 not found",
-                  "error": "Not Found",
-                  "path": "/api/players/999/matches",
-                  "timestamp": "2024-02-05T10:00:00Z"
                 }
               }
             }
@@ -1834,6 +1706,16 @@
                   "required": [
                     "data"
                   ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
                 }
               }
             }
@@ -2251,6 +2133,46 @@
           "leagueId"
         ]
       },
+      "PaginatedResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Page of result items",
+            "additionalProperties": true,
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Total number of items",
+            "example": 120
+          },
+          "page": {
+            "type": "number",
+            "description": "Current page (1-based)",
+            "example": 1
+          },
+          "limit": {
+            "type": "number",
+            "description": "Items per page",
+            "example": 50
+          },
+          "totalPages": {
+            "type": "number",
+            "description": "Total number of pages",
+            "example": 3
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit",
+          "totalPages"
+        ]
+      },
       "ApiErrorResponseDto": {
         "type": "object",
         "properties": {
@@ -2296,46 +2218,6 @@
           "error",
           "path",
           "timestamp"
-        ]
-      },
-      "PaginatedResponseDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "description": "Page of result items",
-            "additionalProperties": true,
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
-          },
-          "total": {
-            "type": "number",
-            "description": "Total number of items",
-            "example": 120
-          },
-          "page": {
-            "type": "number",
-            "description": "Current page (1-based)",
-            "example": 1
-          },
-          "limit": {
-            "type": "number",
-            "description": "Items per page",
-            "example": 50
-          },
-          "totalPages": {
-            "type": "number",
-            "description": "Total number of pages",
-            "example": 3
-          }
-        },
-        "required": [
-          "items",
-          "total",
-          "page",
-          "limit",
-          "totalPages"
         ]
       },
       "ChampionshipInfoDto": {

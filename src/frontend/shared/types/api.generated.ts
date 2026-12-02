@@ -597,6 +597,30 @@ export interface components {
              */
             leagueId: number;
         };
+        PaginatedResponseDto: {
+            /** @description Page of result items */
+            items: Record<string, never>[];
+            /**
+             * @description Total number of items
+             * @example 120
+             */
+            total: number;
+            /**
+             * @description Current page (1-based)
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Items per page
+             * @example 50
+             */
+            limit: number;
+            /**
+             * @description Total number of pages
+             * @example 3
+             */
+            totalPages: number;
+        };
         ApiErrorResponseDto: {
             /**
              * @description HTTP status code, repeated in the body for convenience
@@ -623,30 +647,6 @@ export interface components {
              * @example 2026-02-05T10:00:00.000Z
              */
             timestamp: string;
-        };
-        PaginatedResponseDto: {
-            /** @description Page of result items */
-            items: Record<string, never>[];
-            /**
-             * @description Total number of items
-             * @example 120
-             */
-            total: number;
-            /**
-             * @description Current page (1-based)
-             * @example 1
-             */
-            page: number;
-            /**
-             * @description Items per page
-             * @example 50
-             */
-            limit: number;
-            /**
-             * @description Total number of pages
-             * @example 3
-             */
-            totalPages: number;
         };
         ChampionshipInfoDto: {
             /**
@@ -2507,15 +2507,6 @@ export interface operations {
                     };
                 };
             };
-            /** @description Internal server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
         };
     };
     ClubsController_getClubs: {
@@ -2555,28 +2546,6 @@ export interface operations {
             };
             /** @description Invalid query parameters */
             400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "statusCode": 400,
-                     *       "message": [
-                     *         "Level must be one of: regional, departmental",
-                     *         "committeeId must be a number",
-                     *         "page must not be less than 1"
-                     *       ],
-                     *       "error": "Bad Request",
-                     *       "path": "/api/clubs?level=invalid&committeeId=abc",
-                     *       "timestamp": "2024-02-05T10:00:00Z"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            /** @description Internal server error */
-            500: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2624,24 +2593,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "statusCode": 404,
-                     *       "message": "Club with ID 999 not found",
-                     *       "error": "Not Found",
-                     *       "path": "/api/clubs/999",
-                     *       "timestamp": "2024-02-05T10:00:00Z"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            /** @description Internal server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
                     "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
@@ -2676,17 +2627,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "statusCode": 400,
-                     *       "message": [
-                     *         "leagueId must be a valid number string"
-                     *       ],
-                     *       "error": "Bad Request",
-                     *       "path": "/api/committees?leagueId=abc",
-                     *       "timestamp": "2024-02-05T10:00:00Z"
-                     *     }
-                     */
                     "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
@@ -2730,15 +2670,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "statusCode": 404,
-                     *       "message": "Committee with ID 999 not found",
-                     *       "error": "Not Found",
-                     *       "path": "/api/committees/999",
-                     *       "timestamp": "2024-02-05T10:00:00Z"
-                     *     }
-                     */
                     "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
@@ -2762,24 +2693,6 @@ export interface operations {
                     "application/json": {
                         data: components["schemas"]["LeagueResponseDto"][];
                     };
-                };
-            };
-            /** @description Internal server error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "statusCode": 500,
-                     *       "message": "Internal server error",
-                     *       "error": "Internal Server Error",
-                     *       "path": "/api/leagues",
-                     *       "timestamp": "2024-02-05T10:00:00Z"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
         };
@@ -2822,15 +2735,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "statusCode": 404,
-                     *       "message": "League with ID 999 not found",
-                     *       "error": "Not Found",
-                     *       "path": "/api/leagues/999",
-                     *       "timestamp": "2024-02-05T10:00:00Z"
-                     *     }
-                     */
                     "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
@@ -2874,15 +2778,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "statusCode": 404,
-                     *       "message": "Championship with ID 999 not found",
-                     *       "error": "Not Found",
-                     *       "path": "/api/championships/999",
-                     *       "timestamp": "2024-02-05T10:00:00Z"
-                     *     }
-                     */
                     "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
@@ -2931,17 +2826,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "statusCode": 400,
-                     *       "message": [
-                     *         "level must be a valid enum value"
-                     *       ],
-                     *       "error": "Bad Request",
-                     *       "path": "/api/championships?level=invalid",
-                     *       "timestamp": "2024-02-05T10:00:00Z"
-                     *     }
-                     */
                     "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
@@ -3232,18 +3116,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "statusCode": 400,
-                     *       "message": [
-                     *         "level must be either \"regional\" or \"departmental\"",
-                     *         "clubId must be a valid number"
-                     *       ],
-                     *       "error": "Bad Request",
-                     *       "path": "/api/players?level=invalid&clubId=abc",
-                     *       "timestamp": "2024-02-05T10:00:00Z"
-                     *     }
-                     */
                     "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
@@ -3287,15 +3159,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "statusCode": 404,
-                     *       "message": "Player with ID 999 not found",
-                     *       "error": "Not Found",
-                     *       "path": "/api/players/999",
-                     *       "timestamp": "2024-02-05T10:00:00Z"
-                     *     }
-                     */
                     "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
@@ -3339,15 +3202,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "statusCode": 404,
-                     *       "message": "Player with ID 999 not found",
-                     *       "error": "Not Found",
-                     *       "path": "/api/players/999/matches",
-                     *       "timestamp": "2024-02-05T10:00:00Z"
-                     *     }
-                     */
                     "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
@@ -3432,6 +3286,15 @@ export interface operations {
                             items: components["schemas"]["TeamResponseDto"][];
                         };
                     };
+                };
+            };
+            /** @description Invalid query parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
         };

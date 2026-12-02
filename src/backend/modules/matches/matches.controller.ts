@@ -1,18 +1,17 @@
 // src/backend/modules/matches/matches.controller.ts
 import { CACHE_TTL } from "@common/constants";
-import { ApiEnvelope, ApiEnvelopePage } from "@common/decorators";
-import { ApiErrorResponseDto, PaginatedResponseDto } from "@common/dto";
+import {
+  ApiBadQuery,
+  ApiEnvelope,
+  ApiEnvelopePage,
+  ApiIdParam,
+  ApiNotFound,
+} from "@common/decorators";
+import { PaginatedResponseDto } from "@common/dto";
 import { CacheInterceptor } from "@common/interceptors";
 import { ParseEntityIdPipe } from "@common/pipes";
-import {
-  Controller,
-  Get,
-  HttpStatus,
-  Param,
-  Query,
-  UseInterceptors,
-} from "@nestjs/common";
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
+import { Controller, Get, Param, Query, UseInterceptors } from "@nestjs/common";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 
 import { GetMatchesQueryDto } from "./dto/matches.query.dto";
 import {
@@ -35,11 +34,7 @@ export class MatchesController {
       "Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. Results are cached for 5 minutes.",
   })
   @ApiEnvelopePage(MatchResponseDto, "List of matches successfully retrieved")
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: "Invalid query parameters",
-    type: ApiErrorResponseDto,
-  })
+  @ApiBadQuery()
   async getMatches(
     @Query() query: GetMatchesQueryDto,
   ): Promise<PaginatedResponseDto<MatchResponseDto>> {
@@ -52,23 +47,9 @@ export class MatchesController {
     description:
       "Retrieves detailed information about a specific match including teams, pool, and events",
   })
-  @ApiParam({
-    name: "matchId",
-    description: "Match ID",
-    type: Number,
-    example: 1,
-  })
+  @ApiIdParam("matchId", "Match")
   @ApiEnvelope(MatchDetailResponseDto, "Match successfully retrieved")
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: "Match not found",
-    type: ApiErrorResponseDto,
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: "Invalid ID format",
-    type: ApiErrorResponseDto,
-  })
+  @ApiNotFound("Match")
   async getMatchById(
     @Param("matchId", ParseEntityIdPipe) matchId: number,
   ): Promise<MatchDetailResponseDto> {
@@ -81,26 +62,12 @@ export class MatchesController {
     description:
       "Retrieves all player statistics for a specific match, grouped by team",
   })
-  @ApiParam({
-    name: "matchId",
-    description: "Match ID",
-    type: Number,
-    example: 1,
-  })
+  @ApiIdParam("matchId", "Match")
   @ApiEnvelope(
     MatchPlayerStatsResponseDto,
     "Player stats successfully retrieved",
   )
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: "Match not found",
-    type: ApiErrorResponseDto,
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: "Invalid ID format",
-    type: ApiErrorResponseDto,
-  })
+  @ApiNotFound("Match")
   async getPlayerMatchStats(
     @Param("matchId", ParseEntityIdPipe) matchId: number,
   ): Promise<MatchPlayerStatsResponseDto> {
