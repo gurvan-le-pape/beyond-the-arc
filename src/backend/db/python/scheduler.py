@@ -15,7 +15,7 @@ from db import connection
 from db.repositories import match_repository
 from db.repositories.match_repository import ScheduledMatch
 from generation.match_generator import MatchGenerator
-from generation.season_generator import SeasonGenerator
+from generation.season_generator import setup_season
 from simulation.match_simulator import MatchSimulator
 
 logger = logging.getLogger(__name__)
@@ -31,12 +31,17 @@ MAX_WORKERS = 8
 _match_generator: MatchGenerator | None = None
 
 
-def _worker_init() -> None:
-    """Called once when each worker process starts."""
+def configure_logging() -> None:
+    """One log format for the scheduler and each of its worker processes."""
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     )
+
+
+def _worker_init() -> None:
+    """Called once when each worker process starts."""
+    configure_logging()
     connection.initialize()
 
     global _match_generator
@@ -101,7 +106,7 @@ class Scheduler:
         # SIGTERM unless it installs a handler.
         signal.signal(signal.SIGTERM, _exit_during_startup)
         self._recover_stuck_matches()
-        self._ensure_season_setup()
+        setup_season()
         signal.signal(signal.SIGTERM, self._request_stop)
 
         logger.info(f"Scheduler polling every {POLL_INTERVAL_SECONDS}s.")
@@ -133,9 +138,6 @@ class Scheduler:
             count = match_repository.reset_stuck_matches(cursor)
         if count:
             logger.warning(f"Reset {count} stuck 'generating' match(es) to 'scheduled'.")
-
-    def _ensure_season_setup(self) -> None:
-        SeasonGenerator().run()
 
     def _poll(self) -> None:
         with connection.get_pool().connection() as conn, conn.cursor() as cursor:

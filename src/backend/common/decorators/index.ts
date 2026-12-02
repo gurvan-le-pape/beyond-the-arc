@@ -4,3 +4,4 @@
  */
 
 export * from "./api-envelope.decorator";
+export * from "./api-errors.decorator";

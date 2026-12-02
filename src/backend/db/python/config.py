@@ -1,6 +1,12 @@
-SEASON_YEAR = "2026-2027"
-SEASON_START_WEEK = 39
 SEASON_START_YEAR = 2026
+SEASON_START_WEEK = 39
+SEASON_YEAR = f"{SEASON_START_YEAR}-{SEASON_START_YEAR + 1}"
+
+# Share of a committee's entries, first teams only, that go up to the
+# league's regional championships; the rest play departmental.
+REGIONAL_SHARE = 0.2
+# Players per team.
+ROSTER_SIZE = 12
 
 CATEGORIES = ["U11", "U13", "U15", "U18", "U21", "Seniors"]
 GENDERS = ["male", "female"]

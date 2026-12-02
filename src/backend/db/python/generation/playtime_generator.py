@@ -13,9 +13,9 @@ whoever is furthest behind.
 import random
 
 from records import Player
+from simulation.match_simulator import GAME_DURATION
 from simulation.player_picker import player_level
 
-GAME_DURATION = 40 * 60  # 40 minutes in seconds
 ON_COURT = 5
 
 # Target minutes by rank, for a 12-player roster: the five starters, then the

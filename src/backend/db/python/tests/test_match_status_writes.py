@@ -65,8 +65,6 @@ def test_saving_a_result_on_a_match_that_has_moved_on_raises():
 
 @pytest.fixture
 def scheduler(monkeypatch):
-    # db.connection reads DATABASE_URL on import. Nothing here connects to it.
-    monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
     import scheduler as module
 
     pool = MagicMock()

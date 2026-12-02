@@ -1,19 +1,12 @@
 // src/backend/modules/competitions/pools/pools.controller.ts
 import { CACHE_TTL } from "@common/constants";
-import { ApiEnvelopeList } from "@common/decorators";
-import { ApiErrorResponseDto } from "@common/dto";
+import { ApiEnvelopeList, ApiIdParam } from "@common/decorators";
 import { CacheInterceptor } from "@common/interceptors";
 import { ParseEntityIdPipe } from "@common/pipes";
 import { MatchResponseDto } from "@modules/matches/dto/matches.response.dto";
 import { MatchesService } from "@modules/matches/matches.service";
-import {
-  Controller,
-  Get,
-  HttpStatus,
-  Param,
-  UseInterceptors,
-} from "@nestjs/common";
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
+import { Controller, Get, Param, UseInterceptors } from "@nestjs/common";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 
 import {
   RecentPoolResponseDto,
@@ -65,18 +58,8 @@ export class PoolsController {
     description:
       "Retrieves one row per team of a pool, sorted by points and point difference. An unknown pool returns an empty list. Results are cached for 5 minutes.",
   })
-  @ApiParam({
-    name: "poolId",
-    description: "Pool ID",
-    type: Number,
-    example: 1,
-  })
+  @ApiIdParam("poolId", "Pool")
   @ApiEnvelopeList(StandingRowDto, "Standings successfully retrieved")
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: "Invalid ID format",
-    type: ApiErrorResponseDto,
-  })
   async getStandings(
     @Param("poolId", ParseEntityIdPipe) poolId: number,
   ): Promise<StandingRowDto[]> {
@@ -90,22 +73,12 @@ export class PoolsController {
     description:
       "Retrieves all matches of a pool without pagination, ordered by date ascending. An unknown pool returns an empty list.",
   })
-  @ApiParam({
-    name: "poolId",
-    description: "Pool ID",
-    type: Number,
-    example: 1,
-  })
+  @ApiIdParam("poolId", "Pool")
   // No 404 is documented because none is sent: this is a list endpoint, so an
   // unknown pool id returns 200 with an empty array, the same as a pool that
   // exists and has no matches. The paginated, filterable list stays
   // GET /matches?poolId=.
   @ApiEnvelopeList(MatchResponseDto, "Matches successfully retrieved")
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: "Invalid ID format",
-    type: ApiErrorResponseDto,
-  })
   async getMatchesByPoolId(
     @Param("poolId", ParseEntityIdPipe) poolId: number,
   ): Promise<MatchResponseDto[]> {

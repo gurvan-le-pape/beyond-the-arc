@@ -27,7 +27,7 @@ The pipeline is entirely self-contained: it connects directly to PostgreSQL via 
 │       │                                                   │
 │       └── Scheduler                                       │
 │               │                                           │
-│               ├── SeasonGenerator (once per season)       │
+│               ├── setup_season() (once per season)        │
 │               │       ├── teams + players                 │
 │               │       ├── championships + pools           │
 │               │       └── match schedule                  │
@@ -90,7 +90,7 @@ The database schema and modelling decisions are covered in → [`data-model.md`]
 `Scheduler` does two things on startup, then enters a poll loop:
 
 1. **Recover stuck matches** — any match left in `generating` status from a previous crash is reset to `scheduled` so it will be retried. This makes the service safe to restart at any time.
-2. **Ensure season setup** — delegates to `SeasonGenerator`, which is idempotent (see below).
+2. **Ensure season setup** — calls `season_generator.setup_season()`, which is idempotent (see below).
 
 After startup, it polls the database every 60 seconds for matches whose `starts_at` has passed and dispatches them for generation via a `ProcessPoolExecutor` (8 workers by default) — separate processes, not threads, since match simulation is CPU-bound and would otherwise be serialised by the GIL.
 
@@ -114,7 +114,7 @@ Every write names the status it expects, so a match that has moved on is left al
 
 ## Season generator
 
-`SeasonGenerator` runs once per season and builds the entire competition structure from scratch. It is **idempotent**: each league is set up in one transaction, and a league that already has teams in this season's championships is skipped, so an interrupted run resumes at the first league it had not committed.
+`setup_season()` (`generation/season_generator.py`) runs once per season and builds the entire competition structure from scratch. It is **idempotent**: each league is set up in one transaction, and a league that already has teams in this season's championships is skipped, so an interrupted run resumes at the first league it had not committed.
 
 For each league, then each gender and category:
 
@@ -185,7 +185,7 @@ Each state defines weighted probabilities to the next state. For example, from `
 
 A shot's event is emitted on the way out of `shot_attempt`, and the state it goes to says how it ended: a missed or blocked shot goes to `rebound`, a made one to `possession` for the other team, and a shooting foul to `dead_ball`. The top of `match_simulator.py` walks through one possession.
 
-Each transition also carries a list of possible events with their own odds (e.g. from `possession` → `dead_ball`: traveling 6%, bad pass 12%, steal 33%, blocking foul 12%, …).
+Each transition also carries a list of possible events, each with a relative weight: its chance is its weight over the total of the list, which need not be 1. From `possession` → `dead_ball`, for example, the weights add up to 0.92, so a steal (0.33) is drawn 36% of the time and a travel (0.06) 6.5%.
 
 Some event categories have sub-events with their own weighted selection — for instance, a 2-point shot attempt resolves into either interior (`int`) or exterior (`ext`), then into specific shot types (layup, dunk, fadeaway, pull-up jumper).
 

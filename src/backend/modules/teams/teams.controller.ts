@@ -1,24 +1,20 @@
 // src/backend/modules/teams/teams.controller.ts
 import { CACHE_TTL } from "@common/constants";
 import {
+  ApiBadQuery,
   ApiEnvelope,
   ApiEnvelopeList,
   ApiEnvelopePage,
+  ApiIdParam,
+  ApiNotFound,
 } from "@common/decorators";
-import { ApiErrorResponseDto, PaginatedResponseDto } from "@common/dto";
+import { PaginatedResponseDto } from "@common/dto";
 import { CacheInterceptor } from "@common/interceptors";
 import { ParseEntityIdPipe } from "@common/pipes";
 import { ShotDto } from "@modules/matches/dto/matches.response.dto";
 import { MatchesService } from "@modules/matches/matches.service";
-import {
-  Controller,
-  Get,
-  HttpStatus,
-  Param,
-  Query,
-  UseInterceptors,
-} from "@nestjs/common";
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
+import { Controller, Get, Param, Query, UseInterceptors } from "@nestjs/common";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 
 import { GetTeamsQueryDto } from "./dto/teams.query.dto";
 import {
@@ -44,6 +40,7 @@ export class TeamsController {
       "Retrieves a paginated list of teams with optional filtering. Results are cached for 5 minutes.",
   })
   @ApiEnvelopePage(TeamResponseDto, "List of teams successfully retrieved")
+  @ApiBadQuery()
   async getTeams(
     @Query() query: GetTeamsQueryDto,
   ): Promise<PaginatedResponseDto<TeamResponseDto>> {
@@ -56,18 +53,9 @@ export class TeamsController {
     description:
       "Retrieves detailed information about a specific team including its roster with season stats",
   })
-  @ApiParam({ name: "id", description: "Team ID", type: Number, example: 1 })
+  @ApiIdParam("id", "Team")
   @ApiEnvelope(TeamDetailResponseDto, "Team successfully retrieved")
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: "Team not found",
-    type: ApiErrorResponseDto,
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: "Invalid ID format",
-    type: ApiErrorResponseDto,
-  })
+  @ApiNotFound("Team")
   async getTeamById(
     @Param("id", ParseEntityIdPipe) id: number,
   ): Promise<TeamDetailResponseDto> {
@@ -80,21 +68,12 @@ export class TeamsController {
     description:
       "Retrieves all matches for a specific team, ordered by date (most recent first)",
   })
-  @ApiParam({ name: "id", description: "Team ID", type: Number, example: 1 })
+  @ApiIdParam("id", "Team")
   @ApiEnvelope(
     TeamMatchHistoryResponseDto,
     "Match history successfully retrieved",
   )
-  @ApiResponse({
-    status: HttpStatus.NOT_FOUND,
-    description: "Team not found",
-    type: ApiErrorResponseDto,
-  })
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: "Invalid ID format",
-    type: ApiErrorResponseDto,
-  })
+  @ApiNotFound("Team")
   async getTeamMatchHistory(
     @Param("id", ParseEntityIdPipe) id: number,
   ): Promise<TeamMatchHistoryResponseDto> {
@@ -119,18 +98,8 @@ export class TeamsController {
     description:
       "Retrieves every shot a specific team took, with its location and event type, across all their matches, blocked attempts included. Shots its players blocked or fouled are excluded.",
   })
-  @ApiParam({
-    name: "teamId",
-    description: "Team ID",
-    type: Number,
-    example: 1,
-  })
+  @ApiIdParam("teamId", "Team")
   @ApiEnvelopeList(ShotDto, "Shots successfully retrieved")
-  @ApiResponse({
-    status: HttpStatus.BAD_REQUEST,
-    description: "Invalid ID format",
-    type: ApiErrorResponseDto,
-  })
   async getShotsByTeamId(
     @Param("teamId", ParseEntityIdPipe) teamId: number,
   ): Promise<ShotDto[]> {
