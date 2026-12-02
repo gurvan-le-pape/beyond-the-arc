@@ -685,12 +685,12 @@ export interface components {
              * @description Position in pool standings
              * @example 1
              */
-            rank: number | null;
+            rank: number;
             /**
              * @description Total number of teams in the pool
              * @example 8
              */
-            poolSize: number | null;
+            poolSize: number;
             /**
              * @description Points earned
              * @example 12
