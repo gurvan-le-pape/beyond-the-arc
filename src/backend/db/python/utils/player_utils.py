@@ -1,9 +1,9 @@
 import random
-from datetime import date
+from datetime import date, timedelta
 
 from faker import Faker
 
-from config import AGE_RANGES, HEIGHT_RANGES, POSITIONS, WEIGHT_RANGES
+from config import AGE_RANGES, HEIGHT_RANGES, POSITIONS, SEASON_START_YEAR, WEIGHT_RANGES
 
 _faker = Faker("fr_FR")
 
@@ -61,18 +61,12 @@ def generate_player_weight(category: str, gender: str, build: float) -> int:
 
 
 def generate_player_birthdate(category: str) -> date:
+    """
+    A birthdate in the category's age range, counted in years before the
+    season's start year (not today's), drawn uniformly over the days of
+    those birth years.
+    """
     min_age, max_age = AGE_RANGES[category]
-    today = date.today()
-    birth_year = random.randint(
-        today.year - max_age,
-        today.year - min_age,
-    )
-    birth_month = random.randint(1, 12)
-    if birth_month == 2:
-        max_day = 28
-    elif birth_month in (4, 6, 9, 11):
-        max_day = 30
-    else:
-        max_day = 31
-    birth_day = random.randint(1, max_day)
-    return date(birth_year, birth_month, birth_day)
+    earliest = date(SEASON_START_YEAR - max_age, 1, 1)
+    latest = date(SEASON_START_YEAR - min_age, 12, 31)
+    return earliest + timedelta(days=random.randint(0, (latest - earliest).days))
