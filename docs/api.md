@@ -313,4 +313,4 @@ Exposed at `/metrics` (outside the `/api` prefix) for Prometheus scraping. Retur
 
 **In-memory cache only.** The cache is in-process with a maximum of 500 entries. It does not survive restarts and is not shared across hypothetical multiple instances. A Redis-backed cache would be needed for any multi-instance deployment.
 
-**No search endpoint.** Global search across teams, players, and matches (as used by the frontend search page) is handled by multiple parallel requests to the filtered list endpoints rather than a dedicated search endpoint. This works at the current scale but is not efficient.
+**No search endpoint.** Search goes through the list endpoints' `search` parameter. The Explore page has one tab per endpoint (players, teams, matches), and the header's quick search sends three requests in parallel, to clubs, teams and players. This works at the current scale but is not efficient.

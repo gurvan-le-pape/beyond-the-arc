@@ -13,7 +13,7 @@ Key features include:
 - Championship pages with standings, pools, and match results
 - Player and team profile pages with shot charts
 - Match pages with detailed statistics
-- A global search across teams, players, and matches
+- Search: an Explore page with a tab each for players, teams and matches, and a quick search in the header over clubs, teams and players
 - An interactive map of France with region and department boundaries, letting users browse clubs geographically
 
 The data is a mix of static reference data (the competition structure, organisations, geography) and dynamically generated data (match results, player statistics, shot charts), reflecting the reality of a platform where some things rarely change and others are produced continuously.
@@ -71,9 +71,11 @@ Production runs on single-node k3s, every component deployed by Argo CD from thi
 .
 ├── src/
 │   ├── backend/          # NestJS API
-│   ├── frontend/         # Next.js app
-│   └── backend/db/python # Data pipeline (scheduler, generators, simulators)
-├── docker/               # Dockerfiles, Compose files, shared observability config
+│   │   └── db/python/    # Data pipeline (scheduler, generators, simulators)
+│   └── frontend/         # Next.js app
+├── docker/               # Dockerfiles, Compose files (dev, prod), deploy.sh,
+│                         # nginx, and config/ shared by both observability stacks
+├── scripts/              # ci/ (CI helper scripts), ffbb-import/ (the static-data scraper)
 ├── infra/
 │   ├── k8s/              # everything in the cluster, deployed by Argo CD
 │   ├── ansible/          # the hosts
