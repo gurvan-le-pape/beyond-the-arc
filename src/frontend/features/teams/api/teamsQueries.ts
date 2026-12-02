@@ -28,4 +28,21 @@ export const teamsQueries = {
       teamsService.getAll(filters, signal),
     ...CACHE_TIERS.entity,
   }),
+
+  /**
+   * Query options for a team name search: the first twenty teams whose club's
+   * name matches.
+   *
+   * @example
+   * useQuery(teamsQueries.search("asvel"))
+   *
+   * @param search - the term to match club names against, already debounced
+   * @returns query options to spread into `useQuery` — key, fetcher and cache policy together
+   */
+  search: (search: string) => ({
+    queryKey: teamsKeys.search(search),
+    queryFn: ({ signal }: QueryFunctionContext) =>
+      teamsService.getAll({ search, limit: 20, page: 1 }, signal),
+    ...CACHE_TIERS.nameSearch,
+  }),
 } as const;

@@ -68,7 +68,9 @@ export function useClubSelection({
 
   const selectFromList = useCallback(
     (club: ClubBasic) => {
-      if (club.latitude && club.longitude) {
+      // Not a truthy test: the Greenwich meridian crosses France, so 0 is a
+      // real longitude.
+      if (club.latitude !== null && club.longitude !== null) {
         moveTo({
           longitude: club.longitude,
           latitude: club.latitude,
