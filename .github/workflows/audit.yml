@@ -1,16 +1,9 @@
 name: Dependency audit
 
-# Deliberately a separate workflow from ci.yml, for the schedule. A newly
-# published advisory needs no push to become true, so the check that matters
-# most runs on a timer — and putting a `schedule` trigger on ci.yml would run
-# all of its jobs weekly to reach this one.
+# Separate from ci.yml so that the schedule runs this job alone (docs/ci-cd.md, npm-audit).
 on:
   pull_request:
   schedule:
-    # Mondays, 07:00 UTC. Weekly rather than daily: an advisory that appears on
-    # a Tuesday is not more actionable for being seen six days sooner in a
-    # project with no on-call, and a daily red badge is how a signal becomes
-    # wallpaper.
     - cron: "0 7 * * 1"
   workflow_dispatch:
 
@@ -58,22 +51,9 @@ jobs:
             # status says nothing useful here. The counts are the signal.
             report=$(cd "$dir" && npm audit --json 2>/dev/null || true)
 
-            # A parse failure means the audit did not run — a network error, a
-            # broken lockfile. Fail loudly rather than reporting zeros, which
-            # would read as "clean" and is the one wrong answer this job can
-            # give.
-            counts=$(
-              printf '%s' "$report" | node -e '
-                let raw = "";
-                process.stdin.on("data", (d) => (raw += d));
-                process.stdin.on("end", () => {
-                  const v = JSON.parse(raw).metadata.vulnerabilities;
-                  process.stdout.write(
-                    [v.critical, v.high, v.moderate, v.low, v.total].join(" "),
-                  );
-                });
-              '
-            ) || {
+            # No report means the audit did not run: zeros would read as clean.
+            counts=$(jq -er '.metadata.vulnerabilities | [.critical, .high, .moderate, .low, .total]
+              | select(all(type == "number")) | map(tostring) | join(" ")' <<< "$report") || {
               echo "::error::npm audit produced no parseable report in $dir"
               exit 1
             }
@@ -88,16 +68,11 @@ jobs:
 
           {
             echo
-            echo "This job is **advisory** and is not in \`deploy\`'s \`needs:\`."
+            echo "This job is **advisory** and is not part of \`gate\`."
             echo "It fails only on a **critical** advisory."
           } >> "$GITHUB_STEP_SUMMARY"
 
-          # The one hard stop. High and moderate advisories are common in
-          # transitive devDependencies and mostly unreachable here, so failing
-          # on them would stop unrelated work every week until the badge meant
-          # nothing — the failure mode this project already has evidence of, in
-          # a SonarCloud gate that sat red for thirty days. `critical` is rare
-          # enough that a red check still means "go and look".
+          # Critical only: see docs/ci-cd.md, npm-audit.
           if [ "$criticals" -gt 0 ]; then
             echo "::error::$criticals critical advisory/advisories across the three lockfiles. Run 'npm audit' in each project."
             exit 1
