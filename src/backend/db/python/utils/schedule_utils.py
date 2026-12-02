@@ -7,14 +7,14 @@ The exact slot (day + time) is picked randomly from a fixed set of options.
 """
 
 import random
-from datetime import datetime
+from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 PARIS = ZoneInfo("Europe/Paris")
 UTC = ZoneInfo("UTC")
 
 # Available slots: (weekday, hour, minute), local Paris time.
-# weekday is ISO, as datetime.fromisocalendar reads it: 6 = Saturday, 7 = Sunday.
+# weekday is ISO: 6 = Saturday, 7 = Sunday.
 SLOT_OPTIONS: list[tuple[int, int, int]] = [
     (6, 14, 0),   # Saturday 14:00
     (6, 19, 0),   # Saturday 19:00
@@ -30,21 +30,11 @@ def compute_matchday_datetime(season_start_week: int, season_start_year: int, ma
     Compute the scheduled datetime (UTC) for a given matchday.
     Slot is deterministic per (pool_id, matchday) — reruns produce identical schedules.
     """
-    week = season_start_week + (matchday - 1)
-    year = season_start_year
-
-    # Handle week overflow into next year
-    weeks_in_year = datetime(year, 12, 28).isocalendar()[1]  # Dec 28 is always in last week
-    while week > weeks_in_year:
-        week -= weeks_in_year
-        year += 1
-        weeks_in_year = datetime(year, 12, 28).isocalendar()[1]
-
+    monday = date.fromisocalendar(season_start_year, season_start_week, 1) + timedelta(weeks=matchday - 1)
     rng = random.Random(pool_id * 10000 + matchday)
     weekday, hour, minute = rng.choice(SLOT_OPTIONS)
-    base = datetime.fromisocalendar(year, week, weekday)
-    local_dt = datetime(base.year, base.month, base.day, hour, minute, tzinfo=PARIS)
-    return local_dt.astimezone(UTC)
+    day = monday + timedelta(days=weekday - 1)
+    return datetime.combine(day, time(hour, minute), tzinfo=PARIS).astimezone(UTC)
 
 
 def build_round_robin_schedule(teams: list[int]) -> list[list[tuple[int, int]]]:
