@@ -20,7 +20,7 @@ export async function generateMetadata({
 }
 
 /**
- * The championships listing, split into national, regional and departmental tabs.
+ * The championships listing, split into regional and departmental tabs.
  *
  * The active tab lives in `?tab=`, so it survives a reload and can be linked to.
  */

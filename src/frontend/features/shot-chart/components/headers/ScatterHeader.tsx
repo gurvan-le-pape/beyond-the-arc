@@ -3,57 +3,28 @@ import { useTranslations } from "next-intl";
 
 import { Text } from "@/shared/components/typography/Text";
 
-/**
- * The scatter chart's legend. The glyphs must stay in sync with
- * `ScatterOverlay`'s — circle for a made shot, cross for a miss.
- */
+import { ShotGlyph } from "../overlays/ShotGlyph";
+
+/** The scatter chart's legend: one {@link ShotGlyph} of each kind, as drawn on the court. */
 export function ScatterHeader() {
   const t = useTranslations("common");
+  const entries = [
+    { made: true, label: t("shotChart.madeLabel") },
+    { made: false, label: t("shotChart.missedLabel") },
+  ];
 
   return (
     <div className="flex items-center gap-8 mb-2 ml-2">
-      <span className="flex items-center gap-1.5">
-        <svg width={22} height={22} aria-hidden="true">
-          <circle
-            cx={11}
-            cy={11}
-            r={8}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={3}
-            className="text-ink-success"
-          />
-        </svg>
-        <Text variant="caption" as="span" className="text-text-heading">
-          {t("shotChart.madeLabel")}
-        </Text>
-      </span>
-
-      <span className="flex items-center gap-1.5">
-        <svg width={22} height={22} aria-hidden="true">
-          <line
-            x1={4}
-            y1={4}
-            x2={18}
-            y2={18}
-            stroke="currentColor"
-            strokeWidth={3}
-            className="text-ink-error"
-          />
-          <line
-            x1={4}
-            y1={18}
-            x2={18}
-            y2={4}
-            stroke="currentColor"
-            strokeWidth={3}
-            className="text-ink-error"
-          />
-        </svg>
-        <Text variant="caption" as="span" className="text-text-heading">
-          {t("shotChart.missedLabel")}
-        </Text>
-      </span>
+      {entries.map(({ made, label }) => (
+        <span key={label} className="flex items-center gap-1.5">
+          <svg width={16} height={16} aria-hidden="true">
+            <ShotGlyph made={made} cx={8} cy={8} r={6} />
+          </svg>
+          <Text variant="caption" as="span" className="text-text-heading">
+            {label}
+          </Text>
+        </span>
+      ))}
     </div>
   );
 }
