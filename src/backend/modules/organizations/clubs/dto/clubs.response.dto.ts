@@ -68,17 +68,15 @@ export class TeamStandingDto {
     description: "Position in pool standings",
     example: 1,
     type: Number,
-    nullable: true,
   })
-  rank!: number | null;
+  rank!: number;
 
   @ApiProperty({
     description: "Total number of teams in the pool",
     example: 8,
     type: Number,
-    nullable: true,
   })
-  poolSize!: number | null;
+  poolSize!: number;
 
   @ApiProperty({ description: "Points earned", example: 12, type: Number })
   points!: number;

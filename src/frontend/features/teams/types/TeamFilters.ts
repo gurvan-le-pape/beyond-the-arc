@@ -5,6 +5,7 @@ import type { CompetitionLevel } from "@/shared/constants/competition-levels";
 import type { Gender } from "@/shared/constants/genders";
 
 export interface TeamFilters {
+  search?: string;
   clubId?: number;
   number?: number;
   category?: Category;
