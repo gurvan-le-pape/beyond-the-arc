@@ -109,9 +109,12 @@ interface OutlineProps {
   readonly court: Court;
 }
 
-/** Boundary, half-court line, baseline, and the half of the centre circle on this side. */
+/**
+ * The boundary, whose top edge is the half-court line and bottom edge the
+ * baseline, and the half of the centre circle on this side.
+ */
 function Outline({ court }: OutlineProps) {
-  const { svgWidth, svgHeight, halfCourtY, baselineY, centerX, line } = court;
+  const { svgWidth, svgHeight, halfCourtY, centerX, line } = court;
   const r = court.len(FREE_THROW_CIRCLE_RADIUS);
   return (
     <>
@@ -123,8 +126,6 @@ function Outline({ court }: OutlineProps) {
         fill="none"
         {...line}
       />
-      <line x1={0} y1={halfCourtY} x2={svgWidth} y2={halfCourtY} {...line} />
-      <line x1={0} y1={baselineY} x2={svgWidth} y2={baselineY} {...line} />
       <path
         d={`M ${centerX - r},${halfCourtY} A ${r},${r} 0 0 0 ${centerX + r},${halfCourtY}`}
         fill="none"
