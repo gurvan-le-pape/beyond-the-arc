@@ -418,6 +418,8 @@ def main():
             )
     out.append(",\n".join(committee_rows) + ";\n")
 
+    # The seed runs against 0_init's schema, which still has gyms and clubs.website;
+    # migration 20261107130000_drop_gyms_website_team_color drops both afterwards.
     out.append("INSERT INTO gyms (name, address, code) VALUES")
     out.append(",\n".join(
         f"({sql_str(g['name'])}, {sql_str(g['address'])}, {sql_str(g['code'])})"
@@ -447,6 +449,7 @@ def main():
     # set-based join, so Postgres does a handful of hash/merge joins over
     # the whole set instead of thousands of independent per-row lookups. Still matches by business key, not by
     # an assumed auto-increment id.
+    # website and gym_id: see the gyms insert above.
     out.append("INSERT INTO clubs (code, name, address, website, gym_id, committee_id, zip_code, city, latitude, longitude)")
     value_rows = []
     skipped_clubs = []
