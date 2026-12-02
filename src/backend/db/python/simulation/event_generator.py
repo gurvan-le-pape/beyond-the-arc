@@ -56,7 +56,7 @@ class EventGenerator:
     ) -> Event | None:
         """
         Build the event the state machine drew (`event` is its entry in
-        TRANSITION_EVENTS: a `type`, with `odds`), naming its players.
+        TRANSITION_EVENTS: a `type`, with its `weight`), naming its players.
         """
         if not active_home_players or not active_away_players:
             self.logger.warning("No active players available for event generation.")
