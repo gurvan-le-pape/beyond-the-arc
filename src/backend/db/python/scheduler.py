@@ -46,7 +46,7 @@ def _worker_init() -> None:
 
     global _match_generator
     _match_generator = MatchGenerator(MatchSimulator())
-    logger.info(f"Worker initialised (PID {os.getpid()}).")
+    logger.info("Worker initialised (PID %s).", os.getpid())
 
 
 def _generate_worker(match: ScheduledMatch) -> None:
@@ -65,20 +65,16 @@ def _generate_worker(match: ScheduledMatch) -> None:
         with connection.get_pool().connection() as conn, conn.cursor() as cursor:
             _match_generator.generate(cursor, match)
     except Exception:
-        logging.getLogger(__name__).exception(f"Match {match.id}: generation failed.")
+        logger.exception("Match %s: generation failed.", match.id)
         try:
             with connection.get_pool().connection() as conn, conn.cursor() as cursor:
                 marked = match_repository.transition_match_status(
                     cursor, match.id, "generating", "failed"
                 )
             if not marked:
-                logging.getLogger(__name__).warning(
-                    f"Match {match.id}: no longer generating, not marked failed."
-                )
+                logger.warning("Match %s: no longer generating, not marked failed.", match.id)
         except Exception:
-            logging.getLogger(__name__).exception(
-                f"Match {match.id}: failed to update status to 'failed'."
-            )
+            logger.exception("Match %s: failed to update status to 'failed'.", match.id)
 
 
 # ---------------------------------------------------------------------------
@@ -109,7 +105,7 @@ class Scheduler:
         setup_season()
         signal.signal(signal.SIGTERM, self._request_stop)
 
-        logger.info(f"Scheduler polling every {POLL_INTERVAL_SECONDS}s.")
+        logger.info("Scheduler polling every %ss.", POLL_INTERVAL_SECONDS)
         try:
             while not self._stopping:
                 self._poll()
@@ -137,7 +133,7 @@ class Scheduler:
         with connection.get_pool().connection() as conn, conn.cursor() as cursor:
             count = match_repository.reset_stuck_matches(cursor)
         if count:
-            logger.warning(f"Reset {count} stuck 'generating' match(es) to 'scheduled'.")
+            logger.warning("Reset %s stuck 'generating' match(es) to 'scheduled'.", count)
 
     def _poll(self) -> None:
         with connection.get_pool().connection() as conn, conn.cursor() as cursor:
@@ -147,4 +143,4 @@ class Scheduler:
             self.executor.submit(_generate_worker, match)
 
         if due:
-            logger.info(f"Dispatched {len(due)} match(es) for generation.")
+            logger.info("Dispatched %s match(es) for generation.", len(due))

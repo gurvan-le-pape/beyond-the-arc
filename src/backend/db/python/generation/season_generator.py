@@ -55,7 +55,7 @@ def setup_season() -> None:
         with connection.get_pool().connection() as conn, conn.cursor() as cursor:
             done = team_repository.league_has_teams(cursor, league_id, SEASON_YEAR)
         if done:
-            logger.info(f"League {league_id}: already set up for {SEASON_YEAR}, skipping.")
+            logger.info("League %s: already set up for %s, skipping.", league_id, SEASON_YEAR)
             continue
         _setup_league(league_id)
 
@@ -78,16 +78,16 @@ def _setup_league(league_id: int) -> None:
                     regional: list[Entry] = []
                     for committee_id, club_ids in clubs_by_committee.items():
                         if not club_ids:
-                            logger.warning(f"Committee {committee_id}: no clubs found, skipping.")
+                            logger.warning("Committee %s: no clubs found, skipping.", committee_id)
                             continue
                         departmental, promoted = _split_departmental_regional(_draw_entries(club_ids))
                         _create_championships(cursor, departmental, category, gender, "departmental")
                         regional.extend(promoted)
                     _create_championships(cursor, regional, category, gender, "regional")
     except Exception:
-        logger.exception(f"League {league_id}: setup failed, rolled back.")
+        logger.exception("League %s: setup failed, rolled back.", league_id)
         raise
-    logger.info(f"League {league_id}: championships, teams and schedule committed.")
+    logger.info("League %s: championships, teams and schedule committed.", league_id)
 
 
 def _draw_entries(club_ids: list[int]) -> list[Entry]:
@@ -163,7 +163,7 @@ def _generate_players(
 def _schedule_pool(cursor, pool_id: int, team_ids: list[int]) -> None:
     """Inserts the pool's full round-robin schedule as match shells."""
     if len(team_ids) < 2:
-        logger.warning(f"Pool {pool_id} has fewer than 2 teams, skipping schedule.")
+        logger.warning("Pool %s has fewer than 2 teams, skipping schedule.", pool_id)
         return
 
     match_rows: list[tuple] = []
