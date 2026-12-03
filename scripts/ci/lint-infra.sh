@@ -19,12 +19,19 @@ failed=0
 container=""
 trap '[ -z "$container" ] || docker rm -fv "$container" > /dev/null' EXIT
 
-lint() {
-  local name="$1" image="$2"
-  shift 2
+# run <name> <pathspec>... -- <docker create argument>...: copies the tracked files under
+# the pathspecs into a new container at /repo and runs it.
+run() {
+  local name="$1" paths=()
+  shift
+  while [ "$1" != "--" ]; do
+    paths+=("$1")
+    shift
+  done
+  shift
   echo "== $name"
-  container=$(docker create --network none -w /repo "$image" "$@")
-  git ls-files -z -- .github "${scripts[@]}" |
+  container=$(docker create "$@")
+  git ls-files -z -- "${paths[@]}" |
     tar --null -T - --transform 's,^,repo/,' -cf - |
     docker cp -q - "$container:/"
   docker start -a "$container" || failed=1
@@ -32,47 +39,41 @@ lint() {
   container=""
 }
 
-lint actionlint "$actionlint" -color=false -config-file .github/actionlint.yaml "${workflows[@]}"
-lint shellcheck "$shellcheck" "${scripts[@]}"
+linted=(.github "${scripts[@]}")
+run actionlint "${linted[@]}" -- --network none -w /repo "$actionlint" \
+  -color=false -config-file .github/actionlint.yaml "${workflows[@]}"
+run shellcheck "${linted[@]}" -- --network none -w /repo "$shellcheck" "${scripts[@]}"
 # Offline: no token, and no failure when GitHub is down. Low findings are style hints,
 # left out.
-lint zizmor "$zizmor" --offline --no-progress --min-severity medium .github
+run zizmor "${linted[@]}" -- --network none -w /repo "$zizmor" \
+  --offline --no-progress --min-severity medium .github
 
 # Terraform runs in the image tf.sh uses locally. Unlike the linters above it gets a
 # network: init downloads the providers, checked against the committed lock files.
 # -backend=false: no state, no credentials.
-echo "== terraform"
-container=$(docker create --entrypoint sh -w /repo "$(< infra/terraform/.terraform-image)" -c '
+# shellcheck disable=SC2016 # expanded by the container's shell
+run terraform infra/terraform -- --entrypoint sh -w /repo "$(< infra/terraform/.terraform-image)" -c '
   terraform fmt -check -recursive -diff -no-color infra/terraform || exit 1
   for stack in infra/terraform/*/; do
     echo "-- $stack"
     terraform -chdir="$stack" init -backend=false -lockfile=readonly -input=false -no-color > /dev/null &&
       terraform -chdir="$stack" validate -no-color || exit 1
-  done')
-git ls-files -z -- infra/terraform | tar --null -T - --transform 's,^,repo/,' -cf - |
-  docker cp -q - "$container:/"
-docker start -a "$container" || failed=1
-docker rm -fv "$container" > /dev/null
-container=""
+  done'
 
 # Ansible runs in the image ansible.sh builds locally. Building it needs a network (pip,
 # checked against the hashes in requirements.txt); the lint itself has none.
-echo "== ansible"
 ansible_image="bta-ansible-lint:$(cat infra/ansible/Dockerfile infra/ansible/requirements.txt infra/ansible/requirements.yml |
   sha256sum | cut -c1-12)"
 if docker build -q --build-arg UID=0 -t "$ansible_image" infra/ansible > /dev/null; then
-  container=$(docker create --network none -e ANSIBLE_CONFIG=/repo/infra/ansible/ansible.cfg \
+  # shellcheck disable=SC2016 # expanded by the container's shell
+  run ansible infra/ansible -- --network none -e ANSIBLE_CONFIG=/repo/infra/ansible/ansible.cfg \
     -w /repo/infra/ansible "$ansible_image" sh -c '
     ansible-lint --nocolor || exit 1
     for playbook in playbooks/*.yml; do
       ansible-playbook --syntax-check "$playbook" || exit 1
-    done')
-  git ls-files -z -- infra/ansible | tar --null -T - --transform 's,^,repo/,' -cf - |
-    docker cp -q - "$container:/"
-  docker start -a "$container" || failed=1
-  docker rm -fv "$container" > /dev/null
-  container=""
+    done'
 else
+  echo "== ansible: the image did not build"
   failed=1
 fi
 
@@ -80,16 +81,11 @@ fi
 # the build and the validation need a network: the binaries, then the schemas at the
 # commit validate.sh pins. docker/config goes in too: infra/k8s/observability builds its
 # ConfigMaps from production's files there.
-echo "== kubernetes"
 k8s_image="bta-k8s:$(sha256sum < infra/k8s/Dockerfile | cut -c1-12)"
 if docker build -q -t "$k8s_image" infra/k8s > /dev/null; then
-  container=$(docker create -w /repo/infra/k8s "$k8s_image" ./validate.sh)
-  git ls-files -z -- infra/k8s docker/config | tar --null -T - --transform 's,^,repo/,' -cf - |
-    docker cp -q - "$container:/"
-  docker start -a "$container" || failed=1
-  docker rm -fv "$container" > /dev/null
-  container=""
+  run kubernetes infra/k8s docker/config -- -w /repo/infra/k8s "$k8s_image" ./validate.sh
 else
+  echo "== kubernetes: the image did not build"
   failed=1
 fi
 
