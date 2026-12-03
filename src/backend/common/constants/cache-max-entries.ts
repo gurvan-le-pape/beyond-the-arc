@@ -7,8 +7,8 @@
  *
  * Sized against the largest body a caller can multiply: a 100-row page,
  * about 50 KB, so 500 entries is about 25 MB. A route whose responses are
- * both large and keyed by an unbounded id (`/teams/:teamId/shots`) stays
- * uncached rather than raise that figure (see `team-shots.controller.ts`).
+ * both large and keyed by an unbounded id (`/teams/:id/shots`) stays
+ * uncached rather than raise that figure (see `teams.controller.ts`).
  * Redo the arithmetic before raising it.
  */
 export const CACHE_MAX_ENTRIES = 500;

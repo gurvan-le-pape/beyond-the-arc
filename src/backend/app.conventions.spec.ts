@@ -596,7 +596,7 @@ describe("API conventions", () => {
     // list has nothing to 404 on: an unknown id yields the same empty array
     // as a real id with no rows.
     //
-    // "Has a path param" is *not* the discriminator: `/api/pools/{poolId}/matches`
+    // "Has a path param" is *not* the discriminator: `/api/pools/{id}/matches`
     // has one and is still a list — an unknown pool returns 200 with
     // `{"data":[]}`, never a 404.
     const listsWith404 = successResponses()

@@ -41,35 +41,35 @@ export class MatchesController {
     return this.matchesService.findMatches(query);
   }
 
-  @Get(":matchId")
+  @Get(":id")
   @ApiOperation({
     summary: "Get match by ID",
     description:
       "Retrieves detailed information about a specific match including teams, pool, and events",
   })
-  @ApiIdParam("matchId", "Match")
+  @ApiIdParam("id", "Match")
   @ApiEnvelope(MatchDetailResponseDto, "Match successfully retrieved")
   @ApiNotFound("Match")
   async getMatchById(
-    @Param("matchId", ParseEntityIdPipe) matchId: number,
+    @Param("id", ParseEntityIdPipe) matchId: number,
   ): Promise<MatchDetailResponseDto> {
     return this.matchesService.findMatchById(matchId);
   }
 
-  @Get(":matchId/player-stats")
+  @Get(":id/player-stats")
   @ApiOperation({
     summary: "Get player stats for a match",
     description:
       "Retrieves all player statistics for a specific match, grouped by team",
   })
-  @ApiIdParam("matchId", "Match")
+  @ApiIdParam("id", "Match")
   @ApiEnvelope(
     MatchPlayerStatsResponseDto,
     "Player stats successfully retrieved",
   )
   @ApiNotFound("Match")
   async getPlayerMatchStats(
-    @Param("matchId", ParseEntityIdPipe) matchId: number,
+    @Param("id", ParseEntityIdPipe) matchId: number,
   ): Promise<MatchPlayerStatsResponseDto> {
     return this.matchesService.findPlayerMatchStatsByMatchId(matchId);
   }
