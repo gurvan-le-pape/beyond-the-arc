@@ -305,7 +305,7 @@ body {
 
    Use surface-base / surface-subtle / surface-raised as the className on any
    element that establishes a new elevation level. These classes replace
-   bg-surface-* in components — they set the background AND publish three CSS
+   bg-surface-* in components — they set the background AND publish two CSS
    variables that all descendants can consume without knowing where they live:
 
      --surface-bg          the element's own background color
@@ -315,11 +315,7 @@ body {
      --surface-inset       the correct background for the next elevation step up
                            used by: inputs, infoboxes, modals,
                                     hover fills on interactive elements
-                           consumed by: .bg-surface-inset, .hover:bg-surface-inset
-
-     --surface-ring-offset the ring-offset color matching this surface
-                           used by: focus rings on any interactive child
-                           consumed by: .ring-offset-surface
+                           consumed by: .bg-surface-inset (and its hover: variant)
 
    Because --color-surface-* variables already flip per theme (in :root, .dark,
    .high-contrast above), these structural classes need no duplication — they
@@ -352,14 +348,12 @@ body {
   background-color: rgb(var(--color-surface-base));
   --surface-bg: rgb(var(--color-surface-base));
   --surface-inset: rgb(var(--color-surface-subtle));
-  --surface-ring-offset: rgb(var(--color-surface-base));
 }
 
 .surface-subtle {
   background-color: rgb(var(--color-surface-subtle));
   --surface-bg: rgb(var(--color-surface-subtle));
   --surface-inset: rgb(var(--color-surface-raised));
-  --surface-ring-offset: rgb(var(--color-surface-subtle));
 }
 
 .surface-raised {
@@ -367,5 +361,4 @@ body {
   --surface-bg: rgb(var(--color-surface-raised));
   /* ceiling — nothing above raised, inset stays at the same level   */
   --surface-inset: rgb(var(--color-surface-raised));
-  --surface-ring-offset: rgb(var(--color-surface-raised));
 }
