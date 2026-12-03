@@ -1,14 +1,16 @@
 // src/frontend/features/matches/components/detail/player-match-stats/usePlayerStatColumns.tsx
+import { BarChart2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 import type { MatchPlayerWithStats } from "@/features/matches/types/MatchPlayerStats";
 import { formatClock } from "@/features/matches/utils/formatClock";
-import type { TableColumn } from "@/shared/components/table/DataTable";
+import { IconButton } from "@/shared/components/primitives/IconButton";
+import {
+  TableCellLink,
+  type TableColumn,
+} from "@/shared/components/table/DataTable";
 import type { NamedEntity } from "@/shared/types/NamedEntity";
-
-import { PlayerNameCell } from "./PlayerNameCell";
-import { ShotChartCell } from "./ShotChartCell";
 
 /**
  * Builds the player match stats table columns. Depends on translations, so it
@@ -25,13 +27,17 @@ export function usePlayerStatColumns(
     () => [
       // The name leads, so that `stickyLead` pins something that identifies
       // the row. Pinning the jersey number instead would keep a bare digit on
-      // screen while the player it belongs to scrolled away.
+      // screen while the player it belongs to scrolled away. The box score is
+      // `stickyLead` and `wrap={false}`, so it cannot use `getRowHref`: the
+      // name is the row's link.
       {
         key: "name",
         header: tMatches("playerMatchStats.name"),
         align: "left",
         render: (p) => (
-          <PlayerNameCell playerId={p.player.id} playerName={p.player.name} />
+          <TableCellLink href={`/players/${p.player.id}`}>
+            {p.player.name}
+          </TableCellLink>
         ),
       },
       {
@@ -146,11 +152,13 @@ export function usePlayerStatColumns(
         align: "center",
         width: "icon",
         render: (p) => (
-          <ShotChartCell
-            player={p.player}
-            onSelect={onSelectPlayer}
+          <IconButton
+            size="sm"
             label={tMatches("playerMatchStats.shotChart")}
-          />
+            onPress={() => onSelectPlayer(p.player)}
+          >
+            <BarChart2 className="text-ink-primary" aria-hidden />
+          </IconButton>
         ),
       },
     ],

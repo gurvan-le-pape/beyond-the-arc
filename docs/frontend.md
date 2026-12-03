@@ -459,7 +459,7 @@ Court geometry constants (`BASKET_X`, `BASKET_Y`, `COURT_WIDTH`, `PAINT_HEIGHT`,
 Two overlay variants are implemented, each with its own header and overlay component:
 
 - **Scatter** — plots individual shot attempts as points, colour-coded by make/miss. `ScatterOverlay` renders one SVG element per shot event.
-- **Hotspots** — aggregates shots into named court zones and shades each zone by attempts and renders `ZoneStatLabel` elements printing its make rate; `HeatmapLegend` explains the shading. `ShotChart` bins the shots once (`binHotspots`) and hands the per-zone stats (made, missed, total and FG%, computed there once) to `HotspotsOverlay`, which draws each zone through `HotspotZoneShape`, and the busiest zone's total to the legend.
+- **Hotspots** — aggregates shots into named court zones and shades each zone by attempts and renders `ZoneStatLabel` elements printing its make rate; `HotspotsLegend` explains the shading. `ShotChart` bins the shots once (`binHotspots`) and hands the per-zone stats (made, missed, total and FG%, computed there once) to `HotspotsOverlay`, which draws each zone through `HotspotZoneShape`, and the busiest zone's total to the legend.
 
 `SeasonShotChart` in `variants/`, on the player and team pages, draws hotspots, at most 448px wide; scatter is the per-match view in `ShotModal`. A grid heatmap is deliberately absent: a team's season is a few hundred shots, so a fine grid is mostly empty cells with a busiest cell of three, while zones aggregate enough attempts for each colour and percentage to mean something.
 

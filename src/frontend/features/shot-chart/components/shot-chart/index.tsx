@@ -16,8 +16,8 @@ import type { ShotEvent } from "@/shared/types/ShotEvent";
 import { createStatFormat } from "@/shared/utils/statFormat";
 
 import { CourtMarkings } from "../court/CourtMarkings";
-import { HotspotsHeader } from "../headers/HotspotsHeader";
 import { ScatterHeader } from "../headers/ScatterHeader";
+import { HotspotsLegend } from "../legends/HotspotsLegend";
 import { HotspotsOverlay } from "../overlays/HotspotsOverlay";
 import { ScatterOverlay } from "../overlays/ScatterOverlay";
 import { useCourtSize } from "./useCourtSize";
@@ -71,11 +71,10 @@ export function ShotChart({
 
   // Literal keys per branch: next-intl types `t` against the catalogue, so a
   // key held in a `string` variable does not type-check.
-  const chartLabel = (() => {
-    return chartType === ChartType.HOTSPOTS
+  const chartLabel =
+    chartType === ChartType.HOTSPOTS
       ? t("hotspotsChartLabel")
       : t("scatterChartLabel");
-  })();
 
   const summary = useMemo(() => summarizeShots(shots), [shots]);
   // Binned once: the zones on the court and the legend above them share it.
@@ -90,7 +89,7 @@ export function ShotChart({
         <>
           {chartType === ChartType.SCATTER && <ScatterHeader />}
           {chartType === ChartType.HOTSPOTS && (
-            <HotspotsHeader maxValue={hotspots.maxTotal} />
+            <HotspotsLegend maxValue={hotspots.maxTotal} />
           )}
 
           <svg
