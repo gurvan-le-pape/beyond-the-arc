@@ -64,10 +64,13 @@ interface LocaleLayoutProps {
  * The root of every localised route: sets the request locale and provides the
  * message catalogue.
  *
- * **`setRequestLocale` must run before any other next-intl call** in the render,
- * which is why it happens here rather than in the pages. It is also what keeps
- * routes statically renderable — reading the locale from headers instead would
- * force every page dynamic.
+ * **Every server layout and page calls `setRequestLocale` before any other
+ * next-intl call**, this one included. Next renders each layout and page as
+ * its own segment, so the locale set here is not guaranteed to be there when
+ * another segment renders. Without it next-intl falls back to `headers()`,
+ * which opts the route out of prerendering and throws `DYNAMIC_SERVER_USAGE`
+ * on every revalidated page. Pages that must render per request say so with
+ * `dynamic = "force-dynamic"`.
  */
 export default async function LocaleLayout({
   children,
@@ -79,10 +82,6 @@ export default async function LocaleLayout({
     notFound();
   }
 
-  // next-intl's documented setup. Without it every server API call falls back
-  // to reading headers(), which opts the whole subtree out of prerendering —
-  // pages that could be static were rendering per request instead. Pages that
-  // genuinely must render per request say so with `dynamic = "force-dynamic"`.
   setRequestLocale(locale);
 
   const messages = await getMessages({ locale });

@@ -20,11 +20,8 @@ interface ChromeLayoutProps {
  * `not-found.tsx` and any future `loading.tsx`. Pages contribute only their
  * `<main>`, which `PageLayout` provides.
  *
- * **It calls `setRequestLocale` itself.** The header renders next-intl server
- * code (the logo's name), and Next renders each layout and page as its own
- * segment, so the locale set by `[locale]/layout.tsx` is not guaranteed to be
- * there yet. Without it next-intl falls back to `headers()`, which throws
- * `DYNAMIC_SERVER_USAGE` on every revalidated detail page.
+ * It calls `setRequestLocale` itself, like every server layout and page; see
+ * `[locale]/layout.tsx` for why.
  */
 export default async function ChromeLayout({
   children,
