@@ -2,12 +2,12 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { usePeriodLabel } from "@/features/matches/hooks/usePeriodLabel";
 import type { MatchTeam } from "@/features/matches/types/MatchTeam";
 import { cn } from "@/shared/utils/cn";
 
 import { formatClock } from "../plays";
 import type { MatchSummary } from "./matchFlow";
-import { usePeriodAbbr } from "./usePeriodAbbr";
 
 const INK = {
   home: "text-ink-home",
@@ -55,7 +55,7 @@ export function SummaryFigures({
   awayTeam,
 }: SummaryFiguresProps) {
   const t = useTranslations("matches.matchEvents");
-  const periodAbbr = usePeriodAbbr();
+  const periodAbbr = usePeriodLabel().short;
 
   const sideOf = (teamId: number) =>
     teamId === homeTeam.teamId ? "home" : "away";

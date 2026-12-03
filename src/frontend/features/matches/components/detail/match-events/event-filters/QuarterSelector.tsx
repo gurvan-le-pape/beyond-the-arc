@@ -2,6 +2,7 @@
 import { useTranslations } from "next-intl";
 
 import { Quarter, QUARTER_LIST } from "@/features/matches/constants/quarter";
+import { usePeriodLabel } from "@/features/matches/hooks/usePeriodLabel";
 import { SegmentedControl } from "@/shared/components/primitives/SegmentedControl";
 
 interface QuarterSelectorProps {
@@ -21,11 +22,12 @@ export function QuarterSelector({
   hasOvertime,
 }: QuarterSelectorProps) {
   const t = useTranslations("matches");
+  const periodLabel = usePeriodLabel();
 
   const label = (quarter: Quarter) => {
     if (quarter === Quarter.ALL) return t("matchEvents.allQuarters");
     if (quarter === Quarter.OT) return t("overtimeShort");
-    return quarter;
+    return periodLabel.short(Number(quarter));
   };
 
   return (

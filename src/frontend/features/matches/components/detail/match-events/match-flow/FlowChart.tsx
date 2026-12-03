@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 
+import { usePeriodLabel } from "@/features/matches/hooks/usePeriodLabel";
 import type { MatchTeam } from "@/features/matches/types/MatchTeam";
 import { getEventStyle } from "@/features/matches/utils/eventHelpers";
 import { Button } from "@/shared/components/primitives/Button";
@@ -25,7 +26,6 @@ import {
   VIEW_WIDTH,
 } from "./flowGeometry";
 import type { MarginPoint, PeriodEnd } from "./matchFlow";
-import { usePeriodAbbr } from "./usePeriodAbbr";
 
 /**
  * The name of the player whose basket scored the play.
@@ -85,7 +85,7 @@ export function FlowChart({
   onGoTo,
 }: FlowChartProps) {
   const t = useTranslations("matches.matchEvents");
-  const periodAbbr = usePeriodAbbr();
+  const periodAbbr = usePeriodLabel().short;
   const clipId = useId();
   const helpId = useId();
   const [picked, setPicked] = useState<number | null>(null);

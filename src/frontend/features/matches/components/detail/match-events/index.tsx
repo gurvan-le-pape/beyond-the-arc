@@ -7,6 +7,7 @@ import type { MatchDetail } from "@/features/matches/types/MatchDetail";
 import type { MatchEvent } from "@/features/matches/types/MatchEvent";
 import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
 import { getEventStyle } from "@/features/matches/utils/eventHelpers";
+import { REGULATION_PERIODS } from "@/features/matches/utils/periods";
 import { Section } from "@/shared/components/blocks/Section";
 import { EmptyState } from "@/shared/components/feedback/EmptyState";
 
@@ -69,7 +70,12 @@ export function MatchEvents({
       </div>
 
       <div className="mb-6">
-        <EventFilters homeTeam={homeTeam} awayTeam={awayTeam} {...filters} />
+        <EventFilters
+          homeTeam={homeTeam}
+          awayTeam={awayTeam}
+          hasOvertime={periodScores.length > REGULATION_PERIODS}
+          {...filters}
+        />
       </div>
 
       <EventTimeline

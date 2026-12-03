@@ -1,8 +1,10 @@
 // src/frontend/features/matches/components/list/matches-by-round/match-row/QuarterScoresTable.tsx
 import { useTranslations } from "next-intl";
 
+import { usePeriodLabel } from "@/features/matches/hooks/usePeriodLabel";
 import type { Match } from "@/features/matches/types/Match";
 import { matchupSide } from "@/features/matches/utils/matchupSide";
+import { REGULATION_PERIODS } from "@/features/matches/utils/periods";
 import {
   DataTable,
   type TableColumn,
@@ -17,9 +19,6 @@ interface TeamScoreRow {
   total: number | null;
 }
 
-/** Regulation quarters, plus overtime when the match went to OT. */
-const REGULATION_QUARTERS = [0, 1, 2, 3];
-
 /**
  * One side's points per column: Q1–Q4, then every overtime period together.
  * A match not yet played has no periods, so each of its columns reads 0.
@@ -32,9 +31,9 @@ function quarterColumns(
   periodScores: Match["periodScores"],
   side: TeamScoreRow["side"],
 ): number[] {
-  const quarters = [0, 0, 0, 0, 0];
+  const quarters = Array.from({ length: REGULATION_PERIODS + 1 }, () => 0);
   for (const score of periodScores) {
-    quarters[Math.min(score.period, 5) - 1] += score[side];
+    quarters[Math.min(score.period, REGULATION_PERIODS + 1) - 1] += score[side];
   }
   return quarters;
 }
@@ -54,6 +53,7 @@ export function QuarterScoresTable({ match }: QuarterScoresTableProps) {
   const t = useTranslations("competitions");
   const tCommon = useTranslations("common");
   const tMatches = useTranslations("matches");
+  const periodLabel = usePeriodLabel();
 
   const home = matchupSide(match.homeTeam, match.homeTeamScore);
   const away = matchupSide(match.awayTeam, match.awayTeamScore);
@@ -72,9 +72,11 @@ export function QuarterScoresTable({ match }: QuarterScoresTableProps) {
     },
   ];
 
-  const quarterIndexes = match.overtime
-    ? [...REGULATION_QUARTERS, 4]
-    : REGULATION_QUARTERS;
+  // Column indexes: Q1–Q4, then all overtime when the match went to OT.
+  const quarterIndexes = Array.from(
+    { length: match.overtime ? REGULATION_PERIODS + 1 : REGULATION_PERIODS },
+    (_, index) => index,
+  );
 
   const columns: TableColumn<TeamScoreRow>[] = [
     {
@@ -85,7 +87,10 @@ export function QuarterScoresTable({ match }: QuarterScoresTableProps) {
     },
     ...quarterIndexes.map<TableColumn<TeamScoreRow>>((index) => ({
       key: `q${index}`,
-      header: index === 4 ? tMatches("overtimeShort") : `Q${index + 1}`,
+      header:
+        index === REGULATION_PERIODS
+          ? tMatches("overtimeShort")
+          : periodLabel.short(index + 1),
       numeric: true,
       render: (row) => row.quarters[index],
     })),
