@@ -8,8 +8,8 @@ import {
 import {
   BoundedMemoryStore,
   failureLogProps,
+  mintRequestId,
   requestLogLevel,
-  resolveRequestId,
   serializeRequestLog,
   serializeResponseLog,
 } from "@common/utils";
@@ -55,8 +55,8 @@ import { PrismaModule } from "prisma/prisma.module";
         autoLogging: {
           ignore: (req) => req.url?.split("?")[0] === METRICS_PATH,
         },
-        // Also writes the id back to the caller; see resolveRequestId.
-        genReqId: (req, res) => resolveRequestId(req, res),
+        // Also writes the id back to the caller; see mintRequestId.
+        genReqId: (_req, res) => mintRequestId(res),
         // One line per request, failed or not: the exception filters attach
         // their fields to the response and these log them at the right level.
         customLogLevel: requestLogLevel,
