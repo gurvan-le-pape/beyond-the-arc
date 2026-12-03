@@ -6,8 +6,9 @@
 #
 #   scripts/ci/boot-check.sh [<image-prefix> <tag>]
 #
-# With arguments it checks <image-prefix>/{backend,backend-migrate,scheduler,frontend}:<tag>,
-# which must exist. Without, it builds them first and removes them afterwards.
+# With arguments it checks the images scripts/ci/images.sh names for <image-prefix> and
+# <tag>, which must exist. Without, it builds them first (scripts/ci/build-images.sh) and
+# removes them afterwards.
 set -euo pipefail
 
 prefix="${1:-boot-check}"
@@ -50,11 +51,9 @@ wait_for() {
 }
 
 if [ $# -eq 0 ]; then
-  docker build -q -f docker/backend/Dockerfile --target prod -t "$prefix/backend:$tag" .
-  docker build -q -f docker/backend/Dockerfile --target migrate -t "$prefix/backend-migrate:$tag" .
-  docker build -q -f docker/python-script/Dockerfile -t "$prefix/scheduler:$tag" .
-  docker build -q -f docker/frontend/Dockerfile --target prod -t "$prefix/frontend:$tag" .
-  trap 'cleanup; docker image rm "$prefix"/{backend,backend-migrate,scheduler,frontend}:"$tag" > /dev/null 2>&1 || true' EXIT
+  trap 'cleanup; scripts/ci/images.sh "$prefix" "$tag" | xargs docker image rm > /dev/null 2>&1 || true' EXIT
+  NEXT_PUBLIC_API_URL=https://boot-check.invalid/api FRONTEND_URL=https://boot-check.invalid \
+    scripts/ci/build-images.sh "$prefix" "$tag"
 fi
 
 docker network create "$network" > /dev/null
