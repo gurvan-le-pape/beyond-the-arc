@@ -27,7 +27,7 @@ export class MatchesController {
   constructor(private readonly matchesService: MatchesService) {}
 
   @Get()
-  @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.MODERATE_DATA))
   @ApiOperation({
     summary: "Get all matches with filters",
     description:

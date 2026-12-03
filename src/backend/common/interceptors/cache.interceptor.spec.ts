@@ -43,14 +43,11 @@ function makeLogger() {
  * Instantiates the mixin interceptor without NestJS DI, injecting deps
  * directly so tests remain fast and free of module bootstrapping overhead.
  */
-function makeInterceptor(
-  options: { ttl?: number } = {},
-  cacheManager = makeCacheManager(),
-) {
+function makeInterceptor(ttlMs = 300_000, cacheManager = makeCacheManager()) {
   // Import inline to pick up the module under test without circular issues.
 
   const { CacheInterceptor } = require("./cache.interceptor");
-  const MixinClass = CacheInterceptor(options);
+  const MixinClass = CacheInterceptor(ttlMs);
 
   // Bypass NestJS DI by constructing directly.
   const logger = makeLogger();
@@ -68,19 +65,16 @@ describe("CacheInterceptor", () => {
   // Non-GET passthrough
   // -------------------------------------------------------------------------
 
-  describe("non-GET requests", () => {
-    it.each(["POST", "PUT", "PATCH", "DELETE"])(
-      "passes %s requests through without touching the cache",
-      async (method) => {
-        const { instance, cacheManager } = makeInterceptor();
-        const handler = makeCallHandler();
-        const ctx = makeContext("/items", method);
-        const obs$ = await instance.intercept(ctx, handler);
-        await lastValueFrom(obs$);
-        expect(cacheManager.get).not.toHaveBeenCalled();
-        expect(cacheManager.set).not.toHaveBeenCalled();
-      },
-    );
+  describe("HEAD requests", () => {
+    it("passes them through without touching the cache", async () => {
+      const { instance, cacheManager } = makeInterceptor();
+      const handler = makeCallHandler();
+      const ctx = makeContext("/items", "HEAD");
+      const obs$ = await instance.intercept(ctx, handler);
+      await lastValueFrom(obs$);
+      expect(cacheManager.get).not.toHaveBeenCalled();
+      expect(cacheManager.set).not.toHaveBeenCalled();
+    });
   });
 
   // -------------------------------------------------------------------------
@@ -98,7 +92,7 @@ describe("CacheInterceptor", () => {
     });
 
     it("stores the response in cache with the configured TTL", async () => {
-      const { instance, cacheManager } = makeInterceptor({ ttl: 60 });
+      const { instance, cacheManager } = makeInterceptor(60);
       const payload = { id: 1 };
       const handler = makeCallHandler(payload);
       const ctx = makeContext("/items/1");
@@ -131,9 +125,9 @@ describe("CacheInterceptor", () => {
     it("returns the cached value without calling the handler", async () => {
       const cacheManager = makeCacheManager();
       const cached = { id: 1, fromCache: true };
-      cacheManager.store.set("cache:/items/1", cached);
+      cacheManager.store.set("/items/1", cached);
 
-      const { instance } = makeInterceptor({}, cacheManager);
+      const { instance } = makeInterceptor(undefined, cacheManager);
       const handler = makeCallHandler({ id: 1, fromCache: false });
       const obs$ = await instance.intercept(makeContext("/items/1"), handler);
       const result = await lastValueFrom(obs$);
@@ -147,7 +141,7 @@ describe("CacheInterceptor", () => {
         const cacheManager = makeCacheManager();
         cacheManager.get.mockResolvedValue(falsyValue);
 
-        const { instance } = makeInterceptor({}, cacheManager);
+        const { instance } = makeInterceptor(undefined, cacheManager);
         const handler = makeCallHandler("should-not-be-called");
         const obs$ = await instance.intercept(makeContext("/items"), handler);
         const result = await lastValueFrom(obs$);
@@ -165,7 +159,7 @@ describe("CacheInterceptor", () => {
   describe("stampede prevention", () => {
     it("fires the upstream handler only once for concurrent requests to the same URL", async () => {
       const cacheManager = makeCacheManager();
-      const { instance } = makeInterceptor({}, cacheManager);
+      const { instance } = makeInterceptor(undefined, cacheManager);
 
       // Simulate a slow upstream response
       let resolve!: (v: unknown) => void;
@@ -210,7 +204,7 @@ describe("CacheInterceptor", () => {
       // settled must reach the upstream again rather than reuse a stale entry.
       const cacheManager = makeCacheManager();
       cacheManager.get.mockResolvedValue(undefined);
-      const { instance } = makeInterceptor({}, cacheManager);
+      const { instance } = makeInterceptor(undefined, cacheManager);
       const handler = makeCallHandler();
 
       await lastValueFrom(
@@ -230,8 +224,8 @@ describe("CacheInterceptor", () => {
       // both miss the dedup check and fire duplicate upstream calls.
       const cacheManager = makeCacheManager();
 
-      const { instance: instance1 } = makeInterceptor({}, cacheManager);
-      const { instance: instance2 } = makeInterceptor({}, cacheManager);
+      const { instance: instance1 } = makeInterceptor(undefined, cacheManager);
+      const { instance: instance2 } = makeInterceptor(undefined, cacheManager);
 
       let resolve!: (v: unknown) => void;
       const upstreamPromise = new Promise((r) => {
@@ -311,7 +305,7 @@ describe("CacheInterceptor", () => {
 
     it("delivers the error to a late joiner of the in-flight request", async () => {
       const cacheManager = makeCacheManager();
-      const { instance } = makeInterceptor({}, cacheManager);
+      const { instance } = makeInterceptor(undefined, cacheManager);
 
       let reject!: (e: unknown) => void;
       const upstreamPromise = new Promise((_, r) => {
@@ -342,7 +336,7 @@ describe("CacheInterceptor", () => {
   describe("cache key generation", () => {
     it("produces the same key for query params in different orders", async () => {
       const cacheManager = makeCacheManager();
-      const { instance } = makeInterceptor({}, cacheManager);
+      const { instance } = makeInterceptor(undefined, cacheManager);
 
       const h1 = makeCallHandler({ order: "asc" });
       const h2 = makeCallHandler({ order: "asc" });
@@ -368,7 +362,7 @@ describe("CacheInterceptor", () => {
       ["a space", "A S", "A_S"],
     ])("does not collide %s with an underscore", async (_label, a, b) => {
       const cacheManager = makeCacheManager();
-      const { instance } = makeInterceptor({}, cacheManager);
+      const { instance } = makeInterceptor(undefined, cacheManager);
 
       await lastValueFrom(
         await instance.intercept(

@@ -25,7 +25,7 @@ export class CommitteesController {
   constructor(private readonly committeesService: CommitteesService) {}
 
   @Get()
-  @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.MODERATE_DATA))
   @ApiOperation({
     summary: "Get committees (departmental committees)",
     description:

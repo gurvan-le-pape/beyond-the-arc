@@ -143,7 +143,7 @@ describe("HTTP pipeline (composed)", () => {
 
       // The key format is `generateCacheKey`'s, and the URL it sees already
       // carries the global prefix.
-      const stored = await cache.get("cache:/api/leagues");
+      const stored = await cache.get("/api/leagues");
 
       expect(Array.isArray(stored)).toBe(true);
       expect(stored).toEqual([
@@ -181,7 +181,7 @@ describe("HTTP pipeline (composed)", () => {
         message: ["property a should not exist"],
       });
       expect(prisma.client.leagues.findMany).not.toHaveBeenCalled();
-      expect(await cache.get("cache:/api/leagues?a=1")).toBeUndefined();
+      expect(await cache.get("/api/leagues?a=1")).toBeUndefined();
     });
   });
 

@@ -27,7 +27,7 @@ export class ClubsController {
   constructor(private readonly clubsService: ClubsService) {}
 
   @Get("all")
-  @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.MODERATE_DATA))
   @ApiOperation({
     summary: "Get all clubs without filtering",
     description:
@@ -39,7 +39,7 @@ export class ClubsController {
   }
 
   @Get()
-  @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.MODERATE_DATA))
   @ApiOperation({
     summary: "Get clubs with filters and pagination",
     description:
