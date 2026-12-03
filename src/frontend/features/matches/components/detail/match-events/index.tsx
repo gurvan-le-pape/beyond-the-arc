@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import type { MatchDetail } from "@/features/matches/types/MatchDetail";
 import type { MatchEvent } from "@/features/matches/types/MatchEvent";
 import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
-import { getEventStyle } from "@/features/matches/utils/eventHelpers";
 import { REGULATION_PERIODS } from "@/features/matches/utils/periods";
 import { Section } from "@/shared/components/blocks/Section";
 import { EmptyState } from "@/shared/components/feedback/EmptyState";
@@ -84,7 +83,6 @@ export function MatchEvents({
         latestFirst={filters.latestFirst}
         homeTeam={homeTeam}
         awayTeam={awayTeam}
-        getEventStyle={getEventStyle}
         reveal={reveal}
       />
     </Section>

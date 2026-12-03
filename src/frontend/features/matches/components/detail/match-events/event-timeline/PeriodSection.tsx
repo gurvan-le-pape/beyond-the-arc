@@ -3,8 +3,8 @@ import { useTranslations } from "next-intl";
 import { Fragment, useId } from "react";
 
 import { usePeriodLabel } from "@/features/matches/hooks/usePeriodLabel";
-import type { EventStyle } from "@/features/matches/types/EventStyle";
 import type { MatchTeam } from "@/features/matches/types/MatchTeam";
+import { getEventStyle } from "@/features/matches/utils/eventHelpers";
 import { Text } from "@/shared/components/typography/Text";
 
 import type { Play, PlayReveal } from "../plays";
@@ -25,7 +25,6 @@ interface PeriodSectionProps {
   readonly latestFirst: boolean;
   readonly homeTeam: MatchTeam;
   readonly awayTeam: MatchTeam;
-  readonly getEventStyle: (eventType: string) => EventStyle;
   /** The jump the reader just made to a play, if any. */
   readonly reveal: PlayReveal | null;
 }
@@ -46,7 +45,6 @@ export function PeriodSection({
   latestFirst,
   homeTeam,
   awayTeam,
-  getEventStyle,
   reveal,
 }: PeriodSectionProps) {
   const t = useTranslations("matches.matchEvents");
