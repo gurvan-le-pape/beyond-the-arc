@@ -7,10 +7,10 @@ import { ShotGlyph } from "../overlays/ShotGlyph";
 
 /** The scatter chart's legend: one {@link ShotGlyph} of each kind, as drawn on the court. */
 export function ScatterHeader() {
-  const t = useTranslations("common");
+  const t = useTranslations("shotChart");
   const entries = [
-    { made: true, label: t("shotChart.madeLabel") },
-    { made: false, label: t("shotChart.missedLabel") },
+    { made: true, label: t("madeLabel") },
+    { made: false, label: t("missedLabel") },
   ];
 
   return (

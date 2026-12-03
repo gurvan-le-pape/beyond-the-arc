@@ -33,7 +33,7 @@ interface MatchesByRoundProps {
  * selected round falls back to the current round of the new pool.
  */
 export function MatchesByRound({ matches }: MatchesByRoundProps) {
-  const t = useTranslations("competitions");
+  const t = useTranslations("matches");
   const groupedMatches = useMemo(
     () => groupBy(matches, (match) => match.matchday),
     [matches],
@@ -55,7 +55,7 @@ export function MatchesByRound({ matches }: MatchesByRoundProps) {
   const currentMatches = selectedRound ? groupedMatches[selectedRound] : [];
 
   return (
-    <Section title={t("matchesLabel")}>
+    <Section title={t("label")}>
       {/* No padding of its own: the list runs edge to edge, its rules and
           date headings across the card's full width. */}
       <Card padding="none" className="overflow-hidden">

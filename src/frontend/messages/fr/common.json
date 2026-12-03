@@ -16,7 +16,7 @@
   "clear": "Effacer",
   "clearSearch": "Effacer la recherche",
   "clearSelection": "Effacer la sélection",
-  "withColon": "{label}\u00a0:",
+  "withColon": "{label} :",
   "multiSelectSummary": "{label}, {count, plural, =0 {aucune sélection} one {# sélectionné} other {# sélectionnés}}",
   "homepage": {
     "title": "Bienvenue à Beyond The Arc",
@@ -154,21 +154,6 @@
   },
   "team": {
     "seeTeam": "Voir l'équipe {name}"
-  },
-  "shotChart": {
-    "madeLabel": "Panier marqué",
-    "missedLabel": "Tir manqué",
-    "low": "Bas",
-    "high": "Haut",
-    "total": "Total",
-    "fgPercent": "Réussite",
-    "title": "Carte des tirs — {name}",
-    "download": "Télécharger le graphique",
-    "close": "Fermer",
-    "scatterChartLabel": "Carte des tirs : chaque tir placé sur le terrain",
-    "hotspotsChartLabel": "Carte des tirs : tirs par zone du terrain",
-    "chartSummary": "{total, plural, =0 {{total} tir enregistré.} one {{total} tir, {made} réussi et {missed} manqué ({percent} de réussite).} other {{total} tirs, {made} réussis et {missed} manqués ({percent} de réussite).}}",
-    "colorMeaning": "La couleur indique le nombre de tirs tentés"
   },
   "errors": {
     "fetchCommittees": "Impossible de récupérer les comités.",

@@ -51,6 +51,7 @@ export function ShotModal({
   getPlayerShots,
 }: ShotModalProps) {
   const t = useTranslations("common");
+  const tShotChart = useTranslations("shotChart");
   const dialogRef = useModalDialog(open, onClose);
   const chartRef = useRef<HTMLDivElement>(null);
 
@@ -124,7 +125,7 @@ export function ShotModal({
                 size="lg"
                 shape="circle"
                 onPress={onClose}
-                label={t("shotChart.close")}
+                label={tShotChart("close")}
               >
                 <X />
               </IconButton>
@@ -140,7 +141,7 @@ export function ShotModal({
               variant="h3"
               className="mb-4 text-center text-ink-primary tracking-wide"
             >
-              {t("shotChart.title", { name: player.name })}
+              {tShotChart("title", { name: player.name })}
             </Text>
 
             <ShotChart
@@ -158,7 +159,7 @@ export function ShotModal({
               onPress={handleDownload}
             >
               <Download className="w-5 h-5" aria-hidden="true" />
-              {t("shotChart.download")}
+              {tShotChart("download")}
             </Button>
           </div>
         </div>

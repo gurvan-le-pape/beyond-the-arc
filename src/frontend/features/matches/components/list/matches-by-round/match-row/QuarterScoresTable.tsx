@@ -50,7 +50,6 @@ interface QuarterScoresTableProps {
  * fourth is counted together.
  */
 export function QuarterScoresTable({ match }: QuarterScoresTableProps) {
-  const t = useTranslations("competitions");
   const tCommon = useTranslations("common");
   const tMatches = useTranslations("matches");
   const periodLabel = usePeriodLabel();
@@ -81,7 +80,7 @@ export function QuarterScoresTable({ match }: QuarterScoresTableProps) {
   const columns: TableColumn<TeamScoreRow>[] = [
     {
       key: "team",
-      header: t("matchDetails.teamHeader"),
+      header: tMatches("quarterScores.teamHeader"),
       align: "left",
       render: (row) => row.label,
     },
@@ -96,7 +95,7 @@ export function QuarterScoresTable({ match }: QuarterScoresTableProps) {
     })),
     {
       key: "total",
-      header: t("matchDetails.totalHeader"),
+      header: tMatches("quarterScores.totalHeader"),
       numeric: true,
       render: (row) => row.total,
       emphasis: true,

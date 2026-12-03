@@ -27,7 +27,7 @@ interface HeatmapLegendProps {
  * means 1.5.
  */
 export function HeatmapLegend({ maxValue, compact }: HeatmapLegendProps) {
-  const t = useTranslations("common");
+  const t = useTranslations("shotChart");
   const gradient = React.useMemo(() => buildGradient(SHOT_COLOR_SCALE), []);
 
   return (
@@ -36,12 +36,12 @@ export function HeatmapLegend({ maxValue, compact }: HeatmapLegendProps) {
           print FG%, a different quantity from the fill — without this, the two
           are indistinguishable. */}
       <Text variant="caption" as="p" className="text-text-secondary">
-        {t("shotChart.colorMeaning")}
+        {t("colorMeaning")}
       </Text>
 
       <div className="flex items-center gap-3 w-full">
         <Text variant="caption" as="span" className="font-medium shrink-0">
-          {t("shotChart.low")}
+          {t("low")}
         </Text>
         <div className="flex flex-col flex-1 min-w-0 gap-0.5">
           <div
@@ -54,7 +54,7 @@ export function HeatmapLegend({ maxValue, compact }: HeatmapLegendProps) {
           </div>
         </div>
         <Text variant="caption" as="span" className="font-medium shrink-0">
-          {t("shotChart.high")}
+          {t("high")}
         </Text>
       </div>
     </div>

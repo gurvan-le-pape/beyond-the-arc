@@ -12,14 +12,8 @@
   "departmentsAriaLabel": "Departments",
   "regionalLevel": "Regional level",
   "divisionWithValue": "Division {value}",
-  "matchesLabel": "Matches",
   "noSearchResults": "No results for « {search} »",
   "noResults": "No results",
-  "roundSelector": {
-    "current": "Round {round}",
-    "previous": "Previous round",
-    "next": "Next round"
-  },
   "form": {
     "title": "Form",
     "description": "Last five games, oldest first",
@@ -34,10 +28,6 @@
   "standingsTitle": "Standings",
   "standingsEmpty": "No standings available yet",
   "championshipsSectionTitle": "Championships",
-  "matchDetails": {
-    "teamHeader": "Team",
-    "totalHeader": "T"
-  },
   "detailSections": {
     "label": "Show",
     "standings": "Standings",

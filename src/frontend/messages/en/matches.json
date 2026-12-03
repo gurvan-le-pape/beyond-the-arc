@@ -160,5 +160,14 @@
     "shotChart": "See shot chart",
     "viewTeam": "View team {team}"
   },
-  "itemLabel": "{count, plural, one {match} other {matches}}"
+  "itemLabel": "{count, plural, one {match} other {matches}}",
+  "roundSelector": {
+    "current": "Round {round}",
+    "previous": "Previous round",
+    "next": "Next round"
+  },
+  "quarterScores": {
+    "teamHeader": "Team",
+    "totalHeader": "T"
+  }
 }
