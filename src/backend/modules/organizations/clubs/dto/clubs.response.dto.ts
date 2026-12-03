@@ -1,5 +1,6 @@
 // src/backend/modules/organizations/clubs/dto/clubs.response.dto.ts
-import { Category, CompetitionLevel, Gender } from "@common/constants";
+import { Category, Gender } from "@common/constants";
+import { PoolRefDto } from "@common/dto";
 import { ApiProperty } from "@nestjs/swagger";
 
 /**
@@ -105,45 +106,6 @@ export class TeamStandingDto {
 }
 
 /**
- * Championship information.
- */
-export class ChampionshipInfoDto {
-  @ApiProperty({ description: "Championship ID", example: 1, type: Number })
-  id!: number;
-
-  @ApiProperty({
-    description: "Competition level",
-    example: CompetitionLevel.REGIONAL,
-    enum: CompetitionLevel,
-  })
-  level!: CompetitionLevel;
-
-  @ApiProperty({
-    description: "Division",
-    example: 1,
-    type: Number,
-  })
-  division!: number;
-}
-
-/**
- * Pool information with championship.
- */
-export class PoolInfoDto {
-  @ApiProperty({ description: "Pool ID", example: 1, type: Number })
-  id!: number;
-
-  @ApiProperty({ description: "Pool letter", example: "A", type: String })
-  letter!: string;
-
-  @ApiProperty({
-    description: "Championship details",
-    type: ChampionshipInfoDto,
-  })
-  championship!: ChampionshipInfoDto;
-}
-
-/**
  * Team information for club details.
  */
 export class TeamInfoDto {
@@ -173,9 +135,9 @@ export class TeamInfoDto {
 
   @ApiProperty({
     description: "Pool information",
-    type: PoolInfoDto,
+    type: PoolRefDto,
   })
-  pool!: PoolInfoDto;
+  pool!: PoolRefDto;
 
   @ApiProperty({
     description: "The team's row in its pool's standings",

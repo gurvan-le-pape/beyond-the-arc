@@ -664,7 +664,7 @@ export interface components {
             /** @description The department the committee is named after */
             department: components["schemas"]["ClubCommitteeDepartmentDto"];
         };
-        ChampionshipInfoDto: {
+        ChampionshipRefDto: {
             /**
              * @description Championship ID
              * @example 1
@@ -677,12 +677,12 @@ export interface components {
              */
             level: "departmental" | "regional" | "national";
             /**
-             * @description Division
+             * @description Division number
              * @example 1
              */
             division: number;
         };
-        PoolInfoDto: {
+        PoolRefDto: {
             /**
              * @description Pool ID
              * @example 1
@@ -693,8 +693,8 @@ export interface components {
              * @example A
              */
             letter: string;
-            /** @description Championship details */
-            championship: components["schemas"]["ChampionshipInfoDto"];
+            /** @description Championship the pool belongs to */
+            championship: components["schemas"]["ChampionshipRefDto"];
         };
         TeamStandingDto: {
             /**
@@ -767,7 +767,7 @@ export interface components {
              */
             gender: "male" | "female";
             /** @description Pool information */
-            pool: components["schemas"]["PoolInfoDto"];
+            pool: components["schemas"]["PoolRefDto"];
             /** @description The team's row in its pool's standings */
             standing: components["schemas"]["TeamStandingDto"];
         };
@@ -1724,38 +1724,6 @@ export interface components {
             name: string;
             /** @description Committee information */
             committee: components["schemas"]["CommitteeRefDto"];
-        };
-        ChampionshipRefDto: {
-            /**
-             * @description Championship ID
-             * @example 1
-             */
-            id: number;
-            /**
-             * @description Competition level
-             * @example regional
-             * @enum {string}
-             */
-            level: "departmental" | "regional" | "national";
-            /**
-             * @description Division number
-             * @example 1
-             */
-            division: number;
-        };
-        PoolRefDto: {
-            /**
-             * @description Pool ID
-             * @example 1
-             */
-            id: number;
-            /**
-             * @description Pool letter
-             * @example A
-             */
-            letter: string;
-            /** @description Championship the pool belongs to */
-            championship: components["schemas"]["ChampionshipRefDto"];
         };
         PlayerTeamDto: {
             /**

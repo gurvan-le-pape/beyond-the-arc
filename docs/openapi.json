@@ -2255,7 +2255,7 @@
           "department"
         ]
       },
-      "ChampionshipInfoDto": {
+      "ChampionshipRefDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -2275,7 +2275,7 @@
           },
           "division": {
             "type": "number",
-            "description": "Division",
+            "description": "Division number",
             "example": 1
           }
         },
@@ -2285,7 +2285,7 @@
           "division"
         ]
       },
-      "PoolInfoDto": {
+      "PoolRefDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -2299,10 +2299,10 @@
             "example": "A"
           },
           "championship": {
-            "description": "Championship details",
+            "description": "Championship the pool belongs to",
             "allOf": [
               {
-                "$ref": "#/components/schemas/ChampionshipInfoDto"
+                "$ref": "#/components/schemas/ChampionshipRefDto"
               }
             ]
           }
@@ -2413,7 +2413,7 @@
             "description": "Pool information",
             "allOf": [
               {
-                "$ref": "#/components/schemas/PoolInfoDto"
+                "$ref": "#/components/schemas/PoolRefDto"
               }
             ]
           },
@@ -4104,64 +4104,6 @@
           "id",
           "name",
           "committee"
-        ]
-      },
-      "ChampionshipRefDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "description": "Championship ID",
-            "example": 1
-          },
-          "level": {
-            "enum": [
-              "departmental",
-              "regional",
-              "national"
-            ],
-            "type": "string",
-            "description": "Competition level",
-            "example": "regional"
-          },
-          "division": {
-            "type": "number",
-            "description": "Division number",
-            "example": 1
-          }
-        },
-        "required": [
-          "id",
-          "level",
-          "division"
-        ]
-      },
-      "PoolRefDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "description": "Pool ID",
-            "example": 1
-          },
-          "letter": {
-            "type": "string",
-            "description": "Pool letter",
-            "example": "A"
-          },
-          "championship": {
-            "description": "Championship the pool belongs to",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ChampionshipRefDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "letter",
-          "championship"
         ]
       },
       "PlayerTeamDto": {
