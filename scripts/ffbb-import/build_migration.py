@@ -21,19 +21,15 @@ already seeded clubs to PATH instead, and leaves the seed alone.
 """
 import argparse
 import csv
-import io
-import json
 import re
 import unicodedata
 from collections import Counter
 from pathlib import Path
 
-import requests
-
 from gym_positions import club_position, coordinates, geocode_gyms
+from shared import CLUB_GEOCODE_CACHE, ban_geocode, read_jsonl
 
 HERE = Path(__file__).parent
-DATA = HERE / "ffbb_data"
 TARGET_MIGRATION = HERE / "../../src/backend/prisma/migrations/1_seed_static_data/migration.sql"
 
 # FFBB's own league code -> our regions.code (differs only for PCA, which
@@ -112,16 +108,6 @@ def sql_str(v):
     return "'" + v.replace("'", "''") + "'"
 
 
-def load_jsonl(name):
-    records = []
-    with (DATA / f"{name}.jsonl").open(encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                records.append(json.loads(line))
-    return records
-
-
 ZIP_CITY_RE = re.compile(r"(\d{5})\s+([A-Za-zÀ-ÿ0-9\-'./() ]+)$")
 
 
@@ -143,10 +129,6 @@ def parse_zip_city(address):
 def geocode_clubs(clubs):
     """Bulk-geocode 'zip city' (not the full address - see parse_zip_city)
     via BAN, return dict url -> geocode result."""
-    cache_path = DATA / "geocode_cache.json"
-    if cache_path.exists():
-        return json.loads(cache_path.read_text(encoding="utf-8"))
-
     rows = []
     for c in clubs:
         if "error" in c:
@@ -155,26 +137,7 @@ def geocode_clubs(clubs):
         if not zip_code:
             continue
         rows.append({"url": c["_url"], "query": f"{zip_code} {city}"})
-
-    print(f"Geocoding {len(rows)} club zip/city pairs via BAN bulk CSV...")
-    buf = io.StringIO()
-    writer = csv.DictWriter(buf, fieldnames=["url", "query"])
-    writer.writeheader()
-    writer.writerows(rows)
-
-    resp = requests.post(
-        "https://api-adresse.data.gouv.fr/search/csv/",
-        files={"data": ("addresses.csv", buf.getvalue(), "text/csv")},
-        data={"columns": "query"},
-        timeout=180,
-    )
-    resp.raise_for_status()
-    reader = csv.DictReader(io.StringIO(resp.text))
-    result = {}
-    for row in reader:
-        result[row["url"]] = row
-    cache_path.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
-    return result
+    return ban_geocode(rows, "url", CLUB_GEOCODE_CACHE, 180, columns="query")
 
 
 def load_excluded_codes():
@@ -244,9 +207,9 @@ def main():
     dept_codes = {c for c, _, _ in metro_departments}
     dept_name_by_code = {c: n.upper() for c, n, _ in metro_departments}
 
-    leagues = load_jsonl("leagues")
-    committees = load_jsonl("committees")
-    clubs = load_jsonl("clubs")
+    leagues = read_jsonl("leagues")
+    committees = read_jsonl("committees")
+    clubs = read_jsonl("clubs")
 
     # Sort upfront (not just at output time) so every downstream grouping -
     # gym dedup order, club_rows - inherits a

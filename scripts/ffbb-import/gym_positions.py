@@ -6,16 +6,10 @@ The gym's postal address is geocoded, without the gym's name: venue names
 match namesakes in other departments. The club's own address is not used, as
 it can be a volunteer's home.
 """
-import csv
-import io
-import json
 import math
 import re
-from pathlib import Path
 
-import requests
-
-CACHE_PATH = Path(__file__).parent / "ffbb_data" / "gym_geocode_cache.json"
+from shared import GYM_GEOCODE_CACHE, ban_geocode
 
 # BAN's confidence below which its match is often another street of the commune.
 MIN_SCORE = 0.75
@@ -64,26 +58,9 @@ def gym_postcode(address):
 def geocode_gyms(clubs):
     """Bulk-geocode the distinct gym addresses via BAN, each restricted to its
     postcode. Returns {gym address: BAN row}."""
-    if CACHE_PATH.exists():
-        return json.loads(CACHE_PATH.read_text(encoding="utf-8"))
-
     addresses = sorted({(cl.get("gym_address") or "").strip() for cl in clubs} - {""})
-    buf = io.StringIO()
-    writer = csv.writer(buf)
-    writer.writerow(["query", "postcode"])
-    writer.writerows((a, gym_postcode(a)) for a in addresses if gym_postcode(a))
-
-    print(f"Geocoding {len(addresses)} gym addresses via BAN bulk CSV...")
-    resp = requests.post(
-        "https://api-adresse.data.gouv.fr/search/csv/",
-        files={"data": ("gyms.csv", buf.getvalue(), "text/csv")},
-        data={"columns": "query", "postcode": "postcode"},
-        timeout=300,
-    )
-    resp.raise_for_status()
-    result = {row["query"]: row for row in csv.DictReader(io.StringIO(resp.text))}
-    CACHE_PATH.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
-    return result
+    rows = [{"query": a, "postcode": gym_postcode(a)} for a in addresses if gym_postcode(a)]
+    return ban_geocode(rows, "query", GYM_GEOCODE_CACHE, 300, columns="query", postcode="postcode")
 
 
 def coordinates(row):

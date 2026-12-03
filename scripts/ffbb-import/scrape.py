@@ -15,9 +15,10 @@ import json
 import re
 import sys
 import time
-from pathlib import Path
 
 import requests
+
+from shared import CLUB_GEOCODE_CACHE, DATA, GYM_GEOCODE_CACHE, jsonl_path, read_jsonl
 
 BASE = "https://competitions.ffbb.com"
 UA = "BeyondTheArc-StaticDataSeed/1.0 (portfolio project, one-off seed import; +https://github.com/gurvan-le-pape/beyond-the-arc)"
@@ -28,7 +29,7 @@ METRO_LEAGUE_CODES = [
     "hdf", "idf", "naq", "nor", "occ", "pdl", "sud",
 ]
 
-OUT_DIR = Path(__file__).parent / "ffbb_data"
+OUT_DIR = DATA
 OUT_DIR.mkdir(exist_ok=True)
 # Present from the start of a crawl to its end, so finding it means the last
 # crawl was interrupted.
@@ -110,21 +111,13 @@ def parse_entity(profile: dict) -> dict:
 
 
 def load_checkpoint(name: str) -> dict:
-    path = OUT_DIR / f"{name}.jsonl"
-    done = {}
-    if path.exists():
-        with path.open(encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if not line:
-                    continue
-                rec = json.loads(line)
-                done[rec["_url"]] = rec
-    return done
+    if not jsonl_path(name).exists():
+        return {}
+    return {rec["_url"]: rec for rec in read_jsonl(name)}
 
 
 def append_checkpoint(name: str, url: str, data: dict) -> None:
-    path = OUT_DIR / f"{name}.jsonl"
+    path = jsonl_path(name)
     rec = {"_url": url, **data}
     with path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -158,8 +151,8 @@ def start_crawl() -> None:
     for path in OUT_DIR.glob("*.jsonl"):
         path.unlink()
     # Geocoded from the clubs' addresses, which the new crawl may change.
-    (OUT_DIR / "geocode_cache.json").unlink(missing_ok=True)
-    (OUT_DIR / "gym_geocode_cache.json").unlink(missing_ok=True)
+    CLUB_GEOCODE_CACHE.unlink(missing_ok=True)
+    GYM_GEOCODE_CACHE.unlink(missing_ok=True)
     CRAWL_IN_PROGRESS.touch()
 
 
