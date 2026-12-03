@@ -165,7 +165,7 @@ That identifier is named once per language, and the three are **deliberately not
 | language | constant | file |
 | --- | --- | --- |
 | backend (TS) | `COMPETITION_TIME_ZONE` | `src/backend/common/constants/competition-time-zone.ts` |
-| frontend (TS) | `COMPETITION_TIME_ZONE` | `src/frontend/shared/utils/helpers/date-helpers.ts` |
+| frontend (TS) | `COMPETITION_TIME_ZONE` | `src/frontend/shared/utils/matchDate.ts` |
 | scheduler (Python) | `PARIS` | `src/backend/db/python/utils/schedule_utils.py` |
 
 No cross-language mechanism exists in this repo and none was invented for one string. An environment variable would turn a compile-time constant into a runtime input, so a typo becomes a production bug instead of a build failure; a code generator is new build machinery for a value that has never changed. This is the posture the repo already takes for the enum lists mirrored between backend and frontend.

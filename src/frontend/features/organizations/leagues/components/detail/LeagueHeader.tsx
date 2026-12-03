@@ -6,7 +6,7 @@ import { OrganizationLogo } from "@/features/organizations/components/Organizati
 import { useCountStat } from "@/features/organizations/hooks/useCountStat";
 import type { League } from "@/features/organizations/leagues/types/League";
 import { distinctOfficialName } from "@/features/organizations/utils/distinctOfficialName";
-import { formatLeagueName } from "@/shared/utils/formatOrganizationName";
+import { formatLeagueName } from "@/shared/utils/organizationNames";
 
 interface LeagueHeaderProps {
   readonly league: League;

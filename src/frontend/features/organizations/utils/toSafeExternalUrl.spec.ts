@@ -1,4 +1,4 @@
-// src/frontend/shared/utils/toSafeExternalUrl.spec.ts
+// src/frontend/features/organizations/utils/toSafeExternalUrl.spec.ts
 import { describe, expect, it } from "vitest";
 
 import { toSafeExternalUrl } from "./toSafeExternalUrl";

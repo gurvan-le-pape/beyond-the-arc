@@ -3,7 +3,7 @@ import type { Championship } from "@/features/competitions/championships/types/C
 import {
   formatCommitteeName,
   formatLeagueName,
-} from "@/shared/utils/formatOrganizationName";
+} from "@/shared/utils/organizationNames";
 
 /**
  * Who runs a championship, by the federation's name for it: the committee at

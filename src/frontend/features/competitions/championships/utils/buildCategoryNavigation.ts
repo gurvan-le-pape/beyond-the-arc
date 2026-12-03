@@ -2,7 +2,8 @@
 import type { Championship } from "@/features/competitions/championships/types/Championship";
 import type { ChampionshipNavLink } from "@/features/competitions/championships/types/ChampionshipNavLink";
 import type { Category } from "@/shared/constants/categories";
-import { sortCategories } from "@/shared/utils/sortCategories";
+
+import { sortCategories } from "./sortCategories";
 
 /**
  * Links to the same competition in every other category, for one gender.

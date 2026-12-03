@@ -1,4 +1,4 @@
-// src/frontend/shared/utils/formatOrganizationName.ts
+// src/frontend/shared/utils/organizationNames.ts
 /**
  * Strips the boilerplate FFBB carries on league names — the `REGIONALE` prefix
  * and the ` DE BASKET-BALL` suffix — leaving the region alone.

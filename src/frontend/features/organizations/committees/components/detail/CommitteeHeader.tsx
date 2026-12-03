@@ -8,7 +8,7 @@ import { useCountStat } from "@/features/organizations/hooks/useCountStat";
 import { distinctOfficialName } from "@/features/organizations/utils/distinctOfficialName";
 import { normalizeDepartmentCode } from "@/features/organizations/utils/normalizeDepartmentCode";
 import { TextLink } from "@/shared/components/primitives/TextLink";
-import { formatCommitteeName } from "@/shared/utils/formatOrganizationName";
+import { formatCommitteeName } from "@/shared/utils/organizationNames";
 
 interface CommitteeHeaderProps {
   /** The committee, with the league its subtitle links up to. */

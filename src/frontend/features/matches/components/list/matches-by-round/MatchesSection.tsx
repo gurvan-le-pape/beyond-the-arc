@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Match } from "@/features/matches/types/Match";
 import { Text } from "@/shared/components/typography/Text";
 import { groupBy } from "@/shared/utils/grouping";
-import { formatMatchDayTime } from "@/shared/utils/helpers/date-helpers";
+import { formatMatchDayTime } from "@/shared/utils/matchDate";
 
 import { MatchRow } from "./match-row";
 

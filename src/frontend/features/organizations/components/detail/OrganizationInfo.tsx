@@ -4,10 +4,10 @@
 import { ExternalLink, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { toSafeExternalUrl } from "@/features/organizations/utils/toSafeExternalUrl";
 import { InfoBox } from "@/shared/components/blocks/InfoBox";
 import { Section } from "@/shared/components/blocks/Section";
 import { Grid } from "@/shared/components/primitives/Grid";
-import { toSafeExternalUrl } from "@/shared/utils/toSafeExternalUrl";
 
 interface OrganizationInfoProps {
   readonly address?: string | null;

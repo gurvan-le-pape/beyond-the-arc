@@ -1,4 +1,4 @@
-// src/frontend/shared/utils/helpers/date-helpers.ts
+// src/frontend/shared/utils/matchDate.ts
 
 /**
  * The competition's own time zone. Every match instant is stored in UTC and

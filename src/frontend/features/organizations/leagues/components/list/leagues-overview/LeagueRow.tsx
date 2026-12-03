@@ -8,7 +8,7 @@ import type { League } from "@/features/organizations/leagues/types/League";
 import { distinctOfficialName } from "@/features/organizations/utils/distinctOfficialName";
 import { Link } from "@/navigation";
 import { cn } from "@/shared/utils/cn";
-import { formatLeagueName } from "@/shared/utils/formatOrganizationName";
+import { formatLeagueName } from "@/shared/utils/organizationNames";
 
 interface LeagueRowProps {
   readonly league: League;

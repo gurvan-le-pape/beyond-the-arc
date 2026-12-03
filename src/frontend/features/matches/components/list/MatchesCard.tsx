@@ -12,11 +12,8 @@ import { Matchup } from "@/shared/components/domain/matches/Matchup";
 import { Badge } from "@/shared/components/primitives/Badge";
 import { Text } from "@/shared/components/typography/Text";
 import { cn } from "@/shared/utils/cn";
-import {
-  formatMatchDate,
-  formatMatchTime,
-} from "@/shared/utils/helpers/date-helpers";
 import { isMatchLinkable } from "@/shared/utils/isMatchLinkable";
+import { formatMatchDate, formatMatchTime } from "@/shared/utils/matchDate";
 
 import { ForfeitBadge } from "../ForfeitBadge";
 
