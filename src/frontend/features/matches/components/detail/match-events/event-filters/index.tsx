@@ -4,13 +4,13 @@ import { useTranslations } from "next-intl";
 import type { Quarter } from "@/features/matches/constants/quarter";
 import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
 import { Button } from "@/shared/components/primitives/Button";
+import { Switch } from "@/shared/components/primitives/Switch";
 import { Text } from "@/shared/components/typography/Text";
 import type { EventCategory } from "@/shared/constants/event-categories";
 
 import { EventCategoryChips } from "./EventCategoryChips";
 import { PlayerDropdownFilter } from "./PlayerDropdownFilter";
 import { QuarterSelector } from "./QuarterSelector";
-import { TimelineOrderToggle } from "./TimelineOrderToggle";
 
 interface EventFiltersProps {
   readonly homeTeam: MatchTeamWithStats;
@@ -76,11 +76,14 @@ export function EventFilters({
           togglePlayer={togglePlayer}
         />
 
-        <TimelineOrderToggle
-          checked={latestFirst}
-          onChange={setLatestFirst}
-          label={t("matchEvents.latestFirst")}
-        />
+        <div className="ml-auto">
+          <Switch
+            checked={latestFirst}
+            onCheckedChange={setLatestFirst}
+            label={t("matchEvents.latestFirst")}
+            size="sm"
+          />
+        </div>
       </div>
 
       <EventCategoryChips

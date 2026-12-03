@@ -40,7 +40,6 @@ export function MatchSummaryTabs({
   matchDate,
 }: MatchSummaryTabsProps) {
   const tMatches = useTranslations("matches");
-  const tCommon = useTranslations("common");
   const [tab, setTab] = useState("stats");
   // Each player's shots for the shot charts, read off the events the
   // play-by-play already receives rather than sent alongside them.
@@ -48,29 +47,6 @@ export function MatchSummaryTabs({
     () => groupShotEventsByPlayer(matchEvents),
     [matchEvents],
   );
-
-  const statCategories = [
-    { key: "fieldGoals", label: tCommon("stats.fieldGoals") },
-    { key: "threePointers", label: tCommon("stats.threePointers") },
-    { key: "freeThrows", label: tCommon("stats.freeThrows.full") },
-    { key: "reboundsTotal", label: tCommon("stats.reboundsTotal") },
-    { key: "reboundsOffensive", label: tCommon("stats.reboundsOffensive") },
-    { key: "reboundsDefensive", label: tCommon("stats.reboundsDefensive") },
-    { key: "assists", label: tCommon("stats.assists.full") },
-    { key: "blocks", label: tCommon("stats.blocks.full") },
-    { key: "steals", label: tCommon("stats.steals.full") },
-    {
-      key: "turnovers",
-      label: tCommon("stats.turnovers.full"),
-      lowerIsBetter: true,
-    },
-    { key: "pointsInPaint", label: tCommon("stats.pointsInPaint") },
-    {
-      key: "fouls",
-      label: tCommon("stats.fouls.full"),
-      lowerIsBetter: true,
-    },
-  ];
 
   return (
     <Tabs selectedKey={tab} onSelectionChange={setTab}>
@@ -85,7 +61,6 @@ export function MatchSummaryTabs({
         <TeamStatsComparison
           homeStats={homeTeam.stats}
           awayStats={awayTeam.stats}
-          categories={statCategories}
         />
       </TabPanel>
 

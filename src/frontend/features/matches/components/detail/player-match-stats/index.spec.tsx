@@ -8,12 +8,12 @@ import type {
   MatchTeam,
   MatchTeamWithStats,
 } from "@/features/matches/types/MatchTeam";
+import { IconButton } from "@/shared/components/primitives/IconButton";
 import type { NamedEntity } from "@/shared/types/NamedEntity";
 import type { ShotEvent } from "@/shared/types/ShotEvent";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { PlayerMatchStats } from "./index";
-import { ShotChartCell } from "./ShotChartCell";
 
 // The table keeps only the shot-chart button, labelled with the player's name,
 // so the rows need no stat line.
@@ -23,11 +23,9 @@ vi.mock("./usePlayerStatColumns", () => ({
       key: "shots",
       header: "Shots",
       render: (p: MatchPlayerWithStats) => (
-        <ShotChartCell
-          player={p.player}
-          onSelect={onSelect}
-          label={p.player.name}
-        />
+        <IconButton label={p.player.name} onPress={() => onSelect(p.player)}>
+          <span />
+        </IconButton>
       ),
     },
   ],
