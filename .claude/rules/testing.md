@@ -1,5 +1,5 @@
 ---
-description: Backend Jest 30 testing conventions, and the frontend having no test runner at all.
+description: Backend Jest 30 testing conventions, and the frontend's Vitest toolchain.
 paths:
   - "src/backend/**/*.spec.ts"
   - "src/backend/jest.config.js"
@@ -12,16 +12,16 @@ paths:
 ## Current state, stated plainly
 
 - **Backend:** `jest@30.4.2`, `ts-jest@29.4.9`, `@types/jest@30.0.0`, `@nestjs/testing@11.1.12`. Test script: `prisma generate && jest`. `[manifest]`
-- **Frontend:** **no test runner and no test script at all.** No Jest, no Vitest, no Playwright, no Testing Library in the manifest. `[manifest]`
+- **Frontend:** `vitest@4.1.11`, `@vitest/coverage-v8@4.1.11`, `jsdom@30.1.3`, `@testing-library/react@16.3.3`, `@testing-library/dom@10.4.2`, `@testing-library/user-event@14.6.8`, `@testing-library/jest-dom@7.0.1`. Test script: `vitest run`. No Jest and no Playwright. `[manifest]`
 
-Do not pretend otherwise. If you are asked to add frontend tests, that is a toolchain decision that needs making first — say so rather than writing test files nothing can run. `[manifest]`+`[principle]`
+Frontend tests run on Vitest, not Jest: the Jest 30 sections below do not apply to them. `[manifest]`
 
 > The backend configuration below is what Jest 30 **requires**, not a description of what `jest.config.*` and `tsconfig.spec.json` currently set. Where they disagree, the config is what changes.
 
 ## Backend: running tests
 
 - `npm test` in `src/backend` runs `prisma generate` **first**, because Prisma 7 no longer generates the client automatically — the types the tests compile against do not exist until it runs. Do not bypass it by calling `jest` directly on a fresh clone. `[manifest]`+`[upstream]`
-- Specs are `*.spec.ts` colocated with source. The `clean:specs` and `poststart:dev` scripts exist to delete compiled `*.spec.js` from `dist`, which only makes sense if specs live inside the compiled source tree. `[manifest]`
+- Specs are `*.spec.ts` colocated with source. The `clean:specs` script exists to delete compiled `*.spec.js` from `dist`, which only makes sense if specs live inside the compiled source tree. `[manifest]`
 - Keep specs out of the production build. `build` runs `nest build -p tsconfig.build.json` and then `npm run clean:specs` — if you move specs elsewhere, that cleanup step must move with them. `[manifest]`
 
 ## Jest 30 changes that will bite
