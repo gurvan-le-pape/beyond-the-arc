@@ -49,7 +49,7 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       siteName: "Beyond The Arc",
-      locale: OG_LOCALES[locale as Locale],
+      locale: hasLocale(LOCALES, locale) ? OG_LOCALES[locale] : undefined,
     },
     twitter: { card: "summary_large_image" },
   };
