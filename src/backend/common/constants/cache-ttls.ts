@@ -8,18 +8,16 @@
  * gone 400 ms later, not in five minutes.
  *
  * Keep the unit in the name of anything derived from these (`ttlMs`), and do
- * not reintroduce a bare number at a call site.
+ * not reintroduce a bare number at a call site. Which endpoint uses which tier
+ * is the table in `docs/api.md` (Caching).
  */
 export const CACHE_TTL = {
-  /** 10 minutes - static/rarely changing data (reference data, divisions) */
+  /** 10 minutes: data that changes only with a data refresh. */
   STATIC_DATA: 600_000,
 
-  /** 5 minutes - moderately changing data (championship lists, rosters) */
+  /** 5 minutes. */
   MODERATE_DATA: 300_000,
 
-  /** 1 minute - frequently changing data (the latest round, the stats overview) */
+  /** 1 minute: data that moves with every simulated round. */
   DYNAMIC_DATA: 60_000,
-
-  /** 5 minutes - expensive computational queries (aggregations, statistics) */
-  EXPENSIVE_QUERY: 300_000,
 } as const;
