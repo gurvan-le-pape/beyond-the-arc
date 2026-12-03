@@ -6,19 +6,21 @@ import { EventType } from "@/shared/constants/event-types";
 import { Role } from "@/shared/constants/roles";
 
 import { getEventStyle, getTeamIdFromEvent } from "./eventHelpers";
+import { eventOf } from "./matchEventFixtures";
 
 const HOME = 1;
 const AWAY = 2;
 
 // An event whose players are given as [role, teamId] pairs, in API order.
 function event(eventType: string, players: [string, number][]): MatchEvent {
-  return {
-    eventType,
+  return eventOf({
+    type: eventType,
     players: players.map(([role, teamId], index) => ({
       role,
-      player: { id: index + 1, team: { id: teamId } },
+      id: index + 1,
+      teamId,
     })),
-  } as unknown as MatchEvent;
+  });
 }
 
 describe("getTeamIdFromEvent", () => {

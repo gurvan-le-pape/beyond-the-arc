@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { MatchEvent } from "@/features/matches/types/MatchEvent";
+import { eventOf } from "@/features/matches/utils/matchEventFixtures";
 import { EventType } from "@/shared/constants/event-types";
 import { Role } from "@/shared/constants/roles";
 
@@ -12,7 +13,6 @@ import {
   EVENTS,
   HOME,
   playsOf,
-  TIP_OFF,
 } from "./matchEventsFixtures";
 import { RUN_MIN_POINTS, scoreEvents } from "./plays";
 
@@ -65,16 +65,17 @@ describe("groupPlays", () => {
     seconds: number,
     players: [string, number, number][],
   ): MatchEvent {
-    return {
+    return eventOf({
       id,
-      eventType,
-      occurredAt: new Date(Date.parse(TIP_OFF) + seconds * 1000).toISOString(),
+      type: eventType,
       period: 4,
+      at: seconds,
       players: players.map(([role, playerId, teamId]) => ({
         role,
-        player: { id: playerId, team: { id: teamId } },
+        id: playerId,
+        teamId,
       })),
-    } as unknown as MatchEvent;
+    });
   }
   const shape = (events: MatchEvent[]) =>
     playsOf(events).map((p) => [p.lead.id, p.followers.map((f) => f.id)]);

@@ -5,6 +5,7 @@ import type { MatchEvent } from "@/features/matches/types/MatchEvent";
 import { Role } from "@/shared/constants/roles";
 
 import { groupShotEventsByPlayer } from "./groupShotEventsByPlayer";
+import { eventOf } from "./matchEventFixtures";
 
 const ANA = 1;
 const BO = 2;
@@ -15,11 +16,11 @@ function event(
   players: [string, number][],
   shotLocation: { x: number; y: number } | null = { x: 3, y: 2 },
 ): MatchEvent {
-  return {
-    eventType,
+  return eventOf({
+    type: eventType,
     shotLocation,
-    players: players.map(([role, id]) => ({ role, player: { id } })),
-  } as unknown as MatchEvent;
+    players: players.map(([role, id]) => ({ role, id })),
+  });
 }
 
 describe("groupShotEventsByPlayer", () => {

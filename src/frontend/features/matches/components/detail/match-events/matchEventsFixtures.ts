@@ -1,12 +1,12 @@
 // src/frontend/features/matches/components/detail/match-events/matchEventsFixtures.ts
 import type { MatchEvent } from "@/features/matches/types/MatchEvent";
+import { eventOf } from "@/features/matches/utils/matchEventFixtures";
 import { EventType } from "@/shared/constants/event-types";
 import { Role } from "@/shared/constants/roles";
 
 import { groupPlays, type Play, scoreEvents } from "./plays";
 
-/** The tip-off of the specs' match: event times count from it. */
-export const TIP_OFF = "2026-10-01T18:00:00.000Z";
+export { TIP_OFF } from "@/features/matches/utils/matchEventFixtures";
 /** The home side's team id. */
 export const HOME = 1;
 /** The away side's team id. */
@@ -31,13 +31,12 @@ export function event(
   teamId: number,
   period: number,
 ): MatchEvent {
-  return {
+  return eventOf({
     id,
-    eventType,
-    occurredAt: TIP_OFF,
+    type: eventType,
     period,
-    players: [{ role, player: { id: playerId, team: { id: teamId } } }],
-  } as unknown as MatchEvent;
+    players: [{ role, id: playerId, teamId }],
+  });
 }
 
 /** Five events over three quarters, ending 4–3 to the home side. */
