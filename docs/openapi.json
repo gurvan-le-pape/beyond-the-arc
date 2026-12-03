@@ -1421,14 +1421,17 @@
         ],
         "responses": {
           "200": {
-            "description": "Match history successfully retrieved",
+            "description": "Match history, most recent first (may be empty)",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/PlayerMatchHistoryResponseDto"
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PlayerMatchHistoryDto"
+                      }
                     }
                   },
                   "required": [
@@ -1440,16 +1443,6 @@
           },
           "400": {
             "description": "Invalid ID format",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Player not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -1807,14 +1800,17 @@
         ],
         "responses": {
           "200": {
-            "description": "Match history successfully retrieved",
+            "description": "Match history, most recent first (may be empty)",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/TeamMatchHistoryResponseDto"
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TeamMatchHistoryDto"
+                      }
                     }
                   },
                   "required": [
@@ -1826,16 +1822,6 @@
           },
           "400": {
             "description": "Invalid ID format",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Team not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -4613,7 +4599,7 @@
           "stats"
         ]
       },
-      "MatchHistoryDto": {
+      "PlayerMatchHistoryDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -4683,21 +4669,6 @@
           "homeTeamScore",
           "awayTeamScore",
           "player"
-        ]
-      },
-      "PlayerMatchHistoryResponseDto": {
-        "type": "object",
-        "properties": {
-          "matches": {
-            "description": "Match history entries, ordered by date (most recent first)",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MatchHistoryDto"
-            }
-          }
-        },
-        "required": [
-          "matches"
         ]
       },
       "ShotDto": {
@@ -5123,21 +5094,6 @@
           "homeTeamScore",
           "awayTeamScore",
           "forfeit"
-        ]
-      },
-      "TeamMatchHistoryResponseDto": {
-        "type": "object",
-        "properties": {
-          "matches": {
-            "description": "Match history entries, ordered by date (most recent first)",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TeamMatchHistoryDto"
-            }
-          }
-        },
-        "required": [
-          "matches"
         ]
       },
       "ChampionshipsByLevelDto": {

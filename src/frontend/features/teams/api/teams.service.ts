@@ -5,7 +5,7 @@ import type { PaginatedResponse } from "@/shared/types/Pagination";
 import type { Team } from "../types/Team";
 import type { TeamDetail } from "../types/TeamDetail";
 import type { TeamFilters } from "../types/TeamFilters";
-import type { TeamMatchHistoryResponse } from "../types/TeamMatchHistory";
+import type { TeamMatchHistory } from "../types/TeamMatchHistory";
 
 /**
  * The teams endpoints, callable from a server component or from a query
@@ -59,7 +59,7 @@ export const teamsService = {
   getMatches(
     teamId: number,
     signal?: AbortSignal,
-  ): Promise<TeamMatchHistoryResponse> {
+  ): Promise<TeamMatchHistory[]> {
     return request(`/teams/${teamId}/matches`, {
       revalidate: ServerRevalidate.LIVE,
       signal,

@@ -5,7 +5,7 @@ import type { PaginatedResponse } from "@/shared/types/Pagination";
 import type { Player } from "../types/Player";
 import type { PlayerDetail } from "../types/PlayerDetail";
 import type { PlayerFilters } from "../types/PlayerFilters";
-import type { PlayerMatchHistoryResponse } from "../types/PlayerMatchHistory";
+import type { PlayerMatchHistory } from "../types/PlayerMatchHistory";
 import type { PlayerSearchFilters } from "../types/PlayerSearchFilters";
 
 /**
@@ -59,7 +59,7 @@ export const playersService = {
   getMatches(
     playerId: number,
     signal?: AbortSignal,
-  ): Promise<PlayerMatchHistoryResponse> {
+  ): Promise<PlayerMatchHistory[]> {
     return request(`/players/${playerId}/matches`, {
       revalidate: ServerRevalidate.LIVE,
       signal,

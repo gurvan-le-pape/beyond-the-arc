@@ -23,9 +23,8 @@ import { PrismaService } from "prisma/prisma.service";
 import { Prisma } from "../../prisma/generated/prisma/client";
 import type { GetPlayersQueryDto } from "./dto/players.query.dto";
 import type {
-  MatchHistoryDto,
   PlayerDetailResponseDto,
-  PlayerMatchHistoryResponseDto,
+  PlayerMatchHistoryDto,
   PlayerResponseDto,
 } from "./dto/players.response.dto";
 
@@ -166,20 +165,19 @@ export class PlayersService {
    * Returns all matches the player has participated in with their stats.
    *
    * @param playerId - The player ID
-   * @returns Array of match history entries
-   * @throws NotFoundException if player doesn't exist
+   * @returns Array of match history entries; empty for an unknown player, as
+   *   every list endpoint answers
    */
   async findPlayerMatchHistory(
     playerId: number,
-  ): Promise<PlayerMatchHistoryResponseDto> {
+  ): Promise<PlayerMatchHistoryDto[]> {
     const player = await this.prisma.client.players.findUnique({
       where: { id: playerId },
       select: PLAYER_SUMMARY_SELECT,
     });
 
-    if (!player) {
-      throw new NotFoundException(`Player with ID ${playerId} not found`);
-    }
+    // The player's team scopes the query, so an unknown player has no rows.
+    if (!player) return [];
 
     // A player only ever plays for their team, so its matches are the ones to
     // look in; only those the player has a line in come back, with that line
@@ -212,9 +210,7 @@ export class PlayersService {
     `;
 
     const summary = mapPlayerSummary(player);
-    const matches = rows.map((row) => this.mapToMatchHistoryDto(row, summary));
-
-    return { matches };
+    return rows.map((row) => this.mapToMatchHistoryDto(row, summary));
   }
 
   private mapToDto(entity: PlayerSelectResult): PlayerResponseDto {
@@ -247,12 +243,12 @@ export class PlayersService {
    *
    * @param row - One match, with the player's box-score line as stored
    * @param player - The player the history is for
-   * @returns MatchHistoryDto
+   * @returns PlayerMatchHistoryDto
    */
   private mapToMatchHistoryDto(
     row: PlayerMatchHistoryRow,
     player: ReturnType<typeof mapPlayerSummary>,
-  ): MatchHistoryDto {
+  ): PlayerMatchHistoryDto {
     return {
       id: row.id,
       startsAt: row.startsAt,
@@ -276,7 +272,7 @@ export class PlayersService {
           `match ${row.id}, player ${player.id}`,
         ),
       },
-    } satisfies MatchHistoryDto;
+    } satisfies PlayerMatchHistoryDto;
   }
 
   /**

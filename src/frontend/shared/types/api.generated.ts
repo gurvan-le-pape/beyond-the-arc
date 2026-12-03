@@ -2051,7 +2051,7 @@ export interface components {
             /** @description Player statistics for this match */
             stats: components["schemas"]["BoxScoreLineDto"];
         };
-        MatchHistoryDto: {
+        PlayerMatchHistoryDto: {
             /**
              * @description Match ID
              * @example 1
@@ -2084,10 +2084,6 @@ export interface components {
             awayTeamScore: number | null;
             /** @description Player and their statistics for this match */
             player: components["schemas"]["PlayerMatchEntryDto"];
-        };
-        PlayerMatchHistoryResponseDto: {
-            /** @description Match history entries, ordered by date (most recent first) */
-            matches: components["schemas"]["MatchHistoryDto"][];
         };
         ShotDto: {
             /**
@@ -2344,10 +2340,6 @@ export interface components {
              * @example false
              */
             forfeit: boolean;
-        };
-        TeamMatchHistoryResponseDto: {
-            /** @description Match history entries, ordered by date (most recent first) */
-            matches: components["schemas"]["TeamMatchHistoryDto"][];
         };
         ChampionshipsByLevelDto: {
             /**
@@ -3175,28 +3167,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Match history successfully retrieved */
+            /** @description Match history, most recent first (may be empty) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["PlayerMatchHistoryResponseDto"];
+                        data: components["schemas"]["PlayerMatchHistoryDto"][];
                     };
                 };
             };
             /** @description Invalid ID format */
             400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            /** @description Player not found */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3353,28 +3336,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Match history successfully retrieved */
+            /** @description Match history, most recent first (may be empty) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["TeamMatchHistoryResponseDto"];
+                        data: components["schemas"]["TeamMatchHistoryDto"][];
                     };
                 };
             };
             /** @description Invalid ID format */
             400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            /** @description Team not found */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };

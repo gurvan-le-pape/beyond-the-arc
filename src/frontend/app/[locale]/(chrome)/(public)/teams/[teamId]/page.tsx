@@ -67,7 +67,7 @@ async function TeamDetailPage({ params }: LocalePageProps<{ teamId: string }>) {
     getTranslations({ locale, namespace: "organizations" }),
   ]);
 
-  const [team, matchHistory, shots] = await Promise.all([
+  const [team, matches, shots] = await Promise.all([
     teamsService.getById(teamId),
     teamsService.getMatches(teamId),
     matchesService.getShotsByTeamId(teamId),
@@ -99,7 +99,7 @@ async function TeamDetailPage({ params }: LocalePageProps<{ teamId: string }>) {
 
       <TeamRoster players={team.players} />
 
-      <TeamMatches team={team} matches={matchHistory.matches} />
+      <TeamMatches team={team} matches={matches} />
 
       <SeasonShotChart
         shots={shots}

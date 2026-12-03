@@ -1,12 +1,12 @@
 // src/backend/modules/players/dto/players.response.dto.ts
-import { Category, Gender, MatchStatus, Position } from "@common/constants";
+import { Category, Gender, Position } from "@common/constants";
 import {
   BoxScoreLineDto,
   ClubRefDto,
+  MatchHistoryEntryDto,
   PlayerCareerStatsDto,
   PlayerSummaryDto,
   PoolRefDto,
-  TeamRefDto,
 } from "@common/dto";
 import { ApiProperty } from "@nestjs/swagger";
 
@@ -122,74 +122,15 @@ export class PlayerMatchEntryDto {
 }
 
 /**
- * Match history entry for a player.
+ * Match history entry for a player: the shared entry, plus the player's line.
+ * A forfeit has no box score, so it never appears here.
  */
-export class MatchHistoryDto {
-  @ApiProperty({
-    description: "Match ID",
-    example: 1,
-    type: Number,
-  })
-  id!: number;
-
-  @ApiProperty({
-    description: "Tip-off instant, as an ISO 8601 UTC timestamp",
-    example: "2024-02-05T19:00:00Z",
-    type: String,
-  })
-  startsAt!: Date;
-
-  @ApiProperty({
-    description: "Home team information",
-    type: TeamRefDto,
-  })
-  homeTeam!: TeamRefDto;
-
-  @ApiProperty({
-    description: "Away team information",
-    type: TeamRefDto,
-  })
-  awayTeam!: TeamRefDto;
-
-  @ApiProperty({
-    description: "Where the match is in its lifecycle",
-    example: MatchStatus.COMPLETED,
-    enum: MatchStatus,
-  })
-  status!: MatchStatus;
-
-  @ApiProperty({
-    description: "Home team score",
-    example: 85,
-    type: Number,
-    nullable: true,
-  })
-  homeTeamScore!: number | null;
-
-  @ApiProperty({
-    description: "Away team score",
-    example: 72,
-    type: Number,
-    nullable: true,
-  })
-  awayTeamScore!: number | null;
-
+export class PlayerMatchHistoryDto extends MatchHistoryEntryDto {
   @ApiProperty({
     description: "Player and their statistics for this match",
     type: PlayerMatchEntryDto,
   })
   player!: PlayerMatchEntryDto;
-}
-
-/**
- * A player's match history.
- */
-export class PlayerMatchHistoryResponseDto {
-  @ApiProperty({
-    description: "Match history entries, ordered by date (most recent first)",
-    type: [MatchHistoryDto],
-  })
-  matches!: MatchHistoryDto[];
 }
 
 /**
