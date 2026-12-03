@@ -11,7 +11,7 @@ const TEST_DATABASE_SUFFIX = "_test";
  * @returns the connection string
  * @throws Error if DATABASE_URL is unset or names any other database
  */
-export function testDatabaseUrl(): string {
+function testDatabaseUrl(): string {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set.");
 

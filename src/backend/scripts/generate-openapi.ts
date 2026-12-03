@@ -31,15 +31,8 @@ async function generate(): Promise<void> {
 
   // Compiled location is src/backend/dist/scripts — four levels below the
   // repository root.
-  const outPath = resolve(
-    __dirname,
-    "..",
-    "..",
-    "..",
-    "..",
-    "docs",
-    "openapi.json",
-  );
+  // dist/scripts/ -> src/backend/ -> repo root.
+  const outPath = resolve(__dirname, "../../../../docs/openapi.json");
   writeFileSync(outPath, `${JSON.stringify(document, null, 2)}\n`);
   console.log(`OpenAPI document written to ${outPath}`);
 

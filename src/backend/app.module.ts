@@ -97,7 +97,6 @@ import { PrismaModule } from "prisma/prisma.module";
     PrismaModule,
     HealthModule,
   ],
-  controllers: [],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     {
