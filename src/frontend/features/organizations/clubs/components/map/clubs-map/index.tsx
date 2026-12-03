@@ -11,7 +11,6 @@ import { Text } from "@/shared/components/typography/Text";
 
 import type { ClubBasic } from "../../../types/ClubBasic";
 
-// Dynamic import with ssr: false
 const MapLibreClubsMap = dynamic(
   () => import("./MapLibreClubsMap").then((mod) => mod.MapLibreClubsMap),
   {

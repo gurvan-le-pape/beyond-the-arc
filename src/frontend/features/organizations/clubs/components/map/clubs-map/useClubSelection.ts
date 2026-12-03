@@ -93,7 +93,7 @@ export function useClubSelection({
     return groups;
   }, [displayClubs]);
 
-  // MapLibre 5 answers both cluster queries with a Promise and takes no
+  // MapLibre 6 answers both cluster queries with a Promise and takes no
   // callback.
   const openOrExpandCluster = useCallback(
     async ({

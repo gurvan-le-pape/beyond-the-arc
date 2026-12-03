@@ -47,12 +47,9 @@ interface MapLibreClubsMapProps {
 }
 
 /**
- * Main map component for displaying basketball clubs across France
- * Features:
- * - Zoom-based layer switching (regions → departments → clubs)
- * - Club clustering at high zoom levels
- * - Search and filter functionality via side panel
- * - Interactive popups with club details
+ * The clubs map: regions, then departments, then clubs as the zoom grows, the
+ * clubs clustered; a side panel to search them by name; a popup for the club
+ * or clubs under a click.
  */
 export function MapLibreClubsMap({
   initialRegions,
