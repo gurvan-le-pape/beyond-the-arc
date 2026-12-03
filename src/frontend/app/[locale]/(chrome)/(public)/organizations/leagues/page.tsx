@@ -2,12 +2,12 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { OrganizationBreadcrumb } from "@/features/organizations/components/OrganizationBreadcrumb";
+import { OrganizationListHeading } from "@/features/organizations/components/OrganizationListHeading";
 import { leaguesService } from "@/features/organizations/leagues/api/leagues.service";
 import { LeaguesOverview } from "@/features/organizations/leagues/components/list/leagues-overview";
 import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
-import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
-import { Text } from "@/shared/components/typography/Text";
 import type { LocalePageProps } from "@/shared/types/PageProps";
 import { handleServerError } from "@/shared/utils/handleServerError";
 
@@ -45,23 +45,14 @@ async function LeaguesPage({ params }: LocalePageProps) {
 
   return (
     <PageLayout>
-      <Breadcrumb
-        items={[
-          { label: t("breadcrumb"), href: "/organizations" },
-          { label: t("leagues.label"), current: true },
-        ]}
+      <OrganizationBreadcrumb kind="leagues" />
+      <OrganizationListHeading
+        title={tCommon("sectionTitles.regionalLeagues")}
+        summary={t("leagues.summary", {
+          leagues: leagues.length,
+          clubs: clubCount,
+        })}
       />
-      <div className="space-y-1">
-        <Text variant="pageTitle">
-          {tCommon("sectionTitles.regionalLeagues")}
-        </Text>
-        <Text variant="caption" as="p">
-          {t("leagues.summary", {
-            leagues: leagues.length,
-            clubs: clubCount,
-          })}
-        </Text>
-      </div>
       <LeaguesOverview leagues={leagues} />
     </PageLayout>
   );

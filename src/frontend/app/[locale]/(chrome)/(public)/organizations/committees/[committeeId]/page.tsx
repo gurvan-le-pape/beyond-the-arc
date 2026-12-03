@@ -8,10 +8,10 @@ import { committeesService } from "@/features/organizations/committees/api/commi
 import { CommitteeHeader } from "@/features/organizations/committees/components/detail/CommitteeHeader";
 import { OrganizationInfo } from "@/features/organizations/components/detail/OrganizationInfo";
 import { SearchableLinkList } from "@/features/organizations/components/detail/SearchableLinkList";
+import { OrganizationBreadcrumb } from "@/features/organizations/components/OrganizationBreadcrumb";
 import { leaguesService } from "@/features/organizations/leagues/api/leagues.service";
 import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
-import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
 import { CompetitionLevel } from "@/shared/constants/competition-levels";
 import type { LocalePageProps } from "@/shared/types/PageProps";
 import { handleServerError } from "@/shared/utils/handleServerError";
@@ -61,15 +61,10 @@ async function CommitteePage({
   const committeeId = parseRouteId(routeParams.committeeId);
   setRequestLocale(locale);
 
-  const tCommon = await getTranslations({ locale, namespace: "common" });
-  const tCompetitions = await getTranslations({
-    locale,
-    namespace: "competitions",
-  });
-  const tOrganizations = await getTranslations({
-    locale,
-    namespace: "organizations",
-  });
+  const [tCommon, tCompetitions] = await Promise.all([
+    getTranslations({ locale, namespace: "common" }),
+    getTranslations({ locale, namespace: "competitions" }),
+  ]);
 
   // All thirteen leagues rather than the one: it runs alongside the committee
   // instead of after it, and the list is the one the leagues pages cache.
@@ -87,16 +82,7 @@ async function CommitteePage({
 
   return (
     <PageLayout>
-      <Breadcrumb
-        items={[
-          { label: tOrganizations("breadcrumb"), href: "/organizations" },
-          {
-            label: tOrganizations("committees.label"),
-            href: "/organizations/committees",
-          },
-          { label: placeName, current: true },
-        ]}
-      />
+      <OrganizationBreadcrumb kind="committees" current={placeName} />
       <CommitteeHeader
         committee={committee}
         league={leagues.find((league) => league.id === committee.leagueId)}
