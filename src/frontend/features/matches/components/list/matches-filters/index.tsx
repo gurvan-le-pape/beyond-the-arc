@@ -81,7 +81,7 @@ export function MatchesFilters({ filters, set, onReset }: MatchesFiltersProps) {
   useDropUnknownLocation(locationOptions, { filters, set });
 
   const selectedPool = pools.find((p) => p.id === pool);
-  const matchdaysCount = selectedPool?.nbMatchdays ?? 30;
+  const matchdaysCount = selectedPool?.nbMatchdays ?? 0;
 
   const { categoryGenderChips, levelLocationChips } = useCommonFilterChips({
     filters,
