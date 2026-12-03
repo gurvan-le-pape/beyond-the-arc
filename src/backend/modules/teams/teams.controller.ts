@@ -92,16 +92,16 @@ export class TeamsController {
    * @param teamId - The team ID
    * @returns The team's shots, location and type
    */
-  @Get(":teamId/shots")
+  @Get(":id/shots")
   @ApiOperation({
     summary: "Get a team's shots",
     description:
       "Retrieves every shot a specific team took, with its location and event type, across all their matches, blocked attempts included. Shots its players blocked or fouled are excluded.",
   })
-  @ApiIdParam("teamId", "Team")
+  @ApiIdParam("id", "Team")
   @ApiEnvelopeList(ShotDto, "Shots successfully retrieved")
   async getShotsByTeamId(
-    @Param("teamId", ParseEntityIdPipe) teamId: number,
+    @Param("id", ParseEntityIdPipe) teamId: number,
   ): Promise<ShotDto[]> {
     return this.matchesService.findShotsByTeamId(teamId);
   }

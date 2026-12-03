@@ -704,13 +704,13 @@
         ]
       }
     },
-    "/api/pools/{poolId}/standings": {
+    "/api/pools/{id}/standings": {
       "get": {
         "description": "Retrieves one row per team of a pool, sorted by points and point difference. An unknown pool returns an empty list. Results are cached for 5 minutes.",
         "operationId": "PoolsController_getStandings",
         "parameters": [
           {
-            "name": "poolId",
+            "name": "id",
             "required": true,
             "in": "path",
             "description": "Pool ID",
@@ -759,13 +759,13 @@
         ]
       }
     },
-    "/api/pools/{poolId}/matches": {
+    "/api/pools/{id}/matches": {
       "get": {
         "description": "Retrieves all matches of a pool without pagination, ordered by date ascending. An unknown pool returns an empty list.",
         "operationId": "PoolsController_getMatchesByPoolId",
         "parameters": [
           {
-            "name": "poolId",
+            "name": "id",
             "required": true,
             "in": "path",
             "description": "Pool ID",
@@ -1021,13 +1021,13 @@
         ]
       }
     },
-    "/api/matches/{matchId}": {
+    "/api/matches/{id}": {
       "get": {
         "description": "Retrieves detailed information about a specific match including teams, pool, and events",
         "operationId": "MatchesController_getMatchById",
         "parameters": [
           {
-            "name": "matchId",
+            "name": "id",
             "required": true,
             "in": "path",
             "description": "Match ID",
@@ -1083,13 +1083,13 @@
         ]
       }
     },
-    "/api/matches/{matchId}/player-stats": {
+    "/api/matches/{id}/player-stats": {
       "get": {
         "description": "Retrieves all player statistics for a specific match, grouped by team",
         "operationId": "MatchesController_getPlayerMatchStats",
         "parameters": [
           {
-            "name": "matchId",
+            "name": "id",
             "required": true,
             "in": "path",
             "description": "Match ID",
@@ -1465,13 +1465,13 @@
         ]
       }
     },
-    "/api/players/{playerId}/shots": {
+    "/api/players/{id}/shots": {
       "get": {
         "description": "Retrieves every shot a specific player took, with its location and event type, across all their matches, blocked attempts included. Shots the player only assisted on are excluded. Results are cached for 5 minutes.",
         "operationId": "PlayersController_getShotsByPlayerId",
         "parameters": [
           {
-            "name": "playerId",
+            "name": "id",
             "required": true,
             "in": "path",
             "description": "Player ID",
@@ -1851,13 +1851,13 @@
         ]
       }
     },
-    "/api/teams/{teamId}/shots": {
+    "/api/teams/{id}/shots": {
       "get": {
         "description": "Retrieves every shot a specific team took, with its location and event type, across all their matches, blocked attempts included. Shots its players blocked or fouled are excluded.",
         "operationId": "TeamsController_getShotsByTeamId",
         "parameters": [
           {
-            "name": "teamId",
+            "name": "id",
             "required": true,
             "in": "path",
             "description": "Team ID",

@@ -90,17 +90,17 @@ export class PlayersController {
    * @param playerId - The player ID
    * @returns The player's shots, location and type
    */
-  @Get(":playerId/shots")
+  @Get(":id/shots")
   @UseInterceptors(CacheInterceptor(CACHE_TTL.MODERATE_DATA))
   @ApiOperation({
     summary: "Get a player's shots",
     description:
       "Retrieves every shot a specific player took, with its location and event type, across all their matches, blocked attempts included. Shots the player only assisted on are excluded. Results are cached for 5 minutes.",
   })
-  @ApiIdParam("playerId", "Player")
+  @ApiIdParam("id", "Player")
   @ApiEnvelopeList(ShotDto, "Shots successfully retrieved")
   async getShotsByPlayerId(
-    @Param("playerId", ParseEntityIdPipe) playerId: number,
+    @Param("id", ParseEntityIdPipe) playerId: number,
   ): Promise<ShotDto[]> {
     return this.matchesService.findShotsByPlayerId(playerId);
   }

@@ -220,7 +220,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/pools/{poolId}/standings": {
+    "/api/pools/{id}/standings": {
         parameters: {
             query?: never;
             header?: never;
@@ -240,7 +240,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/pools/{poolId}/matches": {
+    "/api/pools/{id}/matches": {
         parameters: {
             query?: never;
             header?: never;
@@ -280,7 +280,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/matches/{matchId}": {
+    "/api/matches/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -300,7 +300,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/matches/{matchId}/player-stats": {
+    "/api/matches/{id}/player-stats": {
         parameters: {
             query?: never;
             header?: never;
@@ -380,7 +380,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/players/{playerId}/shots": {
+    "/api/players/{id}/shots": {
         parameters: {
             query?: never;
             header?: never;
@@ -460,7 +460,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/teams/{teamId}/shots": {
+    "/api/teams/{id}/shots": {
         parameters: {
             query?: never;
             header?: never;
@@ -2890,7 +2890,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description Pool ID */
-                poolId: number;
+                id: number;
             };
             cookie?: never;
         };
@@ -2924,7 +2924,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description Pool ID */
-                poolId: number;
+                id: number;
             };
             cookie?: never;
         };
@@ -3016,7 +3016,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description Match ID */
-                matchId: number;
+                id: number;
             };
             cookie?: never;
         };
@@ -3059,7 +3059,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description Match ID */
-                matchId: number;
+                id: number;
             };
             cookie?: never;
         };
@@ -3244,7 +3244,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description Player ID */
-                playerId: number;
+                id: number;
             };
             cookie?: never;
         };
@@ -3422,7 +3422,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description Team ID */
-                teamId: number;
+                id: number;
             };
             cookie?: never;
         };

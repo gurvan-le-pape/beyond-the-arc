@@ -125,7 +125,7 @@ Response caching is applied at the route level using a custom `CacheInterceptor`
 | `MODERATE_DATA` | 5 minutes  | List endpoints, pool matches, player shots                             |
 | `DYNAMIC_DATA`  | 60 seconds | Platform stats and recent pools — they move with every simulated round |
 
-Endpoints that return a single resource by ID (e.g. `GET /clubs/:id`, `GET /matches/:matchId`) are generally not cached, as they are accessed less frequently and may reflect recent changes.
+Endpoints that return a single resource by ID (e.g. `GET /clubs/:id`, `GET /matches/:id`) are generally not cached, as they are accessed less frequently and may reflect recent changes.
 
 ---
 
@@ -224,8 +224,8 @@ Leagues are the top level of the French basketball hierarchy. The list is stable
 | Method | Path                         | Description                                      | Cached |
 | ------ | ---------------------------- | ------------------------------------------------ | ------ |
 | GET    | `/pools/recent`              | Up to 10 pools that played the most recent round | 60 sec |
-| GET    | `/pools/:poolId/standings`   | A pool's standings                               | 5 min  |
-| GET    | `/pools/:poolId/matches`     | All matches of a pool, unpaginated, by date      | 5 min  |
+| GET    | `/pools/:id/standings`   | A pool's standings                               | 5 min  |
+| GET    | `/pools/:id/matches`     | All matches of a pool, unpaginated, by date      | 5 min  |
 
 A championship's pools come with it: `GET /championships/:id` lists each one's `id`, `letter` and `nbMatchdays`, by letter.
 
@@ -233,7 +233,7 @@ Every `/pools` route is served by `PoolsController`: each URL prefix has one con
 
 ---
 
-### Standings — `/api/pools/:poolId/standings`
+### Standings — `/api/pools/:id/standings`
 
 Each row is a team's record in the pool — games played, won, lost and forfeited, points for and against, and competition points (2 for a win, 1 for a loss, 0 for a forfeit) — with its rank and recent form. Nothing stores the standings: `computeStandings` (`common/utils/standings.util.ts`) builds them from the pool's teams and completed matches on each request, sorted by competition points, then point difference. Tied teams share a rank. A club's detail ranks its teams with the same function.
 
@@ -244,8 +244,8 @@ Each row is a team's record in the pool — games played, won, lost and forfeite
 | Method | Path                             | Description                                    | Cached |
 | ------ | -------------------------------- | ---------------------------------------------- | ------ |
 | GET    | `/matches`                       | Paginated matches with filters                 | 5 min  |
-| GET    | `/matches/:matchId`              | Single match with full detail                  | No     |
-| GET    | `/matches/:matchId/player-stats` | Player statistics for a match, grouped by team | No     |
+| GET    | `/matches/:id`              | Single match with full detail                  | No     |
+| GET    | `/matches/:id/player-stats` | Player statistics for a match, grouped by team | No     |
 
 A match's events come with its detail, as `matchEvents`, ordered by `occurredAt`; they have no endpoint of their own.
 

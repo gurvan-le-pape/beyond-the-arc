@@ -51,36 +51,36 @@ export class PoolsController {
     return this.poolsService.findRecentPools();
   }
 
-  @Get(":poolId/standings")
+  @Get(":id/standings")
   @UseInterceptors(CacheInterceptor(CACHE_TTL.MODERATE_DATA))
   @ApiOperation({
     summary: "Get a pool's standings",
     description:
       "Retrieves one row per team of a pool, sorted by points and point difference. An unknown pool returns an empty list. Results are cached for 5 minutes.",
   })
-  @ApiIdParam("poolId", "Pool")
+  @ApiIdParam("id", "Pool")
   @ApiEnvelopeList(StandingRowDto, "Standings successfully retrieved")
   async getStandings(
-    @Param("poolId", ParseEntityIdPipe) poolId: number,
+    @Param("id", ParseEntityIdPipe) poolId: number,
   ): Promise<StandingRowDto[]> {
     return this.poolsService.findStandings(poolId);
   }
 
-  @Get(":poolId/matches")
+  @Get(":id/matches")
   @UseInterceptors(CacheInterceptor(CACHE_TTL.MODERATE_DATA))
   @ApiOperation({
     summary: "Get a pool's matches",
     description:
       "Retrieves all matches of a pool without pagination, ordered by date ascending. An unknown pool returns an empty list.",
   })
-  @ApiIdParam("poolId", "Pool")
+  @ApiIdParam("id", "Pool")
   // No 404 is documented because none is sent: this is a list endpoint, so an
   // unknown pool id returns 200 with an empty array, the same as a pool that
   // exists and has no matches. The paginated, filterable list stays
   // GET /matches?poolId=.
   @ApiEnvelopeList(MatchResponseDto, "Matches successfully retrieved")
   async getMatchesByPoolId(
-    @Param("poolId", ParseEntityIdPipe) poolId: number,
+    @Param("id", ParseEntityIdPipe) poolId: number,
   ): Promise<MatchResponseDto[]> {
     return this.matchesService.findMatchesByPoolId(poolId);
   }
