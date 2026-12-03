@@ -10,5 +10,4 @@ export const MatchStatus = {
   FAILED: "failed",
 } as const;
 
-export const MATCH_STATUS_LIST = Object.values(MatchStatus);
 export type MatchStatus = (typeof MatchStatus)[keyof typeof MatchStatus];

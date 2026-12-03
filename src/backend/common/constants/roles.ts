@@ -13,5 +13,4 @@ export const Role = {
   ENTERING_PLAYER: "entering_player",
 } as const;
 
-export const ROLE_LIST = Object.values(Role);
-export type Role = (typeof ROLE_LIST)[number];
+export type Role = (typeof Role)[keyof typeof Role];

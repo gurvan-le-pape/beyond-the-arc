@@ -8,5 +8,4 @@ export const Category = {
   SENIORS: "Seniors",
 } as const;
 
-export const CATEGORY_LIST = Object.values(Category);
 export type Category = (typeof Category)[keyof typeof Category];
