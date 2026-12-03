@@ -36,14 +36,17 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Pull the images
-        id: pull
+      - name: Log in to GHCR
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          export DOCKER_CONFIG="$RUNNER_TEMP/docker"
-          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+          echo "DOCKER_CONFIG=$RUNNER_TEMP/docker" >> "$GITHUB_ENV"
+          echo "$GHCR_TOKEN" | DOCKER_CONFIG="$RUNNER_TEMP/docker" docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+      - name: Pull the images
+        id: pull
+        run: |
           for image in $(scripts/ci/images.sh "$IMAGE" latest); do
             docker pull --quiet "$image"
           done
