@@ -4,6 +4,7 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "prisma/prisma.service";
 
 import { Prisma } from "../../../prisma/generated/prisma/client";
+import { GetCommitteesQueryDto } from "./dto/committees.query.dto";
 import {
   CommitteeDetailResponseDto,
   CommitteeResponseDto,
@@ -34,33 +35,17 @@ export class CommitteesService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Retrieves all departmental committees.
-   * Returns all committees regardless of league.
+   * The departmental committees, every one or one league's, by name.
    *
-   * @returns Array of committee DTOs
+   * @param query - `leagueId` keeps one league's committees
+   * @returns the committees, `[]` when none match
    */
-  async findAllCommittees(): Promise<CommitteeResponseDto[]> {
-    const committees = await this.prisma.client.committees.findMany({
-      select: COMMITTEE_SELECT,
-      orderBy: [{ name: "asc" }],
-    });
-
-    return committees.map((c) => this.mapToDto(c));
-  }
-
-  /**
-   * Finds all committees for a given league.
-   *
-   * @param leagueId - The league ID
-   * @returns Array of committee DTOs
-   */
-  async findCommitteesByLeague(
-    leagueId: number,
+  async findCommittees(
+    query: GetCommitteesQueryDto,
   ): Promise<CommitteeResponseDto[]> {
     const committees = await this.prisma.client.committees.findMany({
-      where: {
-        leagueId,
-      },
+      // An absent leagueId is undefined, which Prisma leaves out of the filter.
+      where: { leagueId: query.leagueId },
       select: COMMITTEE_SELECT,
       orderBy: [{ name: "asc" }],
     });

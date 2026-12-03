@@ -123,14 +123,14 @@ const ROUTES: readonly RouteCase[] = [
   {
     url: "/api/committees",
     service: CommitteesService,
-    method: "findAllCommittees",
-    args: [],
+    method: "findCommittees",
+    args: [{}],
   },
   {
     url: "/api/committees?leagueId=4",
     service: CommitteesService,
-    method: "findCommitteesByLeague",
-    args: [4],
+    method: "findCommittees",
+    args: [expect.objectContaining({ leagueId: 4 })],
   },
   {
     url: "/api/committees/7",

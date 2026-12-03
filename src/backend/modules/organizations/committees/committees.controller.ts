@@ -39,11 +39,7 @@ export class CommitteesController {
   async getCommittees(
     @Query() query: GetCommitteesQueryDto,
   ): Promise<CommitteeResponseDto[]> {
-    if (query.leagueId !== undefined) {
-      return this.committeesService.findCommitteesByLeague(query.leagueId);
-    }
-
-    return this.committeesService.findAllCommittees();
+    return this.committeesService.findCommittees(query);
   }
 
   @Get(":id")
