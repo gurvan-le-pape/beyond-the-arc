@@ -351,7 +351,7 @@ Components that share a base style but differ in layout context are split into s
 
 - `Button` — universal action primitive (form submits, modal triggers, mutations). No layout knowledge.
 
-Square icon-only actions are `IconButton`, a separate primitive with its own variants. A row of links between sibling pages is drawn like a `SegmentedControl`, from `segmentedStyles.ts`. Keeping them separate prevents `Button` from accumulating layout-specific knowledge it should not have.
+Square icon-only actions are `IconButton`, a separate primitive with its own variants. The header's locale switcher, a row of links, is drawn like a `SegmentedControl` from the styles that module exports. Keeping them separate prevents `Button` from accumulating layout-specific knowledge it should not have.
 
 **Navigation is a link, everywhere, and the primitives enforce it.** A `<button>` that calls `router.push` looks identical and behaves worse: no `href`, so no status-bar URL, no middle-click, no open-in-new-tab, no prefetch, and nothing for a crawler to follow. `Card` therefore takes `href` (renders a `Link`, gets the clickable styling for free), and its props type rejects an `onClick`. Where a primitive has no link mode, wrap the `Link` in the variant classes instead — `buttonVariants({ variant, size })` on a `Link` is the established form, used by the home page's map teaser and `ErrorCard`. For links inside a table cell, see `TableCellLink` in the DataTable section.
 

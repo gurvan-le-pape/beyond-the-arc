@@ -9,7 +9,7 @@ import { Link, usePathname, useRouter } from "@/navigation";
 import {
   segmentGroupClass,
   segmentOptionVariants,
-} from "@/shared/components/primitives/segmentedStyles";
+} from "@/shared/components/primitives/SegmentedControl";
 
 /**
  * Each language named in itself — "Français" to an English reader too — so a
