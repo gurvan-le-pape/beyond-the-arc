@@ -46,8 +46,8 @@ export function useAllClubs(options?: { initialData?: ClubBasic[] }) {
  * Results are scoped to committeeId or leagueId when provided, so the list
  * stays relevant to any active location filter.
  *
- * **Runs on an empty search**, unlike `usePlayerSearch`, which gates at two
- * characters. That is the intended behaviour for the only consumer: a filter
+ * **Runs on an empty search**, unlike `usePlayerSearch`, which waits for a
+ * non-empty term. That is the intended behaviour for the only consumer: a filter
  * combo box should offer options before the user types, so an empty query
  * lists the first twenty clubs. Gate it here, on the hook, if a consumer ever
  * needs autocomplete semantics instead — not in the shared options factory,

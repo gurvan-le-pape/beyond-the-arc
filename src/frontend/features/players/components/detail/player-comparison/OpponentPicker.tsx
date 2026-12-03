@@ -11,8 +11,7 @@ import type { Gender } from "@/shared/constants/genders";
 import { useDebounce } from "@/shared/hooks/useDebounce";
 
 import type { Player } from "../../../types/Player";
-
-const playerName = (player: Player) => `#${player.number} ${player.name}`;
+import { formatPlayerLabel } from "./formatPlayerLabel";
 
 interface OpponentPickerProps {
   readonly excludeId: number;
@@ -57,7 +56,6 @@ export function OpponentPicker({
     excludeId,
     gender,
     category,
-    minLength: 1,
   });
 
   const selectedClub = selectedPlayer?.team.club.name;
@@ -76,13 +74,13 @@ export function OpponentPicker({
       placeholder={tPlayers("playerDetail.compareSearch")}
       options={results.map((player) => ({
         value: player.id,
-        label: playerName(player),
+        label: formatPlayerLabel(player),
         description: player.team.club.name,
       }))}
       value={selectedPlayer?.id}
       selectedLabel={
         selectedPlayer
-          ? [playerName(selectedPlayer), selectedClub]
+          ? [formatPlayerLabel(selectedPlayer), selectedClub]
               .filter(Boolean)
               .join(" · ")
           : undefined
