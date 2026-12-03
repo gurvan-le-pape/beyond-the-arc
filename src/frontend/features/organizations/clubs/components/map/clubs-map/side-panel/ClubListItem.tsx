@@ -1,7 +1,7 @@
 // src/frontend/features/organizations/clubs/components/map/clubs-map/side-panel/ClubListItem.tsx
 "use client";
 
-import { memo, useCallback } from "react";
+import { memo } from "react";
 
 import { ListItem } from "@/shared/components/primitives/ListItem";
 
@@ -12,20 +12,20 @@ interface ClubListItemProps {
   readonly onClick: (club: ClubBasic) => void;
 }
 
-/** A single club row in the side panel list. */
+/**
+ * A single club row in the side panel list. Memoised so that narrowing the
+ * search re-renders only the rows that change: the clubs that still match are
+ * the same objects, and the click handler is stable.
+ */
 export const ClubListItem = memo(function ClubListItem({
   club,
   onClick,
 }: ClubListItemProps) {
-  const handleClick = useCallback(() => {
-    onClick(club);
-  }, [club, onClick]);
-
   return (
     <ListItem
-      onClick={handleClick}
+      onClick={() => onClick(club)}
       title={club.name}
-      description={[club.city, club.zipCode].filter(Boolean).join(" • ")}
+      description={[club.city, club.zipCode].filter(Boolean).join(" · ")}
     />
   );
 });

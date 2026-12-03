@@ -11,6 +11,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Badge, type BadgeProps } from "@/shared/components/primitives/Badge";
 import { Card } from "@/shared/components/primitives/Card";
 import { OrganizationType } from "@/shared/constants/organization-types";
+import { cn } from "@/shared/utils/cn";
 
 /**
  * Everything one organisation type's card shows besides its count: its icon,
@@ -91,23 +92,28 @@ export async function OrganizationTypeCard({
     <Card
       href={`/organizations/${type}`}
       aria-label={label}
-      className={`group relative flex flex-col gap-5 ${s.border}`}
+      className={cn("group relative flex flex-col gap-5", s.border)}
     >
       <div className="flex items-start justify-between">
         <div
-          className={`
-            flex items-center justify-center w-12 h-12 rounded-xl
-            ${s.iconBg} ring-4 ${s.iconRing}
-          `}
+          className={cn(
+            "flex items-center justify-center w-12 h-12 rounded-xl ring-4",
+            s.iconBg,
+            s.iconRing,
+          )}
         >
-          <Icon aria-hidden focusable={false} className={`w-6 h-6 ${s.ink}`} />
+          <Icon
+            aria-hidden
+            focusable={false}
+            className={cn("w-6 h-6", s.ink)}
+          />
         </div>
 
         <Badge variant={s.badge}>{format.number(count)}</Badge>
       </div>
 
       <div className="flex-1 space-y-1.5">
-        <div className={`text-base font-semibold ${s.ink}`}>{label}</div>
+        <div className={cn("text-base font-semibold", s.ink)}>{label}</div>
         <div className="text-sm text-text-secondary leading-relaxed">
           {t(descriptionKey)}
         </div>
@@ -115,13 +121,19 @@ export async function OrganizationTypeCard({
 
       <div className="flex items-center gap-1.5">
         <span
-          className={`text-xs font-medium transition-colors duration-200 ${s.ink}`}
+          className={cn(
+            "text-xs font-medium transition-colors duration-200",
+            s.ink,
+          )}
         >
           {t("explore")}
         </span>
         <ArrowRight
           aria-hidden
-          className={`w-3.5 h-3.5 transition-all duration-200 group-hover:translate-x-0.5 ${s.ink}`}
+          className={cn(
+            "w-3.5 h-3.5 transition-all duration-200 group-hover:translate-x-0.5",
+            s.ink,
+          )}
         />
       </div>
     </Card>
