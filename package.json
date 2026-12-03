@@ -12,7 +12,6 @@
     "dependency-cruiser": "^18.7.2",
     "jscpd": "^4.0.5",
     "knip": "^5.66.0",
-    "prettier": "3.7.4",
     "squawk-cli": "^2.21.0"
   }
 }
