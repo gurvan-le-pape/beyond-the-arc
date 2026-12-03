@@ -62,12 +62,11 @@ async function CommitteePage({
 
   const tCommon = await getTranslations({ locale, namespace: "common" });
 
-  const [committee, { items: championships }] = await Promise.all([
+  const [committee, championships] = await Promise.all([
     committeesService.getById(committeeId),
     championshipsService.getAll({
       level: CompetitionLevel.DEPARTMENTAL,
       committeeId,
-      limit: 100,
     }),
   ]).catch(handleServerError);
 

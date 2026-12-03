@@ -9,27 +9,43 @@ import type { ChampionshipFilters } from "../types/ChampionshipFilters";
 const revalidate = ServerRevalidate.DEFAULT;
 
 /**
+ * The endpoint's largest page. An organiser runs at most 48 championships, and
+ * no filter set the site uses matches more, so one page is all of them.
+ */
+const ALL_CHAMPIONSHIPS = 100;
+
+/**
  * The championships endpoints, callable from a server component or from a
  * query function alike — server components call a method bare, query
  * functions pass TanStack's `signal`. Failures throw an `ApiError`; see
  * `request`.
  *
  * @example
- * const { items } = await championshipsService.getAll({ leagueId: 3 });
+ * const championships = await championshipsService.getAll({ leagueId: 3 });
  */
 export const championshipsService = {
   /**
-   * One page of championships matching the filters.
+   * Every championship matching the filters. The endpoint is paginated; this
+   * asks for its largest page, which holds every match of any filter set the
+   * site uses.
    *
-   * @param filters - filter and pagination criteria
+   * @param filters - filter criteria
    * @param signal - TanStack Query's `queryFn` signal
-   * @returns the page, with its pagination
+   * @returns the championships
    */
-  getAll(
+  async getAll(
     filters?: ChampionshipFilters,
     signal?: AbortSignal,
-  ): Promise<PaginatedResponse<Championship>> {
-    return request("/championships", { params: filters, revalidate, signal });
+  ): Promise<Championship[]> {
+    const { items } = await request<PaginatedResponse<Championship>>(
+      "/championships",
+      {
+        params: { ...filters, limit: ALL_CHAMPIONSHIPS },
+        revalidate,
+        signal,
+      },
+    );
+    return items;
   },
 
   /**

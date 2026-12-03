@@ -2,7 +2,6 @@
 import { useQuery } from "@tanstack/react-query";
 
 import type { ApiError } from "@/shared/types/Api";
-import type { PaginatedResponse } from "@/shared/types/Pagination";
 
 import type { Championship } from "../types/Championship";
 import type { ChampionshipFilters } from "../types/ChampionshipFilters";
@@ -22,7 +21,7 @@ export function useChampionships(
   filters?: ChampionshipFilters,
   options?: { enabled?: boolean },
 ) {
-  return useQuery<PaginatedResponse<Championship>, ApiError>({
+  return useQuery<Championship[], ApiError>({
     ...championshipsQueries.list(filters),
     enabled: options?.enabled ?? true,
   });

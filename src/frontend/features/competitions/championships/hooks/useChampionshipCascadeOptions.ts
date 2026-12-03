@@ -54,11 +54,13 @@ export function useChampionshipCascadeOptions({
     championshipsFilter = { level: CompetitionLevel.REGIONAL, leagueId };
   }
 
-  const { data, isError, refetch } = useChampionships(
-    { ...championshipsFilter, limit: 100 },
-    { enabled: isDepartmental || isRegional },
-  );
-  const championships = data?.items ?? [];
+  const {
+    data: championships = [],
+    isError,
+    refetch,
+  } = useChampionships(championshipsFilter, {
+    enabled: isDepartmental || isRegional,
+  });
 
   const divisions = Array.from(
     new Set(championships.map((c) => c.division)),

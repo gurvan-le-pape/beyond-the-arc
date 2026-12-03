@@ -85,14 +85,13 @@ async function ChampionshipsDetailPage({
   const { pools } = championship;
   if (pools.length === 0) notFound();
 
-  const [{ items: championships }, { items: otherLevel }] = await Promise.all([
+  const [championships, otherLevel] = await Promise.all([
     // Its siblings: same organiser, same level.
     championshipsService.getAll({
       level: championship.level,
       ...(isDepartmental
         ? { committeeId: organizationId }
         : { leagueId: organizationId }),
-      limit: 100,
     }),
     // The same category and gender at the other level of the same league:
     // regional from a departmental championship, departmental from a
@@ -105,9 +104,8 @@ async function ChampionshipsDetailPage({
           leagueId: championship.leagueId,
           category: championship.category,
           gender: championship.gender,
-          limit: 100,
         })
-      : { items: [] },
+      : [],
   ]).catch(handleServerError);
 
   const poolId = resolvePoolId(pools, poolParam);

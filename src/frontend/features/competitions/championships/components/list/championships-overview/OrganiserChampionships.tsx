@@ -15,9 +15,6 @@ import { ChampionshipMatrix } from "../../ChampionshipMatrix";
 import { LEVEL_CONFIG } from "./levelConfig";
 import type { OrganiserLevel } from "./useOrganisers";
 
-// Every organiser runs at most 48 championships, so one page holds them all.
-const ALL = 100;
-
 // "29 · Finistère" for a committee, the region's name for a league.
 function displayName(organiser: Organiser | undefined): string {
   if (!organiser) return "";
@@ -74,8 +71,6 @@ export function OrganiserChampionships({
   const { data, error, isLoading, refetch } = useChampionships({
     level,
     ...scope,
-    page: 1,
-    limit: ALL,
   });
   const name = displayName(organiser);
 
@@ -88,7 +83,7 @@ export function OrganiserChampionships({
 
       <div className="space-y-1">
         <h2 className="text-2xl font-semibold text-text-heading">{name}</h2>
-        <Summary organiser={organiser} championships={data?.items} />
+        <Summary organiser={organiser} championships={data} />
       </div>
 
       {isLoading && <LoadingBlock />}
@@ -100,7 +95,7 @@ export function OrganiserChampionships({
       )}
       {data && (
         <ChampionshipMatrix
-          championships={data.items}
+          championships={data}
           caption={t("matrixCaption", { name })}
           tone={level}
         />

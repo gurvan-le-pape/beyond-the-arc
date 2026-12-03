@@ -61,12 +61,11 @@ async function LeaguePage({ params }: LocalePageProps<{ leagueId: string }>) {
 
   const tCommon = await getTranslations({ locale, namespace: "common" });
 
-  const [league, { items: championships }, committees] = await Promise.all([
+  const [league, championships, committees] = await Promise.all([
     leaguesService.getById(leagueId),
     championshipsService.getAll({
       level: CompetitionLevel.REGIONAL,
       leagueId,
-      limit: 100,
     }),
     committeesService.getAll({ leagueId }),
   ]).catch(handleServerError);
