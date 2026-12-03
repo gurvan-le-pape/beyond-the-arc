@@ -7,7 +7,7 @@ import { Badge } from "@/shared/components/primitives/Badge";
 import type { CompetitionLevel } from "@/shared/constants/competition-levels";
 import type { Gender } from "@/shared/constants/genders";
 
-import { getLevelConfig } from "./ListEntityCard";
+import { getLevelCardStyles } from "./ListEntityCard";
 
 interface EntityCardBadgesProps {
   readonly category?: string | null;
@@ -31,7 +31,7 @@ export function EntityCardBadges({
 }: EntityCardBadgesProps) {
   const tCommon = useTranslations("common");
   const tCompetitions = useTranslations("competitions");
-  const config = getLevelConfig(level);
+  const config = getLevelCardStyles(level);
 
   return (
     <>

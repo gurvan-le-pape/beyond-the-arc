@@ -1,9 +1,9 @@
-// src/frontend/features/competitions/championships/components/list/championships-overview/levelConfig.ts
+// src/frontend/features/competitions/championships/components/list/championships-overview/levelTabConfig.ts
 import { FRANCE_REGIONS } from "@/features/geography/constants/franceShapes";
 import { DEPARTMENT_SHAPES } from "@/features/organizations/utils/departmentShapes";
 
 /** What differs between the regional and departmental tabs. */
-export const LEVEL_CONFIG = {
+export const LEVEL_TAB_CONFIG = {
   regional: {
     /** The query parameter holding the chosen organiser. */
     param: "league",

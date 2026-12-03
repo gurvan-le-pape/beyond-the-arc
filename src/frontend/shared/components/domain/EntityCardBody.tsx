@@ -3,7 +3,7 @@ import { Text } from "@/shared/components/typography/Text";
 import type { CompetitionLevel } from "@/shared/constants/competition-levels";
 import { cn } from "@/shared/utils/cn";
 
-import { getLevelConfig } from "./ListEntityCard";
+import { getLevelCardStyles } from "./ListEntityCard";
 
 interface EntityCardCommittee {
   name: string;
@@ -30,7 +30,7 @@ export function EntityCardBody({
   number,
   level,
 }: EntityCardBodyProps) {
-  const config = getLevelConfig(level);
+  const config = getLevelCardStyles(level);
 
   return (
     <div className="px-5 py-4 flex flex-col sm:flex-row gap-4">

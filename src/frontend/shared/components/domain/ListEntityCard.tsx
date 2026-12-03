@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { Card } from "@/shared/components/primitives/Card";
 import { Dot } from "@/shared/components/primitives/Dot";
 import type { CompetitionLevel } from "@/shared/constants/competition-levels";
-import { LEVEL_CONFIG } from "@/shared/constants/levelConfig";
 import { cn } from "@/shared/utils/cn";
 
 /**
@@ -20,9 +19,47 @@ import { cn } from "@/shared/utils/cn";
  */
 export const LIST_ENTITY_CARD_GRID = "grid grid-cols-1 xl:grid-cols-2 gap-4";
 
-/** The LEVEL_CONFIG entry for a competition level, or the default. */
-export function getLevelConfig(level: CompetitionLevel | undefined) {
-  return (level && LEVEL_CONFIG[level]) || LEVEL_CONFIG.default;
+/** A list card's colours for a competition level: tint, border, ink, badge and hover. */
+const LEVEL_CARD_STYLES = {
+  departmental: {
+    bg: "bg-tint-departmental",
+    border: "border-solid-departmental",
+    text: "text-ink-departmental",
+    badgeVariant: "departmental-on-header" as const,
+    hover:
+      "hover:border-line-departmental hover:shadow-[0_0_0_1px_rgb(var(--color-solid-departmental))]",
+  },
+
+  regional: {
+    bg: "bg-tint-regional",
+    border: "border-solid-regional",
+    text: "text-ink-regional",
+    badgeVariant: "regional-on-header" as const,
+    hover:
+      "hover:border-line-regional hover:shadow-[0_0_0_1px_rgb(var(--color-solid-regional))]",
+  },
+
+  national: {
+    bg: "bg-tint-national",
+    border: "border-solid-national",
+    text: "text-ink-national",
+    badgeVariant: "national-on-header" as const,
+    hover:
+      "hover:border-line-national hover:shadow-[0_0_0_1px_rgb(var(--color-solid-national))]",
+  },
+
+  default: {
+    bg: "bg-surface-inset",
+    border: "border-divide",
+    text: "text-text-secondary",
+    badgeVariant: "default" as const,
+    hover: "hover:border-divide",
+  },
+} as const;
+
+/** The card styles for a competition level, or the neutral default. */
+export function getLevelCardStyles(level: CompetitionLevel | undefined) {
+  return (level && LEVEL_CARD_STYLES[level]) || LEVEL_CARD_STYLES.default;
 }
 
 interface ListEntityCardProps {
@@ -53,7 +90,7 @@ export function ListEntityCard({
   badges,
   children,
 }: ListEntityCardProps) {
-  const config = getLevelConfig(level);
+  const config = getLevelCardStyles(level);
 
   const className = cn(
     "group relative overflow-hidden",

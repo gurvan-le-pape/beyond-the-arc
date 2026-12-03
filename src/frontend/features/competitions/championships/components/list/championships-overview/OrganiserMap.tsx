@@ -8,7 +8,7 @@ import { ChoroplethMap } from "@/features/geography/components/ChoroplethMap";
 import { FRANCE_FRAME } from "@/features/geography/constants/franceShapes";
 import type { Organiser } from "@/features/organizations/utils/organiser";
 
-import { LEVEL_CONFIG } from "./levelConfig";
+import { LEVEL_TAB_CONFIG } from "./levelTabConfig";
 import type { OrganiserLevel } from "./useOrganisers";
 
 interface OrganiserMapProps {
@@ -37,7 +37,7 @@ export function OrganiserMap({
   onSelect,
 }: OrganiserMapProps) {
   const t = useTranslations("competitions");
-  const config = LEVEL_CONFIG[level];
+  const config = LEVEL_TAB_CONFIG[level];
 
   const data: Record<string, ChoroplethDatum> = Object.fromEntries(
     organisers.flatMap((o) =>

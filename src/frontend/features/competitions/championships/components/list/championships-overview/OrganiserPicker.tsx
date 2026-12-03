@@ -11,7 +11,7 @@ import { NoMatch } from "@/shared/components/feedback/NoMatch";
 import { SearchField } from "@/shared/components/forms/SearchField";
 import { normalizeString } from "@/shared/utils/normalizeString";
 
-import { LEVEL_CONFIG } from "./levelConfig";
+import { LEVEL_TAB_CONFIG } from "./levelTabConfig";
 import { OrganiserList } from "./OrganiserList";
 import type { OrganiserLevel } from "./useOrganisers";
 
@@ -50,7 +50,7 @@ export function OrganiserPicker({
 
   return (
     <div className="space-y-4">
-      <p className="text-text-secondary">{t(LEVEL_CONFIG[level].pick)}</p>
+      <p className="text-text-secondary">{t(LEVEL_TAB_CONFIG[level].pick)}</p>
       {searchable && (
         <SearchField
           label={t("searchLabel")}

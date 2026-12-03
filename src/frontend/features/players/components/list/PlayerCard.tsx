@@ -5,7 +5,7 @@ import type { Player } from "@/features/players/types/Player";
 import { EntityCardBadges } from "@/shared/components/domain/EntityCardBadges";
 import { EntityCardBody } from "@/shared/components/domain/EntityCardBody";
 import {
-  getLevelConfig,
+  getLevelCardStyles,
   ListEntityCard,
 } from "@/shared/components/domain/ListEntityCard";
 import { Text } from "@/shared/components/typography/Text";
@@ -22,7 +22,7 @@ interface PlayerCardProps {
  * page.
  *
  *
- * The level drives the accent colour through `getLevelConfig`.
+ * The level drives the accent colour through `getLevelCardStyles`.
  */
 export function PlayerCard({ player }: PlayerCardProps) {
   const tCommon = useTranslations("common");
@@ -33,7 +33,7 @@ export function PlayerCard({ player }: PlayerCardProps) {
   const level = player.team.pool.championship.level;
   const committee = player.team.club.committee;
 
-  const config = getLevelConfig(level);
+  const config = getLevelCardStyles(level);
 
   const clubTeamLabel = formatTeamName(clubName, player.team.number);
 
