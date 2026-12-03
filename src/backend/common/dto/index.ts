@@ -12,6 +12,7 @@ export * from "./domain/club-ref.dto";
 export * from "./domain/committee-ref.dto";
 export * from "./domain/competition-scope.query.dto";
 export * from "./domain/league-ref.dto";
+export * from "./domain/match-history-entry.dto";
 export * from "./domain/player-career-stats.dto";
 export * from "./domain/player-summary.dto";
 export * from "./domain/pool-ref.dto";

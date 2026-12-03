@@ -1,11 +1,11 @@
 // src/backend/modules/teams/dto/teams.response.dto.ts
-import { Category, Gender, MatchStatus } from "@common/constants";
+import { Category, Gender } from "@common/constants";
 import {
   ClubRefDto,
+  MatchHistoryEntryDto,
   PlayerCareerStatsDto,
   PlayerSummaryDto,
   PoolRefDto,
-  TeamRefDto,
 } from "@common/dto";
 import { ApiProperty } from "@nestjs/swagger";
 
@@ -76,58 +76,10 @@ export class TeamResponseDto {
 }
 
 /**
- * Match history entry for a team.
+ * Match history entry for a team: the shared entry, plus whether the match was
+ * forfeited.
  */
-export class TeamMatchHistoryDto {
-  @ApiProperty({
-    description: "Match ID",
-    example: 1,
-    type: Number,
-  })
-  id!: number;
-
-  @ApiProperty({
-    description: "Tip-off instant, as an ISO 8601 UTC timestamp",
-    example: "2024-02-05T19:00:00Z",
-    type: String,
-  })
-  startsAt!: Date;
-
-  @ApiProperty({
-    description: "Home team information",
-    type: TeamRefDto,
-  })
-  homeTeam!: TeamRefDto;
-
-  @ApiProperty({
-    description: "Away team information",
-    type: TeamRefDto,
-  })
-  awayTeam!: TeamRefDto;
-
-  @ApiProperty({
-    description: "Where the match is in its lifecycle",
-    example: MatchStatus.COMPLETED,
-    enum: MatchStatus,
-  })
-  status!: MatchStatus;
-
-  @ApiProperty({
-    description: "Home team score",
-    example: 85,
-    type: Number,
-    nullable: true,
-  })
-  homeTeamScore!: number | null;
-
-  @ApiProperty({
-    description: "Away team score",
-    example: 72,
-    type: Number,
-    nullable: true,
-  })
-  awayTeamScore!: number | null;
-
+export class TeamMatchHistoryDto extends MatchHistoryEntryDto {
   @ApiProperty({
     description:
       "Whether the match was forfeited; the side that forfeited scored 0",

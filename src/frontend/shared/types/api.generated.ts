@@ -2051,7 +2051,7 @@ export interface components {
             /** @description Player statistics for this match */
             stats: components["schemas"]["BoxScoreLineDto"];
         };
-        MatchHistoryDto: {
+        PlayerMatchHistoryDto: {
             /**
              * @description Match ID
              * @example 1
@@ -2087,7 +2087,7 @@ export interface components {
         };
         PlayerMatchHistoryResponseDto: {
             /** @description Match history entries, ordered by date (most recent first) */
-            matches: components["schemas"]["MatchHistoryDto"][];
+            matches: components["schemas"]["PlayerMatchHistoryDto"][];
         };
         ShotDto: {
             /**

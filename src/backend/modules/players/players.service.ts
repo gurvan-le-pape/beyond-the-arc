@@ -23,8 +23,8 @@ import { PrismaService } from "prisma/prisma.service";
 import { Prisma } from "../../prisma/generated/prisma/client";
 import type { GetPlayersQueryDto } from "./dto/players.query.dto";
 import type {
-  MatchHistoryDto,
   PlayerDetailResponseDto,
+  PlayerMatchHistoryDto,
   PlayerMatchHistoryResponseDto,
   PlayerResponseDto,
 } from "./dto/players.response.dto";
@@ -247,12 +247,12 @@ export class PlayersService {
    *
    * @param row - One match, with the player's box-score line as stored
    * @param player - The player the history is for
-   * @returns MatchHistoryDto
+   * @returns PlayerMatchHistoryDto
    */
   private mapToMatchHistoryDto(
     row: PlayerMatchHistoryRow,
     player: ReturnType<typeof mapPlayerSummary>,
-  ): MatchHistoryDto {
+  ): PlayerMatchHistoryDto {
     return {
       id: row.id,
       startsAt: row.startsAt,
@@ -276,7 +276,7 @@ export class PlayersService {
           `match ${row.id}, player ${player.id}`,
         ),
       },
-    } satisfies MatchHistoryDto;
+    } satisfies PlayerMatchHistoryDto;
   }
 
   /**

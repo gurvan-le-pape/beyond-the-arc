@@ -4613,7 +4613,7 @@
           "stats"
         ]
       },
-      "MatchHistoryDto": {
+      "PlayerMatchHistoryDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -4692,7 +4692,7 @@
             "description": "Match history entries, ordered by date (most recent first)",
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MatchHistoryDto"
+              "$ref": "#/components/schemas/PlayerMatchHistoryDto"
             }
           }
         },
