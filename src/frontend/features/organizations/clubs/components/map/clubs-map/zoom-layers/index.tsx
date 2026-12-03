@@ -5,10 +5,9 @@ import type { ClubBasic } from "../../../../types/ClubBasic";
 import { ZOOM_THRESHOLDS } from "../mapConstants";
 import type { MapColours } from "../useMapColours";
 import type { UseMapDataReturn } from "../useMapData";
+import { AreaLayer } from "./AreaLayer";
 import { ClubsLayer } from "./ClubsLayer";
-import { DepartmentsLayer } from "./DepartmentsLayer";
 import { clubsToGeoJSON } from "./layerSources";
-import { RegionsLayer } from "./RegionsLayer";
 import { useAreaLabels } from "./useAreaLabels";
 
 interface ZoomLayersProps {
@@ -59,7 +58,8 @@ export function ZoomLayers({
   return (
     <>
       {showRegions && regionsGeoJson && (
-        <RegionsLayer
+        <AreaLayer
+          kind="regions"
           geoJson={regionsGeoJson}
           labels={regionLabels}
           colours={colours}
@@ -67,7 +67,8 @@ export function ZoomLayers({
       )}
 
       {showDepartments && departmentsGeoJson && (
-        <DepartmentsLayer
+        <AreaLayer
+          kind="departments"
           geoJson={departmentsGeoJson}
           labels={departmentLabels}
           colours={colours}

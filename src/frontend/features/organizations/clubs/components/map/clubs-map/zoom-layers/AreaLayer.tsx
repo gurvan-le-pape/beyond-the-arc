@@ -1,4 +1,4 @@
-// src/frontend/features/organizations/clubs/components/map/clubs-map/zoom-layers/DepartmentsLayer.tsx
+// src/frontend/features/organizations/clubs/components/map/clubs-map/zoom-layers/AreaLayer.tsx
 "use client";
 
 import type { FeatureCollection } from "geojson";
@@ -7,53 +7,52 @@ import { Layer, Source } from "react-map-gl/maplibre";
 import type { MapColours } from "../useMapColours";
 import { AREA_STYLE } from "./layerStyle";
 
-interface DepartmentsLayerProps {
+interface AreaLayerProps {
+  /** Which boundaries these are, which picks their ids, sizes and colours. */
+  readonly kind: "regions" | "departments";
   readonly geoJson: FeatureCollection;
   readonly labels: FeatureCollection | null;
   readonly colours: MapColours;
 }
 
 /**
- * The department polygons and their club counts.
+ * The region or department polygons and their club counts.
  *
- * The zoomed-in counterpart of the regions layer; the two swap at a zoom
- * threshold rather than both drawing. `labels` carries the centroids the counts
- * are anchored to, computed once outside the render.
+ * The regions show at low zoom and the departments replace them as you zoom
+ * in, so the two are never drawn together. `labels` carries the centroids the
+ * counts are anchored to, computed once outside the render.
  */
-export function DepartmentsLayer({
-  geoJson,
-  labels,
-  colours,
-}: DepartmentsLayerProps) {
-  const area = colours.departments;
+export function AreaLayer({ kind, geoJson, labels, colours }: AreaLayerProps) {
+  const area = colours[kind];
+  const style = AREA_STYLE[kind];
   return (
     <>
-      <Source id="departments" type="geojson" data={geoJson}>
+      <Source id={kind} type="geojson" data={geoJson}>
         <Layer
-          id="departments-fill"
+          id={`${kind}-fill`}
           type="fill"
           paint={{
             "fill-color": area.fill,
-            "fill-opacity": AREA_STYLE.DEPARTMENTS.FILL_OPACITY,
+            "fill-opacity": style.FILL_OPACITY,
           }}
         />
         <Layer
-          id="departments-outline"
+          id={`${kind}-outline`}
           type="line"
           paint={{
             "line-color": area.border,
-            "line-width": AREA_STYLE.DEPARTMENTS.BORDER_WIDTH,
+            "line-width": style.BORDER_WIDTH,
           }}
         />
       </Source>
 
       {labels && labels.features.length > 0 && (
-        <Source id="department-labels" type="geojson" data={labels}>
+        <Source id={style.LABELS_ID} type="geojson" data={labels}>
           <Layer
-            id="department-labels-circle"
+            id={`${style.LABELS_ID}-circle`}
             type="circle"
             paint={{
-              "circle-radius": AREA_STYLE.DEPARTMENTS.LABEL_CIRCLE_RADIUS,
+              "circle-radius": style.LABEL_CIRCLE_RADIUS,
               "circle-color": colours.labelBackground,
               "circle-stroke-width": 2,
               "circle-stroke-color": area.border,
@@ -61,11 +60,11 @@ export function DepartmentsLayer({
             }}
           />
           <Layer
-            id="department-labels-text"
+            id={`${style.LABELS_ID}-text`}
             type="symbol"
             layout={{
               "text-field": ["get", "clubCount"],
-              "text-size": AREA_STYLE.DEPARTMENTS.LABEL_TEXT_SIZE,
+              "text-size": style.LABEL_TEXT_SIZE,
               "text-font": ["Open Sans Bold", "Arial Unicode MS Bold"],
             }}
             paint={{

@@ -1,15 +1,17 @@
 // src/frontend/features/organizations/clubs/components/map/clubs-map/zoom-layers/layerStyle.ts
 
-// Area layer sizes and opacities. The colours come from the theme, through
-// useMapColours.
+// Area layer sizes and opacities, and the id their count labels' source takes.
+// The colours come from the theme, through useMapColours.
 export const AREA_STYLE = {
-  REGIONS: {
+  regions: {
+    LABELS_ID: "region-labels",
     FILL_OPACITY: 0.25,
     BORDER_WIDTH: 2,
     LABEL_CIRCLE_RADIUS: 20,
     LABEL_TEXT_SIZE: 14,
   },
-  DEPARTMENTS: {
+  departments: {
+    LABELS_ID: "department-labels",
     FILL_OPACITY: 0.25,
     BORDER_WIDTH: 2,
     LABEL_CIRCLE_RADIUS: 18,
