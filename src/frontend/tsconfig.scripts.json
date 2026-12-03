@@ -6,10 +6,8 @@
   // an `enum`, a namespace with runtime code, a parameter property, a
   // decorator, or a type imported in value position all type-check happily
   // under the app config and then throw at run time.
-  //
-  // Verified when this file was added: the app's `tsc --noEmit` exits 0 on a
-  // file containing an `enum` and a value-position type import, while `node`
-  // on the same file crashes. These two flags reject both at type-check time.
+  // `verbatimModuleSyntax` and `erasableSyntaxOnly` reject them at type-check
+  // time.
   //
   // `nodenext` resolution matches how Node itself resolves these files, which
   // is also what makes extensionless relative imports an error here — another

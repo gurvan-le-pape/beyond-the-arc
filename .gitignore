@@ -13,6 +13,8 @@ venv/
 # Build outputs
 .next/
 dist/
+# TypeScript incremental state (`incremental` with `noEmit`)
+*.tsbuildinfo
 # Test coverage reports (`--coverage`, Jest and Vitest alike)
 coverage/
 
