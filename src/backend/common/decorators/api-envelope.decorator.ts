@@ -22,16 +22,9 @@ type SchemaObject = NonNullable<
 
 /**
  * The three shapes `data` can take in a successful response, as decorators
- * that document the `{ data }` envelope `TransformInterceptor` sends.
- *
- * Every route under the global `/api` prefix is enveloped; `TransformInterceptor`
- * skips only `/metrics`, which is outside the prefix and serves Prometheus text
- * rather than JSON. So a 2xx on an `/api` route that is *not* declared with
- * one of these decorators is documenting a body the API does not send.
- *
- * The wrapper is written out here because a generic type parameter does not
- * survive into the OpenAPI document: one declaration of it serves every
- * endpoint, with `data` the only part that varies.
+ * documenting the `{ data }` envelope `TransformInterceptor` sends on every
+ * `/api` route. A generic type parameter does not survive into the OpenAPI
+ * document, so the wrapper is written out once here.
  */
 const envelopeOf = (data: SchemaObject): SchemaObject => ({
   type: "object",

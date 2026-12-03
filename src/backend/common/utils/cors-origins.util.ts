@@ -3,8 +3,8 @@
 /**
  * The Next.js dev server's origin. Dev is the only genuinely cross-origin
  * configuration in this project — the browser calls the backend on :4000 from
- * a page served on :3000 — so it needs a CORS allowance. In production Nginx
- * serves both under one origin and this must not be trusted.
+ * a page served on :3000 — so it needs a CORS allowance. In production the
+ * ingress serves both under one origin and this must not be trusted.
  */
 export const DEV_ORIGIN = "http://localhost:3000";
 

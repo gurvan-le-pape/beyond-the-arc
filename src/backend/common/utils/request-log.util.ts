@@ -2,25 +2,14 @@
 import { inspect } from "node:util";
 
 /**
- * The only request headers that reach the logs.
+ * The only request headers that reach the logs. Behind Cloudflare and Traefik
+ * the visitor's IP arrives in `cf-connecting-ip`, `x-forwarded-for` and
+ * `x-real-ip`, which pino-http's default serializer would keep in Loki for 31
+ * days, against the no-PII rule `instrument.ts` applies to Sentry.
  *
- * pino-http's default `req` serializer emits the **entire** header block plus
- * `remoteAddress`/`remotePort`. On this deployment the app sits behind
- * Cloudflare and then Nginx, so the visitor's real IP arrives in the headers —
- * `cf-connecting-ip`, `x-forwarded-for`, `x-real-ip` — and the default would
- * put all three on every request line in Loki, for the 31-day retention set in
- * `docker/config/loki.yml`. That is the exact thing `instrument.ts` refuses to
- * send to Sentry ("Never send default PII (visitor IP addresses)"), and one
- * policy honoured by one sink and contradicted by the other is not a policy.
- *
- * This is an allowlist rather than an extension of pino's `redact` paths on
- * purpose. A redact list is an allow-everything list with named exceptions, so
- * it cannot cover a header Cloudflare or a future proxy adds — the leak arrives
- * by default and nothing fails. An allowlist fails closed: a new header is
- * simply not logged until someone adds it here and says why.
- *
- * `authorization` and `cookie` are absent from this list, so they cannot be
- * emitted at all; the spec asserts it rather than leaving it to be re-derived.
+ * An allowlist rather than pino's `redact`, so a header a proxy adds later
+ * stays out until someone lists it here. `authorization` and `cookie` cannot
+ * be logged; the spec asserts it.
  */
 export const LOGGED_REQUEST_HEADERS = [
   "host",
