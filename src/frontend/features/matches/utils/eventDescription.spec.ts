@@ -4,23 +4,17 @@ import { describe, expect, it } from "vitest";
 import type { MatchEvent } from "@/features/matches/types/MatchEvent";
 
 import { describeEvent } from "./eventDescription";
+import { eventOf } from "./matchEventFixtures";
 
-function event(
-  eventType: string,
-  roles: Record<string, string>,
-): Pick<MatchEvent, "eventType" | "players"> {
-  return {
-    eventType: eventType as MatchEvent["eventType"],
+function event(eventType: string, roles: Record<string, string>): MatchEvent {
+  return eventOf({
+    type: eventType,
     players: Object.entries(roles).map(([role, name], index) => ({
       role,
-      player: {
-        id: index + 1,
-        name,
-        number: index,
-        team: { id: 1, club: { name: "C" } },
-      },
-    })) as unknown as MatchEvent["players"],
-  };
+      id: index + 1,
+      name,
+    })),
+  });
 }
 
 describe("describeEvent", () => {
