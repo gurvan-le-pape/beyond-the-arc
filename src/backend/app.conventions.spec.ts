@@ -21,18 +21,51 @@ import {
 } from "./common/constants";
 
 /**
- * Property names that must always be validated with @IsEnum against the
- * matching constant list wherever they appear on a query DTO.
- *
- * The values are the contract, not decoration: the check below compares them
- * against the enum the decorator actually names. Only properties that exist on
- * a query DTO belong here; an entry that matches none asserts nothing.
+ * Query properties that must carry @IsEnum against exactly this value set,
+ * wherever a query DTO declares them. Each must exist on some query DTO, or it
+ * asserts nothing (checked below).
  */
 const ENUM_PROPS: Record<string, readonly string[]> = {
   category: Object.values(Category),
   gender: Object.values(Gender),
   level: Object.values(CompetitionLevel),
 };
+
+type ValidationMetadata = ReturnType<
+  ReturnType<typeof getMetadataStorage>["getTargetValidationMetadatas"]
+>[number];
+
+/** What `design:paramtypes` reports for a parameter with no DTO class. */
+const PRIMITIVES = new Set<unknown>([Object, String, Number, Boolean]);
+
+interface OpenApiOperation {
+  responses?: Record<
+    string,
+    { content?: Record<string, { schema?: unknown }> }
+  >;
+  parameters?: { in?: string }[];
+}
+
+/**
+ * The committed `docs/openapi.json`, read once. The response-side checks read
+ * it rather than a document built here: the @nestjs/swagger CLI plugin runs
+ * for `nest build` and not under ts-jest, so only the committed file is what
+ * consumers get.
+ */
+const COMMITTED = (() => {
+  const path = resolve(__dirname, "../../docs/openapi.json");
+  const document = JSON.parse(readFileSync(path, "utf8")) as {
+    paths?: Record<string, Record<string, OpenApiOperation>>;
+    components?: { schemas?: Record<string, unknown> };
+  };
+  const paths = document.paths ?? {};
+  const schemas = document.components?.schemas ?? {};
+  // An empty read would make every response-side check pass vacuously.
+  if (Object.keys(paths).length === 0 || Object.keys(schemas).length === 0) {
+    throw new Error(`No paths or component schemas found in ${path}`);
+  }
+  return { paths, schemas };
+})();
 
 interface QueryArg {
   controller: string;
@@ -42,107 +75,88 @@ interface QueryArg {
   pipes: unknown[];
 }
 
-/**
- * Returns the @Query() arguments of one controller handler.
- */
-function queryArgsOfHandler(
-  metatype: NewableFunction,
-  handlerName: string,
-): QueryArg[] {
-  const routeArgs =
-    (Reflect.getMetadata(ROUTE_ARGS_METADATA, metatype, handlerName) as
-      | Record<string, { index: number; pipes: unknown[] }>
-      | undefined) ?? {};
-  const paramtypes =
-    (Reflect.getMetadata(
-      "design:paramtypes",
-      metatype.prototype,
-      handlerName,
-    ) as unknown[]) ?? [];
-
-  return Object.entries(routeArgs)
-    .filter(
-      ([key]) =>
-        Number(key.split(":")[0]) === (RouteParamtypes.QUERY as number),
-    )
-    .map(([, value]) => ({
-      controller: metatype.name,
-      controllerClass: metatype,
-      handler: handlerName,
-      metatype: paramtypes[value.index],
-      pipes: value.pipes ?? [],
-    }));
-}
-
-/**
- * Returns the handler method names defined on a controller prototype.
- */
-function handlerNamesOf(metatype: NewableFunction): string[] {
-  const prototype = metatype.prototype as Record<string, unknown>;
-  return Object.getOwnPropertyNames(prototype).filter(
-    (name) => name !== "constructor" && typeof prototype[name] === "function",
-  );
-}
-
-/**
- * Walks every controller route and returns the @Query() arguments with
- * their declared metatype and inline pipes.
- */
+/** Every @Query() argument of every controller handler in the app. */
 function collectQueryArgs(app: INestApplication): QueryArg[] {
-  const modulesContainer = app.get(ModulesContainer);
-  const controllers = [...modulesContainer.values()]
+  const controllers = [...app.get(ModulesContainer).values()]
     .flatMap((module) => [...module.controllers.values()])
     .map((wrapper) => wrapper.metatype)
     .filter((metatype): metatype is NewableFunction => Boolean(metatype));
 
-  return controllers.flatMap((metatype) =>
-    handlerNamesOf(metatype).flatMap((handlerName) =>
-      queryArgsOfHandler(metatype, handlerName),
-    ),
+  return controllers.flatMap((metatype) => {
+    const prototype = metatype.prototype as Record<string, unknown>;
+    return Object.getOwnPropertyNames(prototype)
+      .filter(
+        (name) =>
+          name !== "constructor" && typeof prototype[name] === "function",
+      )
+      .flatMap((handler) => {
+        const routeArgs =
+          (Reflect.getMetadata(ROUTE_ARGS_METADATA, metatype, handler) as
+            | Record<string, { index: number; pipes: unknown[] }>
+            | undefined) ?? {};
+        const paramtypes =
+          (Reflect.getMetadata(
+            "design:paramtypes",
+            metatype.prototype,
+            handler,
+          ) as unknown[]) ?? [];
+
+        return Object.entries(routeArgs)
+          .filter(
+            ([key]) =>
+              Number(key.split(":")[0]) === (RouteParamtypes.QUERY as number),
+          )
+          .map(([, value]) => ({
+            controller: metatype.name,
+            controllerClass: metatype,
+            handler,
+            metatype: paramtypes[value.index],
+            pipes: value.pipes ?? [],
+          }));
+      });
+  });
+}
+
+/** class-validator's metadata for a DTO class, inherited properties included. */
+function validationMetadata(target: NewableFunction): ValidationMetadata[] {
+  return getMetadataStorage().getTargetValidationMetadatas(
+    target as never,
+    "",
+    false,
+    false,
   );
 }
 
-/**
- * Names of the class-validator constraints declared for a property.
- */
-function constraintNames(target: NewableFunction, property: string): string[] {
-  return getMetadataStorage()
-    .getTargetValidationMetadatas(target as never, "", false, false)
-    .filter((meta) => meta.propertyName === property)
-    .map((meta) => (meta as unknown as { name?: string }).name ?? meta.type);
+/** A constraint's name: custom decorators set `name`, built-in ones `type`. */
+function constraintName(meta: ValidationMetadata): string {
+  return (meta as unknown as { name?: string }).name ?? meta.type;
+}
+
+function validatedProps(target: NewableFunction): string[] {
+  return [
+    ...new Set(validationMetadata(target).map((meta) => meta.propertyName)),
+  ];
 }
 
 /**
- * The value set an @IsEnum on this property validates against, or null if the
- * property carries no @IsEnum at all.
- *
- * class-validator stores the enum object in `constraints[0]`, which is what
- * makes "validated against the *matching* list" checkable rather than just
- * "validated somehow".
+ * The values an @IsEnum on this property validates against (class-validator
+ * keeps the enum object in `constraints[0]`), or null without an @IsEnum.
  */
 function enumValidatedAgainst(
   target: NewableFunction,
   property: string,
 ): string[] | null {
-  const meta = getMetadataStorage()
-    .getTargetValidationMetadatas(target as never, "", false, false)
-    .find(
-      (m) =>
-        m.propertyName === property &&
-        ((m as unknown as { name?: string }).name ?? m.type) === "isEnum",
-    );
-
+  const meta = validationMetadata(target).find(
+    (m) => m.propertyName === property && constraintName(m) === "isEnum",
+  );
   const declared = meta?.constraints?.[0] as Record<string, string> | undefined;
-
   return declared ? Object.values(declared) : null;
 }
 
 /**
  * Names of the query parameters a handler declares with @ApiQuery.
- *
- * @nestjs/swagger stores each one on the handler function itself under
- * `DECORATORS.API_PARAMETERS`, tagged with the `in` it applies to — so
- * @ApiParam and @ApiBody land in the same array and are filtered out here.
+ * @nestjs/swagger keeps @ApiParam and @ApiBody in the same array, tagged by
+ * `in`.
  */
 function apiQueryNamesOfHandler(
   metatype: NewableFunction,
@@ -160,12 +174,9 @@ function apiQueryNamesOfHandler(
 }
 
 /**
- * Property names a DTO class documents to Swagger, including inherited ones.
- *
- * Read from two places on purpose: `@ApiProperty` records the property in
- * `API_MODEL_PROPERTIES_ARRAY` on the prototype that declares it — which does
- * not merge across the prototype chain — and class-validator's storage covers
- * a property that carries validators but no explicit Swagger decorator.
+ * Property names a DTO class documents to Swagger, inherited ones included:
+ * `API_MODEL_PROPERTIES_ARRAY` sits on each declaring prototype without
+ * merging, and a property can carry validators but no Swagger decorator.
  */
 function documentedProps(target: NewableFunction): string[] {
   const names = new Set(validatedProps(target));
@@ -184,23 +195,17 @@ function documentedProps(target: NewableFunction): string[] {
   return [...names];
 }
 
-/**
- * All property names carrying validation metadata on a DTO class.
- */
-function validatedProps(target: NewableFunction): string[] {
-  return [
-    ...new Set(
-      getMetadataStorage()
-        .getTargetValidationMetadatas(target as never, "", false, false)
-        .map((meta) => meta.propertyName),
-    ),
-  ];
+interface SuccessResponse {
+  path: string;
+  status: string;
+  /** The enveloped `data` schema, or undefined if not documented as one. */
+  data: Record<string, unknown> | undefined;
+  isList: boolean;
+  has404: boolean;
+  pathParams: number;
 }
 
-/**
- * The `data` schema of a response documented as the `{ data }` envelope, or
- * `undefined` when the response is documented as anything else.
- */
+/** The `data` schema of a `{ data }` envelope, or undefined for anything else. */
 function envelopedData(schema: unknown): Record<string, unknown> | undefined {
   const envelope = schema as {
     type?: string;
@@ -208,103 +213,48 @@ function envelopedData(schema: unknown): Record<string, unknown> | undefined {
     required?: string[];
   } | null;
   if (envelope?.type !== "object" || !envelope.properties) return undefined;
-  const keys = Object.keys(envelope.properties);
-  if (keys.length !== 1 || !envelope.required?.includes("data")) {
+  if (
+    Object.keys(envelope.properties).length !== 1 ||
+    !envelope.required?.includes("data")
+  ) {
     return undefined;
   }
   return envelope.properties.data;
 }
 
-/** Whether an enveloped `data` schema is an array or a page: a list. */
-function isList(data: Record<string, unknown>): boolean {
-  return (
-    data.type === "array" ||
-    JSON.stringify(data).includes("#/components/schemas/PaginatedResponseDto")
-  );
-}
+/** Every 2xx response of every operation in the committed document. */
+const SUCCESS_RESPONSES: SuccessResponse[] = Object.entries(
+  COMMITTED.paths,
+).flatMap(([path, operations]) =>
+  Object.values(operations).flatMap((operation) => {
+    const responses = operation.responses ?? {};
+    const pathParams = (operation.parameters ?? []).filter(
+      (parameter) => parameter.in === "path",
+    ).length;
 
-interface SuccessResponse {
-  path: string;
-  status: string;
-  schema: unknown;
-  responses: Record<string, unknown>;
-  pathParams: number;
-}
-
-/**
- * Every 2xx in the committed document, with the sibling responses and path
- * parameters of the operation it belongs to.
- *
- * Reads `paths` rather than `components`, because both checks below are about
- * what a *route* declares, not what a DTO looks like.
- */
-function successResponses(): SuccessResponse[] {
-  const path = resolve(__dirname, "../../docs/openapi.json");
-  const document = JSON.parse(readFileSync(path, "utf8")) as {
-    paths?: Record<string, Record<string, unknown>>;
-  };
-  const paths = document.paths ?? {};
-  if (Object.keys(paths).length === 0) {
-    throw new Error(`No paths found in ${path}`);
-  }
-
-  const found: SuccessResponse[] = [];
-  for (const [route, operations] of Object.entries(paths)) {
-    for (const operation of Object.values(operations)) {
-      const op = operation as {
-        responses?: Record<string, { content?: Record<string, unknown> }>;
-        parameters?: { in?: string }[];
-      };
-      const responses = op.responses ?? {};
-      const pathParams = (op.parameters ?? []).filter(
-        (parameter) => parameter.in === "path",
-      ).length;
-
-      for (const [status, response] of Object.entries(responses)) {
-        if (!status.startsWith("2")) continue;
-        found.push({
-          path: route,
+    return Object.entries(responses)
+      .filter(([status]) => status.startsWith("2"))
+      .map(([status, response]) => {
+        const data = envelopedData(
+          response.content?.["application/json"]?.schema ?? null,
+        );
+        return {
+          path,
           status,
-          schema:
-            (response.content as Record<string, { schema?: unknown }>)?.[
-              "application/json"
-            ]?.schema ?? null,
-          responses,
+          data,
+          // An array, or a page of one.
+          isList:
+            data !== undefined &&
+            (data.type === "array" ||
+              JSON.stringify(data).includes(
+                "#/components/schemas/PaginatedResponseDto",
+              )),
+          has404: "404" in responses,
           pathParams,
-        });
-      }
-    }
-  }
-  return found;
-}
-
-/** Every path key in the committed document. */
-function documentedPaths(): string[] {
-  const path = resolve(__dirname, "../../docs/openapi.json");
-  const document = JSON.parse(readFileSync(path, "utf8")) as {
-    paths?: Record<string, unknown>;
-  };
-  const paths = Object.keys(document.paths ?? {});
-  if (paths.length === 0) {
-    throw new Error(`No paths found in ${path}`);
-  }
-  return paths;
-}
-
-/** The committed contract — the artefact the frontend generates from. */
-function committedSchemas(): Record<string, unknown> {
-  const path = resolve(__dirname, "../../docs/openapi.json");
-  const document = JSON.parse(readFileSync(path, "utf8")) as {
-    components?: { schemas?: Record<string, unknown> };
-  };
-  const schemas = document.components?.schemas;
-  // A silently empty read would make both response-side checks vacuous, which
-  // is the failure mode this whole section exists to prevent.
-  if (!schemas || Object.keys(schemas).length === 0) {
-    throw new Error(`No component schemas found in ${path}`);
-  }
-  return schemas;
-}
+        };
+      });
+  }),
+);
 
 /** `Name.prop` for every property carrying `nullable: true`. */
 function nullableProps(schemas: Record<string, unknown>): Set<string> {
@@ -313,7 +263,7 @@ function nullableProps(schemas: Record<string, unknown>): Set<string> {
     const properties = (schema as { properties?: Record<string, unknown> })
       .properties;
     for (const [prop, propSchema] of Object.entries(properties ?? {})) {
-      if ((propSchema as { nullable?: boolean })?.nullable === true) {
+      if ((propSchema as { nullable?: boolean } | null)?.nullable === true) {
         found.add(`${name}.${prop}`);
       }
     }
@@ -323,10 +273,7 @@ function nullableProps(schemas: Record<string, unknown>): Set<string> {
 
 /**
  * `Name.path` for every property documented as an inline object with its own
- * `properties`, rather than a `$ref` to a named class.
- *
- * Recurses through arrays and nested properties so a shape buried two levels
- * down is caught too.
+ * `properties` rather than a `$ref`, through arrays and nested properties.
  */
 function collectInlineObjectProps(name: string, schema: unknown): string[] {
   const offenders: string[] = [];
@@ -373,11 +320,10 @@ describe("API conventions", () => {
     applyApiPrefix(app);
     queryArgs = collectQueryArgs(app);
 
-    const primitives = new Set<unknown>([Object, String, Number, Boolean]);
     const seen = new Map<string, NewableFunction>();
     for (const arg of queryArgs) {
       const cls = arg.metatype as NewableFunction | undefined;
-      if (cls && !primitives.has(cls)) seen.set(cls.name, cls);
+      if (cls && !PRIMITIVES.has(cls)) seen.set(cls.name, cls);
     }
     queryDtos = [...seen.entries()].map(([name, cls]) => ({ name, cls }));
   });
@@ -392,9 +338,8 @@ describe("API conventions", () => {
   });
 
   it("every @Query() argument binds a validated DTO class, not a primitive", () => {
-    const primitives = new Set<unknown>([Object, String, Number, Boolean]);
     const offenders = queryArgs
-      .filter((arg) => !arg.metatype || primitives.has(arg.metatype))
+      .filter((arg) => !arg.metatype || PRIMITIVES.has(arg.metatype))
       .map((arg) => `${arg.controller}.${arg.handler}`);
 
     expect(offenders).toEqual([]);
@@ -409,28 +354,18 @@ describe("API conventions", () => {
   });
 
   it("no @ApiQuery re-declares a parameter the bound query DTO already documents", () => {
-    const offenders: string[] = [];
-
-    for (const arg of queryArgs) {
+    // @nestjs/swagger merges an explicit @ApiQuery over the reflected property
+    // key by key, so the decorator silently wins and the DTO's own `example`
+    // and `enum` stop reaching the document.
+    const offenders = queryArgs.flatMap((arg) => {
       const dto = arg.metatype as NewableFunction | undefined;
-      if (!dto) continue;
-
+      if (!dto) return [];
       const documented = new Set(documentedProps(dto));
-      for (const name of apiQueryNamesOfHandler(
-        arg.controllerClass,
-        arg.handler,
-      )) {
-        if (documented.has(name)) {
-          offenders.push(`${arg.controller}.${arg.handler}: ${name}`);
-        }
-      }
-    }
+      return apiQueryNamesOfHandler(arg.controllerClass, arg.handler)
+        .filter((name) => documented.has(name))
+        .map((name) => `${arg.controller}.${arg.handler}: ${name}`);
+    });
 
-    // The DTO is the single declaration of the query contract. A second one on
-    // the controller does not merely duplicate it: @nestjs/swagger merges the
-    // explicit parameter over the reflected one key by key, so the decorator
-    // silently wins on every field it sets and the DTO's own `example` and
-    // `enum` stop reaching the document.
     expect(offenders).toEqual([]);
   });
 
@@ -460,12 +395,10 @@ describe("API conventions", () => {
           continue;
         }
 
-        // Compare as sets: @IsEnum takes the enum object, and neither the
-        // declaration order nor the key names are part of the contract.
+        // Compared as sets: neither order nor key names are the contract.
         const same =
           actual.length === expected.length &&
-          [...expected].every((value) => actual.includes(value));
-
+          expected.every((value) => actual.includes(value));
         if (!same) {
           offenders.push(
             `${name}.${prop}: @IsEnum validates against [${[...actual].sort().join(", ")}], expected [${[...expected].sort().join(", ")}]`,
@@ -478,7 +411,6 @@ describe("API conventions", () => {
   });
 
   it("every property named in ENUM_PROPS exists on at least one query DTO", () => {
-    // Otherwise an entry can be added, match nothing, and look enforced.
     const seen = new Set(queryDtos.flatMap(({ cls }) => validatedProps(cls)));
     const dead = Object.keys(ENUM_PROPS).filter((prop) => !seen.has(prop));
 
@@ -486,47 +418,24 @@ describe("API conventions", () => {
   });
 
   it("query DTO numeric properties use @IsInt, never @IsNumber", () => {
-    const offenders: string[] = [];
-
-    for (const { name, cls } of queryDtos) {
-      for (const prop of validatedProps(cls)) {
-        if (constraintNames(cls, prop).includes("isNumber")) {
-          offenders.push(`${name}.${prop}`);
-        }
-      }
-    }
+    const offenders = queryDtos.flatMap(({ name, cls }) =>
+      validationMetadata(cls)
+        .filter((meta) => constraintName(meta) === "isNumber")
+        .map((meta) => `${name}.${meta.propertyName}`),
+    );
 
     expect(offenders).toEqual([]);
   });
 
-  // ---------------------------------------------------------------------
-  // Response side
-  //
-  // Everything above this line checks query DTOs; the checks below hold the
-  // response-side conventions `CLAUDE.md` credits this file with. What they
-  // catch is a route whose decorator names one response DTO while it ships
-  // another — `MatchDetailResponseDto` declared on a route returning
-  // `MatchResponseDto` — which nothing else in the build notices.
-  //
-  // Both checks below read the **committed** `docs/openapi.json` rather than
-  // a document built in-process. That is deliberate: the `@nestjs/swagger`
-  // CLI plugin is configured in `nest-cli.json`, so it runs for `nest build`
-  // and **not** under ts-jest — a document built here is missing whatever the
-  // plugin infers. The committed file is the artefact that ships, the
-  // `contracts` CI job already fails when it is stale, and checking it
-  // means these conventions are asserted against what consumers actually get.
-  // ---------------------------------------------------------------------
+  // Response side: a route whose decorator names one DTO while it ships
+  // another passes every other check in the build. These read the committed
+  // document (see COMMITTED).
 
   it("response DTO properties reference real nested classes, never inline object schemas", () => {
-    // A nested shape must be its own DTO class, so it lands in
-    // `components.schemas` and generates a named frontend type. An inline
-    // `{ type: "object", properties: {...} }` describes the same data as an
-    // anonymous shape nothing can name or reuse.
-    //
-    // Distinct from `app.swagger.spec.ts`'s check, which rejects a *bare*
-    // `type: object` with no shape at all. An inline object carries
-    // `properties`, so it passes that check and fails this one.
-    const offenders = Object.entries(committedSchemas()).flatMap(
+    // A nested shape must be its own class, so it gets a named schema and a
+    // named frontend type. app.swagger.spec.ts rejects a bare `type: object`;
+    // this rejects one with inline `properties`.
+    const offenders = Object.entries(COMMITTED.schemas).flatMap(
       ([name, schema]) => collectInlineObjectProps(name, schema),
     );
 
@@ -534,36 +443,24 @@ describe("API conventions", () => {
   });
 
   it("nullable response properties say so in @ApiProperty, not via plugin inference", () => {
-    // The convention is that the *decorator* states nullability. A property
-    // typed `Foo | null` whose `@ApiProperty` omits `nullable: true` still
-    // reaches the document marked nullable, because the CLI plugin infers it
-    // from the TypeScript type — so the contract is right by accident, and
-    // only for as long as the plugin runs.
-    //
-    // Comparing the two documents is what makes that visible: this one is
-    // built without the plugin, the committed one with it. A property nullable
-    // there and not here is relying on inference.
-    // `createOpenApiDocument`, the same call main.ts makes, so the config has
-    // one declaration.
-    const document = createOpenApiDocument(app);
-
-    const declared = nullableProps(document.components?.schemas ?? {});
-    const shipped = nullableProps(committedSchemas());
-
-    // Only one direction is this test's business. The reverse (declared here,
-    // absent from the committed file) means the snapshot is stale, which is
-    // the `contracts` CI job's and would be a confusing failure to raise here.
-    const inferredOnly = [...shipped].filter((p) => !declared.has(p)).sort();
+    // The document built here has no CLI plugin; the committed one does. A
+    // property nullable there and not here relies on the plugin inferring it
+    // from `| null`. The reverse direction is a stale snapshot, which the
+    // `contracts` CI job reports.
+    const declared = nullableProps(
+      createOpenApiDocument(app).components?.schemas ?? {},
+    );
+    const inferredOnly = [...nullableProps(COMMITTED.schemas)]
+      .filter((prop) => !declared.has(prop))
+      .sort();
 
     expect(inferredOnly).toEqual([]);
   });
 
   it("every documented path carries the global /api prefix, except /metrics", () => {
-    // The `contracts` CI job cannot catch a missing prefix: it diffs the
-    // generator's output against a snapshot of the same generator's output.
-    // `/metrics` is excluded from the prefix by `applyApiPrefix`, so it is the
-    // one path that must *not* be prefixed.
-    const documented = documentedPaths();
+    // The `contracts` job diffs the generator against its own snapshot, so it
+    // cannot notice a missing prefix.
+    const documented = Object.keys(COMMITTED.paths);
     expect(documented.length).toBeGreaterThan(1);
 
     const unprefixed = documented.filter(
@@ -575,53 +472,30 @@ describe("API conventions", () => {
   });
 
   it("every 2xx on an /api route is documented as the response envelope", () => {
-    // `TransformInterceptor` wraps every route but `/metrics`, which is outside
-    // the prefix and serves Prometheus text. So a 2xx documented as a
-    // bare DTO describes a body the API does not send. A hand-written
-    // `@ApiResponse({ type: Dto })` would undo the convention for one route,
-    // and the document would still look plausible.
-    const offenders = successResponses().filter(
-      ({ path, schema }) =>
-        path !== METRICS_PATH && envelopedData(schema) === undefined,
-    );
+    // TransformInterceptor wraps every route but /metrics, so a 2xx documented
+    // as a bare DTO describes a body the API does not send.
+    const offenders = SUCCESS_RESPONSES.filter(
+      ({ path, data }) => path !== METRICS_PATH && data === undefined,
+    ).map(({ path, status }) => `${path} ${status}`);
 
-    expect(offenders.map(({ path, status }) => `${path} ${status}`)).toEqual(
-      [],
-    );
+    expect(offenders).toEqual([]);
   });
 
   it("only by-id endpoints declare a 404; list endpoints return an empty array", () => {
-    // The response shape is explicit in the document: a 200 whose `data` is
-    // an array or a `PaginatedResponseDto` is a list, and a
-    // list has nothing to 404 on: an unknown id yields the same empty array
-    // as a real id with no rows.
-    //
-    // "Has a path param" is *not* the discriminator: `/api/pools/{id}/matches`
-    // has one and is still a list — an unknown pool returns 200 with
-    // `{"data":[]}`, never a 404.
-    const listsWith404 = successResponses()
-      .filter(({ schema }) => {
-        const data = envelopedData(schema);
-        return data !== undefined && isList(data);
-      })
-      .filter(({ responses }) => "404" in responses)
-      .map(({ path }) => path);
+    // A list answers an unknown id with an empty array, so it never 404s,
+    // even with a path param (`/api/pools/{id}/matches`).
+    const listsWith404 = SUCCESS_RESPONSES.filter(
+      ({ isList, has404 }) => isList && has404,
+    ).map(({ path }) => path);
 
     expect(listsWith404).toEqual([]);
 
-    // The converse: a single-object route addressed by id must say it can
-    // 404, since that is the one shape where an unknown id has no empty
-    // answer to give. Routes with no path param (`/api/stats`, the health
-    // probes) are excluded — there is no id to miss.
-    const byIdWithout404 = successResponses()
-      .filter(({ schema }) => {
-        const data = envelopedData(schema);
-        return data !== undefined && !isList(data);
-      })
-      .filter(
-        ({ pathParams, responses }) => pathParams > 0 && !("404" in responses),
-      )
-      .map(({ path }) => path);
+    // A single object addressed by id has no empty answer, so it must
+    // declare the 404. Routes with no path param have no id to miss.
+    const byIdWithout404 = SUCCESS_RESPONSES.filter(
+      ({ data, isList, has404, pathParams }) =>
+        data !== undefined && !isList && pathParams > 0 && !has404,
+    ).map(({ path }) => path);
 
     expect(byIdWithout404).toEqual([]);
   });
