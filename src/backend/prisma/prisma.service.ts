@@ -34,6 +34,10 @@ function requireDatabaseUrl(): string {
 /**
  * Owns the one PrismaClient and its `pg` pool: connects at startup, and ends
  * the pool on shutdown once no request can use it any more.
+ *
+ * It holds the client in `client` rather than extending PrismaClient: a field
+ * can take the new object `$extends` returns, which a subclass cannot become,
+ * and specs replace the whole client with one plain mock.
  */
 @Injectable()
 export class PrismaService implements OnModuleInit, OnApplicationShutdown {
