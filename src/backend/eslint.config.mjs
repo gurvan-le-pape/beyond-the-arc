@@ -32,12 +32,6 @@ export default [
       "simple-import-sort/imports": "error",
       "simple-import-sort/exports": "error",
 
-      // TypeScript rules
-      "@typescript-eslint/interface-name-prefix": "off",
-      "@typescript-eslint/explicit-function-return-type": "off",
-      "@typescript-eslint/explicit-module-boundary-types": "off",
-      "@typescript-eslint/no-explicit-any": "off",
-
       // Report unused variables
       "@typescript-eslint/no-unused-vars": [
         "warn",
@@ -50,7 +44,6 @@ export default [
       // `error`, not `warn`: `lint:fix` rewrites type imports to `import type`,
       // so at `warn` a tree `lint` passes would still change under `lint:fix`.
       "@typescript-eslint/consistent-type-imports": "error",
-      "promise/prefer-top-level-await": "off",
       eqeqeq: ["error", "always"],
       "no-console": "warn",
       "no-void": ["error", { allowAsStatement: false }],

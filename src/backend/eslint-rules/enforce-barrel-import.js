@@ -12,9 +12,6 @@ const path = require("node:path");
 // disagree with itself.
 const BACKEND_ROOT = path.join(__dirname, "..");
 
-// Directory -> path alias, from tsconfig.json's `paths`.
-const ALIASED_ROOTS = [["common", "@common"]];
-
 /**
  * Every directory below `root` that holds an `index.ts`, as an aliased path.
  * The aliased root itself is skipped: treating `@common` as a barrel would
@@ -47,9 +44,9 @@ function barrelDirsUnder(root, alias) {
   return found;
 }
 
-const BARREL_DIRS = ALIASED_ROOTS.flatMap(([root, alias]) =>
-  barrelDirsUnder(root, alias),
-);
+// `common` is the one aliased root with barrels (`@common`, tsconfig.json's
+// `paths`).
+const BARREL_DIRS = barrelDirsUnder("common", "@common");
 
 module.exports = {
   meta: {
