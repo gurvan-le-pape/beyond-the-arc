@@ -9,6 +9,7 @@ import {
 } from "@/shared/components/table/DataTable";
 import { CATEGORY_LIST } from "@/shared/constants/categories";
 import { Gender } from "@/shared/constants/genders";
+import { formatRecord } from "@/shared/utils/formatRecord";
 import { formatTeamName } from "@/shared/utils/teamName";
 
 const CATEGORY_ORDER: readonly string[] = CATEGORY_LIST;
@@ -98,8 +99,7 @@ export function ClubTeamsTable({ clubName, teams }: ClubTeamsTableProps) {
       numeric: true,
       width: "fit",
       from: "sm",
-      render: ({ standing }) =>
-        `${standing.gamesWon}–${standing.gamesLost}–${standing.gamesForfeited}`,
+      render: ({ standing }) => formatRecord(standing),
     },
   ];
 
