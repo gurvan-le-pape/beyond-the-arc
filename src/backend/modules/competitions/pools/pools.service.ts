@@ -8,9 +8,7 @@ import {
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "prisma/prisma.service";
 
-import { Prisma } from "../../../prisma/generated/prisma/client";
 import {
-  PoolResponseDto,
   RecentPoolResponseDto,
   StandingRowDto,
 } from "./dto/pools.response.dto";
@@ -45,23 +43,12 @@ const rankIn = (order: readonly string[], value: string): number => {
   return index === -1 ? order.length : index;
 };
 
-const POOL_SELECT = {
-  id: true,
-  letter: true,
-  championshipId: true,
-  _count: { select: { teams: true } },
-} as const;
-
 /** The fields of a team that a standings row shows. */
 const STANDING_TEAM_SELECT = {
   id: true,
   number: true,
   club: { select: { name: true } },
 } as const;
-
-type PoolSelectResult = Prisma.PoolsGetPayload<{
-  select: typeof POOL_SELECT;
-}>;
 
 /**
  * Service for the pools of the latest round and each pool's standings, which
@@ -112,26 +99,29 @@ export class PoolsService {
     const recentIds = candidates
       .map(({ id, championship }) => ({
         id,
-        sortKey: [
-          rankIn(RECENT_POOLS_LEVEL_ORDER, championship.level),
-          rankIn(RECENT_POOLS_CATEGORY_ORDER, championship.category),
-          championship.division,
-          id,
-        ],
+        level: rankIn(RECENT_POOLS_LEVEL_ORDER, championship.level),
+        category: rankIn(RECENT_POOLS_CATEGORY_ORDER, championship.category),
+        division: championship.division,
       }))
-      .sort((a, b) => {
-        const differing = a.sortKey.findIndex((key, i) => key !== b.sortKey[i]);
-        return differing === -1
-          ? 0
-          : a.sortKey[differing] - b.sortKey[differing];
-      })
+      .sort(
+        (a, b) =>
+          a.level - b.level ||
+          a.category - b.category ||
+          a.division - b.division ||
+          a.id - b.id,
+      )
       .slice(0, RECENT_POOLS_LIMIT)
       .map(({ id }) => id);
 
     const [pools, roundMatches] = await Promise.all([
       this.prisma.client.pools.findMany({
         where: { id: { in: recentIds } },
-        select: POOL_SELECT,
+        select: {
+          id: true,
+          letter: true,
+          championshipId: true,
+          _count: { select: { teams: true } },
+        },
       }),
       this.prisma.client.matches.findMany({
         where: { ...playedInRound, homeTeam: { poolId: { in: recentIds } } },
@@ -145,11 +135,17 @@ export class PoolsService {
 
     // Every id here came from a pool with a completed match at playedAt —
     // that is the filter that selected it — so both lookups always hit.
-    return recentIds.map((id) => ({
-      ...this.mapToDto(poolById.get(id)!),
-      matchday: matchdayByPool.get(id)!,
-      playedAt,
-    }));
+    return recentIds.map((id) => {
+      const pool = poolById.get(id)!;
+      return {
+        id,
+        letter: pool.letter,
+        championshipId: pool.championshipId,
+        nbMatchdays: countMatchdays(pool._count.teams),
+        matchday: matchdayByPool.get(id)!,
+        playedAt,
+      };
+    });
   }
 
   /**
@@ -186,14 +182,5 @@ export class PoolsService {
         } satisfies StandingRowDto;
       },
     );
-  }
-
-  private mapToDto(pool: PoolSelectResult): PoolResponseDto {
-    return {
-      id: pool.id,
-      letter: pool.letter,
-      championshipId: pool.championshipId,
-      nbMatchdays: countMatchdays(pool._count.teams),
-    } satisfies PoolResponseDto;
   }
 }

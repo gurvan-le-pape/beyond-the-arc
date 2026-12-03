@@ -4,9 +4,9 @@ import { ApiProperty } from "@nestjs/swagger";
 import { FORM_LENGTH, FormResult } from "../recent-form";
 
 /**
- * Response DTO for a pool entity.
+ * A pool that played in the most recent completed round.
  */
-export class PoolResponseDto {
+export class RecentPoolResponseDto {
   @ApiProperty({
     description: "Unique pool identifier",
     example: 1,
@@ -34,12 +34,7 @@ export class PoolResponseDto {
     type: Number,
   })
   nbMatchdays!: number;
-}
 
-/**
- * Response DTO for a pool that played in the most recent completed round.
- */
-export class RecentPoolResponseDto extends PoolResponseDto {
   @ApiProperty({
     description: "Matchday this pool played in the most recent round",
     example: 4,
