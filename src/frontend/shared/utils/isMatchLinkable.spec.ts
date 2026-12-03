@@ -1,7 +1,7 @@
 // src/frontend/shared/utils/isMatchLinkable.spec.ts
 import { describe, expect, it } from "vitest";
 
-import { MatchStatus } from "@/shared/constants/match-statuses";
+import { MatchStatus } from "@/shared/constants/matchStatuses";
 
 import { isMatchLinkable } from "./isMatchLinkable";
 

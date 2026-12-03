@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { MatchDetail } from "@/features/matches/types/MatchDetail";
 import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
 import { forfeitSides } from "@/features/matches/utils/forfeitSides";
-import { MatchStatus } from "@/shared/constants/match-statuses";
+import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { formatMatchDate, formatMatchTime } from "@/shared/utils/matchDate";
 
 import { MatchNotice } from "./MatchNotice";

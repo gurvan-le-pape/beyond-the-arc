@@ -3,8 +3,8 @@ import { Quarter } from "@/features/matches/constants/quarter";
 import type { MatchEvent } from "@/features/matches/types/MatchEvent";
 import { getEventStyle } from "@/features/matches/utils/eventHelpers";
 import { REGULATION_PERIODS } from "@/features/matches/utils/periods";
-import { EventCategory } from "@/shared/constants/event-categories";
-import { EventType } from "@/shared/constants/event-types";
+import { EventCategory } from "@/shared/constants/eventCategories";
+import { EventType } from "@/shared/constants/eventTypes";
 
 import type { Play, ScoredMatchEvent } from "./plays";
 

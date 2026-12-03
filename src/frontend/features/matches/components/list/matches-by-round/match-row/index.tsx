@@ -8,7 +8,7 @@ import { matchupSide } from "@/features/matches/utils/matchupSide";
 import { Link } from "@/navigation";
 import { Matchup } from "@/shared/components/domain/matches/Matchup";
 import { Badge } from "@/shared/components/primitives/Badge";
-import { MatchStatus } from "@/shared/constants/match-statuses";
+import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { isMatchLinkable } from "@/shared/utils/isMatchLinkable";
 
 import { ForfeitBadge } from "../../../ForfeitBadge";

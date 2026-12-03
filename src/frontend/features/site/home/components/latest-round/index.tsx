@@ -11,7 +11,7 @@ import type { StandingRow } from "@/features/competitions/standings/types/Standi
 import type { Match } from "@/features/matches/types/Match";
 import { TextLink } from "@/shared/components/primitives/TextLink";
 import { Text } from "@/shared/components/typography/Text";
-import { MatchStatus } from "@/shared/constants/match-statuses";
+import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { formatMatchDay } from "@/shared/utils/matchDate";
 
 import { RoundResults } from "./RoundResults";

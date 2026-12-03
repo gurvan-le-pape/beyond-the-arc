@@ -1,6 +1,6 @@
 // src/frontend/features/competitions/championships/hooks/useChampionshipCascadeOptions.ts
 import type { Category } from "@/shared/constants/categories";
-import { CompetitionLevel } from "@/shared/constants/competition-levels";
+import { CompetitionLevel } from "@/shared/constants/competitionLevels";
 import type { Gender } from "@/shared/constants/genders";
 
 import { useChampionships } from "../api/useChampionships";

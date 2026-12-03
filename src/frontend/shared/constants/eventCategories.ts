@@ -1,4 +1,4 @@
-// src/frontend/shared/constants/event-categories.ts
+// src/frontend/shared/constants/eventCategories.ts
 export const EventCategory = {
   OTHER: "other",
   MADE: "made",
@@ -13,4 +13,4 @@ export const EventCategory = {
 } as const;
 
 export const EVENT_CATEGORY_LIST = Object.values(EventCategory);
-export type EventCategory = (typeof EVENT_CATEGORY_LIST)[number];
+export type EventCategory = (typeof EventCategory)[keyof typeof EventCategory];

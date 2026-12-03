@@ -1,6 +1,6 @@
 // src/frontend/features/matches/components/list/matches-by-round/match-row/matchRowFixtures.ts
 import type { Match } from "@/features/matches/types/Match";
-import { MatchStatus } from "@/shared/constants/match-statuses";
+import { MatchStatus } from "@/shared/constants/matchStatuses";
 
 /**
  * A played fixture between "Home Club" and "Away Club", 80–70 over four

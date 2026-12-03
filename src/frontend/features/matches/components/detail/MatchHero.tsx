@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Matchup } from "@/shared/components/domain/matches/Matchup";
 import { Card } from "@/shared/components/primitives/Card";
 import { Text } from "@/shared/components/typography/Text";
-import type { MatchStatus } from "@/shared/constants/match-statuses";
+import type { MatchStatus } from "@/shared/constants/matchStatuses";
 import { formatMatchDate, formatMatchTime } from "@/shared/utils/matchDate";
 
 import type { MatchTeam } from "../../types/MatchTeam";

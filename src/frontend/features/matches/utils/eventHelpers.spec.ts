@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { MatchEvent } from "@/features/matches/types/MatchEvent";
-import { EventType } from "@/shared/constants/event-types";
+import { EventType } from "@/shared/constants/eventTypes";
 import { Role } from "@/shared/constants/roles";
 
 import { getEventStyle, getTeamIdFromEvent } from "./eventHelpers";

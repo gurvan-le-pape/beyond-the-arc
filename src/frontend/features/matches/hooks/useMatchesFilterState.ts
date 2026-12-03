@@ -3,7 +3,7 @@
 
 import type { MatchFilters } from "@/features/matches/types/MatchFilters";
 import { CATEGORY_LIST } from "@/shared/constants/categories";
-import { COMPETITION_LEVEL_LIST } from "@/shared/constants/competition-levels";
+import { COMPETITION_LEVEL_LIST } from "@/shared/constants/competitionLevels";
 import { GENDER_LIST } from "@/shared/constants/genders";
 import { useFilterState } from "@/shared/hooks/useFilterState";
 import {

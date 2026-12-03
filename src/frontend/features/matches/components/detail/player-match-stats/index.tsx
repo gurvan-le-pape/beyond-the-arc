@@ -14,7 +14,7 @@ import { Matchup } from "@/shared/components/domain/matches/Matchup";
 import { TextLink } from "@/shared/components/primitives/TextLink";
 import { DataTable } from "@/shared/components/table/DataTable";
 import { Text } from "@/shared/components/typography/Text";
-import { MatchStatus } from "@/shared/constants/match-statuses";
+import { MatchStatus } from "@/shared/constants/matchStatuses";
 import type { NamedEntity } from "@/shared/types/NamedEntity";
 import type { ShotEvent } from "@/shared/types/ShotEvent";
 

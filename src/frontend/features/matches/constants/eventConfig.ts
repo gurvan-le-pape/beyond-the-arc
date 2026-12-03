@@ -19,7 +19,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 
-import { EventCategory } from "@/shared/constants/event-categories";
+import { EventCategory } from "@/shared/constants/eventCategories";
 
 // Event type configurations: icon, i18n label key, category, and the points
 // the event puts on the board (0 for anything but a made shot or free throw). Icons are

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { Card } from "@/shared/components/primitives/Card";
 import { Dot } from "@/shared/components/primitives/Dot";
-import type { CompetitionLevel } from "@/shared/constants/competition-levels";
+import type { CompetitionLevel } from "@/shared/constants/competitionLevels";
 import { cn } from "@/shared/utils/cn";
 
 /**

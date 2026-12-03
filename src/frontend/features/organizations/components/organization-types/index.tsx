@@ -1,7 +1,7 @@
 // src/frontend/features/organizations/components/organization-types/index.tsx
 import type { Stats } from "@/features/stats/types/Stats";
 import { Grid } from "@/shared/components/primitives/Grid";
-import { OrganizationType } from "@/shared/constants/organization-types";
+import { OrganizationType } from "@/shared/constants/organizationTypes";
 
 import { OrganizationTypeCard } from "./OrganizationTypeCard";
 

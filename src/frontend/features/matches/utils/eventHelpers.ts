@@ -5,8 +5,8 @@ import { EVENT_CATEGORY_COLOR } from "@/features/matches/constants/eventColors";
 import { eventConfig } from "@/features/matches/constants/eventConfig";
 import type { EventStyle } from "@/features/matches/types/EventStyle";
 import type { MatchEvent } from "@/features/matches/types/MatchEvent";
-import { EventCategory } from "@/shared/constants/event-categories";
-import { EventType } from "@/shared/constants/event-types";
+import { EventCategory } from "@/shared/constants/eventCategories";
+import { EventType } from "@/shared/constants/eventTypes";
 import { Role } from "@/shared/constants/roles";
 
 // ---------------------------------------------------------------------------

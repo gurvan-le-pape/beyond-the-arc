@@ -1,6 +1,6 @@
 // src/frontend/features/competitions/championships/utils/buildChampionshipTitle.ts
 import type { Championship } from "@/features/competitions/championships/types/Championship";
-import { CompetitionLevel } from "@/shared/constants/competition-levels";
+import { CompetitionLevel } from "@/shared/constants/competitionLevels";
 
 import {
   buildChampionshipHeading,

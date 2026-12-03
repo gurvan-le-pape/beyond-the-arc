@@ -2,8 +2,8 @@
 import { describe, expect, it } from "vitest";
 
 import { Quarter } from "@/features/matches/constants/quarter";
-import { EventCategory } from "@/shared/constants/event-categories";
-import { EventType } from "@/shared/constants/event-types";
+import { EventCategory } from "@/shared/constants/eventCategories";
+import { EventType } from "@/shared/constants/eventTypes";
 import { Role } from "@/shared/constants/roles";
 
 import { AWAY, event, EVENTS, HOME, playsOf } from "./matchEventsFixtures";

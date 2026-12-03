@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 
 import type { Category } from "@/shared/constants/categories";
-import { CompetitionLevel as Level } from "@/shared/constants/competition-levels";
+import { CompetitionLevel as Level } from "@/shared/constants/competitionLevels";
 import type { Gender } from "@/shared/constants/genders";
 import type { FilterProps } from "@/shared/hooks/useFilterState";
 

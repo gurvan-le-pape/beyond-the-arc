@@ -2,7 +2,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { MatchStatus } from "@/shared/constants/match-statuses";
+import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { formatTeamName } from "@/shared/utils/teamName";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 

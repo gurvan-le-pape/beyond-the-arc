@@ -11,7 +11,7 @@ import {
   DataTable,
   type TableColumn,
 } from "@/shared/components/table/DataTable";
-import type { MatchStatus } from "@/shared/constants/match-statuses";
+import type { MatchStatus } from "@/shared/constants/matchStatuses";
 import { isMatchLinkable } from "@/shared/utils/isMatchLinkable";
 
 /**

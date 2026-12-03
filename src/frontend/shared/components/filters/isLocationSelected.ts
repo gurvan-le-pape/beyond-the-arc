@@ -1,5 +1,5 @@
 // src/frontend/shared/components/filters/isLocationSelected.ts
-import { CompetitionLevel } from "@/shared/constants/competition-levels";
+import { CompetitionLevel } from "@/shared/constants/competitionLevels";
 
 /**
  * Whether a location (committee or league) is selected for the current level —

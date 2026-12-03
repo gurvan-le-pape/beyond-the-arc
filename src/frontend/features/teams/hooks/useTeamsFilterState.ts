@@ -3,7 +3,7 @@
 
 import type { TeamFilters } from "@/features/teams/types/TeamFilters";
 import { CATEGORY_LIST } from "@/shared/constants/categories";
-import { COMPETITION_LEVEL_LIST } from "@/shared/constants/competition-levels";
+import { COMPETITION_LEVEL_LIST } from "@/shared/constants/competitionLevels";
 import { GENDER_LIST } from "@/shared/constants/genders";
 import { useFilterState } from "@/shared/hooks/useFilterState";
 import { enumParam, intParam, textParam } from "@/shared/utils/urlStateCodec";

@@ -10,7 +10,7 @@ import {
   type EventDescriptionToken,
   tokenizeEventDescription,
 } from "@/features/matches/utils/eventHelpers";
-import { EventType } from "@/shared/constants/event-types";
+import { EventType } from "@/shared/constants/eventTypes";
 import { Role } from "@/shared/constants/roles";
 
 import type { Play } from "../plays";

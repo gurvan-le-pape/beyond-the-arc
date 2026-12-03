@@ -6,7 +6,7 @@ import {
   organiserFromCommittee,
   organiserFromLeague,
 } from "@/features/organizations/utils/organiser";
-import { CompetitionLevel } from "@/shared/constants/competition-levels";
+import { CompetitionLevel } from "@/shared/constants/competitionLevels";
 
 export type OrganiserLevel =
   | typeof CompetitionLevel.REGIONAL

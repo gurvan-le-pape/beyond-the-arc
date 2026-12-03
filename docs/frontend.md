@@ -163,7 +163,7 @@ a genuinely new answer to "how often does this change?":
 | The full club list (`/clubs/all`)                                  | `clubList`    | 24 h        | 10 min   | Only a static-data refresh moves it, and the server half caches it for the same 24 h (`ServerRevalidate.REFERENCE`) |
 | GeoJSON boundaries                                                 | `geometry`    | ∞           | ∞        | Static assets — French administrative boundaries do not change                                                      |
 
-Each tier is an entry of `CACHE_TIERS` (`shared/constants/cache-tiers.ts`).
+Each tier is an entry of `CACHE_TIERS` (`shared/constants/cacheTiers.ts`).
 A `features/*/api/*Queries.ts` options factory spreads one tier into each
 query, and the hooks never set a lifetime of their own.
 

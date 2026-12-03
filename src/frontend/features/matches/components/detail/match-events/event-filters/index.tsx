@@ -6,7 +6,7 @@ import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
 import { Button } from "@/shared/components/primitives/Button";
 import { Switch } from "@/shared/components/primitives/Switch";
 import { Text } from "@/shared/components/typography/Text";
-import type { EventCategory } from "@/shared/constants/event-categories";
+import type { EventCategory } from "@/shared/constants/eventCategories";
 
 import { EventCategoryChips } from "./EventCategoryChips";
 import { PlayerDropdownFilter } from "./PlayerDropdownFilter";

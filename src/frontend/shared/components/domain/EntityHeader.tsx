@@ -6,7 +6,7 @@ import { StatGroup } from "@/shared/components/blocks/StatGroup";
 import { Card } from "@/shared/components/primitives/Card";
 import { TextLink } from "@/shared/components/primitives/TextLink";
 import { Text } from "@/shared/components/typography/Text";
-import type { CompetitionLevel } from "@/shared/constants/competition-levels";
+import type { CompetitionLevel } from "@/shared/constants/competitionLevels";
 import type { Gender } from "@/shared/constants/genders";
 import { cn } from "@/shared/utils/cn";
 
