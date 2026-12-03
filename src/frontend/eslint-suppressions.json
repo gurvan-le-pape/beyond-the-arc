@@ -22,9 +22,6 @@
   "features/geography/api/geometriesQueries.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 3
-    },
-    "complexity": {
-      "count": 1
     }
   },
   "features/matches/components/detail/match-events/event-timeline/TimelineEventRow.tsx": {
@@ -51,9 +48,6 @@
     }
   },
   "features/matches/components/detail/match-events/match-flow/FlowChart.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     }
@@ -84,9 +78,6 @@
     }
   },
   "features/matches/components/list/matches-filters/index.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     }
@@ -122,9 +113,6 @@
     }
   },
   "features/shot-chart/components/shot-chart/index.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
     }
@@ -145,15 +133,7 @@
     }
   },
   "features/teams/components/list/TeamsFilters.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "lib/services/api.ts": {
-    "complexity": {
       "count": 1
     }
   },
@@ -164,11 +144,6 @@
   },
   "shared/components/domain/ListEntityCard.tsx": {
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "shared/components/domain/matches/Matchup.tsx": {
-    "complexity": {
       "count": 1
     }
   },

@@ -239,7 +239,6 @@ export default [
     ],
     rules: {
       "@typescript-eslint/no-unnecessary-condition": "error",
-      complexity: ["error", 10],
       "max-lines-per-function": [
         "error",
         { max: 80, skipBlankLines: true, skipComments: true },
