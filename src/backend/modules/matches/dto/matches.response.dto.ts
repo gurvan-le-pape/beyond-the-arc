@@ -474,24 +474,8 @@ export class ShotLocationDto {
  * whether it went in. The chart needs nothing else, so this carries
  * nothing else — not the event's players or clubs, which made the full event
  * ~470 bytes against ~55 for this.
- *
- * Coordinates are the same as `ShotLocationDto`'s.
  */
-export class ShotDto {
-  @ApiProperty({
-    description: "Metres across the court from the baseline corner (0–15)",
-    example: 5.5,
-    type: Number,
-  })
-  x!: number;
-
-  @ApiProperty({
-    description: "Metres from the baseline towards half-court (0–14)",
-    example: 3.2,
-    type: Number,
-  })
-  y!: number;
-
+export class ShotDto extends ShotLocationDto {
   @ApiProperty({
     description:
       "Whether the shot went in: a made shot or an and-one. A missed, blocked or fouled attempt is not.",
