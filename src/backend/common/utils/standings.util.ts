@@ -1,5 +1,4 @@
 // src/backend/common/utils/standings.util.ts
-import { assignRankByCount } from "./ranking.util";
 
 /** Competition points for a win, a loss and a forfeit. */
 const POINTS = { WIN: 2, LOSS: 1, FORFEIT: 0 } as const;
@@ -112,5 +111,16 @@ export function computeStandings(
       b.pointDifference - a.pointDifference ||
       a.teamId - b.teamId,
   );
-  return assignRankByCount(ordered);
+  // Tied on points and point difference, a team shares the rank above it;
+  // otherwise its rank is its position, so the next team after a tie skips.
+  let previous: (Standing & { rank: number }) | undefined;
+  return ordered.map((standing, index) => {
+    const rank =
+      previous?.points === standing.points &&
+      previous.pointDifference === standing.pointDifference
+        ? previous.rank
+        : index + 1;
+    previous = { ...standing, rank };
+    return previous;
+  });
 }
