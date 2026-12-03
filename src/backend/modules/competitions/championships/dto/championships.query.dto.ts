@@ -1,31 +1,20 @@
 // src/backend/modules/competitions/championships/dto/championships.query.dto.ts
-import { Category, CompetitionLevel, Gender } from "@common/constants";
-import { PaginationQueryDto } from "@common/dto";
+import { CompetitionScopeQueryDto } from "@common/dto";
 import { ApiPropertyOptional } from "@nestjs/swagger";
-import { Type } from "class-transformer";
-import { IsEnum, IsInt, IsOptional, Min } from "class-validator";
 
-export class GetChampionshipsQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional({
-    description: "Competition level filter",
-    enum: CompetitionLevel,
-    example: CompetitionLevel.REGIONAL,
-  })
-  @IsOptional()
-  @IsEnum(CompetitionLevel)
-  level?: CompetitionLevel;
-
+/**
+ * The championships list's filters: the competition scope every list shares,
+ * with `leagueId` and `committeeId` re-described, because here they select a
+ * championship's organiser rather than a club's.
+ */
+export class GetChampionshipsQueryDto extends CompetitionScopeQueryDto {
   @ApiPropertyOptional({
     description:
       "League ID: championships in that league's area, its own regional ones and its committees' departmental ones; add level=regional for the league's own",
     example: 1,
     type: Number,
   })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  leagueId?: number;
+  declare leagueId?: number;
 
   @ApiPropertyOptional({
     description:
@@ -33,27 +22,5 @@ export class GetChampionshipsQueryDto extends PaginationQueryDto {
     example: 5,
     type: Number,
   })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  committeeId?: number;
-
-  @ApiPropertyOptional({
-    description: "Age category filter",
-    enum: Category,
-    example: Category.U18,
-  })
-  @IsOptional()
-  @IsEnum(Category)
-  category?: Category;
-
-  @ApiPropertyOptional({
-    description: "Gender filter",
-    enum: Gender,
-    example: Gender.MALE,
-  })
-  @IsOptional()
-  @IsEnum(Gender)
-  gender?: Gender;
+  declare committeeId?: number;
 }
