@@ -64,12 +64,7 @@ export function clubsToGeoJSON(
     features: clubs
       // Explicitly null-checked rather than truthy: coordinates arrive as JSON
       // numbers, so `0` is falsy, and the Greenwich meridian runs through
-      // France. Measured against all 4,368 production clubs — 142 have null
-      // coordinates and are correctly dropped, none sits at exactly 0, and the
-      // closest is CONLIE B.C. at -0.005115 with three clubs inside 0.01°. So
-      // the truthy form has never dropped a real club; it would the first time
-      // a re-geocode lands one of those three on 0.000000, silently and with
-      // no error anywhere.
+      // France: a truthy check would silently drop a club geocoded onto it.
       .filter(
         (c): c is ClubBasic & { latitude: number; longitude: number } =>
           c.latitude !== null && c.longitude !== null,

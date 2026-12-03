@@ -18,15 +18,13 @@ const FRANCE_LAT_RANGE = [41, 51.5] as const;
  * Assert that a GeoJSON asset is in `[lng, lat]` order, and reject it if not.
  *
  * `GeoJsonData` types each coordinate as a bare `number[]`, so nothing else in
- * the app can tell a correct file from a transposed one — and the two static assets carry
- * **255,709 coordinate pairs** between them (75,961 in regions, 179,748 in
- * departments), consumed raw by `@turf/centroid`. A transposed file does not
- * throw anywhere; it draws France somewhere off the coast of Somalia.
+ * the app can tell a correct file from a transposed one, and `@turf/centroid`
+ * consumes the coordinates raw. A transposed file does not throw anywhere; it
+ * draws France somewhere off the coast of Somalia.
  *
- * The check is one coordinate pair, not all 255,709, and that is deliberate:
- * the realistic failure is a whole file re-exported in the wrong order, not
- * one corrupt vertex, and an O(n) walk over 8.7 MB on every load would cost
- * more than it catches.
+ * The check is one coordinate pair, deliberately: the realistic failure is a
+ * whole file re-exported in the wrong order, not one corrupt vertex, and a walk
+ * over every vertex on each load would cost more than it catches.
  *
  * The bounding box is what makes the single sample decisive. In `[lng, lat]`
  * a French coordinate is roughly `[2.6, 49.1]`; transposed it becomes
