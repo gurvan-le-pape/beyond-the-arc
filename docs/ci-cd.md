@@ -45,8 +45,11 @@ The Node jobs use the composite action `.github/actions/setup-app`, which instal
 One `npm ci`, then every backend check. A step that fails does not stop the next ones, so one run shows every problem, and the job fails if any step did.
 
 - **Lint**: `prisma generate`, then `npm run lint`, and `npm run format:check`. The generate step is not optional: the ESLint config is type-aware, the generated client is gitignored and Prisma 7 no longer creates it on install, so without it the whole Prisma surface types as `any` and rules like `no-floating-promises` go quiet on exactly the calls that matter. Lint runs before the steps that write `coverage/` and `dist/`.
+- **Typecheck**: `npm run typecheck`, `tsc --noEmit` over the whole project, specs included.
 - **Unit tests**: `npm test -- --coverage --coverageReporters=lcov`. The `lcov.info` is kept as an artifact for a week and consumed by `sonarcloud`.
-- **Build**: `npm run build` (`prisma generate && nest build`).
+- **Build**: `npm run build`: `nest build`, `tsc-alias` to rewrite the path aliases in `dist/`, then `clean:specs` to delete the compiled specs.
+
+`test`, `test:integration` and `build` each begin with `prisma generate` too, so each also works run alone; the repeats cost a second or two each.
 - **Integration tests**: see [below](#backend-integration-tests).
 
 ### frontend
