@@ -134,11 +134,6 @@
       "count": 1
     }
   },
-  "features/shot-chart/components/variants/ShotModal.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "features/site/docs/components/docs-chapters/DataModel.tsx": {
     "max-lines-per-function": {
       "count": 1
