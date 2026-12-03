@@ -3,10 +3,12 @@
 
 import { useEffect, useState } from "react";
 
-/** A filled area of the map (region, department) and its count label. */
+/**
+ * A filled area of the map (region, department) and its count label. `fill`
+ * also draws the area's outline and its count bubble's ring.
+ */
 interface AreaColours {
   readonly fill: string;
-  readonly border: string;
   readonly label: string;
 }
 
@@ -41,7 +43,6 @@ function readColours(): MapColours {
   const style = getComputedStyle(root);
   const area = (tone: string): AreaColours => ({
     fill: readToken(style, `solid-${tone}`),
-    border: readToken(style, `solid-${tone}`),
     label: readToken(style, `ink-${tone}`),
   });
   let theme: MapColours["theme"] = "light";
@@ -49,8 +50,9 @@ function readColours(): MapColours {
   else if (root.classList.contains("dark")) theme = "dark";
   return {
     theme,
-    regions: area("secondary"),
-    departments: area("primary"),
+    // The level colours every other page uses for leagues and committees.
+    regions: area("regional"),
+    departments: area("departmental"),
     clubs: {
       fill: readToken(style, "solid-clubs"),
       text: readToken(style, "on-solid-clubs"),

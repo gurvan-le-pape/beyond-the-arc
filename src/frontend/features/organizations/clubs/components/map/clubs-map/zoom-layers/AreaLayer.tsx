@@ -40,7 +40,7 @@ export function AreaLayer({ kind, geoJson, labels, colours }: AreaLayerProps) {
           id={`${kind}-outline`}
           type="line"
           paint={{
-            "line-color": area.border,
+            "line-color": area.fill,
             "line-width": style.BORDER_WIDTH,
           }}
         />
@@ -55,7 +55,7 @@ export function AreaLayer({ kind, geoJson, labels, colours }: AreaLayerProps) {
               "circle-radius": style.LABEL_CIRCLE_RADIUS,
               "circle-color": colours.labelBackground,
               "circle-stroke-width": 2,
-              "circle-stroke-color": area.border,
+              "circle-stroke-color": area.fill,
               "circle-opacity": 0.9,
             }}
           />
