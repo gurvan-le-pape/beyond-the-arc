@@ -37,7 +37,7 @@ export class ChampionshipsController {
   }
 
   @Get()
-  @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.MODERATE_DATA))
   @ApiOperation({
     summary: "Get championships",
     description:

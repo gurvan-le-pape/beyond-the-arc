@@ -14,7 +14,7 @@ export class StatsController {
   constructor(private readonly statsService: StatsService) {}
 
   @Get()
-  @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.DYNAMIC_DATA }))
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.DYNAMIC_DATA))
   @ApiOperation({
     summary: "Get platform statistics",
     description: "Returns platform-wide entity counts. Cached for 60 seconds.",

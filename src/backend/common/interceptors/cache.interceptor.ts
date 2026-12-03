@@ -23,26 +23,18 @@ import { finalize, mergeMap, shareReplay } from "rxjs/operators";
  */
 const inFlightByKey = new Map<string, Promise<unknown>>();
 
-interface CacheInterceptorOptions {
-  /**
-   * Time-to-live in **milliseconds**. Defaults to 300_000 (5 minutes).
-   *
-   * cache-manager 7 sits on Keyv, whose `ttl` is milliseconds. Passing a
-   * seconds value here does not fail — it expires the entry 1000x early and
-   * looks like a cache that never hits. Use the `CACHE_TTL` constants.
-   */
-  ttl?: number;
-}
-
-export function CacheInterceptor(
-  options: CacheInterceptorOptions = {},
-): Type<NestInterceptor> {
+/**
+ * A route's response cache, keyed by its URL.
+ *
+ * @param ttlMs - how long an entry lives, in **milliseconds**: cache-manager 7
+ *   sits on Keyv, whose `ttl` is milliseconds. A seconds value does not fail;
+ *   it expires the entry 1000x early and looks like a cache that never hits.
+ *   Pass a `CACHE_TTL` constant.
+ * @returns the interceptor class for `@UseInterceptors`
+ */
+export function CacheInterceptor(ttlMs: number): Type<NestInterceptor> {
   @Injectable()
   class MixinCacheInterceptor implements NestInterceptor {
-    // Default: 300_000 ms (5 min). Keyv, and therefore cache-manager 7, takes
-    // milliseconds.
-    private readonly ttl: number = options.ttl ?? 300_000;
-
     constructor(
       @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
       @InjectPinoLogger(MixinCacheInterceptor.name)
@@ -56,6 +48,8 @@ export function CacheInterceptor(
       const request = context.switchToHttp().getRequest();
       const { method, url } = request;
 
+      // Every route is a GET, but Express answers HEAD from the GET handler:
+      // a HEAD response has no body to cache.
       if (method !== "GET") {
         return next.handle();
       }
@@ -99,9 +93,9 @@ export function CacheInterceptor(
       // consumers reference upstream$.
       const upstream$ = next.handle().pipe(
         mergeMap(async (response) => {
-          await this.cacheManager.set(cacheKey, response, this.ttl);
+          await this.cacheManager.set(cacheKey, response, ttlMs);
           this.logger.debug(
-            { cacheKey, url, ttl: this.ttl, action: "cache.set" },
+            { cacheKey, url, ttl: ttlMs, action: "cache.set" },
             "Response cached",
           );
           return response;
@@ -162,11 +156,7 @@ export function CacheInterceptor(
           ).toString()
         : "";
 
-      const normalizedUrl = normalizedQuery
-        ? `${path}?${normalizedQuery}`
-        : path;
-
-      return `cache:${normalizedUrl}`;
+      return normalizedQuery ? `${path}?${normalizedQuery}` : path;
     }
   }
 

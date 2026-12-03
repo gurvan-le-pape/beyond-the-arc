@@ -20,7 +20,7 @@ export class LeaguesController {
   constructor(private readonly leaguesService: LeaguesService) {}
 
   @Get()
-  @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.STATIC_DATA }))
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.STATIC_DATA))
   @ApiOperation({
     summary: "Get all regional leagues",
     description:

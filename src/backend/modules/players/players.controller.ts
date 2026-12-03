@@ -33,7 +33,7 @@ export class PlayersController {
   ) {}
 
   @Get()
-  @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.MODERATE_DATA))
   @ApiOperation({
     summary: "Get all players with filters",
     description:
@@ -91,7 +91,7 @@ export class PlayersController {
    * @returns The player's shots, location and type
    */
   @Get(":playerId/shots")
-  @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.MODERATE_DATA))
   @ApiOperation({
     summary: "Get a player's shots",
     description:

@@ -37,7 +37,7 @@ export class PoolsController {
    * @returns Up to 10 pools with the matchday they played, most prominent first
    */
   @Get("recent")
-  @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.DYNAMIC_DATA }))
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.DYNAMIC_DATA))
   @ApiOperation({
     summary: "Get pools that played the most recent round",
     description:
@@ -52,7 +52,7 @@ export class PoolsController {
   }
 
   @Get(":poolId/standings")
-  @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.MODERATE_DATA))
   @ApiOperation({
     summary: "Get a pool's standings",
     description:
@@ -67,7 +67,7 @@ export class PoolsController {
   }
 
   @Get(":poolId/matches")
-  @UseInterceptors(CacheInterceptor({ ttl: CACHE_TTL.MODERATE_DATA }))
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.MODERATE_DATA))
   @ApiOperation({
     summary: "Get a pool's matches",
     description:
