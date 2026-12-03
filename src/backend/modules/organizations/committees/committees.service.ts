@@ -72,7 +72,7 @@ export class CommitteesService {
    * Finds a committee by its ID, with every one of its clubs.
    *
    * @param committeeId - The committee ID
-   * @returns The committee and its clubs, by name
+   * @returns The committee, its league and its clubs, by name
    * @throws NotFoundException if committee doesn't exist
    */
   async findCommitteeById(
@@ -81,7 +81,10 @@ export class CommitteesService {
     const [committee, clubs] = await Promise.all([
       this.prisma.client.committees.findUnique({
         where: { id: committeeId },
-        select: COMMITTEE_SELECT,
+        select: {
+          ...COMMITTEE_SELECT,
+          league: { select: { id: true, regionName: true } },
+        },
       }),
       this.prisma.client.clubs.findMany({
         where: { committeeId },
@@ -94,7 +97,14 @@ export class CommitteesService {
       throw new NotFoundException(`Committee with ID ${committeeId} not found`);
     }
 
-    return { ...this.mapToDto(committee), clubs };
+    return {
+      ...this.mapToDto(committee),
+      league: {
+        id: committee.league.id,
+        region: { name: committee.league.regionName },
+      },
+      clubs,
+    };
   }
 
   private mapToDto(committee: CommitteeSelectResult): CommitteeResponseDto {

@@ -5,7 +5,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { clubsService } from "@/features/organizations/clubs/api/clubs.service";
 import { ClubHeader } from "@/features/organizations/clubs/components/detail/ClubHeader";
 import { ClubTeamsTable } from "@/features/organizations/clubs/components/detail/ClubTeamsTable";
-import { committeesService } from "@/features/organizations/committees/api/committees.service";
 import { OrganizationInfo } from "@/features/organizations/components/detail/OrganizationInfo";
 import { OrganizationBreadcrumb } from "@/features/organizations/components/OrganizationBreadcrumb";
 import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
@@ -50,22 +49,12 @@ async function ClubPage({ params }: LocalePageProps<{ clubId: string }>) {
   const clubId = parseRouteId(routeParams.clubId);
   setRequestLocale(locale);
 
-  // Every committee rather than the club's one: it runs alongside the club
-  // instead of after it, and the list is the one the committees pages cache.
-  const [club, committees] = await Promise.all([
-    clubsService.getById(clubId),
-    committeesService.getAll(),
-  ]).catch(handleServerError);
+  const club = await clubsService.getById(clubId).catch(handleServerError);
 
   return (
     <PageLayout>
       <OrganizationBreadcrumb kind="clubs" current={club.name} />
-      <ClubHeader
-        club={club}
-        committee={committees.find(
-          (committee) => committee.id === club.committeeId,
-        )}
-      />
+      <ClubHeader club={club} />
       <OrganizationInfo address={club.address} ffbbUrl={club.ffbbUrl} />
       <ClubTeamsTable clubName={club.name} teams={club.teams} />
     </PageLayout>
