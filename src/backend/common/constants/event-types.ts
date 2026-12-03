@@ -49,7 +49,7 @@ export const EventType = {
 } as const;
 
 export const EVENT_TYPE_LIST = Object.values(EventType);
-export type EventType = (typeof EVENT_TYPE_LIST)[number];
+export type EventType = (typeof EventType)[keyof typeof EventType];
 
 /**
  * The event types that score from the field: the made shots and the

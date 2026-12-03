@@ -14,9 +14,9 @@ import { getMetadataStorage } from "class-validator";
 
 import { AppModule } from "./app.module";
 import {
-  CATEGORY_LIST,
-  COMPETITION_LEVEL_LIST,
-  GENDER_LIST,
+  Category,
+  CompetitionLevel,
+  Gender,
   METRICS_PATH,
 } from "./common/constants";
 
@@ -29,9 +29,9 @@ import {
  * a query DTO belong here; an entry that matches none asserts nothing.
  */
 const ENUM_PROPS: Record<string, readonly string[]> = {
-  category: CATEGORY_LIST,
-  gender: GENDER_LIST,
-  level: COMPETITION_LEVEL_LIST,
+  category: Object.values(Category),
+  gender: Object.values(Gender),
+  level: Object.values(CompetitionLevel),
 };
 
 interface QueryArg {

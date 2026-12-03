@@ -4,5 +4,4 @@ export const Gender = {
   FEMALE: "female",
 } as const;
 
-export const GENDER_LIST = Object.values(Gender);
 export type Gender = (typeof Gender)[keyof typeof Gender];
