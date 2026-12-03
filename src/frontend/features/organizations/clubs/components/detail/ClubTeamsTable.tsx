@@ -27,8 +27,6 @@ function compareTeams(a: ClubTeamInfo, b: ClubTeamInfo): number {
 interface ClubTeamsTableProps {
   readonly clubName: string;
   readonly teams: ClubTeamInfo[];
-  readonly title: string;
-  readonly emptyMessage: string;
 }
 
 /**
@@ -40,12 +38,7 @@ interface ClubTeamsTableProps {
  * the row link's accessible name carries it. On a phone the championship and
  * record step aside for the rank.
  */
-export function ClubTeamsTable({
-  clubName,
-  teams,
-  title,
-  emptyMessage,
-}: ClubTeamsTableProps) {
+export function ClubTeamsTable({ clubName, teams }: ClubTeamsTableProps) {
   const t = useTranslations("clubs");
   const tCommon = useTranslations("common");
   const tCompetitions = useTranslations("competitions");
@@ -111,7 +104,7 @@ export function ClubTeamsTable({
   ];
 
   return (
-    <Section title={title}>
+    <Section title={t("detail.teamsTitle")}>
       <DataTable
         columns={columns}
         rows={[...teams].sort(compareTeams)}
@@ -125,7 +118,7 @@ export function ClubTeamsTable({
           ].join(" · ")
         }
         density="cozy"
-        emptyMessage={emptyMessage}
+        emptyMessage={t("noTeams")}
       />
     </Section>
   );

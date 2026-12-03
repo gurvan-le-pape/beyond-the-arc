@@ -59,10 +59,7 @@ async function LeaguePage({ params }: LocalePageProps<{ leagueId: string }>) {
   const leagueId = parseRouteId(routeParams.leagueId);
   setRequestLocale(locale);
 
-  const [tCommon, tCompetitions] = await Promise.all([
-    getTranslations({ locale, namespace: "common" }),
-    getTranslations({ locale, namespace: "competitions" }),
-  ]);
+  const tCommon = await getTranslations({ locale, namespace: "common" });
 
   const [league, { items: championships }, committees] = await Promise.all([
     leaguesService.getById(leagueId),
@@ -84,16 +81,13 @@ async function LeaguePage({ params }: LocalePageProps<{ leagueId: string }>) {
       <SearchableLinkList
         items={committees}
         title={tCommon("sectionTitles.departmentalCommittees")}
-        searchPlaceholder={tCommon("searchPlaceholder")}
         basePath="/organizations/committees"
         showSearch={false}
       />
       <ChampionshipMatrixSection
         championships={championships}
-        title={tCompetitions("championshipsSectionTitle")}
         organiserName={placeName}
         tone="regional"
-        emptyMessage={tCompetitions("noChampionships")}
       />
     </PageLayout>
   );

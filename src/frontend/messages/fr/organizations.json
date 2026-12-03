@@ -52,5 +52,6 @@
     "championships": "{count, plural, one {championnat} other {championnats}}",
     "teams": "{count, plural, one {équipe} other {équipes}}",
     "record": "Bilan (V–D–F)"
-  }
+  },
+  "noSearchResults": "Aucun résultat pour « {search} »"
 }

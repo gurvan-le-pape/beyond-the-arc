@@ -9,32 +9,27 @@ import { ChampionshipMatrix } from "./ChampionshipMatrix";
 
 interface ChampionshipMatrixSectionProps {
   readonly championships: readonly Championship[];
-  readonly title: string;
   /** The organiser's place name, which names the table for a screen reader. */
   readonly organiserName: string;
   /** The organiser's level, which colours the links on hover. */
   readonly tone: ComponentProps<typeof ChampionshipMatrix>["tone"];
-  /** Shown in place of the matrix when the organiser runs no championships. */
-  readonly emptyMessage: string;
 }
 
 /**
  * A league's or committee's championships as a titled section: the same
  * category × gender matrix the championships browser shows once an organiser
  * is picked, so an organiser's championships look the same wherever they
- * appear.
+ * appear. An organiser that runs none says so in place of the matrix.
  */
 export function ChampionshipMatrixSection({
   championships,
-  title,
   organiserName,
   tone,
-  emptyMessage,
 }: ChampionshipMatrixSectionProps) {
   const t = useTranslations("competitions");
 
   return (
-    <Section title={title}>
+    <Section title={t("championshipsSectionTitle")}>
       {championships.length > 0 ? (
         <ChampionshipMatrix
           championships={championships}
@@ -42,7 +37,7 @@ export function ChampionshipMatrixSection({
           tone={tone}
         />
       ) : (
-        <p className="text-text-secondary">{emptyMessage}</p>
+        <p className="text-text-secondary">{t("noChampionships")}</p>
       )}
     </Section>
   );

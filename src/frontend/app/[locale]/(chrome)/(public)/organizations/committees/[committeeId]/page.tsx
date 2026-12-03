@@ -61,10 +61,7 @@ async function CommitteePage({
   const committeeId = parseRouteId(routeParams.committeeId);
   setRequestLocale(locale);
 
-  const [tCommon, tCompetitions] = await Promise.all([
-    getTranslations({ locale, namespace: "common" }),
-    getTranslations({ locale, namespace: "competitions" }),
-  ]);
+  const tCommon = await getTranslations({ locale, namespace: "common" });
 
   // All thirteen leagues rather than the one: it runs alongside the committee
   // instead of after it, and the list is the one the leagues pages cache.
@@ -95,15 +92,12 @@ async function CommitteePage({
       <SearchableLinkList
         items={committee.clubs}
         title={tCommon("sectionTitles.clubs")}
-        searchPlaceholder={tCommon("searchPlaceholder")}
         basePath="/organizations/clubs"
       />
       <ChampionshipMatrixSection
         championships={championships}
-        title={tCompetitions("championshipsSectionTitle")}
         organiserName={placeName}
         tone="departmental"
-        emptyMessage={tCompetitions("noChampionships")}
       />
     </PageLayout>
   );

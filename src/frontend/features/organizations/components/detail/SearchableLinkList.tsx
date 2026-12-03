@@ -14,11 +14,11 @@ interface SearchableLinkListItem {
   name: string;
 }
 
-interface SearchableLinkListProps<T extends SearchableLinkListItem> {
-  readonly items: T[];
+interface SearchableLinkListProps {
+  readonly items: readonly SearchableLinkListItem[];
   readonly title: string;
-  readonly searchPlaceholder: string;
   readonly basePath: string;
+  /** Off for a short list, such as a league's few committees. */
   readonly showSearch?: boolean;
 }
 
@@ -33,17 +33,14 @@ interface SearchableLinkListProps<T extends SearchableLinkListItem> {
  *
  * `basePath` is joined with each item's id to build its href, so the items need
  * carry only an id and a name.
- *
- * @typeParam T - the item shape, which must expose `id` and `name`
  */
-export function SearchableLinkList<T extends SearchableLinkListItem>({
+export function SearchableLinkList({
   items,
   title,
-  searchPlaceholder,
   basePath,
   showSearch = true,
-}: SearchableLinkListProps<T>) {
-  const tCompetitions = useTranslations("competitions");
+}: SearchableLinkListProps) {
+  const t = useTranslations("organizations");
   const tCommon = useTranslations("common");
 
   const [search, setSearch] = useState("");
@@ -71,13 +68,13 @@ export function SearchableLinkList<T extends SearchableLinkListItem>({
             labels={{ clear: tCommon("clearSearch") }}
             aria-label={title}
             value={search}
-            placeholder={searchPlaceholder}
+            placeholder={tCommon("searchPlaceholder")}
             onChange={setSearch}
           />
         </div>
       )}
       {filteredItems.length === 0 ? (
-        <NoMatch>{tCompetitions("noSearchResults", { search })}</NoMatch>
+        <NoMatch>{t("noSearchResults", { search })}</NoMatch>
       ) : (
         <ul className="columns-1 gap-x-8 sm:columns-2 lg:columns-3 xl:columns-4">
           {filteredItems.map((item) => (
