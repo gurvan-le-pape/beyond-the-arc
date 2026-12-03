@@ -1,15 +1,10 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
-  "timezone": "UTC",
-  "schedule": ["* * * * 1"],
-  "prConcurrentLimit": 2,
-  "automerge": false,
   "minimumReleaseAge": "7 days",
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
-    "minimumReleaseAge": null,
-    "schedule": []
+    "minimumReleaseAge": null
   },
   "customManagers": [
     {
@@ -65,11 +60,6 @@
       "matchPackageNames": ["grafana/**", "prom/**", "ghcr.io/google/cadvisor"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "observability images"
-    },
-    {
-      "description": "A major version is a project of its own",
-      "matchUpdateTypes": ["major"],
-      "dependencyDashboardApproval": true
     },
     {
       "description": "A major PostgreSQL version needs its data migrated. allowedVersions, because a lookup lists what enabled: false would drop later",

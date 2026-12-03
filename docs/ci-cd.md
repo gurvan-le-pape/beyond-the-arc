@@ -142,7 +142,7 @@ On Mondays at 08:00 UTC, `renovate.yml` runs `scripts/ci/renovate-report.sh` and
 
 Renovate, pinned by digest, gets a copy of the tracked files, no Docker socket, and the job's token, which can only read. It uses it to read the tags of public actions. A dependency that could not be looked up fails the job, so a missing line means up to date.
 
-It has no write token: the ruleset requires no approval, so a token that can write code and workflows could merge and deploy, and the runners are persistent and hold the Docker socket. The settings that only apply when it writes (schedule, concurrent limit, approval of majors) are ready in `renovate.json`.
+It has no write token: the ruleset requires no approval, so a token that can write code and workflows could merge and deploy, and the runners are persistent and hold the Docker socket.
 
 ### The lint baseline
 
