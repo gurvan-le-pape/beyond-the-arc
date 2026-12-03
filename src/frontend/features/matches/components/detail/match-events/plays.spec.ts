@@ -14,16 +14,7 @@ import {
   playsOf,
   TIP_OFF,
 } from "./matchEventsFixtures";
-import { formatClock, RUN_MIN_POINTS, scoreEvents } from "./plays";
-
-describe("formatClock", () => {
-  it("writes the seconds left as m:ss", () => {
-    expect(formatClock(600)).toBe("10:00");
-    expect(formatClock(595)).toBe("9:55");
-    expect(formatClock(12)).toBe("0:12");
-    expect(formatClock(0)).toBe("0:00");
-  });
-});
+import { RUN_MIN_POINTS, scoreEvents } from "./plays";
 
 describe("scoreEvents", () => {
   it("carries the score after each event, counting made shots only", () => {

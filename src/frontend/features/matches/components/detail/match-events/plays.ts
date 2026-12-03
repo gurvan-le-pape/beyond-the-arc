@@ -25,17 +25,6 @@ export function gameSeconds(
   );
 }
 
-/**
- * The game clock as a scoreboard shows it.
- *
- * @param secondsLeft - whole seconds left in the period, from the event's `secondsLeft`
- * @returns `m:ss`
- */
-export function formatClock(secondsLeft: number): string {
-  const seconds = (secondsLeft % 60).toString().padStart(2, "0");
-  return `${Math.floor(secondsLeft / 60)}:${seconds}`;
-}
-
 /** An event with the running score after it and its side. */
 export type ScoredMatchEvent = MatchEvent & {
   readonly homeScore: number;
@@ -120,6 +109,8 @@ export interface Play {
    * shooting foul sits with the team it scored for.
    */
   readonly side: Side | undefined;
+  /** The play's first made shot or free throw; `undefined` when nobody scored. */
+  readonly scorer: ScoredMatchEvent | undefined;
   /** The side that scored in the play; `undefined` when nobody did. */
   readonly scoringSide: Side | undefined;
   /**
@@ -213,6 +204,7 @@ export function groupPlays(events: readonly ScoredMatchEvent[]): Play[] {
       homeScore: last.homeScore,
       awayScore: last.awayScore,
       side: followers[0]?.side ?? lead.side,
+      scorer,
       scoringSide: scorer?.side,
       swing: null,
       runEnded: null,

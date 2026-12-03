@@ -132,6 +132,20 @@ function sentenceFor(
 }
 
 /**
+ * The name of the player who holds a role in an event.
+ *
+ * @param event - the event to look in
+ * @param role - the role to find, from `Role`
+ * @returns the player's name; `undefined` when nobody holds the role
+ */
+export function nameInRole(
+  event: Pick<MatchEvent, "players">,
+  role: string,
+): string | undefined {
+  return event.players?.find((p) => p.role === role)?.player.name;
+}
+
+/**
  * The message and names that describe a match event, built from its type and
  * its players' roles.
  *
@@ -147,8 +161,7 @@ function sentenceFor(
 export function describeEvent(
   event: Pick<MatchEvent, "eventType" | "players">,
 ): EventDescription | null {
-  const nameOf = (role: string): string | undefined =>
-    event.players?.find((p) => p.role === role)?.player.name;
+  const nameOf = (role: string) => nameInRole(event, role);
 
   const sentence = sentenceFor(
     event.eventType,

@@ -2,7 +2,10 @@
 import { useFormatter, useTranslations } from "next-intl";
 
 import type { EventStyle } from "@/features/matches/types/EventStyle";
-import { describeEvent } from "@/features/matches/utils/eventDescription";
+import {
+  describeEvent,
+  nameInRole,
+} from "@/features/matches/utils/eventDescription";
 import {
   type EventDescriptionToken,
   tokenizeEventDescription,
@@ -10,7 +13,7 @@ import {
 import { EventType } from "@/shared/constants/event-types";
 import { Role } from "@/shared/constants/roles";
 
-import type { Play, ScoredMatchEvent } from "../plays";
+import type { Play } from "../plays";
 
 /** What a play's row says: its label, its free throws, and its sentence. */
 export interface PlayDescription {
@@ -51,7 +54,7 @@ export function usePlayDescription(
 
   if (play.lead.eventType === EventType.SUBSTITUTION && play.followers.length) {
     const names = (role: string) =>
-      format.list(events.map((event) => nameIn(event, role) ?? ""));
+      format.list(events.map((event) => nameInRole(event, role) ?? ""));
     return {
       label: t("matchEvents.substitutions"),
       freeThrows: null,
@@ -90,15 +93,4 @@ export function usePlayDescription(
         : sentence,
     ),
   };
-}
-
-/**
- * The name of the player in a role in an event.
- *
- * @param event - the event to look in
- * @param role - the role to find
- * @returns the player's name; `undefined` when nobody holds the role
- */
-function nameIn(event: ScoredMatchEvent, role: string): string | undefined {
-  return event.players?.find((p) => p.role === role)?.player.name;
 }
