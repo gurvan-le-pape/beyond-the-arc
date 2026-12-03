@@ -107,7 +107,6 @@
     "opponent": "Opponent",
     "opponentHome": "vs {opponent}",
     "opponentAway": "at {opponent}",
-    "score": "Score",
     "result": "Result",
     "win": "Win",
     "winShort": "W",
