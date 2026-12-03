@@ -73,7 +73,7 @@ groups:
       #   guaranteed traffic is 0.1 req/s, all 200s, and all counted — the
       #   blackbox probe hits /api/health every 15s and the backend's own
       #   compose healthcheck every 30s (1/15 + 1/30). Only /metrics is
-      #   excluded from http_requests_total, not /api/health.
+      #   excluded from the request metric, not /api/health.
       #
       # So 0.01/s ≈ 3 errors per 5 minutes ≈ 10 % of idle traffic — the rule is
       # an order of magnitude *less* trigger-happy than the 1 % it claimed. A
@@ -94,7 +94,7 @@ groups:
             datasourceUid: PBFA97CFB590B2093
             model:
               editorMode: code
-              expr: rate(http_requests_total{status_code=~"5.."}[5m])
+              expr: rate(http_request_duration_seconds_count{status_code=~"5.."}[5m])
               instant: true
               interval: ""
               intervalMs: 1000

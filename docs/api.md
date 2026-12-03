@@ -303,7 +303,7 @@ Documented in → [`observability.md`](./observability.md)
 
 ### Metrics — `/metrics`
 
-Exposed at `/metrics` (outside the `/api` prefix) for Prometheus scraping. Returns default Node.js process metrics plus two custom metrics: `http_requests_total` (counter, labelled by method, route, status code) and `http_request_duration_seconds` (histogram, same labels, buckets from 10ms to 5s). Populated by the global `HttpMetricsInterceptor`.
+Exposed at `/metrics` (outside the `/api` prefix) for Prometheus scraping. Returns default Node.js process metrics plus one custom metric: `http_request_duration_seconds` (histogram, labelled by method, route, status code, buckets from 10ms to 5s), whose `_count` series is the request count. Populated by the global `HttpMetricsInterceptor`.
 
 ---
 

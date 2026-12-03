@@ -67,7 +67,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "rate(http_requests_total[5m])",
+                        "expr": "rate(http_request_duration_seconds_count[5m])",
                         "legendFormat": "__auto",
                         "range": true
                       }
@@ -185,7 +185,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "rate(http_requests_total{status_code=~\"5..\"}[5m])",
+                        "expr": "rate(http_request_duration_seconds_count{status_code=~\"5..\"}[5m])",
                         "legendFormat": "__auto",
                         "range": true
                       }
