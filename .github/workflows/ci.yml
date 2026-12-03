@@ -353,7 +353,8 @@ jobs:
         if: always()
         run: scripts/ci/images.sh "$PREFIX" "$TAG" | xargs docker image rm || true
 
-  # Pushes this commit's tag only, after the images started. `deploy` moves `latest`.
+  # Pushes this commit's tag after the images started, then moves `latest` to it: the
+  # newest image built on main, which Argo CD Image Updater deploys.
   #
   # The environment accepts main only and holds the Sentry token and nothing of the
   # server's: this job runs the build scripts of every dependency. `deployment: false`
@@ -425,6 +426,15 @@ jobs:
           done
           echo "$digests"
           echo "digests=$digests" >> "$GITHUB_OUTPUT"
+
+      # On the registry, so nothing is pulled or rebuilt. The weekly image scan reads it.
+      - name: Move the latest tags
+        env:
+          DIGESTS: ${{ steps.push.outputs.digests }}
+        run: |
+          for pair in ${DIGESTS//,/ }; do
+            docker buildx imagetools create --tag "$IMAGE/${pair%%=*}:latest" "$IMAGE/${pair%%=*}@${pair#*=}"
+          done
 
       - name: Remove the images
         if: always()
@@ -534,7 +544,6 @@ jobs:
       github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
     permissions:
       contents: read
-      packages: write
     environment:
       name: production
       url: https://beyondthearc.app
@@ -542,7 +551,6 @@ jobs:
       group: production
       cancel-in-progress: false
     env:
-      IMAGE: ghcr.io/${{ github.repository }}
       SHA: ${{ github.sha }}
       # Kept with the run: re-running this job redeploys the same images.
       DIGESTS: ${{ needs.images.outputs.digests }}
@@ -582,16 +590,3 @@ jobs:
             ssh -i "$key" -o IdentitiesOnly=yes -o UserKnownHostsFile="$known_hosts" -o StrictHostKeyChecking=yes \
               "$VPS_USER@$VPS_HOST" \
               "bash /opt/beyondthearc/docker/deploy.sh '$SHA' ghcr.io '$DEPLOY_REGISTRY_USER' '$DIGESTS'"
-
-      # Only now: `latest` always names images that were deployed. On the registry,
-      # so nothing is pulled or rebuilt.
-      - name: Move the latest tags
-        env:
-          GHCR_USER: ${{ github.actor }}
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          export DOCKER_CONFIG="$RUNNER_TEMP/docker"
-          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-          for pair in ${DIGESTS//,/ }; do
-            docker buildx imagetools create --tag "$IMAGE/${pair%%=*}:latest" "$IMAGE/${pair%%=*}@${pair#*=}"
-          done

@@ -1,8 +1,8 @@
 name: Image scan
 
 # A vulnerability published after a deploy needs no push to become true. `latest` is what
-# runs in production: the deploy moves it once it succeeded. Pull requests scan the same
-# images, to test this file.
+# runs in production: the newest image built on main, which ci.yml's `images` job tags
+# and Argo CD Image Updater deploys. Pull requests scan the same images, to test this file.
 on:
   pull_request:
     paths:
