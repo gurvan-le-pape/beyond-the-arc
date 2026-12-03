@@ -55,15 +55,19 @@ const ANA = 1;
 const BO = 2;
 
 const TEAM = {
-  id: 10,
-  name: "Home Club",
+  teamId: 10,
+  teamName: "Home Club",
   score: 80,
   players: [
     { player: { id: ANA, name: "Ana", number: 4 } },
     { player: { id: BO, name: "Bo", number: 5 } },
   ],
 } as unknown as MatchTeamWithStats;
-const OPPONENT = { id: 20, name: "Away Club", score: 70 } as MatchTeam;
+const OPPONENT = {
+  teamId: 20,
+  teamName: "Away Club",
+  score: 70,
+} as MatchTeam;
 
 function renderStats() {
   renderWithIntl(

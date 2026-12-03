@@ -133,7 +133,7 @@ export function FlowChart({
   if (points.length === 0) return null;
   const pickedPoint = picked === null ? null : points[picked];
   const pickedSide =
-    pickedPoint?.play.scoringTeamId === homeTeam.id ? "home" : "away";
+    pickedPoint?.play.scoringTeamId === homeTeam.teamId ? "home" : "away";
   const hoveredPoint = hovered === null ? null : points[hovered];
   const readout = picked ?? hovered;
 
@@ -145,8 +145,8 @@ export function FlowChart({
         </p>
         <p className="text-xs text-text-secondary">
           {t.rich("flowLegend", {
-            home: homeTeam.name,
-            away: awayTeam.name,
+            home: homeTeam.teamName,
+            away: awayTeam.teamName,
             h: homeChunk,
             a: awayChunk,
           })}

@@ -16,9 +16,10 @@ const PERIOD_SCORES = [
 
 function team(id: number, name: string): MatchTeamWithStats {
   return {
-    id,
-    number: 1,
-    club: { id: id * 10, name },
+    teamId: id,
+    teamName: name,
+    clubId: id * 10,
+    clubName: name,
     players: [],
   } as unknown as MatchTeamWithStats;
 }

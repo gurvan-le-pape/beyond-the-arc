@@ -2,11 +2,11 @@
 import { useTranslations } from "next-intl";
 
 import type { Match } from "@/features/matches/types/Match";
+import { matchupSide } from "@/features/matches/utils/matchupSide";
 import {
   DataTable,
   type TableColumn,
 } from "@/shared/components/table/DataTable";
-import { formatTeamName } from "@/shared/utils/teamName";
 
 /** One team's line in the quarter-by-quarter box score. */
 interface TeamScoreRow {
@@ -55,18 +55,20 @@ export function QuarterScoresTable({ match }: QuarterScoresTableProps) {
   const tCommon = useTranslations("common");
   const tMatches = useTranslations("matches");
 
+  const home = matchupSide(match.homeTeam, match.homeTeamScore);
+  const away = matchupSide(match.awayTeam, match.awayTeamScore);
   const rows: TeamScoreRow[] = [
     {
       side: "home",
-      label: formatTeamName(match.homeTeam.club.name, match.homeTeam.number),
+      label: home.teamName,
       quarters: quarterColumns(match.periodScores, "home"),
-      total: match.homeTeamScore,
+      total: home.score,
     },
     {
       side: "away",
-      label: formatTeamName(match.awayTeam.club.name, match.awayTeam.number),
+      label: away.teamName,
       quarters: quarterColumns(match.periodScores, "away"),
-      total: match.awayTeamScore,
+      total: away.score,
     },
   ];
 

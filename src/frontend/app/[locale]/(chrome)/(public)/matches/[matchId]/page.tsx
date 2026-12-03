@@ -81,7 +81,7 @@ async function MatchSummaryPage({
     <PageLayout>
       <MatchBreadcrumb
         pool={match.pool}
-        matchName={`${homeTeam.name} – ${awayTeam.name}`}
+        matchName={`${homeTeam.teamName} – ${awayTeam.teamName}`}
       />
 
       <MatchHero

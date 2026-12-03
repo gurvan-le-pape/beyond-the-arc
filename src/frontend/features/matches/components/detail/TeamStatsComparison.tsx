@@ -3,7 +3,7 @@
 
 import { useTranslations } from "next-intl";
 
-import type { MatchTeamStats } from "@/features/matches/types/MatchTeam";
+import type { MatchTeamStats } from "@/features/matches/types/MatchTeamStats";
 import { Section } from "@/shared/components/blocks/Section";
 import { StatComparison } from "@/shared/components/blocks/stat-comparison";
 

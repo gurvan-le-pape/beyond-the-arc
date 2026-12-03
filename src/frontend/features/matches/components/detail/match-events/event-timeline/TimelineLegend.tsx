@@ -24,11 +24,11 @@ export function TimelineLegend({ homeTeam, awayTeam }: TimelineLegendProps) {
     >
       <span className="flex items-center gap-2">
         <span className="size-3 shrink-0 rounded-sm bg-solid-home" />
-        {homeTeam.name}
+        {homeTeam.teamName}
       </span>
       <span className="flex items-center gap-2">
         <span className="size-3 shrink-0 rounded-sm bg-solid-away" />
-        {awayTeam.name}
+        {awayTeam.teamName}
       </span>
     </div>
   );

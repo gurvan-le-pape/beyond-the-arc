@@ -57,9 +57,10 @@ export function SummaryFigures({
   const t = useTranslations("matches.matchEvents");
   const periodAbbr = usePeriodAbbr();
 
-  const sideOf = (teamId: number) => (teamId === homeTeam.id ? "home" : "away");
+  const sideOf = (teamId: number) =>
+    teamId === homeTeam.teamId ? "home" : "away";
   const nameOf = (teamId: number) =>
-    teamId === homeTeam.id ? homeTeam.name : awayTeam.name;
+    teamId === homeTeam.teamId ? homeTeam.teamName : awayTeam.teamName;
 
   const { leadChanges, ties, biggestLead, bestRun, decidingPlay } = summary;
 
