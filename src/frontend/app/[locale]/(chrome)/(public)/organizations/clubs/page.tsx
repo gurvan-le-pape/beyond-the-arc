@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { ClubDirectory } from "@/features/organizations/clubs/components/list/club-directory";
+import { OrganizationBreadcrumb } from "@/features/organizations/components/OrganizationBreadcrumb";
+import { OrganizationListHeading } from "@/features/organizations/components/OrganizationListHeading";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
-import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
-import { Text } from "@/shared/components/typography/Text";
 import type { LocalePageProps } from "@/shared/types/PageProps";
 
 /**
@@ -38,18 +38,11 @@ export default async function ClubsPage({ params }: LocalePageProps) {
 
   return (
     <PageLayout>
-      <Breadcrumb
-        items={[
-          { label: t("breadcrumb"), href: "/organizations" },
-          { label: t("clubs.label"), current: true },
-        ]}
+      <OrganizationBreadcrumb kind="clubs" />
+      <OrganizationListHeading
+        title={tCommon("sectionTitles.clubs")}
+        summary={t("clubs.description")}
       />
-      <div className="space-y-1">
-        <Text variant="pageTitle">{tCommon("sectionTitles.clubs")}</Text>
-        <Text variant="caption" as="p">
-          {t("clubs.description")}
-        </Text>
-      </div>
       <ClubDirectory />
     </PageLayout>
   );

@@ -4,11 +4,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { committeesService } from "@/features/organizations/committees/api/committees.service";
 import { CommitteesOverview } from "@/features/organizations/committees/components/list/committees-overview";
+import { OrganizationBreadcrumb } from "@/features/organizations/components/OrganizationBreadcrumb";
+import { OrganizationListHeading } from "@/features/organizations/components/OrganizationListHeading";
 import { leaguesService } from "@/features/organizations/leagues/api/leagues.service";
 import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
-import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
-import { Text } from "@/shared/components/typography/Text";
 import type { LocalePageProps } from "@/shared/types/PageProps";
 import { handleServerError } from "@/shared/utils/handleServerError";
 
@@ -50,23 +50,14 @@ async function CommitteesPage({ params }: LocalePageProps) {
 
   return (
     <PageLayout>
-      <Breadcrumb
-        items={[
-          { label: t("breadcrumb"), href: "/organizations" },
-          { label: t("committees.label"), current: true },
-        ]}
+      <OrganizationBreadcrumb kind="committees" />
+      <OrganizationListHeading
+        title={tCommon("sectionTitles.departmentalCommittees")}
+        summary={t("committees.summary", {
+          committees: committees.length,
+          leagues: leagues.length,
+        })}
       />
-      <div className="space-y-1">
-        <Text variant="pageTitle">
-          {tCommon("sectionTitles.departmentalCommittees")}
-        </Text>
-        <Text variant="caption" as="p">
-          {t("committees.summary", {
-            committees: committees.length,
-            leagues: leagues.length,
-          })}
-        </Text>
-      </div>
       <CommitteesOverview committees={committees} regionNames={regionNames} />
     </PageLayout>
   );

@@ -7,9 +7,9 @@ import { ClubHeader } from "@/features/organizations/clubs/components/detail/Clu
 import { ClubTeamsTable } from "@/features/organizations/clubs/components/detail/ClubTeamsTable";
 import { committeesService } from "@/features/organizations/committees/api/committees.service";
 import { OrganizationInfo } from "@/features/organizations/components/detail/OrganizationInfo";
+import { OrganizationBreadcrumb } from "@/features/organizations/components/OrganizationBreadcrumb";
 import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
-import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
 import type { LocalePageProps } from "@/shared/types/PageProps";
 import { handleServerError } from "@/shared/utils/handleServerError";
 import { parseRouteId } from "@/shared/utils/parseRouteId";
@@ -50,10 +50,6 @@ async function ClubPage({ params }: LocalePageProps<{ clubId: string }>) {
   const clubId = parseRouteId(routeParams.clubId);
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "clubs" });
-  const tOrganizations = await getTranslations({
-    locale,
-    namespace: "organizations",
-  });
 
   // Every committee rather than the club's one: it runs alongside the club
   // instead of after it, and the list is the one the committees pages cache.
@@ -64,16 +60,7 @@ async function ClubPage({ params }: LocalePageProps<{ clubId: string }>) {
 
   return (
     <PageLayout>
-      <Breadcrumb
-        items={[
-          { label: tOrganizations("breadcrumb"), href: "/organizations" },
-          {
-            label: tOrganizations("clubs.label"),
-            href: "/organizations/clubs",
-          },
-          { label: club.name, current: true },
-        ]}
-      />
+      <OrganizationBreadcrumb kind="clubs" current={club.name} />
       <ClubHeader
         club={club}
         committee={committees.find(

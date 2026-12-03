@@ -7,11 +7,11 @@ import { ChampionshipMatrixSection } from "@/features/competitions/championships
 import { committeesService } from "@/features/organizations/committees/api/committees.service";
 import { OrganizationInfo } from "@/features/organizations/components/detail/OrganizationInfo";
 import { SearchableLinkList } from "@/features/organizations/components/detail/SearchableLinkList";
+import { OrganizationBreadcrumb } from "@/features/organizations/components/OrganizationBreadcrumb";
 import { leaguesService } from "@/features/organizations/leagues/api/leagues.service";
 import { LeagueHeader } from "@/features/organizations/leagues/components/detail/LeagueHeader";
 import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
-import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
 import { CompetitionLevel } from "@/shared/constants/competition-levels";
 import type { LocalePageProps } from "@/shared/types/PageProps";
 import { handleServerError } from "@/shared/utils/handleServerError";
@@ -59,15 +59,10 @@ async function LeaguePage({ params }: LocalePageProps<{ leagueId: string }>) {
   const leagueId = parseRouteId(routeParams.leagueId);
   setRequestLocale(locale);
 
-  const tCommon = await getTranslations({ locale, namespace: "common" });
-  const tCompetitions = await getTranslations({
-    locale,
-    namespace: "competitions",
-  });
-  const tOrganizations = await getTranslations({
-    locale,
-    namespace: "organizations",
-  });
+  const [tCommon, tCompetitions] = await Promise.all([
+    getTranslations({ locale, namespace: "common" }),
+    getTranslations({ locale, namespace: "competitions" }),
+  ]);
 
   const [league, { items: championships }, committees] = await Promise.all([
     leaguesService.getById(leagueId),
@@ -83,16 +78,7 @@ async function LeaguePage({ params }: LocalePageProps<{ leagueId: string }>) {
 
   return (
     <PageLayout>
-      <Breadcrumb
-        items={[
-          { label: tOrganizations("breadcrumb"), href: "/organizations" },
-          {
-            label: tOrganizations("leagues.label"),
-            href: "/organizations/leagues",
-          },
-          { label: placeName, current: true },
-        ]}
-      />
+      <OrganizationBreadcrumb kind="leagues" current={placeName} />
       <LeagueHeader league={league} championshipCount={championships.length} />
       <OrganizationInfo address={league.address} ffbbUrl={league.ffbbUrl} />
       <SearchableLinkList
