@@ -59,9 +59,8 @@ async function MapPage({ params }: LocalePageProps) {
 }
 
 // Rendered per request: the image build has no backend to prerender against.
-// The three datasets behind it are cached for 24h by `request` — including
-// the 990 KB /clubs/all payload — so a render here is a cache read, not three
-// queries.
+// The three datasets behind it, /clubs/all the largest, are cached for 24h by
+// `request`, so a render here is a cache read, not three queries.
 export const dynamic = "force-dynamic";
 
 export default withServerErrorState(MapPage);
