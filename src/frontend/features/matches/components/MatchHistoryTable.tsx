@@ -43,17 +43,9 @@ interface MatchHistoryTableProps<T> {
  * message and show-all/show-less labels are the same everywhere, so it
  * resolves them itself; the caller names the section.
  *
- * Accepts any match shape via the T generic — column rendering is fully
- * delegated to the caller via the columns prop, typically built with a
- * domain-specific hook (e.g. usePlayerMatchHistoryColumns, useTeamMatchHistoryColumns).
- *
- * @example
- * <MatchHistoryTable<TeamMatchHistory>
- *   matches={matches}
- *   columns={columns}
- *   maxRows={5}
- *   title="Match history"
- * />
+ * Takes any match shape through `T`, and renders it entirely through
+ * `columns`, which the team and player pages build with
+ * `useMatchHistoryColumns`.
  */
 export function MatchHistoryTable<T extends MatchHistoryRow>({
   matches,
