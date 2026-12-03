@@ -4231,7 +4231,7 @@
           "team"
         ]
       },
-      "PlayerCareerStatsDto": {
+      "PlayerSeasonStatsDto": {
         "type": "object",
         "properties": {
           "gamesPlayed": {
@@ -4391,7 +4391,7 @@
             "description": "Season totals and per-game averages",
             "allOf": [
               {
-                "$ref": "#/components/schemas/PlayerCareerStatsDto"
+                "$ref": "#/components/schemas/PlayerSeasonStatsDto"
               }
             ]
           }
@@ -4814,7 +4814,7 @@
             "description": "Season totals and per-game averages",
             "allOf": [
               {
-                "$ref": "#/components/schemas/PlayerCareerStatsDto"
+                "$ref": "#/components/schemas/PlayerSeasonStatsDto"
               }
             ]
           }

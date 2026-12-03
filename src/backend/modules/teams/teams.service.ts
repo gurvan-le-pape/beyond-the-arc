@@ -2,7 +2,7 @@
 import { Category, Gender, MatchStatus } from "@common/constants";
 import { PaginatedResponseDto } from "@common/dto";
 import {
-  aggregateCareerStats,
+  aggregateSeasonStats,
   buildClubOrganizationWhere,
   buildPoolScopeWhere,
   CLUB_REF_SELECT,
@@ -230,7 +230,7 @@ export class TeamsService {
       ...this.mapToDto(entity),
       players: entity.players.map((p) => ({
         ...mapPlayerSummary(p),
-        seasonStats: aggregateCareerStats(
+        seasonStats: aggregateSeasonStats(
           lines.filter((line) => line.player.id === p.id).map((l) => l.stats),
         ),
       })),

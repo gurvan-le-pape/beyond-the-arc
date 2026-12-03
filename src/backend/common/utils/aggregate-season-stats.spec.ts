@@ -1,5 +1,5 @@
-// src/backend/common/utils/aggregate-career-stats.spec.ts
-import { aggregateCareerStats } from "./aggregate-career-stats";
+// src/backend/common/utils/aggregate-season-stats.spec.ts
+import { aggregateSeasonStats } from "./aggregate-season-stats";
 import type { MappedPlayerMatchStats } from "./box-score.mapper";
 
 function makeStats(
@@ -26,7 +26,7 @@ function makeStats(
   };
 }
 
-describe("aggregateCareerStats", () => {
+describe("aggregateSeasonStats", () => {
   it("sums totals and rounds per-game averages to one decimal", () => {
     const game1 = makeStats({
       points: 15,
@@ -47,7 +47,7 @@ describe("aggregateCareerStats", () => {
       fouls: 3,
     });
 
-    expect(aggregateCareerStats([game1, game2])).toEqual({
+    expect(aggregateSeasonStats([game1, game2])).toEqual({
       gamesPlayed: 2,
       points: 36,
       rebounds: 16,
@@ -98,10 +98,10 @@ describe("aggregateCareerStats", () => {
       fouls: 2,
     });
 
-    const career = aggregateCareerStats([game1, game2, game3]);
+    const season = aggregateSeasonStats([game1, game2, game3]);
 
     // 50/3, 22/3, 16/3, 4/3, 2/3, 10/3, 7/3 — all repeating.
-    expect(career).toMatchObject({
+    expect(season).toMatchObject({
       gamesPlayed: 3,
       pointsPerGame: 16.7,
       reboundsPerGame: 7.3,
@@ -114,7 +114,7 @@ describe("aggregateCareerStats", () => {
   });
 
   it("guards games played to at least 1 for an empty history", () => {
-    expect(aggregateCareerStats([])).toEqual({
+    expect(aggregateSeasonStats([])).toEqual({
       gamesPlayed: 0,
       points: 0,
       rebounds: 0,

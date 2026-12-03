@@ -25,7 +25,7 @@
     "players": {
       "badge": "Joueurs",
       "title": "Profils joueurs",
-      "desc": "Stats de carrière, historique de matchs, cartes de tirs et comparaisons."
+      "desc": "Stats de la saison, historique de matchs, cartes de tirs et comparaisons."
     },
     "teams": {
       "badge": "Équipes",

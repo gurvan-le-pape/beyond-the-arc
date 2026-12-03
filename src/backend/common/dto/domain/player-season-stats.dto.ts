@@ -1,12 +1,12 @@
-// src/backend/common/dto/domain/player-career-stats.dto.ts
+// src/backend/common/dto/domain/player-season-stats.dto.ts
 import { ApiProperty } from "@nestjs/swagger";
 
 /**
- * Aggregated career totals and per-game averages for a player, summed over
+ * Aggregated season totals and per-game averages for a player, summed over
  * their match history, and the base of a team's season stats. Per-game values
  * are rounded to one decimal.
  */
-export class PlayerCareerStatsDto {
+export class PlayerSeasonStatsDto {
   @ApiProperty({ description: "Games played", example: 24, type: Number })
   gamesPlayed!: number;
 

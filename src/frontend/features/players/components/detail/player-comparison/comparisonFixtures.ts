@@ -1,6 +1,6 @@
 // src/frontend/features/players/components/detail/player-comparison/comparisonFixtures.ts
 import type { PlayerDetail } from "@/features/players/types/PlayerDetail";
-import type { PlayerCareerStats } from "@/shared/types/PlayerCareerStats";
+import type { PlayerSeasonStats } from "@/shared/types/PlayerSeasonStats";
 
 /**
  * A season's per-game averages, with only `pointsPerGame` told apart.
@@ -8,7 +8,7 @@ import type { PlayerCareerStats } from "@/shared/types/PlayerCareerStats";
  * @param pointsPerGame - the player's points per game
  * @returns the stats
  */
-export function seasonStats(pointsPerGame: number): PlayerCareerStats {
+export function seasonStats(pointsPerGame: number): PlayerSeasonStats {
   return {
     gamesPlayed: 10,
     points: pointsPerGame * 10,

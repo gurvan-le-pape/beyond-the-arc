@@ -4,7 +4,7 @@ import {
   BoxScoreLineDto,
   ClubRefDto,
   MatchHistoryEntryDto,
-  PlayerCareerStatsDto,
+  PlayerSeasonStatsDto,
   PlayerSummaryDto,
   PoolRefDto,
 } from "@common/dto";
@@ -141,7 +141,7 @@ export class PlayerMatchHistoryDto extends MatchHistoryEntryDto {
 export class PlayerDetailResponseDto extends PlayerResponseDto {
   @ApiProperty({
     description: "Season totals and per-game averages",
-    type: PlayerCareerStatsDto,
+    type: PlayerSeasonStatsDto,
   })
-  seasonStats!: PlayerCareerStatsDto;
+  seasonStats!: PlayerSeasonStatsDto;
 }

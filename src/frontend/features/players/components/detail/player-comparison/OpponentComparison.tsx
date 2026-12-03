@@ -10,6 +10,7 @@ import type { PlayerDetail } from "@/features/players/types/PlayerDetail";
 import { StatComparison } from "@/shared/components/blocks/stat-comparison";
 import { ErrorMessage } from "@/shared/components/feedback/ErrorMessage";
 import { Spinner } from "@/shared/components/feedback/Spinner";
+import { SEASON_STATS } from "@/shared/constants/seasonStats";
 import { createStatFormat } from "@/shared/utils/statFormat";
 
 function labelForPlayer(p: Player) {
@@ -36,46 +37,12 @@ export function OpponentComparison({
 
   const statCategories = useMemo(() => {
     const { perGame } = createStatFormat(format);
-    return [
-      { key: "gamesPlayed", label: tCommon("stats.gamesPlayed") },
-      {
-        key: "pointsPerGame",
-        label: tCommon("stats.pointsPerGame"),
-        format: perGame,
-      },
-      {
-        key: "reboundsPerGame",
-        label: tCommon("stats.reboundsPerGame"),
-        format: perGame,
-      },
-      {
-        key: "assistsPerGame",
-        label: tCommon("stats.assistsPerGame"),
-        format: perGame,
-      },
-      {
-        key: "stealsPerGame",
-        label: tCommon("stats.stealsPerGame"),
-        format: perGame,
-      },
-      {
-        key: "blocksPerGame",
-        label: tCommon("stats.blocksPerGame"),
-        format: perGame,
-      },
-      {
-        key: "turnoversPerGame",
-        label: tCommon("stats.turnoversPerGame"),
-        format: perGame,
-        lowerIsBetter: true,
-      },
-      {
-        key: "foulsPerGame",
-        label: tCommon("stats.foulsPerGame"),
-        format: perGame,
-        lowerIsBetter: true,
-      },
-    ];
+    return SEASON_STATS.map((field) => ({
+      key: field.key,
+      label: tCommon(`stats.${field.key}`),
+      format: field.average ? perGame : undefined,
+      lowerIsBetter: "lowerIsBetter" in field,
+    }));
   }, [tCommon, format]);
 
   if (isLoading) return <Spinner className="py-6" />;
