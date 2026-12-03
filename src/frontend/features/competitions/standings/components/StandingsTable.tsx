@@ -7,6 +7,7 @@ import {
   DataTable,
   type TableColumn,
 } from "@/shared/components/table/DataTable";
+import { formatRecord } from "@/shared/utils/formatRecord";
 import { formatTeamName } from "@/shared/utils/teamName";
 
 import { FormGuide } from "./FormGuide";
@@ -70,14 +71,22 @@ export function StandingsTable({
     render: (row) => formatTeamName(row.clubName, row.teamNumber),
   };
 
+  // Points close the summary, so it emphasises them; the full table leads
+  // with them after the team.
+  const pointsColumn = (emphasis: boolean): TableColumn<StandingRow> => ({
+    key: "points",
+    header: abbreviation(
+      tCommon("stats.points.abbr"),
+      tCommon("stats.points.full"),
+    ),
+    numeric: true,
+    render: (row) => row.points,
+    emphasis,
+  });
+
   const summaryColumns: TableColumn<StandingRow>[] = [
     rankColumn,
-    {
-      key: "team",
-      header: tCommon("table.team"),
-      align: "left",
-      render: (row) => formatTeamName(row.clubName, row.teamNumber),
-    },
+    teamColumn,
     {
       key: "record",
       header: abbreviation(
@@ -86,9 +95,7 @@ export function StandingsTable({
       ),
       numeric: true,
       render: (row) => (
-        <span className="whitespace-nowrap">
-          {row.gamesWon}–{row.gamesLost}–{row.gamesForfeited}
-        </span>
+        <span className="whitespace-nowrap">{formatRecord(row)}</span>
       ),
     },
     {
@@ -100,30 +107,13 @@ export function StandingsTable({
       numeric: true,
       render: (row) => signed(row.pointDifference),
     },
-    {
-      key: "points",
-      header: abbreviation(
-        tCommon("stats.points.abbr"),
-        tCommon("stats.points.full"),
-      ),
-      numeric: true,
-      render: (row) => row.points,
-      emphasis: true,
-    },
+    pointsColumn(true),
   ];
 
   const fullColumns: TableColumn<StandingRow>[] = [
     rankColumn,
     teamColumn,
-    {
-      key: "points",
-      header: abbreviation(
-        tCommon("stats.points.abbr"),
-        tCommon("stats.points.full"),
-      ),
-      numeric: true,
-      render: (row) => row.points,
-    },
+    pointsColumn(false),
     {
       key: "gamesPlayed",
       header: abbreviation(

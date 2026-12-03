@@ -1,5 +1,5 @@
 // src/frontend/features/organizations/clubs/components/detail/ClubHeader.tsx
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import type { ClubDetailed } from "@/features/organizations/clubs/types/ClubDetailed";
 import type { Committee } from "@/features/organizations/committees/types/Committee";
@@ -7,6 +7,7 @@ import { OrganizationHeader } from "@/features/organizations/components/detail/O
 import { useCountStat } from "@/features/organizations/hooks/useCountStat";
 import { ClubMark } from "@/shared/components/domain/ClubMark";
 import { TextLink } from "@/shared/components/primitives/TextLink";
+import { formatRecord } from "@/shared/utils/formatRecord";
 
 interface ClubHeaderProps {
   readonly club: ClubDetailed;
@@ -21,20 +22,18 @@ interface ClubHeaderProps {
  */
 export function ClubHeader({ club, committee }: ClubHeaderProps) {
   const t = useTranslations("organizations");
-  const format = useFormatter();
   const countStat = useCountStat();
 
   const championshipCount = new Set(
     club.teams.map((team) => team.pool.championship.id),
   ).size;
-  const won = club.teams.reduce((sum, team) => sum + team.standing.gamesWon, 0);
-  const lost = club.teams.reduce(
-    (sum, team) => sum + team.standing.gamesLost,
-    0,
-  );
-  const forfeited = club.teams.reduce(
-    (sum, team) => sum + team.standing.gamesForfeited,
-    0,
+  const record = club.teams.reduce(
+    (sum, { standing }) => ({
+      gamesWon: sum.gamesWon + standing.gamesWon,
+      gamesLost: sum.gamesLost + standing.gamesLost,
+      gamesForfeited: sum.gamesForfeited + standing.gamesForfeited,
+    }),
+    { gamesWon: 0, gamesLost: 0, gamesForfeited: 0 },
   );
 
   return (
@@ -57,7 +56,7 @@ export function ClubHeader({ club, committee }: ClubHeaderProps) {
         countStat("teams", club.teams.length),
         countStat("championships", championshipCount),
         {
-          value: `${format.number(won)}–${format.number(lost)}–${format.number(forfeited)}`,
+          value: formatRecord(record),
           label: t("header.record"),
         },
       ]}
