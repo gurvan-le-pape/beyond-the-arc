@@ -52,5 +52,6 @@
     "championships": "{count, plural, one {championship} other {championships}}",
     "teams": "{count, plural, one {team} other {teams}}",
     "record": "Record (W–L–F)"
-  }
+  },
+  "noSearchResults": "No results for « {search} »"
 }

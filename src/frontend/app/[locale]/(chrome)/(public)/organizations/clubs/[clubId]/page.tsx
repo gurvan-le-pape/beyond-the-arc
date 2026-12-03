@@ -49,7 +49,6 @@ async function ClubPage({ params }: LocalePageProps<{ clubId: string }>) {
   const { locale } = routeParams;
   const clubId = parseRouteId(routeParams.clubId);
   setRequestLocale(locale);
-  const t = await getTranslations({ locale, namespace: "clubs" });
 
   // Every committee rather than the club's one: it runs alongside the club
   // instead of after it, and the list is the one the committees pages cache.
@@ -68,12 +67,7 @@ async function ClubPage({ params }: LocalePageProps<{ clubId: string }>) {
         )}
       />
       <OrganizationInfo address={club.address} ffbbUrl={club.ffbbUrl} />
-      <ClubTeamsTable
-        clubName={club.name}
-        teams={club.teams}
-        title={t("detail.teamsTitle")}
-        emptyMessage={t("noTeams")}
-      />
+      <ClubTeamsTable clubName={club.name} teams={club.teams} />
     </PageLayout>
   );
 }

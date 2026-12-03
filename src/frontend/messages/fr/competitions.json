@@ -12,7 +12,6 @@
   "departmentsAriaLabel": "Départements",
   "regionalLevel": "Niveau régional",
   "divisionWithValue": "Division {value}",
-  "noSearchResults": "Aucun résultat pour « {search} »",
   "noResults": "Aucun résultat",
   "form": {
     "title": "Forme",
