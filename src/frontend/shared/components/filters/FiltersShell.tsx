@@ -9,14 +9,11 @@ import { Badge } from "@/shared/components/primitives/Badge";
 import { BottomSheet } from "@/shared/components/primitives/BottomSheet";
 import { Button } from "@/shared/components/primitives/Button";
 import { Card } from "@/shared/components/primitives/Card";
-import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
+import { MD_UP, useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { cn } from "@/shared/utils/cn";
 
 import type { ActiveFilterChip } from "./ActiveFilterChips";
 import { ActiveFilterChips } from "./ActiveFilterChips";
-
-// Tailwind's `md` breakpoint.
-const DESKTOP_QUERY = "(min-width: 768px)";
 
 interface FiltersSheetProps {
   readonly children: React.ReactNode;
@@ -148,7 +145,7 @@ export function FiltersShell({
   onReset,
   title,
 }: FiltersShellProps) {
-  const isDesktop = useMediaQuery(DESKTOP_QUERY, true);
+  const isDesktop = useMediaQuery(MD_UP, true);
   // Boxed so the stack's spacing measures from the box: a control may render a
   // hidden sibling first (React Aria's ComboBox does, a <template>), which
   // would otherwise take the stack's first slot and push the control down.
