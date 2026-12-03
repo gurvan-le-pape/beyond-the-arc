@@ -9,18 +9,11 @@ import type { MatchFilters } from "../types/MatchFilters";
 import { matchesQueries } from "./matchesQueries";
 
 /**
- * Hook to fetch all matches with optional filters and pagination.
+ * One page of matches for the given filters, cached per filter set.
  *
- * @param filters - Optional filter criteria
- * @param options - Additional query options
- * @returns React Query result with paginated matches
- *
- * @example
- * const { data, isLoading } = useMatches({
- *   poolId: 1,
- *   page: 1,
- *   limit: 20,
- * });
+ * @param filters - the filters and page; none lists every match
+ * @param options - `enabled: false` holds the request until the caller is ready
+ * @returns the query, its data one page of matches
  */
 export function useMatches(
   filters?: MatchFilters,

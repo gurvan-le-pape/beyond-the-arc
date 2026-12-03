@@ -80,10 +80,6 @@ const FREE_THROWS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * One row of the timeline: an event, and the events at the same instant that
- * only complete it.
- */
-/**
  * One jump to a play. Each jump is a new object, so jumping to the same play
  * again still scrolls to it and restarts its highlight.
  */
@@ -92,6 +88,10 @@ export interface PlayReveal {
   readonly playId: number;
 }
 
+/**
+ * One row of the timeline: an event, and the events at the same instant that
+ * only complete it.
+ */
 export interface Play {
   /** The event the row is about: its type gives the row's label and icon. */
   readonly lead: ScoredMatchEvent;

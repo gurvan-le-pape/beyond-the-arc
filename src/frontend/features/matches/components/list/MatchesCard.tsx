@@ -27,11 +27,8 @@ interface MatchesCardProps {
 /**
  * One match in a list: date and time, matchday badge, the two clubs, and the
  * score once it has finished. A failed match has nothing to open, so its card is
- * not a link.
- *
- * Championship data is optional-chained throughout, since list responses do not
- * always carry the pool and its championship; the badges and the level accent
- * fall back to neutral rather than failing.
+ * not a link. The level accent and the badges come from the match's pool and
+ * championship, which every match carries.
  */
 export function MatchesCard({ match }: MatchesCardProps) {
   const tMatches = useTranslations("matches");

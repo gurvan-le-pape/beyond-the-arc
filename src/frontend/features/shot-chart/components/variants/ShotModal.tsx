@@ -132,7 +132,7 @@ export function ShotModal({
             </div>
           </div>
 
-          {/* Chart content — ref used for png capture */}
+          {/* What the PNG download captures. */}
           <div
             ref={chartRef}
             className="px-6 pt-6 pb-6 bg-surface-inset rounded-b-2xl"
@@ -150,7 +150,7 @@ export function ShotModal({
             />
           </div>
 
-          {/* Download button outside chartRef */}
+          {/* Outside chartRef, so the PNG leaves the button out. */}
           <div className="flex justify-center py-4 bg-surface-inset rounded-b-2xl border-t border-divide">
             <Button
               variant="primary"

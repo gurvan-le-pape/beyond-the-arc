@@ -1,5 +1,4 @@
 // src/frontend/features/matches/utils/getSortedRounds.ts
-// Utility to get sorted round numbers from groupedMatches
 /**
  * The matchday numbers present in a grouped-matches object, in ascending
  * numeric order.
@@ -9,13 +8,12 @@
  * `"2"`, `"10"` however the type is declared. Sorting those directly is
  * lexicographic — round 10 would land before round 2.
  *
- * The values are never read, which is why they are untyped here; only the key
- * set matters.
+ * Only the keys are read, so the values can be anything.
  *
  * @param groupedMatches - matches keyed by matchday, as `groupBy` returns them
  * @returns the matchday numbers, ascending
  */
-export const getSortedRounds = (groupedMatches: Record<number, any>) =>
+export const getSortedRounds = (groupedMatches: Record<number, unknown>) =>
   Object.keys(groupedMatches)
     .map(Number)
     .sort((a, b) => a - b);

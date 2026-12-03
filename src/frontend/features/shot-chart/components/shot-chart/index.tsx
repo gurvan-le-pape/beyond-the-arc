@@ -22,7 +22,6 @@ import { HotspotsOverlay } from "../overlays/HotspotsOverlay";
 import { ScatterOverlay } from "../overlays/ScatterOverlay";
 import { useCourtSize } from "./useCourtSize";
 
-// Derived from actual FIBA constants — not hardcoded magic numbers
 const ASPECT = COURT_WIDTH / HALF_COURT_HEIGHT;
 
 // Minimum width below which the chart becomes unusable on mobile
@@ -109,7 +108,6 @@ export function ShotChart({
                 percent: percent(summary.percent),
               })}
             </desc>
-            {/* --- Overlays (between background and lines) --- */}
             {chartType === ChartType.SCATTER && (
               <ScatterOverlay shots={shots} xScale={xScale} yScale={yScale} />
             )}
@@ -123,7 +121,7 @@ export function ShotChart({
               />
             )}
 
-            {/* --- Court lines and markings (always on top) --- */}
+            {/* After the overlays, so the lines stay on top of zones and shots. */}
             <CourtMarkings
               xScale={xScale}
               yScale={yScale}
