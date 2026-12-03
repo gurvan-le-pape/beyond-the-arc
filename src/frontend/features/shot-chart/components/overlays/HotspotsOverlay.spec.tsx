@@ -1,5 +1,5 @@
 // src/frontend/features/shot-chart/components/overlays/HotspotsOverlay.spec.tsx
-import { fireEvent } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -72,14 +72,14 @@ describe("HotspotsOverlay", () => {
     const wing = pathsByKey(container).get("mid_wing_left") as SVGPathElement;
 
     fireEvent.mouseMove(wing, { clientX: 40, clientY: 40 });
-    const tooltip = document.body.querySelector(".shotchart-tooltip");
+    const tooltip = screen.queryByRole("tooltip");
     expect(tooltip).toHaveTextContent("Total: 2");
     expect(tooltip).toHaveTextContent("Made: 1");
     expect(tooltip).toHaveTextContent("Missed: 1");
     expect(tooltip).toHaveTextContent("FG%: 50%");
 
     fireEvent.mouseLeave(wing);
-    expect(document.body.querySelector(".shotchart-tooltip")).toBeNull();
+    expect(screen.queryByRole("tooltip")).toBeNull();
   });
 
   it("labels only the zones with shots, with their FG% alone", () => {
@@ -99,7 +99,7 @@ describe("HotspotsOverlay", () => {
     const empty = pathsByKey(container).get("three_top") as SVGPathElement;
 
     fireEvent.mouseMove(empty, { clientX: 10, clientY: 10 });
-    const tooltip = document.body.querySelector(".shotchart-tooltip");
+    const tooltip = screen.queryByRole("tooltip");
     expect(tooltip).toHaveTextContent("Total: 0");
     expect(tooltip).toHaveTextContent("FG%: -");
   });

@@ -139,17 +139,6 @@
       "count": 1
     }
   },
-  "features/shot-chart/utils/getTooltipPosition.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 1
-    }
-  },
   "features/site/docs/components/docs-chapters/DataModel.tsx": {
     "max-lines-per-function": {
       "count": 1

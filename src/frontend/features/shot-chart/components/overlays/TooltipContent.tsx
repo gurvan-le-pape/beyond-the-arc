@@ -36,26 +36,16 @@ export function TooltipContent({ tooltip }: TooltipContentProps) {
 
   return createPortal(
     <div
-      className="shotchart-tooltip"
-      style={{
-        position: "fixed",
-        left,
-        top,
-        background: "rgba(30,30,30,0.97)",
-        color: "#fff",
-        borderRadius: 8,
-        padding: "8px 14px",
-        fontSize: 15,
-        pointerEvents: "none",
-        zIndex: 2147483647,
-        boxShadow: "0 2px 12px rgba(0,0,0,0.25)",
-        maxWidth: 220,
-        whiteSpace: "nowrap",
-      }}
+      role="tooltip"
+      className="fixed z-tooltip pointer-events-none max-w-[220px] whitespace-nowrap surface-raised border border-divide rounded-md shadow-card-hover px-3.5 py-2 text-sm text-text-body tabular-nums"
+      style={{ left, top }}
     >
       {rows.map(([label, value]) => (
         <div key={label}>
-          <b>{t("withColon", { label })}</b> {value}
+          <span className="font-semibold text-text-heading">
+            {t("withColon", { label })}
+          </span>{" "}
+          {value}
         </div>
       ))}
     </div>,
