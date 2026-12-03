@@ -41,12 +41,12 @@ async function bootstrap() {
   configureApp(app);
   const document = createOpenApiDocument(app);
 
-  // useGlobalPrefix serves the UI at /api/docs — the only path prefix Nginx
-  // proxies to the backend, so Swagger is reachable in production.
+  // useGlobalPrefix serves the UI at /api/docs: the ingress routes only /api
+  // to the backend, so Swagger is reachable in production.
   SwaggerModule.setup("docs", app, document, { useGlobalPrefix: true });
 
   // Without this Nest registers no signal listeners at all, so the SIGTERM
-  // every `docker compose up -d` sends kills the process outright:
+  // Kubernetes sends on every rollout kills the process outright:
   // PrismaService.onApplicationShutdown never runs and in-flight requests are cut.
   app.enableShutdownHooks();
 

@@ -235,7 +235,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
    * from operational failures"; keep the two in step if this field is renamed.
    *
    * No `ip`: Express is not configured with `trust proxy`, so behind Cloudflare
-   * and Nginx `request.ip` is the Docker gateway, identical on every line, and
+   * and Traefik `request.ip` is the proxy's address, identical on every line, and
    * would silently become a visitor's address the day that setting changed.
    */
   private attachLog(

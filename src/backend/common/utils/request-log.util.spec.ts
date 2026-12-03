@@ -9,7 +9,7 @@ import {
 } from "./request-log.util";
 
 // The header block a real visitor's request carries by the time it reaches the
-// backend, through Cloudflare and then Nginx.
+// backend, through Cloudflare and then Traefik.
 const VISITOR_REQUEST = {
   id: "req-1",
   method: "GET",

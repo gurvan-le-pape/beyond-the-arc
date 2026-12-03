@@ -152,7 +152,7 @@ describe("AllExceptionsFilter", () => {
     });
 
     // The mock request carries an `ip`, as a real one does. Behind Cloudflare
-    // and Nginx it is the proxy's address, and Express has no `trust proxy`
+    // and Traefik it is the proxy's address, and Express has no `trust proxy`
     // setting, so it never held a visitor's — but it went to Loki for 31 days
     // and would start holding one the moment that setting changed.
     it("does not log the request ip", () => {
