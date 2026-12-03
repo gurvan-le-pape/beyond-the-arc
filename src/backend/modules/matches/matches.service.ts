@@ -355,7 +355,7 @@ export class MatchesService {
       orderBy: EVENT_ORDER,
     });
 
-    return events.flatMap((e) => this.mapShotToDto(e));
+    return events.map((e) => this.mapShotToDto(e));
   }
 
   /**
@@ -376,23 +376,20 @@ export class MatchesService {
       orderBy: EVENT_ORDER,
     });
 
-    return events.flatMap((e) => this.mapShotToDto(e));
+    return events.map((e) => this.mapShotToDto(e));
   }
 
   /**
-   * Maps a shot event to its chart entry. The queries filter on a non-null
-   * location, so the empty branch only satisfies the type.
+   * Maps a shot event to its chart entry. Both queries filter on a non-null
+   * shotX, and a CHECK constraint keeps shotX and shotY null together, so both
+   * are set.
    */
-  private mapShotToDto(event: ShotResult): ShotDto[] {
-    if (event.shotX === null || event.shotY === null) return [];
-
-    return [
-      {
-        x: event.shotX.toNumber(),
-        y: event.shotY.toNumber(),
-        made: MADE_SHOT_TYPES.has(event.eventType as EventType),
-      },
-    ];
+  private mapShotToDto(event: ShotResult): ShotDto {
+    return {
+      x: event.shotX!.toNumber(),
+      y: event.shotY!.toNumber(),
+      made: MADE_SHOT_TYPES.has(event.eventType as EventType),
+    };
   }
 
   /**
