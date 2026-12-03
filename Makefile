@@ -1,43 +1,46 @@
 -include .env
 
-DOCKER_COMPOSE=docker/docker-compose.yml
-DOCKER_COMPOSE_DEV=docker/docker-compose.dev.yml
-ENV_FILE=--env-file .env
+COMPOSE := docker compose --env-file .env -f docker/docker-compose.yml
+DEV := $(COMPOSE) -f docker/docker-compose.dev.yml
+PSQL := $(COMPOSE) exec database psql -U $(DATABASE_USER) -d $(DATABASE_NAME)
+
+.PHONY: build up-dev down clean logs-dev ps psql dev-frontend dev-backend barrels \
+	refresh-static-data venv logs-scheduler reset-failed-matches season-progress match-progress
 
 # Build Docker images from scratch
 build:
-	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) build --no-cache
+	$(COMPOSE) build --no-cache
 
 # Start Docker containers in dev mode (with rebuild)
 up-dev:
-	docker compose -f $(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_DEV) $(ENV_FILE) up -d --build
+	$(DEV) up -d --build
 
 # Stop Docker containers
 down:
-	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) down
+	$(COMPOSE) down
 
 # Stop and remove volumes (wipes data)
 clean:
-	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) down -v
+	$(COMPOSE) down -v
 
-# View logs in dev mode
+# Follow the logs in dev mode
 logs-dev:
-	docker compose -f $(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_DEV) $(ENV_FILE) logs
+	$(DEV) logs -f
 
 ps:
-	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) ps
+	$(COMPOSE) ps
 
 # Access PostgreSQL shell
 psql:
-	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) exec database psql -U $(DATABASE_USER) -d $(DATABASE_NAME)
+	$(PSQL)
 
 # Run frontend in dev mode
 dev-frontend:
-	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) exec frontend npm run dev
+	$(COMPOSE) exec frontend npm run dev
 
 # Run backend in dev mode
 dev-backend:
-	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) exec backend npm run start:dev
+	$(COMPOSE) exec backend npm run start:dev
 
 # Generate the backend's barrel files (common/*/index.ts)
 barrels:
@@ -69,7 +72,6 @@ refresh-static-data: venv/.stamp
 # stamp. The stamp is the real target, not the directory - `venv/` exists as
 # soon as it is created, and make would then call a bare `venv:` target
 # up to date whatever the manifest said.
-.PHONY: venv
 venv: venv/.stamp
 venv/.stamp: scripts/ffbb-import/requirements.txt
 	python3 -m venv venv
@@ -79,19 +81,19 @@ venv/.stamp: scripts/ffbb-import/requirements.txt
 
 # View scheduler logs
 logs-scheduler:
-	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) logs -f scheduler
+	$(COMPOSE) logs -f scheduler
 
 # Reset failed matches back to scheduled
 reset-failed-matches:
-	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) exec database psql -U $(DATABASE_USER) -d $(DATABASE_NAME) \
+	$(PSQL) \
 		-c "UPDATE matches SET status = 'scheduled' WHERE status = 'failed';"
 
 # Show season setup progress: leagues with teams in each season's championships
 season-progress:
-	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) exec database psql -U $(DATABASE_USER) -d $(DATABASE_NAME) -c \
+	$(PSQL) -c \
 		"SELECT ch.season_year, COUNT(DISTINCT co.league_id) AS leagues_set_up FROM teams t JOIN pools p ON p.id = t.pool_id JOIN championships ch ON ch.id = p.championship_id JOIN clubs c ON c.id = t.club_id JOIN committees co ON co.id = c.committee_id GROUP BY ch.season_year ORDER BY ch.season_year;"
 
 # Show match generation progress
 match-progress:
-	docker compose -f $(DOCKER_COMPOSE) $(ENV_FILE) exec database psql -U $(DATABASE_USER) -d $(DATABASE_NAME) -c \
+	$(PSQL) -c \
 		"SELECT status, COUNT(*) as count FROM matches GROUP BY status ORDER BY status;"
