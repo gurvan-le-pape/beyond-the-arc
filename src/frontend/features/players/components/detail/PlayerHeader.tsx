@@ -1,5 +1,4 @@
 // src/frontend/features/players/components/detail/PlayerHeader.tsx
-import { differenceInYears, parseISO } from "date-fns";
 import { getTranslations } from "next-intl/server";
 
 import { ClubMarkLink } from "@/shared/components/domain/ClubMarkLink";
@@ -9,6 +8,7 @@ import {
 } from "@/shared/components/domain/EntityHeader";
 import { Badge } from "@/shared/components/primitives/Badge";
 import { TextLink } from "@/shared/components/primitives/TextLink";
+import { ageInYears } from "@/shared/utils/ageInYears";
 import { positionVariant } from "@/shared/utils/positionVariant";
 import { formatTeamName } from "@/shared/utils/teamName";
 
@@ -36,12 +36,7 @@ export async function PlayerHeader({ player }: PlayerHeaderProps) {
   const club = team.club;
   const teamName = formatTeamName(club.name, team.number);
 
-  // Age is a calendar question, not a duration: a 365.25-day year drifts
-  // against real leap placement and flips the age a day early. `birthdate` is
-  // a plain YYYY-MM-DD, so parseISO reads it as a local calendar date and
-  // differenceInYears compares calendar fields — no zone is involved either
-  // way.
-  const age = differenceInYears(new Date(), parseISO(birthdate));
+  const age = ageInYears(birthdate, new Date());
 
   const stats: EntityHeaderStat[] = [
     // age >= 0 rather than a truthiness check: a player in their first year
