@@ -34,23 +34,11 @@ export function aggregateTeamSeasonStats(
     match.players.filter((p) => p.player.teamId === teamId),
   );
 
-  const totals = aggregateCareerStats(participants.map((p) => p.stats));
-  const uniquePlayers = new Set(participants.map((p) => p.player.id));
-
-  const gamesPlayed = teamMatches.length;
-  const gp = gamesPlayed || 1;
-  const perGame = (n: number) => Number((n / gp).toFixed(1));
-
   return {
-    ...totals,
-    gamesPlayed,
-    pointsPerGame: perGame(totals.points),
-    reboundsPerGame: perGame(totals.rebounds),
-    assistsPerGame: perGame(totals.assists),
-    stealsPerGame: perGame(totals.steals),
-    blocksPerGame: perGame(totals.blocks),
-    turnoversPerGame: perGame(totals.turnovers),
-    foulsPerGame: perGame(totals.fouls),
-    players: uniquePlayers.size,
+    ...aggregateCareerStats(
+      participants.map((p) => p.stats),
+      teamMatches.length,
+    ),
+    players: new Set(participants.map((p) => p.player.id)).size,
   };
 }
