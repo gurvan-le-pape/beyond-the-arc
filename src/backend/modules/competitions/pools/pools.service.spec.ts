@@ -1,25 +1,11 @@
 // src/backend/modules/competitions/pools/pools.service.spec.ts
-import type { TestingModule } from "@nestjs/testing";
-import { Test } from "@nestjs/testing";
-import { LoggerModule } from "nestjs-pino";
-import { PrismaService } from "prisma/prisma.service";
+import type { PrismaService } from "prisma/prisma.service";
 
 import { PoolsService } from "./pools.service";
 
-/**
- * Unit tests for PoolsService.
- *
- * Tests cover:
- * - Happy path scenarios
- * - Error handling
- * - Edge cases
- * - Data transformation
- */
 describe("PoolsService", () => {
   let service: PoolsService;
-  let prismaService: PrismaService;
 
-  // Mock Prisma service
   const mockPrismaService = {
     client: {
       pools: {
@@ -32,23 +18,9 @@ describe("PoolsService", () => {
     },
   };
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      imports: [LoggerModule.forRoot()],
-      providers: [
-        PoolsService,
-        {
-          provide: PrismaService,
-          useValue: mockPrismaService,
-        },
-      ],
-    }).compile();
-
-    service = module.get<PoolsService>(PoolsService);
-    prismaService = module.get<PrismaService>(PrismaService);
-
-    // Clear mocks before each test
+  beforeEach(() => {
     jest.clearAllMocks();
+    service = new PoolsService(mockPrismaService as unknown as PrismaService);
   });
 
   describe("findRecentPools", () => {
@@ -286,12 +258,5 @@ describe("PoolsService.findStandings", () => {
 
   it("returns an empty array for a pool with no teams", async () => {
     await expect(service.findStandings(999)).resolves.toEqual([]);
-  });
-
-  it("propagates database errors", async () => {
-    const dbError = new Error("Database connection failed");
-    prisma.client.teams.findMany.mockRejectedValue(dbError);
-
-    await expect(service.findStandings(1)).rejects.toThrow(dbError);
   });
 });

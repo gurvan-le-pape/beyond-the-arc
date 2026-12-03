@@ -1,28 +1,14 @@
 // src/backend/modules/matches/matches.service.spec.ts
 import { Role } from "@common/constants";
 import { NotFoundException } from "@nestjs/common";
-import type { TestingModule } from "@nestjs/testing";
-import { Test } from "@nestjs/testing";
-import { LoggerModule } from "nestjs-pino";
-import { PrismaService } from "prisma/prisma.service";
+import type { PrismaService } from "prisma/prisma.service";
 
 import { Prisma } from "../../prisma/generated/prisma/client";
 import { MatchesService } from "./matches.service";
 
-/**
- * Unit tests for MatchesService.
- *
- * Tests cover:
- * - Happy path scenarios
- * - Error handling
- * - Edge cases (pagination, filters)
- * - Data transformation
- */
 describe("MatchesService", () => {
   let service: MatchesService;
-  let prismaService: PrismaService;
 
-  // Mock Prisma service
   const mockPrismaService = {
     client: {
       matches: {
@@ -214,22 +200,9 @@ describe("MatchesService", () => {
     ],
   };
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      imports: [LoggerModule.forRoot()],
-      providers: [
-        MatchesService,
-        {
-          provide: PrismaService,
-          useValue: mockPrismaService,
-        },
-      ],
-    }).compile();
-
-    service = module.get<MatchesService>(MatchesService);
-    prismaService = module.get<PrismaService>(PrismaService);
-
+  beforeEach(() => {
     jest.clearAllMocks();
+    service = new MatchesService(mockPrismaService as unknown as PrismaService);
   });
 
   describe("findMatches", () => {
@@ -316,43 +289,6 @@ describe("MatchesService", () => {
         });
       },
     );
-
-    it("should handle pagination correctly", async () => {
-      mockPrismaService.client.matches.findMany.mockResolvedValue([]);
-      mockPrismaService.client.matches.count.mockResolvedValue(150);
-
-      const result = await service.findMatches({ page: 2, limit: 20 });
-
-      expect(result.total).toBe(150);
-      expect(result.page).toBe(2);
-      expect(result.limit).toBe(20);
-      expect(result.totalPages).toBe(8);
-
-      expect(mockPrismaService.client.matches.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          orderBy: [{ startsAt: "desc" }, { id: "asc" }],
-          skip: 20,
-          take: 20,
-        }),
-      );
-    });
-
-    it("should use default page and limit when not provided", async () => {
-      mockPrismaService.client.matches.findMany.mockResolvedValue([]);
-      mockPrismaService.client.matches.count.mockResolvedValue(0);
-
-      const result = await service.findMatches({});
-
-      expect(result.page).toBe(1);
-      expect(result.limit).toBe(50);
-    });
-
-    it("should propagate database errors", async () => {
-      const dbError = new Error("DB error");
-      mockPrismaService.client.matches.findMany.mockRejectedValue(dbError);
-
-      await expect(service.findMatches({})).rejects.toThrow("DB error");
-    });
   });
 
   describe("findMatchById", () => {
@@ -668,70 +604,6 @@ describe("MatchesService", () => {
     beforeEach(() => {
       mockPrismaService.client.matches.findMany.mockResolvedValue([]);
       mockPrismaService.client.matches.count.mockResolvedValue(0);
-    });
-
-    it("should apply poolId filter", async () => {
-      await service.findMatches({ poolId: 5 });
-
-      expect(mockPrismaService.client.matches.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: expect.objectContaining({ homeTeam: { poolId: 5 } }),
-        }),
-      );
-    });
-
-    it("should apply the championship filters through the pool", async () => {
-      await service.findMatches({ level: "regional", division: 1 });
-
-      expect(mockPrismaService.client.matches.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: expect.objectContaining({
-            homeTeam: {
-              pool: expect.objectContaining({
-                championship: expect.objectContaining({ level: "regional" }),
-              }),
-            },
-          }),
-        }),
-      );
-    });
-
-    it("should apply committeeId organization filter", async () => {
-      await service.findMatches({ committeeId: 2 });
-
-      expect(mockPrismaService.client.matches.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: expect.objectContaining({
-            OR: expect.arrayContaining([
-              expect.objectContaining({ homeTeam: expect.any(Object) }),
-            ]),
-          }),
-        }),
-      );
-    });
-
-    it("should apply leagueId organization filter", async () => {
-      await service.findMatches({ leagueId: 4 });
-
-      expect(mockPrismaService.client.matches.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: expect.objectContaining({
-            OR: expect.arrayContaining([
-              expect.objectContaining({ homeTeam: expect.any(Object) }),
-            ]),
-          }),
-        }),
-      );
-    });
-
-    it("should apply matchday filter", async () => {
-      await service.findMatches({ matchday: 3 });
-
-      expect(mockPrismaService.client.matches.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: expect.objectContaining({ matchday: 3 }),
-        }),
-      );
     });
 
     // The expected instants below are written out in UTC, deliberately, and

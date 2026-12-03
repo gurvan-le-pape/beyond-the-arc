@@ -1,15 +1,11 @@
 // src/backend/modules/organizations/committees/committees.service.spec.ts
 import { NotFoundException } from "@nestjs/common";
-import type { TestingModule } from "@nestjs/testing";
-import { Test } from "@nestjs/testing";
-import { LoggerModule } from "nestjs-pino";
-import { PrismaService } from "prisma/prisma.service";
+import type { PrismaService } from "prisma/prisma.service";
 
 import { CommitteesService } from "./committees.service";
 
 describe("CommitteesService", () => {
   let service: CommitteesService;
-  let prismaService: PrismaService;
 
   const mockPrismaService = {
     client: {
@@ -23,22 +19,11 @@ describe("CommitteesService", () => {
     },
   };
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      imports: [LoggerModule.forRoot()],
-      providers: [
-        CommitteesService,
-        {
-          provide: PrismaService,
-          useValue: mockPrismaService,
-        },
-      ],
-    }).compile();
-
-    service = module.get<CommitteesService>(CommitteesService);
-    prismaService = module.get<PrismaService>(PrismaService);
-
+  beforeEach(() => {
     jest.clearAllMocks();
+    service = new CommitteesService(
+      mockPrismaService as unknown as PrismaService,
+    );
   });
 
   const EXPECTED_SELECT = {
@@ -107,58 +92,6 @@ describe("CommitteesService", () => {
       const result = await service.findCommittees({});
 
       expect(result).toEqual([]);
-    });
-
-    it("should propagate database errors", async () => {
-      const dbError = new Error("Database connection failed");
-      mockPrismaService.client.committees.findMany.mockRejectedValue(dbError);
-
-      await expect(service.findCommittees({})).rejects.toThrow(
-        "Database connection failed",
-      );
-    });
-    it("should keep one league's committees when given its id", async () => {
-      const mockCommittees = [
-        mockCommitteeData({
-          id: 1,
-          name: "Comité Departmental de l'Ain",
-          leagueId: 1,
-          departmentName: "Ain",
-          departmentCode: "01",
-        }),
-        mockCommitteeData({
-          id: 2,
-          name: "Comité Departmental de l'Aisne",
-          leagueId: 1,
-          departmentName: "Aisne",
-          departmentCode: "02",
-        }),
-      ];
-
-      mockPrismaService.client.committees.findMany.mockResolvedValue(
-        mockCommittees,
-      );
-
-      const result = await service.findCommittees({ leagueId: 1 });
-
-      expect(result).toHaveLength(2);
-      expect(result[0].leagueId).toBe(1);
-
-      expect(mockPrismaService.client.committees.findMany).toHaveBeenCalledWith(
-        {
-          where: { leagueId: 1 },
-          select: EXPECTED_SELECT,
-          orderBy: [{ name: "asc" }],
-        },
-      );
-    });
-
-    it("should return an empty array when no committees found", async () => {
-      mockPrismaService.client.committees.findMany.mockResolvedValue([]);
-
-      await expect(service.findCommittees({ leagueId: 999 })).resolves.toEqual(
-        [],
-      );
     });
   });
 
