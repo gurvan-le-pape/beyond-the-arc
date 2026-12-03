@@ -12,14 +12,8 @@
   "departmentsAriaLabel": "Départements",
   "regionalLevel": "Niveau régional",
   "divisionWithValue": "Division {value}",
-  "matchesLabel": "Matchs",
   "noSearchResults": "Aucun résultat pour « {search} »",
   "noResults": "Aucun résultat",
-  "roundSelector": {
-    "current": "Journée {round}",
-    "previous": "Journée précédente",
-    "next": "Journée suivante"
-  },
   "form": {
     "title": "Forme",
     "description": "Cinq derniers matchs, du plus ancien au plus récent",
@@ -34,10 +28,6 @@
   "standingsTitle": "Classement",
   "standingsEmpty": "Aucun classement disponible pour le moment",
   "championshipsSectionTitle": "Championnats",
-  "matchDetails": {
-    "teamHeader": "Équipe",
-    "totalHeader": "T"
-  },
   "detailSections": {
     "label": "Afficher",
     "standings": "Classement",

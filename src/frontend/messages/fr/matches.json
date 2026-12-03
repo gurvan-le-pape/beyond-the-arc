@@ -27,7 +27,7 @@
   "forfeitShort": "F",
   "forfeitNotice": {
     "title": "Forfait",
-    "body": "{team} a déclaré forfait\u00a0: le match n'a pas été joué. Il est enregistré {score} pour {winner}, sans statistiques ni actions de jeu."
+    "body": "{team} a déclaré forfait : le match n'a pas été joué. Il est enregistré {score} pour {winner}, sans statistiques ni actions de jeu."
   },
   "tryAdjustingFilters": "Essayez d'ajuster vos filtres pour trouver plus de matchs.",
   "overtimeShort": "Prol.",
@@ -160,5 +160,14 @@
     "shotChart": "Voir le shot chart",
     "viewTeam": "Voir l'équipe {team}"
   },
-  "itemLabel": "{count, plural, one {match} other {matchs}}"
+  "itemLabel": "{count, plural, one {match} other {matchs}}",
+  "roundSelector": {
+    "current": "Journée {round}",
+    "previous": "Journée précédente",
+    "next": "Journée suivante"
+  },
+  "quarterScores": {
+    "teamHeader": "Équipe",
+    "totalHeader": "T"
+  }
 }

@@ -23,14 +23,15 @@ interface TooltipContentProps {
  */
 export function TooltipContent({ tooltip }: TooltipContentProps) {
   const t = useTranslations("common");
+  const tShotChart = useTranslations("shotChart");
   const { percent } = createStatFormat(useFormatter());
   const { left, top } = getTooltipPosition(tooltip.x, tooltip.y);
   const { total, made, missed, fg } = tooltip.stats;
   const rows = [
-    [t("shotChart.total"), total],
-    [t("shotChart.madeLabel"), made],
-    [t("shotChart.missedLabel"), missed],
-    [t("shotChart.fgPercent"), fg === null ? "-" : percent(fg)],
+    [tShotChart("total"), total],
+    [tShotChart("madeLabel"), made],
+    [tShotChart("missedLabel"), missed],
+    [tShotChart("fgPercent"), fg === null ? "-" : percent(fg)],
   ] as const;
 
   return createPortal(

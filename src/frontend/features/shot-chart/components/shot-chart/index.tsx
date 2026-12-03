@@ -61,7 +61,7 @@ export function ShotChart({
     [svgHeight],
   );
 
-  const t = useTranslations("common");
+  const t = useTranslations("shotChart");
   const { percent } = createStatFormat(useFormatter());
 
   // `role="img"` needs a name and a description that carry the same information
@@ -73,8 +73,8 @@ export function ShotChart({
   // key held in a `string` variable does not type-check.
   const chartLabel = (() => {
     return chartType === ChartType.HOTSPOTS
-      ? t("shotChart.hotspotsChartLabel")
-      : t("shotChart.scatterChartLabel");
+      ? t("hotspotsChartLabel")
+      : t("scatterChartLabel");
   })();
 
   const summary = useMemo(() => summarizeShots(shots), [shots]);
@@ -105,7 +105,7 @@ export function ShotChart({
           >
             <title id={titleId}>{chartLabel}</title>
             <desc id={descId}>
-              {t("shotChart.chartSummary", {
+              {t("chartSummary", {
                 ...summary,
                 percent: percent(summary.percent),
               })}

@@ -155,21 +155,6 @@
   "team": {
     "seeTeam": "See team {name}"
   },
-  "shotChart": {
-    "madeLabel": "Made",
-    "missedLabel": "Missed",
-    "low": "Low",
-    "high": "High",
-    "total": "Total",
-    "fgPercent": "FG%",
-    "title": "Shot Chart — {name}",
-    "download": "Download chart",
-    "close": "Close",
-    "scatterChartLabel": "Shot chart: every shot plotted on the court",
-    "hotspotsChartLabel": "Shot chart: shooting by court zone",
-    "chartSummary": "{total, plural, =0 {{total} shots recorded.} other {{total} shots, {made} made and {missed} missed ({percent} shooting).}}",
-    "colorMeaning": "Colour shows the number of shots attempted"
-  },
   "errors": {
     "fetchCommittees": "Failed to fetch committees.",
     "fetchClubs": "Failed to fetch clubs.",

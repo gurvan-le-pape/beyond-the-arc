@@ -27,7 +27,7 @@ export function RoundSelector({
   selectedRound,
   onSelect,
 }: RoundSelectorProps) {
-  const t = useTranslations("competitions.roundSelector");
+  const t = useTranslations("matches.roundSelector");
 
   if (rounds.length === 0) return null;
 

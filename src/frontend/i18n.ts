@@ -15,6 +15,7 @@ import navigation from "./messages/en/navigation.json";
 import organizations from "./messages/en/organizations.json";
 import players from "./messages/en/players.json";
 import search from "./messages/en/search.json";
+import shotChart from "./messages/en/shotChart.json";
 import teams from "./messages/en/teams.json";
 
 /**
@@ -40,6 +41,7 @@ const referenceMessages = {
   organizations,
   players,
   search,
+  shotChart,
   teams,
 };
 
