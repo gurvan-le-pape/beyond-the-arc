@@ -185,6 +185,29 @@ export class TeamInfoDto {
 }
 
 /**
+ * The department a committee is named after, by name only.
+ */
+export class ClubCommitteeDepartmentDto {
+  @ApiProperty({ description: "Department name", example: "Ain", type: String })
+  name!: string;
+}
+
+/**
+ * The committee a club belongs to: enough to link to it and name it by its
+ * department.
+ */
+export class ClubCommitteeRefDto {
+  @ApiProperty({ description: "Committee ID", example: 1, type: Number })
+  id!: number;
+
+  @ApiProperty({
+    description: "The department the committee is named after",
+    type: ClubCommitteeDepartmentDto,
+  })
+  department!: ClubCommitteeDepartmentDto;
+}
+
+/**
  * Detailed club information including teams.
  */
 export class ClubDetailedResponseDto {
@@ -228,10 +251,9 @@ export class ClubDetailedResponseDto {
 
   @ApiProperty({
     description: "The departmental committee the club belongs to",
-    example: 1,
-    type: Number,
+    type: ClubCommitteeRefDto,
   })
-  committeeId!: number;
+  committee!: ClubCommitteeRefDto;
 
   @ApiProperty({
     description:

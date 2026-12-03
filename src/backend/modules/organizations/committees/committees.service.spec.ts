@@ -174,9 +174,10 @@ describe("CommitteesService", () => {
         clubs: [{ code: "ARA0001042" }],
       });
 
-      mockPrismaService.client.committees.findUnique.mockResolvedValue(
-        mockCommittee,
-      );
+      mockPrismaService.client.committees.findUnique.mockResolvedValue({
+        ...mockCommittee,
+        league: { id: 1, regionName: "Auvergne-Rhône-Alpes" },
+      });
       const clubs = [
         { id: 7, name: "AIN BASKET" },
         { id: 3, name: "BOURG BASKET" },
@@ -189,6 +190,10 @@ describe("CommitteesService", () => {
       expect(result.name).toBe("Comité Departmental de l'Ain");
       expect(result.clubCount).toBe(5);
       expect(result.department).toEqual({ name: "Ain", code: "01" });
+      expect(result.league).toEqual({
+        id: 1,
+        region: { name: "Auvergne-Rhône-Alpes" },
+      });
       expect(result.ffbbUrl).toBe(
         "https://competitions.ffbb.com/ligues/ara/comites/0001",
       );
@@ -197,7 +202,10 @@ describe("CommitteesService", () => {
         mockPrismaService.client.committees.findUnique,
       ).toHaveBeenCalledWith({
         where: { id: 1 },
-        select: EXPECTED_SELECT,
+        select: {
+          ...EXPECTED_SELECT,
+          league: { select: { id: true, regionName: true } },
+        },
       });
       // Every club, unpaginated: the committee page lists them all.
       expect(result.clubs).toEqual(clubs);

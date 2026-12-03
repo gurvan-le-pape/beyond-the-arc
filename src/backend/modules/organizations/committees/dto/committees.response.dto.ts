@@ -78,9 +78,43 @@ export class CommitteeResponseDto {
 }
 
 /**
- * Returned by GET /committees/:id: the committee and every one of its clubs.
+ * The region a league is named after, by name only.
+ */
+export class CommitteeLeagueRegionDto {
+  @ApiProperty({
+    description: "Region name",
+    example: "Auvergne-Rhône-Alpes",
+    type: String,
+  })
+  name!: string;
+}
+
+/**
+ * The league a committee belongs to: enough to link to it and name it by its
+ * region.
+ */
+export class CommitteeLeagueRefDto {
+  @ApiProperty({ description: "League ID", example: 1, type: Number })
+  id!: number;
+
+  @ApiProperty({
+    description: "The region the league is named after",
+    type: CommitteeLeagueRegionDto,
+  })
+  region!: CommitteeLeagueRegionDto;
+}
+
+/**
+ * Returned by GET /committees/:id: the committee, its league and every one of
+ * its clubs.
  */
 export class CommitteeDetailResponseDto extends CommitteeResponseDto {
+  @ApiProperty({
+    description: "The regional league the committee belongs to",
+    type: CommitteeLeagueRefDto,
+  })
+  league!: CommitteeLeagueRefDto;
+
   @ApiProperty({
     description: "Every club of the committee, by name",
     type: [ClubNameRefDto],

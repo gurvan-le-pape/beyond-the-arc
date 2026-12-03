@@ -2220,6 +2220,41 @@
           "timestamp"
         ]
       },
+      "ClubCommitteeDepartmentDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Department name",
+            "example": "Ain"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "ClubCommitteeRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Committee ID",
+            "example": 1
+          },
+          "department": {
+            "description": "The department the committee is named after",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClubCommitteeDepartmentDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "department"
+        ]
+      },
       "ChampionshipInfoDto": {
         "type": "object",
         "properties": {
@@ -2431,10 +2466,13 @@
             "description": "Street address",
             "example": "1 Avenue des Papalins"
           },
-          "committeeId": {
-            "type": "number",
+          "committee": {
             "description": "The departmental committee the club belongs to",
-            "example": 1
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClubCommitteeRefDto"
+              }
+            ]
           },
           "ffbbUrl": {
             "type": "string",
@@ -2456,7 +2494,7 @@
           "city",
           "zipCode",
           "address",
-          "committeeId",
+          "committee",
           "ffbbUrl",
           "teams"
         ]
@@ -2534,6 +2572,41 @@
           "ffbbUrl"
         ]
       },
+      "CommitteeLeagueRegionDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Region name",
+            "example": "Auvergne-Rhône-Alpes"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "CommitteeLeagueRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "League ID",
+            "example": 1
+          },
+          "region": {
+            "description": "The region the league is named after",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommitteeLeagueRegionDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "region"
+        ]
+      },
       "ClubNameRefDto": {
         "type": "object",
         "properties": {
@@ -2596,6 +2669,14 @@
             "description": "The committee's page on the FFBB competitions site, where its contact details are kept up to date",
             "example": "https://competitions.ffbb.com/ligues/sud/comites/0013"
           },
+          "league": {
+            "description": "The regional league the committee belongs to",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommitteeLeagueRefDto"
+              }
+            ]
+          },
           "clubs": {
             "description": "Every club of the committee, by name",
             "type": "array",
@@ -2612,6 +2693,7 @@
           "department",
           "clubCount",
           "ffbbUrl",
+          "league",
           "clubs"
         ]
       },

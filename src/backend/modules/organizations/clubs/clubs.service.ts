@@ -52,7 +52,7 @@ const CLUB_DETAILED_SELECT = {
   zipCode: true,
   address: true,
   code: true,
-  committeeId: true,
+  committee: { select: { id: true, departmentName: true } },
   teams: {
     select: {
       id: true,
@@ -255,7 +255,10 @@ export class ClubsService {
       city: club.city,
       zipCode: club.zipCode,
       address: club.address,
-      committeeId: club.committeeId,
+      committee: {
+        id: club.committee.id,
+        department: { name: club.committee.departmentName },
+      },
       ffbbUrl: ffbbClubUrl(club.code),
       teams: club.teams.map((team) => ({
         id: team.id,

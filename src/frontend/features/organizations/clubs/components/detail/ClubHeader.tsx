@@ -2,7 +2,6 @@
 import { useTranslations } from "next-intl";
 
 import type { ClubDetailed } from "@/features/organizations/clubs/types/ClubDetailed";
-import type { Committee } from "@/features/organizations/committees/types/Committee";
 import { OrganizationHeader } from "@/features/organizations/components/detail/OrganizationHeader";
 import { useCountStat } from "@/features/organizations/hooks/useCountStat";
 import { ClubMark } from "@/shared/components/domain/ClubMark";
@@ -11,8 +10,6 @@ import { formatRecord } from "@/shared/utils/formatRecord";
 
 interface ClubHeaderProps {
   readonly club: ClubDetailed;
-  /** The committee the club belongs to, linked from the subtitle. */
-  readonly committee: Committee | undefined;
 }
 
 /**
@@ -20,7 +17,7 @@ interface ClubHeaderProps {
  * town and its committee, and three figures across all its teams — how many there are, how many
  * championships they enter, and their combined win–loss record.
  */
-export function ClubHeader({ club, committee }: ClubHeaderProps) {
+export function ClubHeader({ club }: ClubHeaderProps) {
   const t = useTranslations("organizations");
   const countStat = useCountStat();
 
@@ -43,14 +40,12 @@ export function ClubHeader({ club, committee }: ClubHeaderProps) {
       subtitle={[
         club.city,
         club.zipCode,
-        committee && (
-          // A department name breaks at its hyphens; it moves down whole.
-          <span className="whitespace-nowrap">
-            <TextLink href={`/organizations/committees/${committee.id}`}>
-              {committee.department.name}
-            </TextLink>
-          </span>
-        ),
+        // A department name breaks at its hyphens; it moves down whole.
+        <span className="whitespace-nowrap">
+          <TextLink href={`/organizations/committees/${club.committee.id}`}>
+            {club.committee.department.name}
+          </TextLink>
+        </span>,
       ]}
       stats={[
         countStat("teams", club.teams.length),

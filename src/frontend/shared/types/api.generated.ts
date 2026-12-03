@@ -648,6 +648,22 @@ export interface components {
              */
             timestamp: string;
         };
+        ClubCommitteeDepartmentDto: {
+            /**
+             * @description Department name
+             * @example Ain
+             */
+            name: string;
+        };
+        ClubCommitteeRefDto: {
+            /**
+             * @description Committee ID
+             * @example 1
+             */
+            id: number;
+            /** @description The department the committee is named after */
+            department: components["schemas"]["ClubCommitteeDepartmentDto"];
+        };
         ChampionshipInfoDto: {
             /**
              * @description Championship ID
@@ -781,11 +797,8 @@ export interface components {
              * @example 1 Avenue des Papalins
              */
             address: string | null;
-            /**
-             * @description The departmental committee the club belongs to
-             * @example 1
-             */
-            committeeId: number;
+            /** @description The departmental committee the club belongs to */
+            committee: components["schemas"]["ClubCommitteeRefDto"];
             /**
              * @description The club's page on the FFBB competitions site, where its contact details are kept up to date
              * @example https://competitions.ffbb.com/ligues/sud/comites/0013/clubs/sud0013011
@@ -840,6 +853,22 @@ export interface components {
              */
             ffbbUrl: string | null;
         };
+        CommitteeLeagueRegionDto: {
+            /**
+             * @description Region name
+             * @example Auvergne-Rhône-Alpes
+             */
+            name: string;
+        };
+        CommitteeLeagueRefDto: {
+            /**
+             * @description League ID
+             * @example 1
+             */
+            id: number;
+            /** @description The region the league is named after */
+            region: components["schemas"]["CommitteeLeagueRegionDto"];
+        };
         ClubNameRefDto: {
             /**
              * @description Club ID
@@ -885,6 +914,8 @@ export interface components {
              * @example https://competitions.ffbb.com/ligues/sud/comites/0013
              */
             ffbbUrl: string | null;
+            /** @description The regional league the committee belongs to */
+            league: components["schemas"]["CommitteeLeagueRefDto"];
             /** @description Every club of the committee, by name */
             clubs: components["schemas"]["ClubNameRefDto"][];
         };

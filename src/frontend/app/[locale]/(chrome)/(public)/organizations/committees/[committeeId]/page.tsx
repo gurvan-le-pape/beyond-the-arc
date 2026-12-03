@@ -9,7 +9,6 @@ import { CommitteeHeader } from "@/features/organizations/committees/components/
 import { OrganizationInfo } from "@/features/organizations/components/detail/OrganizationInfo";
 import { SearchableLinkList } from "@/features/organizations/components/detail/SearchableLinkList";
 import { OrganizationBreadcrumb } from "@/features/organizations/components/OrganizationBreadcrumb";
-import { leaguesService } from "@/features/organizations/leagues/api/leagues.service";
 import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
 import { CompetitionLevel } from "@/shared/constants/competition-levels";
@@ -63,16 +62,13 @@ async function CommitteePage({
 
   const tCommon = await getTranslations({ locale, namespace: "common" });
 
-  // All thirteen leagues rather than the one: it runs alongside the committee
-  // instead of after it, and the list is the one the leagues pages cache.
-  const [committee, { items: championships }, leagues] = await Promise.all([
+  const [committee, { items: championships }] = await Promise.all([
     committeesService.getById(committeeId),
     championshipsService.getAll({
       level: CompetitionLevel.DEPARTMENTAL,
       committeeId,
       limit: 100,
     }),
-    leaguesService.getAll(),
   ]).catch(handleServerError);
 
   const placeName = committee.department.name;
@@ -82,7 +78,6 @@ async function CommitteePage({
       <OrganizationBreadcrumb kind="committees" current={placeName} />
       <CommitteeHeader
         committee={committee}
-        league={leagues.find((league) => league.id === committee.leagueId)}
         championshipCount={championships.length}
       />
       <OrganizationInfo
