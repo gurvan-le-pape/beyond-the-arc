@@ -1,26 +1,4 @@
 // src/frontend/features/players/components/PlayerAvatar.tsx
-import { type HTMLAttributes } from "react";
-
-import { cn } from "@/shared/utils/cn";
-
-const sizeConfig = {
-  sm: {
-    avatar: "w-9 h-9",
-    initials: "text-xs",
-    badge: "text-[10px] px-1 py-0.5",
-  },
-  md: {
-    avatar: "w-14 h-14",
-    initials: "text-base",
-    badge: "text-[11px] px-1.5 py-0.5",
-  },
-  lg: {
-    avatar: "w-20 h-20",
-    initials: "text-xl",
-    badge: "text-xs px-2 py-0.5",
-  },
-};
-
 function getInitials(name: string): string {
   return name
     .split(" ")
@@ -30,58 +8,30 @@ function getInitials(name: string): string {
     .toUpperCase();
 }
 
-export interface PlayerAvatarProps extends HTMLAttributes<HTMLDivElement> {
-  name: string;
-  number?: number;
-  /** @default "md" */
-  size?: "sm" | "md" | "lg";
-  ref?: React.Ref<HTMLDivElement>;
+interface PlayerAvatarProps {
+  readonly name: string;
+  readonly number?: number;
 }
 
 /**
- * PlayerAvatar — initials circle with an optional jersey number badge.
+ * The player page's avatar: an initials circle with the jersey number badge.
  *
  * @example
  * <PlayerAvatar name="Marcus Bell" number={5} />
- * <PlayerAvatar name="Jordan Lee" number={11} size="sm" />
  */
-export const PlayerAvatar = ({
-  name,
-  number,
-  size = "md",
-  className,
-  ref,
-  ...props
-}: PlayerAvatarProps) => {
-  const config = sizeConfig[size];
-
+export function PlayerAvatar({ name, number }: PlayerAvatarProps) {
   return (
-    <div ref={ref} className={cn("relative", className)} {...props}>
-      <div
-        className={cn(
-          "rounded-full bg-tint-primary flex items-center justify-center",
-          config.avatar,
-        )}
-      >
-        <span
-          className={cn(
-            "font-semibold text-ink-primary select-none",
-            config.initials,
-          )}
-        >
+    <div className="relative">
+      <div className="w-20 h-20 rounded-full bg-tint-primary flex items-center justify-center">
+        <span className="text-xl font-semibold text-ink-primary select-none">
           {getInitials(name)}
         </span>
       </div>
       {number !== undefined && (
-        <span
-          className={cn(
-            "absolute -bottom-1 -right-1 bg-surface-raised border border-divide rounded-lg font-semibold text-text-secondary leading-none",
-            config.badge,
-          )}
-        >
+        <span className="absolute -bottom-1 -right-1 bg-surface-raised border border-divide rounded-lg px-2 py-0.5 text-xs font-semibold text-text-secondary">
           #{number}
         </span>
       )}
     </div>
   );
-};
+}
