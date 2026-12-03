@@ -11,12 +11,12 @@ import {
 import { Matchup } from "@/shared/components/domain/matches/Matchup";
 import { Badge } from "@/shared/components/primitives/Badge";
 import { Text } from "@/shared/components/typography/Text";
-import { MatchStatus } from "@/shared/constants/match-statuses";
 import { cn } from "@/shared/utils/cn";
 import {
   formatMatchDate,
   formatMatchTime,
 } from "@/shared/utils/helpers/date-helpers";
+import { isMatchLinkable } from "@/shared/utils/isMatchLinkable";
 
 import { ForfeitBadge } from "../ForfeitBadge";
 
@@ -39,9 +39,7 @@ export function MatchesCard({ match }: MatchesCardProps) {
 
   return (
     <ListEntityCard
-      href={
-        match.status === MatchStatus.FAILED ? undefined : `/matches/${match.id}`
-      }
+      href={isMatchLinkable(match.status) ? `/matches/${match.id}` : undefined}
       ariaLabel={tMatches("ariaLabelMatch", {
         home: match.homeTeam.club.name,
         away: match.awayTeam.club.name,
