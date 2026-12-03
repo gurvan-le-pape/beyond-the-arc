@@ -25,12 +25,6 @@ describe("OpenAPI document generation", () => {
     applyApiPrefix(app);
   });
 
-  afterAll(async () => {
-    // The app was never init'd, so there is nothing to close, but keep the
-    // teardown in case init is ever added to this spec.
-    await app?.close();
-  });
-
   it("should build the document without throwing", () => {
     // A broken DTO makes document generation throw at startup, so this
     // exercises the call `main.ts` makes, `createOpenApiDocument`, not a
