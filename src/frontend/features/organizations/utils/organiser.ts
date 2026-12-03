@@ -29,6 +29,20 @@ export function departmentCode(committee: Pick<Committee, "department">) {
 }
 
 /**
+ * A committee as a list or a picker names it: its department, number first —
+ * "69 · Rhône". The federation's own name ("COMITE DU RHONE…") is for its
+ * page's header only.
+ *
+ * @param committee - the committee
+ * @returns the label
+ */
+export function committeeLabel(
+  committee: Pick<Committee, "department">,
+): string {
+  return `${departmentCode(committee)} · ${committee.department.name}`;
+}
+
+/**
  * A league as an organiser, keyed by its region's map shape.
  *
  * @param league - the league
