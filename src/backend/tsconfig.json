@@ -1,6 +1,21 @@
 {
-  "extends": "./tsconfig.base.json",
   "compilerOptions": {
+    "target": "ES2022",
+    // `nodenext`, not `node10`: node10 is deprecated and ignores package.json
+    // `exports`, so the type-checker would not follow the conditions the
+    // runtime does. Files are still CommonJS: package.json has no
+    // `"type": "module"`.
+    "module": "nodenext",
+    "lib": ["es2022", "dom"],
+    "moduleResolution": "nodenext",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "types": ["node", "jest"],
     "paths": {
       "@modules/*": ["./modules/*"],
       "@common/*": ["./common/*"],
