@@ -1,5 +1,5 @@
 // src/frontend/features/competitions/standings/api/standings.service.ts
-import { request, ServerRevalidate } from "@/lib/services/api";
+import { request, ServerRevalidate } from "@/shared/api/request";
 
 import type { StandingRow } from "../types/StandingRow";
 

@@ -1,5 +1,5 @@
 // src/frontend/features/competitions/pools/api/pools.service.ts
-import { request, ServerRevalidate } from "@/lib/services/api";
+import { request, ServerRevalidate } from "@/shared/api/request";
 
 import type { RecentPool } from "../types/RecentPool";
 

@@ -1,5 +1,5 @@
 // src/frontend/features/organizations/committees/api/committees.service.ts
-import { request, ServerRevalidate } from "@/lib/services/api";
+import { request, ServerRevalidate } from "@/shared/api/request";
 
 import type { Committee, CommitteeDetail } from "../types/Committee";
 import type { CommitteeFilters } from "../types/CommitteeFilters";

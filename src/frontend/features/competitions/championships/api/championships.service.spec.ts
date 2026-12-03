@@ -1,12 +1,12 @@
 // src/frontend/features/competitions/championships/api/championships.service.spec.ts
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { request } from "@/lib/services/api";
+import { request } from "@/shared/api/request";
 import { CompetitionLevel } from "@/shared/constants/competition-levels";
 
 import { championshipsService } from "./championships.service";
 
-vi.mock("@/lib/services/api", () => ({
+vi.mock("@/shared/api/request", () => ({
   request: vi.fn(),
   ServerRevalidate: { DEFAULT: 3600 },
 }));

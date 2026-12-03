@@ -68,7 +68,7 @@ Tabs whose state should survive navigation or be shareable via URL use a `QueryT
 
 ### One service module per feature
 
-Every feature has one service module, `x.service.ts`, that declares each backend endpoint it uses once. Every method goes through `request` in `lib/services/api.ts`, a GET over native `fetch` that runs unchanged on the server and in the browser:
+Every feature has one service module, `x.service.ts`, that declares each backend endpoint it uses once. Every method goes through `request` in `shared/api/request.ts`, a GET over native `fetch` that runs unchanged on the server and in the browser:
 
 ```typescript
 getById(id: number, signal?: AbortSignal): Promise<Player> {
@@ -171,7 +171,7 @@ The `gcTime` column applies in the browser only. During a server render the
 `QueryProvider` builds a client that pins every query's `gcTime` to `Infinity`,
 TanStack's server default. A finite value there arms a timer that keeps the
 whole render in memory until it fires; see `ServerQueryClient` in
-`lib/providers/query-client-provider.tsx`.
+`shared/providers/QueryProvider.tsx`.
 
 **Background refetching on window focus is off** — `refetchOnWindowFocus: false`
 on the `QueryClient`, and no query overrides it. `refetchOnMount` is `true`, so a
@@ -179,7 +179,7 @@ stale query refetches when a component mounts and not before. That is the only
 automatic refetch in the client half; nothing polls.
 
 On the server, the same question is answered by the Data Cache, with tiers
-declared as `ServerRevalidate` in `lib/services/api.ts` and passed through
+declared as `ServerRevalidate` in `shared/api/request.ts` and passed through
 `request`'s `revalidate` option. Each service module sets the tier per
 endpoint:
 
@@ -315,7 +315,7 @@ On top of the tokens sits a **surface context system**, which is runtime and doe
 
 **Only the page header card is filled.** Content on the page — a `Card`, an `InfoBox`, a table, a list panel — sits on `surface-base` with a border at most: no fill, no `shadow-card`. The one exception is `Card variant="header"`, which the detail-page headers use (`EntityHeader`, `OrganizationHeader`, `ChampionshipHeader`, `MatchHero`), so the page's identity is its one grey block. A fill otherwise belongs to what floats over the page or takes input — inputs, dropdowns, modals, the map's side panel — and to a clickable card on hover (`Card` adds `hover:bg-surface-inset` to any card with `href` or `clickable`). A new container is flat by default; reaching for `surface-subtle` or `bg-surface-inset` on page content means it is about to break this rule.
 
-`ThemeProvider` (`lib/providers/theme-provider.tsx`) is mounted in `app/providers.tsx`, defaults to `light`, registers `["light", "dark", "high-contrast"]` and respects the OS preference (`enableSystem: true`). Adding a fourth theme means a new class block in `globals.css` overriding only what differs, plus its name in that array. `suppressHydrationWarning` is set on `<html>` to suppress the inevitable mismatch between the server-rendered class and the client-resolved theme. `Logo` does not read the theme: it renders both its light and dark images and CSS shows one, so the server HTML is already right. The header's `ThemePicker` reads the theme only inside the settings popover and the phone menu sheet, which render after hydration.
+`ThemeProvider` (`shared/providers/ThemeProvider.tsx`) is mounted in `app/providers.tsx`, defaults to `light`, registers `["light", "dark", "high-contrast"]` and respects the OS preference (`enableSystem: true`). Adding a fourth theme means a new class block in `globals.css` overriding only what differs, plus its name in that array. `suppressHydrationWarning` is set on `<html>` to suppress the inevitable mismatch between the server-rendered class and the client-resolved theme. `Logo` does not read the theme: it renders both its light and dark images and CSS shows one, so the server HTML is already right. The header's `ThemePicker` reads the theme only inside the settings popover and the phone menu sheet, which render after hydration.
 
 ### CVA component variants
 
@@ -496,7 +496,7 @@ The maintenance rule this creates: **a module that genuinely runs work when impo
 
 Lint covers it in two layers. `compat/compat` (eslint-plugin-compat) flags web APIs the floor lacks, from MDN and caniuse data. That data has gaps — it does not know `AbortSignal.any` or `AbortSignal.timeout` — so `no-restricted-properties` names those explicitly in `eslint.config.mjs`. When compat misses an API that bites, it goes on that list.
 
-Spec files are exempt: they run in Node, and `lib/services/api.spec.ts` deletes the two `AbortSignal` statics to prove `request()` works without them.
+Spec files are exempt: they run in Node, and `shared/api/request.spec.ts` deletes the two `AbortSignal` statics to prove `request()` works without them.
 
 ---
 
