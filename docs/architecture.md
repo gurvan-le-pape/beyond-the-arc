@@ -158,6 +158,8 @@ Full schema and modelling decisions are in → [`data-model.md`](./data-model.md
 
 Every match instant is stored in UTC. Its wall-clock meaning is defined in one zone — `Europe/Paris` — because the competition is French: a date filter of `2026-02-05` means the French calendar day, not the server's, which is UTC in the container and whatever a laptop is set to in development.
 
+Every image sets `TZ=UTC` in each of its final stages, since each starts from a fresh base image: date logic must give the same answer whatever zone the host is in.
+
 That identifier is named once per language, and the three are **deliberately not shared**:
 
 | language | constant | file |

@@ -9,8 +9,7 @@ COPY ./src/backend/db/python/requirements.txt /app/db/python/requirements.txt
 RUN pip install --no-cache-dir -r /app/db/python/requirements.txt
 COPY ./src/backend/db/python /app/db/python
 
-# Every container runs on UTC. Date logic must not depend on where the
-# host happens to be — see .claude/rules/dates-and-timezones.md.
+# See docs/architecture.md, "The competition time zone".
 ENV TZ=UTC
 
 # Package imports resolve from the python root.
