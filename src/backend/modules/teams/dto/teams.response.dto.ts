@@ -2,11 +2,11 @@
 import { Category, Gender, MatchStatus } from "@common/constants";
 import {
   ClubRefDto,
+  PlayerCareerStatsDto,
   PlayerSummaryDto,
   PoolRefDto,
   TeamRefDto,
 } from "@common/dto";
-import { PlayerCareerStatsDto } from "@modules/players/dto/players.response.dto";
 import { ApiProperty } from "@nestjs/swagger";
 
 /**
