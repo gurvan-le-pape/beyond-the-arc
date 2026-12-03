@@ -58,9 +58,5 @@ interface ClubsMapProps {
  * map paints from real data on first render rather than fetching after mount.
  */
 export function ClubsMap(props: ClubsMapProps) {
-  return (
-    <div className="absolute inset-0 w-full h-full">
-      <MapLibreClubsMap {...props} />
-    </div>
-  );
+  return <MapLibreClubsMap {...props} />;
 }

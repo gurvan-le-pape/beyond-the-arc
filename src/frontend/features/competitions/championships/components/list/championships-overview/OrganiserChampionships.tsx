@@ -83,7 +83,7 @@ export function OrganiserChampionships({
     <div className="space-y-5">
       <Button variant="link" size="sm" className="px-0" onPress={onBack}>
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-        {tCommon(LEVEL_CONFIG[level].back)}
+        {t(LEVEL_CONFIG[level].back)}
       </Button>
 
       <div className="space-y-1">

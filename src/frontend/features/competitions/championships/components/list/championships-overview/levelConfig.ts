@@ -11,7 +11,7 @@ export const LEVEL_CONFIG = {
     mapCaption: "mapCaptionRegional",
     pick: "pickLeague",
     fetchError: "errors.fetchLeagues",
-    back: "filters.allLeagues",
+    back: "backToLeagues",
   },
   departmental: {
     param: "committee",
@@ -19,6 +19,6 @@ export const LEVEL_CONFIG = {
     mapCaption: "mapCaptionDepartmental",
     pick: "pickCommittee",
     fetchError: "errors.fetchCommittees",
-    back: "filters.allCommittees",
+    back: "backToCommittees",
   },
 } as const;

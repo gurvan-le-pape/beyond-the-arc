@@ -25,6 +25,9 @@ interface SidePanelProps {
  * Sliding side panel over the clubs map. Owns only its open/closed state; all
  * data arrives via props. Composes the open button, header, search bar, club
  * list, and the backdrop.
+ *
+ * Memoised because the map re-renders on every frame of a pan or zoom, while
+ * the panel's props change only when the search does.
  */
 export const SidePanel = memo(function SidePanel({
   clubs,
