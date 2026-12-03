@@ -7,11 +7,9 @@ import { sumPlayerStats } from "./sum-player-stats";
  * rebounds already collapsed into one total, plus the per-game average of
  * each.
  *
- * Declared here rather than imported from a module's DTO so that this file
- * depends on nothing under `modules/`. `PlayerCareerStatsDto` carries the same
- * fifteen fields and the Swagger decorators; a value of this type is assignable
- * to it structurally, which is what keeps the OpenAPI contract owned by the
- * players module while the arithmetic lives here.
+ * `PlayerCareerStatsDto` (common/dto) carries the same fifteen fields with
+ * their Swagger decorators, and a value of this type is assignable to it. It is
+ * not imported here because common/dto already imports common/utils.
  */
 export interface CareerStats {
   gamesPlayed: number;
