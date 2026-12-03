@@ -1,7 +1,9 @@
 // src/frontend/features/organizations/leagues/components/detail/LeagueHeader.tsx
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import { OrganizationHeader } from "@/features/organizations/components/detail/OrganizationHeader";
+import { OrganizationLogo } from "@/features/organizations/components/OrganizationLogo";
+import { useCountStat } from "@/features/organizations/hooks/useCountStat";
 import type { League } from "@/features/organizations/leagues/types/League";
 import { distinctOfficialName } from "@/features/organizations/utils/distinctOfficialName";
 import { formatLeagueName } from "@/shared/utils/formatOrganizationName";
@@ -20,33 +22,25 @@ interface LeagueHeaderProps {
  */
 export function LeagueHeader({ league, championshipCount }: LeagueHeaderProps) {
   const t = useTranslations("organizations");
-  const format = useFormatter();
+  const countStat = useCountStat();
 
   const placeName = league.region.name;
 
   return (
     <OrganizationHeader
       name={placeName}
-      logoName={league.name}
-      imageFolder="leagues"
+      mark={
+        <OrganizationLogo folder="leagues" name={league.name} size="header" />
+      }
       subtitle={[
         t("header.leagueKind"),
         league.region.code,
         distinctOfficialName(formatLeagueName(league.name), placeName),
       ]}
       stats={[
-        {
-          value: format.number(league.committeeCount),
-          label: t("header.committees", { count: league.committeeCount }),
-        },
-        {
-          value: format.number(league.clubCount),
-          label: t("header.clubs", { count: league.clubCount }),
-        },
-        {
-          value: format.number(championshipCount),
-          label: t("header.championships", { count: championshipCount }),
-        },
+        countStat("committees", league.committeeCount),
+        countStat("clubs", league.clubCount),
+        countStat("championships", championshipCount),
       ]}
     />
   );
