@@ -194,7 +194,7 @@ services:
     logging: *logging
     build:
       context: ../
-      dockerfile: docker/python-script/Dockerfile
+      dockerfile: docker/scheduler/Dockerfile
     environment:
       - DATABASE_URL=${DATABASE_URL}
     depends_on:
