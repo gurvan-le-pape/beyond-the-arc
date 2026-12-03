@@ -9,6 +9,7 @@
     "jsx": "preserve",
     "allowJs": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "incremental": true,
     "isolatedModules": true,
     "plugins": [{ "name": "next" }]

@@ -13,14 +13,16 @@
   //
   // `nodenext` resolution matches how Node itself resolves these files, which
   // is also what makes extensionless relative imports an error here — another
-  // rule of type-stripping the app config would not catch.
+  // rule of type-stripping the app config would not catch. A script imports
+  // a module it shares with the app by its `.mts` file name, as Node requires.
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "verbatimModuleSyntax": true,
-    "erasableSyntaxOnly": true
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true
   },
   "include": ["scripts/**/*.mts"]
 }

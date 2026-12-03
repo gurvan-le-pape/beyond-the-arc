@@ -4,6 +4,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { contrast, type Rgb } from "@/styles/contrast.mts";
+
 import { clubHue, clubInitials } from "./clubMark";
 
 describe("clubInitials", () => {
@@ -34,8 +36,6 @@ describe("clubHue", () => {
   });
 });
 
-type Rgb = [number, number, number];
-
 function hslToRgb(h: number, s: number, l: number): Rgb {
   const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
   const channel = (n: number) => {
@@ -44,19 +44,6 @@ function hslToRgb(h: number, s: number, l: number): Rgb {
     return Math.round(value * 255);
   };
   return [channel(0), channel(8), channel(4)];
-}
-
-function luminance([r, g, b]: Rgb): number {
-  const c = (v: number) => {
-    const x = v / 255;
-    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * c(r) + 0.7152 * c(g) + 0.0722 * c(b);
-}
-
-function ratio(a: Rgb, b: Rgb): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
 }
 
 /** The saturation/lightness pair of one property in one `.club-mark` rule. */
@@ -82,7 +69,10 @@ describe("club mark contrast", () => {
       const text = readHsl(css, selector, "color");
       const worst = Math.min(
         ...Array.from({ length: 360 }, (_, hue) =>
-          ratio(hslToRgb(hue, fill.s, fill.l), hslToRgb(hue, text.s, text.l)),
+          contrast(
+            hslToRgb(hue, fill.s, fill.l),
+            hslToRgb(hue, text.s, text.l),
+          ),
         ),
       );
       expect(worst).toBeGreaterThanOrEqual(4.5);
