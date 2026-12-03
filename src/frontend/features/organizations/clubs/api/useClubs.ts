@@ -22,9 +22,8 @@ export function useClubs(filters?: ClubFilters) {
 }
 
 /**
- * Hook to fetch all clubs without filtering.
- * Reads `/clubs/all` from the backend directly.
- * Useful for typeaheads, selects, and autocomplete widgets.
+ * Hook to fetch all clubs without filtering, from `/clubs/all`: the clubs map's
+ * data, seeded from the server render.
  *
  * @returns React Query result with all clubs
  *
@@ -43,8 +42,7 @@ export function useAllClubs(options?: { initialData?: ClubBasic[] }) {
 /**
  * Hook to search clubs by name with optional location scoping.
  *
- * Designed for use with SearchableDropdown — fetches a limited set of
- * results on demand as the user types, rather than loading all clubs upfront.
+ * Feeds `ClubComboBoxFilter`: fetches a limited set of results on demand as the user types, rather than loading all clubs upfront.
  * Results are scoped to committeeId or leagueId when provided, so the list
  * stays relevant to any active location filter.
  *
