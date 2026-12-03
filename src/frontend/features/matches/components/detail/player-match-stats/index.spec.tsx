@@ -36,15 +36,15 @@ vi.mock("@/features/shot-chart/components/variants/ShotModal", () => ({
   ShotModal: ({
     open,
     player,
-    getPlayerShots,
+    shots,
   }: {
     open: boolean;
     player: NamedEntity | null;
-    getPlayerShots: (id: number) => ShotEvent[];
+    shots: ShotEvent[];
   }) =>
     open && player ? (
       <p>
-        {player.name}: {getPlayerShots(player.id).length} shots
+        {player.name}: {shots.length} shots
       </p>
     ) : null,
 }));

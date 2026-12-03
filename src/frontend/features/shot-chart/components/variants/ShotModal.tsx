@@ -3,7 +3,7 @@
 
 import { Download, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 
 import { ChartType } from "@/features/shot-chart/constants/chartTypes";
 import {
@@ -24,33 +24,24 @@ interface ShotModalProps {
   readonly open: boolean;
   readonly player: NamedEntity | null;
   readonly onClose: () => void;
-  readonly teamName: string;
-  readonly opponentTeamName: string;
-  readonly teamScore: number | null;
-  readonly opponentScore: number | null;
-  readonly getPlayerShots: (playerId: number) => ShotEvent[];
+  /** The open player's shots. */
+  readonly shots: ShotEvent[];
+  /** What the shots belong to, such as the match's `Matchup`. */
+  readonly header: ReactNode;
 }
 
 /**
- * Full-screen shot-chart dialog for one player: scoreboard header, scatter
- * chart, and a PNG download of the chart.
- *
- * `getPlayerShots` is invoked during render while the modal is open, so it
- * should be a cheap lookup rather than a one-shot fetch. The download button
- * sits outside the capture ref on purpose — the PNG is the chart, not the
- * scoreboard.
+ * Full-screen shot-chart dialog for one player: the caller's header, scatter
+ * chart, and a PNG download of the chart. The download button and the header
+ * sit outside the capture ref: the PNG is the chart, not the scoreboard.
  */
 export function ShotModal({
   open,
   player,
   onClose,
-  teamName,
-  opponentTeamName,
-  teamScore,
-  opponentScore,
-  getPlayerShots,
+  shots,
+  header,
 }: ShotModalProps) {
-  const t = useTranslations("common");
   const tShotChart = useTranslations("shotChart");
   const dialogRef = useModalDialog(open, onClose);
   const chartRef = useRef<HTMLDivElement>(null);
@@ -73,63 +64,18 @@ export function ShotModal({
           scrollable from its top. */}
       {player && (
         <div className="relative w-full max-w-2xl h-fit sm:my-auto surface-subtle rounded-2xl shadow-2xl">
-          {/* Header, in the brand's solid fill. A phone has no room for two names beside the score without
-              breaking words, so below `sm` it is a two-line scoreboard. */}
-          <div className="bg-solid-primary text-on-solid-primary [--focus-ring-color:rgb(var(--color-on-solid-primary))] rounded-t-2xl pl-4 pr-14 py-4 sm:px-14 sm:pt-5 relative min-h-[64px]">
-            <div className="flex flex-col gap-1.5 sm:hidden">
-              {[
-                { side: "team", name: teamName, score: teamScore },
-                {
-                  side: "opponent",
-                  name: opponentTeamName,
-                  score: opponentScore,
-                },
-              ].map(({ side, name, score }) => (
-                <div
-                  key={side}
-                  className="flex items-baseline justify-between gap-3"
-                >
-                  <span className="min-w-0 break-words font-bold text-sm">
-                    {name}
-                  </span>
-                  <span className="font-extrabold text-2xl tabular-nums">
-                    {score ?? "–"}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <div className="hidden sm:flex items-center justify-center">
-              <div className="flex-1 min-w-0 flex items-center justify-end font-bold text-lg text-right break-words">
-                <span className="bg-on-solid-primary/10 rounded px-3 py-1 inline-block max-w-full">
-                  {teamName}
-                </span>
-              </div>
-              <div className="flex flex-col items-center justify-center mx-3 shrink-0">
-                <div className="font-extrabold text-3xl tracking-wide whitespace-nowrap bg-on-solid-primary/15 rounded-xl px-6 py-0.5 shadow mb-0.5">
-                  {teamScore ?? "–"} <span className="font-normal">-</span>{" "}
-                  {opponentScore ?? "–"}
-                </div>
-                <div className="text-xs font-normal">
-                  {t("matchHistory.score")}
-                </div>
-              </div>
-              <div className="flex-1 min-w-0 flex items-center justify-start font-bold text-lg text-left break-words">
-                <span className="bg-on-solid-primary/10 rounded px-3 py-1 inline-block max-w-full">
-                  {opponentTeamName}
-                </span>
-              </div>
-            </div>
-            <div className="absolute top-2 right-2">
-              <IconButton
-                variant="onSolid"
-                size="lg"
-                shape="circle"
-                onPress={onClose}
-                label={tShotChart("close")}
-              >
-                <X />
-              </IconButton>
-            </div>
+          {/* The match it happened in, beside the close button. */}
+          <div className="flex items-start gap-3 border-b border-divide py-3 pl-5 pr-3">
+            <div className="min-w-0 flex-1 pt-1">{header}</div>
+            <IconButton
+              variant="ghost"
+              size="md"
+              shape="circle"
+              onPress={onClose}
+              label={tShotChart("close")}
+            >
+              <X />
+            </IconButton>
           </div>
 
           {/* What the PNG download captures. */}
@@ -144,10 +90,7 @@ export function ShotModal({
               {tShotChart("title", { name: player.name })}
             </Text>
 
-            <ShotChart
-              shots={getPlayerShots(player.id)}
-              chartType={ChartType.SCATTER}
-            />
+            <ShotChart shots={shots} chartType={ChartType.SCATTER} />
           </div>
 
           {/* Outside chartRef, so the PNG leaves the button out. */}

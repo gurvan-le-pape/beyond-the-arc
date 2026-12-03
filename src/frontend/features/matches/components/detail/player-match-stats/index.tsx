@@ -10,9 +10,11 @@ import type {
 } from "@/features/matches/types/MatchTeam";
 import { ShotModal } from "@/features/shot-chart/components/variants/ShotModal";
 import { Section } from "@/shared/components/blocks/Section";
+import { Matchup } from "@/shared/components/domain/matches/Matchup";
 import { TextLink } from "@/shared/components/primitives/TextLink";
 import { DataTable } from "@/shared/components/table/DataTable";
 import { Text } from "@/shared/components/typography/Text";
+import { MatchStatus } from "@/shared/constants/match-statuses";
 import type { NamedEntity } from "@/shared/types/NamedEntity";
 import type { ShotEvent } from "@/shared/types/ShotEvent";
 
@@ -39,8 +41,6 @@ export function PlayerMatchStats({
   const [modalPlayer, setModalPlayer] = useState<NamedEntity | null>(null);
   const tCommon = useTranslations("common");
   const tMatches = useTranslations("matches");
-
-  const getPlayerShots = (playerId: number) => playerShots[playerId] ?? [];
 
   const columns = usePlayerStatColumns(setModalPlayer);
 
@@ -84,14 +84,19 @@ export function PlayerMatchStats({
       />
 
       <ShotModal
-        open={!!modalPlayer}
-        player={modalPlayer ?? null}
+        open={modalPlayer !== null}
+        player={modalPlayer}
         onClose={() => setModalPlayer(null)}
-        teamName={team.teamName}
-        opponentTeamName={opponent.teamName}
-        teamScore={team.score}
-        opponentScore={opponent.score}
-        getPlayerShots={getPlayerShots}
+        shots={modalPlayer ? (playerShots[modalPlayer.id] ?? []) : []}
+        header={
+          <Matchup
+            home={isHomeTeam ? team : opponent}
+            away={isHomeTeam ? opponent : team}
+            // Only a completed match has player stats to open a chart from.
+            status={MatchStatus.COMPLETED}
+            size="line"
+          />
+        }
       />
     </Section>
   );
