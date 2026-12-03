@@ -8,7 +8,7 @@ import { Suspense } from "react";
 import { useClubs } from "@/features/organizations/clubs/api/useClubs";
 import { useCommittees } from "@/features/organizations/committees/api/useCommittees";
 import { useLeagues } from "@/features/organizations/leagues/api/useLeagues";
-import { normalizeDepartmentCode } from "@/features/organizations/utils/normalizeDepartmentCode";
+import { committeeLabel } from "@/features/organizations/utils/organiser";
 import { EmptyState } from "@/shared/components/feedback/EmptyState";
 import { LoadingBlock } from "@/shared/components/feedback/LoadingBlock";
 import { MapListLayout } from "@/shared/components/layout/MapListLayout";
@@ -38,10 +38,7 @@ function ClubDirectoryContent() {
   const { data: leagues = [] } = useLeagues();
   const places: ClubPlaces = {
     committees: Object.fromEntries(
-      committees.map((c) => [
-        c.id,
-        `${normalizeDepartmentCode(c.department.code)} · ${c.department.name}`,
-      ]),
+      committees.map((c) => [c.id, committeeLabel(c)]),
     ),
     leagues: Object.fromEntries(leagues.map((l) => [l.id, l.region.name])),
   };
