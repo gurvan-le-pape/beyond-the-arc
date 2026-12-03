@@ -55,11 +55,31 @@ describe("MatchRow", () => {
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 
-  it("links to no match page before the match is played", () => {
+  it("links a scheduled match to its page", () => {
     renderWithIntl(
       <MatchRow
         match={playedMatch({
           status: MatchStatus.SCHEDULED,
+          homeTeamScore: null,
+          awayTeamScore: null,
+          periodScores: [],
+        })}
+        expanded={false}
+        onToggleExpand={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("link")).toHaveAttribute(
+      "href",
+      expect.stringMatching(/\/matches\/\d+$/),
+    );
+  });
+
+  it("links a failed match to no page", () => {
+    renderWithIntl(
+      <MatchRow
+        match={playedMatch({
+          status: MatchStatus.FAILED,
           homeTeamScore: null,
           awayTeamScore: null,
           periodScores: [],

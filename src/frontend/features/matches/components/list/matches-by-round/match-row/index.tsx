@@ -9,6 +9,7 @@ import { Link } from "@/navigation";
 import { Matchup } from "@/shared/components/domain/matches/Matchup";
 import { Badge } from "@/shared/components/primitives/Badge";
 import { MatchStatus } from "@/shared/constants/match-statuses";
+import { isMatchLinkable } from "@/shared/utils/isMatchLinkable";
 
 import { ForfeitBadge } from "../../../ForfeitBadge";
 import { ExpandButton } from "./ExpandButton";
@@ -28,8 +29,8 @@ interface MatchRowProps {
  * Controlled expansion — `expanded` and `onToggleExpand` belong to the parent,
  * which is what lets several rows stay open together.
  *
- * The matchup links to the match page only once the match is played: before
- * that, the page has nothing to show. A forfeit was never played, so it has no
+ * The matchup links to the match page unless the match failed, as every match
+ * list does (`isMatchLinkable`). A forfeit was never played, so it has no
  * quarters to expand into: its F badge takes the button's place, which keeps
  * its scores in line with the other rows'.
  */
@@ -37,7 +38,6 @@ export function MatchRow({ match, expanded, onToggleExpand }: MatchRowProps) {
   const tMatches = useTranslations("matches");
 
   const { homeTeamScore, awayTeamScore } = match;
-  const isPlayed = match.status === MatchStatus.COMPLETED;
 
   const matchup = (
     <Matchup
@@ -51,7 +51,7 @@ export function MatchRow({ match, expanded, onToggleExpand }: MatchRowProps) {
   return (
     <li className="px-4 py-3">
       <div className="flex items-center gap-3">
-        {isPlayed ? (
+        {isMatchLinkable(match.status) ? (
           <Link
             href={`/matches/${match.id}`}
             className="min-w-0 flex-1 rounded-lg hover:text-ink-primary"

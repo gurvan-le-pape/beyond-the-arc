@@ -11,7 +11,8 @@ import {
   DataTable,
   type TableColumn,
 } from "@/shared/components/table/DataTable";
-import { MatchStatus } from "@/shared/constants/match-statuses";
+import type { MatchStatus } from "@/shared/constants/match-statuses";
+import { isMatchLinkable } from "@/shared/utils/isMatchLinkable";
 
 /**
  * The shape every match-history row shares. The teams are needed for the row
@@ -69,9 +70,7 @@ export function MatchHistoryTable<T extends MatchHistoryRow>({
         density={density}
         emptyMessage={tCommon("matchHistory.noMatches")}
         getRowHref={(match) =>
-          match.status === MatchStatus.FAILED
-            ? undefined
-            : `/matches/${match.id}`
+          isMatchLinkable(match.status) ? `/matches/${match.id}` : undefined
         }
         getRowLabel={(match) =>
           tCommon("matchHistory.viewMatch", {
