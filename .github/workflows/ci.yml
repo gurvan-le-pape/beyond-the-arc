@@ -221,8 +221,6 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      # `prisma migrate deploy` does not checksum applied migrations, so an edit is
-      # silently ignored everywhere it already ran. Nothing else reports it.
       - name: Fail on a changed migration
         if: github.event_name == 'pull_request'
         env:
