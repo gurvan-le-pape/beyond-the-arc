@@ -94,11 +94,6 @@
       "count": 1
     }
   },
-  "features/matches/utils/buildMatchTeam.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "features/matches/utils/eventDescription.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1

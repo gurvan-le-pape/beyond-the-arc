@@ -55,13 +55,13 @@ export function PlayerMatchStats({
           {/* A link, not a button with router.push — the team page is a place,
               so it gets an href, a status-bar URL and open-in-new-tab. */}
           <TextLink
-            href={`/teams/${team.id}`}
+            href={`/teams/${team.teamId}`}
             variant="plain"
             ariaLabel={tMatches("playerMatchStats.viewTeam", {
-              team: team.name,
+              team: team.teamName,
             })}
           >
-            {team.name}
+            {team.teamName}
           </TextLink>{" "}
           <Text variant="body" as="span">
             (
@@ -87,8 +87,8 @@ export function PlayerMatchStats({
         open={!!modalPlayer}
         player={modalPlayer ?? null}
         onClose={() => setModalPlayer(null)}
-        teamName={team.name}
-        opponentTeamName={opponent.name}
+        teamName={team.teamName}
+        opponentTeamName={opponent.teamName}
         teamScore={team.score}
         opponentScore={opponent.score}
         getPlayerShots={getPlayerShots}

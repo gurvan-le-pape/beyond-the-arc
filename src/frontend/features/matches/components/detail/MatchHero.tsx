@@ -11,7 +11,6 @@ import {
 } from "@/shared/utils/helpers/date-helpers";
 
 import type { MatchTeam } from "../../types/MatchTeam";
-import { matchTeamMatchupSide } from "../../utils/matchupSide";
 import { ForfeitBadge } from "../ForfeitBadge";
 
 interface MatchHeroProps {
@@ -59,8 +58,8 @@ export function MatchHero({
     <>
       <Text variant="pageTitle" className="sr-only">
         {tMatches("matchTitle", {
-          homeTeam: homeTeam.name,
-          awayTeam: awayTeam.name,
+          homeTeam: homeTeam.teamName,
+          awayTeam: awayTeam.teamName,
         })}
       </Text>
 
@@ -69,8 +68,8 @@ export function MatchHero({
           {meta.join(" · ")}
         </Text>
         <Matchup
-          home={matchTeamMatchupSide(homeTeam)}
-          away={matchTeamMatchupSide(awayTeam)}
+          home={homeTeam}
+          away={awayTeam}
           status={status}
           size="hero"
           linked

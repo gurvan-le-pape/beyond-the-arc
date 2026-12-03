@@ -32,7 +32,7 @@ export function PlayerDropdownFilter({
   const tCommon = useTranslations("common");
 
   const toColumn = (team: MatchTeamWithStats) => ({
-    title: team.name,
+    title: team.teamName,
     items: [...team.players]
       .sort((a, b) => a.player.number - b.player.number)
       .map((p) => ({

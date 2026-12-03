@@ -30,8 +30,8 @@ export function ForfeitNotice({ homeTeam, awayTeam }: ForfeitNoticeProps) {
         />
         <Text variant="body">
           {tMatches("forfeitNotice.body", {
-            team: forfeiting.name,
-            winner: winner.name,
+            team: forfeiting.teamName,
+            winner: winner.teamName,
             score: `${winner.score}–${forfeiting.score}`,
           })}
         </Text>

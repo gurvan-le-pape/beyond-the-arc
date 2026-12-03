@@ -40,8 +40,8 @@ export function MatchEvents({
 
   const { plays, shownPlays, reveal, revealPlay, filters } = useMatchEvents(
     events,
-    homeTeam.id,
-    awayTeam.id,
+    homeTeam.teamId,
+    awayTeam.teamId,
   );
 
   if (!events || events.length === 0) {

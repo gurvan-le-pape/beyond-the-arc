@@ -112,9 +112,11 @@ export function PeriodSection({
           const divider = (
             <RunDivider
               points={run.points}
-              side={run.teamId === homeTeam.id ? "home" : "away"}
+              side={run.teamId === homeTeam.teamId ? "home" : "away"}
               teamName={
-                run.teamId === homeTeam.id ? homeTeam.name : awayTeam.name
+                run.teamId === homeTeam.teamId
+                  ? homeTeam.teamName
+                  : awayTeam.teamName
               }
             />
           );

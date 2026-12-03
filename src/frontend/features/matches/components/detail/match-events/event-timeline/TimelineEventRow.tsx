@@ -69,8 +69,8 @@ export function TimelineEventRow({
   }, [reveal]);
 
   const sideOf = (teamId: number | undefined) => {
-    if (teamId === homeTeam.id) return "home";
-    if (teamId === awayTeam.id) return "away";
+    if (teamId === homeTeam.teamId) return "home";
+    if (teamId === awayTeam.teamId) return "away";
     return undefined;
   };
   const side = sideOf(play.teamId);
@@ -105,7 +105,7 @@ export function TimelineEventRow({
       <div className="min-w-0">
         {side && (
           <span className="sr-only">
-            {side === "home" ? homeTeam.name : awayTeam.name}
+            {side === "home" ? homeTeam.teamName : awayTeam.teamName}
           </span>
         )}
         <p className={cn("font-semibold text-sm", style.color)}>

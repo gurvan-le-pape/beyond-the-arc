@@ -1,11 +1,10 @@
 // src/frontend/features/matches/utils/buildMatchTeam.ts
 import type { MatchPlayerWithStats } from "@/features/matches/types/MatchPlayerStats";
-import type {
-  MatchTeamStats,
-  MatchTeamWithStats,
-} from "@/features/matches/types/MatchTeam";
+import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
 import type { MatchTeamRef } from "@/features/matches/types/MatchTeamRef";
-import { formatTeamName } from "@/shared/utils/teamName";
+import type { MatchTeamStats } from "@/features/matches/types/MatchTeamStats";
+
+import { matchupSide } from "./matchupSide";
 
 /**
  * Assembles one side of a match: the team as the match record names it, its
@@ -30,14 +29,8 @@ export function buildMatchTeam(
   stats: MatchTeamStats,
 ): MatchTeamWithStats {
   return {
-    id: team.id,
-    name: formatTeamName(team.club.name, team.number),
-    clubId: team.club.id,
-    clubName: team.club.name,
-    committeeId: team.club.committeeId,
-    leagueId: team.club.leagueId,
-    players: allPlayers.filter((p) => p.player.team?.id === team.id),
-    score,
+    ...matchupSide(team, score),
+    players: allPlayers.filter((p) => p.player.team.id === team.id),
     stats,
   };
 }

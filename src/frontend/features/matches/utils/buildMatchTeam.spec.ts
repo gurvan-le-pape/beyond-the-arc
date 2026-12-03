@@ -2,8 +2,8 @@
 import { describe, expect, it } from "vitest";
 
 import type { MatchPlayerWithStats } from "@/features/matches/types/MatchPlayerStats";
-import type { MatchTeamStats } from "@/features/matches/types/MatchTeam";
 import type { MatchTeamRef } from "@/features/matches/types/MatchTeamRef";
+import type { MatchTeamStats } from "@/features/matches/types/MatchTeamStats";
 
 import { buildMatchTeam } from "./buildMatchTeam";
 
@@ -26,9 +26,10 @@ describe("buildMatchTeam", () => {
   it("builds a side for a match that has not been played", () => {
     const side = buildMatchTeam(home, null, [], stats);
 
-    expect(side.id).toBe(10);
-    expect(side.name).toBe("Garonne Avenir\u00a0-\u2060\u00a01");
+    expect(side.teamId).toBe(10);
+    expect(side.teamName).toBe("Garonne Avenir\u00a0-\u2060\u00a01");
     expect(side.clubId).toBe(100);
+    expect(side.clubName).toBe("Garonne Avenir");
     expect(side.score).toBeNull();
     expect(side.players).toEqual([]);
   });
