@@ -422,8 +422,8 @@ GeoJSON boundary data for regions and departments is served as static assets bun
 
 Three layers are rendered based on the current zoom level, controlled by `ZOOM_THRESHOLDS` constants:
 
-- **Below `ZOOM_THRESHOLDS.DEPARTMENTS`** — `RegionsLayer` is shown, with each region filled and labelled with its club count.
-- **Between `ZOOM_THRESHOLDS.DEPARTMENTS` and `ZOOM_THRESHOLDS.CLUBS`** — `DepartmentsLayer` is shown with per-department club counts.
+- **Below `ZOOM_THRESHOLDS.DEPARTMENTS`** — `AreaLayer` draws the regions, with each region filled and labelled with its club count.
+- **Between `ZOOM_THRESHOLDS.DEPARTMENTS` and `ZOOM_THRESHOLDS.CLUBS`** — `AreaLayer` draws the departments, with per-department club counts.
 - **Above `ZOOM_THRESHOLDS.CLUBS`** — `ClubsLayer` is shown, rendering individual club markers with MapLibre's built-in clustering. Clicking a cluster calls `getClusterExpansionZoom` and zooms in; clicking an individual marker opens a `Popup` with club details.
 
 Region and department labels are generated via `generateLabelFeatures`, which computes centroids from the GeoJSON feature collection and attaches the club count for each shape. Labels are recomputed with `useMemo` whenever the active layer or data changes.
