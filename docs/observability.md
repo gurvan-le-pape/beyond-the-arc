@@ -253,8 +253,8 @@ There are **two** dashboards. `backend-overview.json`, titled *Backend Overview*
 
 | Panel             | Source     | Query                                                                                                                                          |
 | ----------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| HTTP Request Rate | Prometheus | `rate(http_requests_total[5m])`                                                                                                                |
-| Error Rate        | Prometheus | `rate(http_requests_total{status_code=~"5.."}[5m])`                                                                                            |
+| HTTP Request Rate | Prometheus | `rate(http_request_duration_seconds_count[5m])`                                                                                                 |
+| Error Rate        | Prometheus | `rate(http_request_duration_seconds_count{status_code=~"5.."}[5m])`                                                                            |
 | P95 Latency       | Prometheus | `histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))`                                                        |
 | Memory Usage      | Prometheus | `process_resident_memory_bytes{job="backend"} / 1024 / 1024`                                                                                    |
 | Backend Logs      | Loki       | `{service="backend"}`                                                                                                                          |
@@ -294,7 +294,7 @@ Grafana Alerting fires email notifications via Gmail SMTP when thresholds are cr
 | Alert           | Fires when                                                                | For  |
 | --------------- | ------------------------------------------------------------------------- | ---- |
 | Service Down    | `up{job="backend"} < 1` — Prometheus cannot scrape the backend             | 2m   |
-| Backend 5xx Rate | `rate(http_requests_total{status_code=~"5.."}[5m]) > 0.01`                | 5m   |
+| Backend 5xx Rate | `rate(http_request_duration_seconds_count{status_code=~"5.."}[5m]) > 0.01`                | 5m   |
 | High Latency    | backend P95 request duration > 2s                                          | 5m   |
 | Memory Pressure | backend RSS > 400MB                                                        | 10m  |
 | Disk Full       | root filesystem > 85% used                                                 | 5m   |

@@ -28,7 +28,6 @@ import { Module } from "@nestjs/common";
 import { APP_FILTER, APP_INTERCEPTOR } from "@nestjs/core";
 import { SentryModule } from "@sentry/nestjs/setup";
 import {
-  makeCounterProvider,
   makeHistogramProvider,
   PrometheusModule,
 } from "@willsoto/nestjs-prometheus";
@@ -104,11 +103,6 @@ import { PrismaModule } from "prisma/prisma.module";
       useClass: TransformInterceptor,
     },
     { provide: APP_INTERCEPTOR, useClass: HttpMetricsInterceptor },
-    makeCounterProvider({
-      name: "http_requests_total",
-      help: "Total HTTP requests",
-      labelNames: ["method", "route", "status_code"],
-    }),
     makeHistogramProvider({
       name: "http_request_duration_seconds",
       help: "HTTP request duration in seconds",
