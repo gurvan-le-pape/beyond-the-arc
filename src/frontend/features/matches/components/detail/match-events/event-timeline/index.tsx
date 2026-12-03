@@ -4,7 +4,6 @@
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
-import type { EventStyle } from "@/features/matches/types/EventStyle";
 import type { MatchDetail } from "@/features/matches/types/MatchDetail";
 import type { MatchTeam } from "@/features/matches/types/MatchTeam";
 import { Text } from "@/shared/components/typography/Text";
@@ -23,7 +22,6 @@ interface EventTimelineProps {
   readonly latestFirst: boolean;
   readonly homeTeam: MatchTeam;
   readonly awayTeam: MatchTeam;
-  readonly getEventStyle: (eventType: string) => EventStyle;
   /** The jump the reader just made to a play, if any. */
   readonly reveal: PlayReveal | null;
 }
@@ -44,7 +42,6 @@ export function EventTimeline({
   latestFirst,
   homeTeam,
   awayTeam,
-  getEventStyle,
   reveal,
 }: EventTimelineProps) {
   const tMatches = useTranslations("matches");
@@ -78,7 +75,6 @@ export function EventTimeline({
               latestFirst={latestFirst}
               homeTeam={homeTeam}
               awayTeam={awayTeam}
-              getEventStyle={getEventStyle}
               reveal={reveal}
             />
           ))}
