@@ -84,7 +84,7 @@ describe("summarizeMatch", () => {
     const { bestRun } = summarizeMatch(
       baskets([HOME, 2], [HOME, 3], [AWAY, 3], [AWAY, 2], [HOME, 2]),
     );
-    expect(bestRun).toEqual({ teamId: HOME, points: 5 });
+    expect(bestRun).toEqual({ side: "home", points: 5 });
   });
 
   it("finds the play after which the winner led for good", () => {

@@ -7,12 +7,8 @@ import type { MatchTeam } from "@/features/matches/types/MatchTeam";
 import { cn } from "@/shared/utils/cn";
 
 import { formatClock } from "../plays";
+import { type Side, SIDE_TONE } from "../sides";
 import type { MatchSummary } from "./matchFlow";
-
-const INK = {
-  home: "text-ink-home",
-  away: "text-ink-away",
-} as const;
 
 interface FigureProps {
   readonly label: string;
@@ -57,10 +53,8 @@ export function SummaryFigures({
   const t = useTranslations("matches.matchEvents");
   const periodAbbr = usePeriodLabel().short;
 
-  const sideOf = (teamId: number) =>
-    teamId === homeTeam.teamId ? "home" : "away";
-  const nameOf = (teamId: number) =>
-    teamId === homeTeam.teamId ? homeTeam.teamName : awayTeam.teamName;
+  const nameOf = (side: Side) =>
+    side === "home" ? homeTeam.teamName : awayTeam.teamName;
 
   const { leadChanges, ties, biggestLead, bestRun, decidingPlay } = summary;
 
@@ -75,9 +69,13 @@ export function SummaryFigures({
         label={t("biggestLead")}
         value={
           <>
-            <span className={INK.home}>+{biggestLead.home?.margin ?? 0}</span>
+            <span className={SIDE_TONE.home.ink}>
+              +{biggestLead.home?.margin ?? 0}
+            </span>
             {" / "}
-            <span className={INK.away}>+{biggestLead.away?.margin ?? 0}</span>
+            <span className={SIDE_TONE.away.ink}>
+              +{biggestLead.away?.margin ?? 0}
+            </span>
           </>
         }
         detail={t("homeAway")}
@@ -87,13 +85,13 @@ export function SummaryFigures({
         value={bestRun ? `${bestRun.points}–0` : "—"}
         detail={
           bestRun && (
-            <span className={cn("font-semibold", INK[sideOf(bestRun.teamId)])}>
-              {nameOf(bestRun.teamId)}
+            <span className={cn("font-semibold", SIDE_TONE[bestRun.side].ink)}>
+              {nameOf(bestRun.side)}
             </span>
           )
         }
       />
-      {decidingPlay?.scoringTeamId !== undefined && (
+      {decidingPlay?.scoringSide !== undefined && (
         <Figure
           label={t("ledForGood")}
           value={`${periodAbbr(decidingPlay.period)} ${formatClock(decidingPlay.lead.secondsLeft)}`}
@@ -101,10 +99,10 @@ export function SummaryFigures({
             <span
               className={cn(
                 "font-semibold",
-                INK[sideOf(decidingPlay.scoringTeamId)],
+                SIDE_TONE[decidingPlay.scoringSide].ink,
               )}
             >
-              {nameOf(decidingPlay.scoringTeamId)}
+              {nameOf(decidingPlay.scoringSide)}
             </span>
           }
         />

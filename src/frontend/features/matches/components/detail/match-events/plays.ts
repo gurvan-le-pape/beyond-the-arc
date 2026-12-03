@@ -7,6 +7,8 @@ import {
 import { EventCategory } from "@/shared/constants/event-categories";
 import { EventType } from "@/shared/constants/event-types";
 
+import type { Side } from "./sides";
+
 /**
  * Whole seconds of game time from tip-off to an event.
  *
@@ -34,11 +36,12 @@ export function formatClock(secondsLeft: number): string {
   return `${Math.floor(secondsLeft / 60)}:${seconds}`;
 }
 
-/** An event with the running score after it and its team. */
+/** An event with the running score after it and its side. */
 export type ScoredMatchEvent = MatchEvent & {
   readonly homeScore: number;
   readonly awayScore: number;
-  readonly teamId: number | undefined;
+  /** The side whose player the event is about; `undefined` for neither. */
+  readonly side: Side | undefined;
 };
 
 /**
@@ -48,7 +51,7 @@ export type ScoredMatchEvent = MatchEvent & {
  * @param events - the match's events, in order
  * @param homeTeamId - the home side's team id
  * @param awayTeamId - the away side's team id
- * @returns the events, in the same order, with score and team
+ * @returns the events, in the same order, with score and side
  */
 export function scoreEvents(
   events: readonly MatchEvent[],
@@ -61,11 +64,14 @@ export function scoreEvents(
   return events.map((event) => {
     const { points } = getEventStyle(event.eventType);
     const teamId = getTeamIdFromEvent(event);
+    let side: Side | undefined;
+    if (teamId === homeTeamId) side = "home";
+    else if (teamId === awayTeamId) side = "away";
 
-    if (teamId === homeTeamId) homeScore += points;
-    else if (teamId === awayTeamId) awayScore += points;
+    if (side === "home") homeScore += points;
+    if (side === "away") awayScore += points;
 
-    return { ...event, homeScore, awayScore, teamId };
+    return { ...event, homeScore, awayScore, side };
   });
 }
 
@@ -113,9 +119,9 @@ export interface Play {
    * The side the play belongs to: the free-throw shooter's after a foul, so a
    * shooting foul sits with the team it scored for.
    */
-  readonly teamId: number | undefined;
+  readonly side: Side | undefined;
   /** The side that scored in the play; `undefined` when nobody did. */
-  readonly scoringTeamId: number | undefined;
+  readonly scoringSide: Side | undefined;
   /**
    * What the play did to the lead: took it from the side that had it, or
    * levelled the score. `null` for a play that did neither, including the
@@ -131,7 +137,7 @@ export interface Play {
 
 /** Points scored in a row by one side, with nothing scored by the other. */
 export interface Run {
-  readonly teamId: number;
+  readonly side: Side;
   readonly points: number;
 }
 
@@ -171,7 +177,7 @@ function completes(lead: ScoredMatchEvent, next: ScoredMatchEvent): boolean {
   return (
     lead.eventType === EventType.SUBSTITUTION &&
     next.eventType === EventType.SUBSTITUTION &&
-    next.teamId === lead.teamId
+    next.side === lead.side
   );
 }
 
@@ -206,8 +212,8 @@ export function groupPlays(events: readonly ScoredMatchEvent[]): Play[] {
       period: lead.period,
       homeScore: last.homeScore,
       awayScore: last.awayScore,
-      teamId: followers[0]?.teamId ?? lead.teamId,
-      scoringTeamId: scorer?.teamId,
+      side: followers[0]?.side ?? lead.side,
+      scoringSide: scorer?.side,
       swing: null,
       runEnded: null,
     });
@@ -229,20 +235,20 @@ export interface ScoringStreak extends Run {
  * @returns the streaks, in match order
  */
 export function scoringStreaks(plays: readonly Play[]): ScoringStreak[] {
-  const streaks: { teamId: number; points: number; last: Play }[] = [];
+  const streaks: { side: Side; points: number; last: Play }[] = [];
   let total = 0;
   for (const play of plays) {
     const after = play.homeScore + play.awayScore;
     const points = after - total;
     total = after;
-    if (play.scoringTeamId === undefined) continue;
+    if (play.scoringSide === undefined) continue;
 
     const open = streaks[streaks.length - 1];
-    if (open?.teamId === play.scoringTeamId) {
+    if (open?.side === play.scoringSide) {
       open.points += points;
       open.last = play;
     } else {
-      streaks.push({ teamId: play.scoringTeamId, points, last: play });
+      streaks.push({ side: play.scoringSide, points, last: play });
     }
   }
   return streaks;
@@ -258,7 +264,7 @@ function markSwingsAndRuns(plays: readonly Play[]): Play[] {
   const swings = new Map<Play, Play["swing"]>();
   let leader = 0;
   for (const play of plays) {
-    if (play.scoringTeamId === undefined) continue;
+    if (play.scoringSide === undefined) continue;
     const now = Math.sign(play.homeScore - play.awayScore);
     if (now === 0) swings.set(play, "tie");
     else if (leader !== 0 && now !== leader) swings.set(play, "leadChange");
@@ -266,8 +272,8 @@ function markSwingsAndRuns(plays: readonly Play[]): Play[] {
   }
 
   const runs = new Map<Play, Run>();
-  for (const { teamId, points, last } of scoringStreaks(plays)) {
-    if (points >= RUN_MIN_POINTS) runs.set(last, { teamId, points });
+  for (const { side, points, last } of scoringStreaks(plays)) {
+    if (points >= RUN_MIN_POINTS) runs.set(last, { side, points });
   }
 
   return plays.map((play) => ({

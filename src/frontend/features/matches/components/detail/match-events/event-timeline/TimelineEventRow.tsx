@@ -9,13 +9,9 @@ import { cn } from "@/shared/utils/cn";
 
 import type { Play, PlayReveal } from "../plays";
 import { formatClock } from "../plays";
+import { SIDE_TONE } from "../sides";
 import { EventScore } from "./EventScore";
 import { usePlayDescription } from "./usePlayDescription";
-
-const STRIPE = {
-  home: "bg-solid-home",
-  away: "bg-solid-away",
-} as const;
 
 interface TimelineEventRowProps {
   readonly play: Play;
@@ -68,13 +64,7 @@ export function TimelineEventRow({
     row.current?.focus({ preventScroll: true });
   }, [reveal]);
 
-  const sideOf = (teamId: number | undefined) => {
-    if (teamId === homeTeam.teamId) return "home";
-    if (teamId === awayTeam.teamId) return "away";
-    return undefined;
-  };
-  const side = sideOf(play.teamId);
-  const scoredBy = sideOf(play.scoringTeamId);
+  const { side, scoringSide: scoredBy } = play;
 
   return (
     <li
@@ -93,7 +83,7 @@ export function TimelineEventRow({
         aria-hidden="true"
         className={cn(
           "self-stretch rounded-full",
-          side ? STRIPE[side] : "bg-divide",
+          side ? SIDE_TONE[side].solid : "bg-divide",
         )}
       />
 

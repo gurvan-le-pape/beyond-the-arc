@@ -56,7 +56,13 @@ describe("scoreEvents", () => {
 
   it("attributes each event to its team", () => {
     const scored = scoreEvents(EVENTS, HOME, AWAY);
-    expect(scored.map((e) => e.teamId)).toEqual([HOME, AWAY, HOME, AWAY, HOME]);
+    expect(scored.map((e) => e.side)).toEqual([
+      "home",
+      "away",
+      "home",
+      "away",
+      "home",
+    ]);
   });
 });
 
@@ -105,8 +111,8 @@ describe("groupPlays", () => {
   it("gives the play the score after its last free throw, and to the shooter", () => {
     const [foul] = playsOf(tripToTheLine);
     expect([foul.homeScore, foul.awayScore]).toEqual([1, 0]);
-    expect(foul.teamId).toBe(HOME);
-    expect(foul.scoringTeamId).toBe(HOME);
+    expect(foul.side).toBe("home");
+    expect(foul.scoringSide).toBe("home");
   });
 
   it("folds an and-one's free throw into it", () => {
@@ -156,8 +162,8 @@ describe("groupPlays", () => {
       tripToTheLine[0],
       play(2, EventType.FREE_THROW_MISSED, 2196.001, [[Role.SHOOTER, 6, HOME]]),
     ]);
-    expect(foul.scoringTeamId).toBe(undefined);
-    expect(foul.teamId).toBe(HOME);
+    expect(foul.scoringSide).toBe(undefined);
+    expect(foul.side).toBe("home");
   });
 });
 
@@ -193,7 +199,7 @@ describe("lead changes, ties and runs", () => {
       null,
       null,
       null,
-      { teamId: AWAY, points: 8 },
+      { side: "away", points: 8 },
       null,
     ]);
   });
@@ -201,7 +207,7 @@ describe("lead changes, ties and runs", () => {
   it("closes a run at the end of the match", () => {
     const plays = baskets([HOME, 2], [AWAY, 3], [AWAY, 2], [AWAY, 2]);
     expect(plays[plays.length - 1].runEnded).toEqual({
-      teamId: AWAY,
+      side: "away",
       points: 7,
     });
   });
@@ -219,7 +225,7 @@ describe("lead changes, ties and runs", () => {
       event(4, EventType.MADE_LAYUP, Role.SHOOTER, 20, AWAY, 4),
     ]);
     expect(plays[plays.length - 1].runEnded).toEqual({
-      teamId: AWAY,
+      side: "away",
       points: 8,
     });
   });
