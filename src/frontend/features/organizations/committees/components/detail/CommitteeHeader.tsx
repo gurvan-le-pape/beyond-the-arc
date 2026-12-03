@@ -1,8 +1,10 @@
 // src/frontend/features/organizations/committees/components/detail/CommitteeHeader.tsx
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import type { Committee } from "@/features/organizations/committees/types/Committee";
 import { OrganizationHeader } from "@/features/organizations/components/detail/OrganizationHeader";
+import { OrganizationLogo } from "@/features/organizations/components/OrganizationLogo";
+import { useCountStat } from "@/features/organizations/hooks/useCountStat";
 import type { League } from "@/features/organizations/leagues/types/League";
 import { distinctOfficialName } from "@/features/organizations/utils/distinctOfficialName";
 import { normalizeDepartmentCode } from "@/features/organizations/utils/normalizeDepartmentCode";
@@ -29,15 +31,20 @@ export function CommitteeHeader({
   championshipCount,
 }: CommitteeHeaderProps) {
   const t = useTranslations("organizations");
-  const format = useFormatter();
+  const countStat = useCountStat();
 
   const placeName = committee.department.name;
 
   return (
     <OrganizationHeader
       name={placeName}
-      logoName={committee.name}
-      imageFolder="committees"
+      mark={
+        <OrganizationLogo
+          folder="committees"
+          name={committee.name}
+          size="header"
+        />
+      }
       subtitle={[
         t("header.committeeKind"),
         normalizeDepartmentCode(committee.department.code),
@@ -52,14 +59,8 @@ export function CommitteeHeader({
         ),
       ]}
       stats={[
-        {
-          value: format.number(committee.clubCount),
-          label: t("header.clubs", { count: committee.clubCount }),
-        },
-        {
-          value: format.number(championshipCount),
-          label: t("header.championships", { count: championshipCount }),
-        },
+        countStat("clubs", committee.clubCount),
+        countStat("championships", championshipCount),
       ]}
     />
   );

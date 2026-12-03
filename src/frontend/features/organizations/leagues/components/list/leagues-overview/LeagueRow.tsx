@@ -2,13 +2,12 @@
 import { useFormatter, useTranslations } from "next-intl";
 
 import { CountBar } from "@/features/organizations/components/CountBar";
+import { OrganizationLogo } from "@/features/organizations/components/OrganizationLogo";
 import type { MapHighlightRowProps } from "@/features/organizations/hooks/useMapHighlight";
 import type { League } from "@/features/organizations/leagues/types/League";
 import { distinctOfficialName } from "@/features/organizations/utils/distinctOfficialName";
 import { Link } from "@/navigation";
-import { ImageWithFallback } from "@/shared/components/primitives/ImageWithFallback";
 import { cn } from "@/shared/utils/cn";
-import { formatNameToFileName } from "@/shared/utils/formatNameToFileName";
 import { formatLeagueName } from "@/shared/utils/formatOrganizationName";
 
 interface LeagueRowProps {
@@ -48,12 +47,7 @@ export function LeagueRow({
           active && "bg-tint-regional",
         )}
       >
-        <ImageWithFallback
-          src={`/images/leagues/${formatNameToFileName(league.name)}.webp`}
-          alt=""
-          fallback="/images/leagues/defaultLogo.30cc7520.svg"
-          className="w-9 h-9 flex-shrink-0 object-contain"
-        />
+        <OrganizationLogo folder="leagues" name={league.name} size="row" />
 
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-text-heading truncate">

@@ -4,6 +4,8 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { ClubDetailed } from "@/features/organizations/clubs/types/ClubDetailed";
 import type { Committee } from "@/features/organizations/committees/types/Committee";
 import { OrganizationHeader } from "@/features/organizations/components/detail/OrganizationHeader";
+import { useCountStat } from "@/features/organizations/hooks/useCountStat";
+import { ClubMark } from "@/shared/components/domain/ClubMark";
 import { TextLink } from "@/shared/components/primitives/TextLink";
 
 interface ClubHeaderProps {
@@ -20,6 +22,7 @@ interface ClubHeaderProps {
 export function ClubHeader({ club, committee }: ClubHeaderProps) {
   const t = useTranslations("organizations");
   const format = useFormatter();
+  const countStat = useCountStat();
 
   const championshipCount = new Set(
     club.teams.map((team) => team.pool.championship.id),
@@ -37,7 +40,7 @@ export function ClubHeader({ club, committee }: ClubHeaderProps) {
   return (
     <OrganizationHeader
       name={club.name}
-      imageFolder="clubs"
+      mark={<ClubMark clubName={club.name} size="2xl" />}
       subtitle={[
         club.city,
         club.zipCode,
@@ -51,14 +54,8 @@ export function ClubHeader({ club, committee }: ClubHeaderProps) {
         ),
       ]}
       stats={[
-        {
-          value: format.number(club.teams.length),
-          label: t("header.teams", { count: club.teams.length }),
-        },
-        {
-          value: format.number(championshipCount),
-          label: t("header.championships", { count: championshipCount }),
-        },
+        countStat("teams", club.teams.length),
+        countStat("championships", championshipCount),
         {
           value: `${format.number(won)}–${format.number(lost)}–${format.number(forfeited)}`,
           label: t("header.record"),
