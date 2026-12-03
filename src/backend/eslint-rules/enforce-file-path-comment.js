@@ -21,12 +21,12 @@ module.exports = {
     if (!match) return {};
     const expectedPath = `src/backend/${match[1]}`;
 
+    // A path comment to correct rather than one to add above it: a full
+    // `src/backend/...` path, or one written from a top-level directory.
     const isPathComment = (text) =>
-      text.trim().startsWith("src/backend/") ||
-      text.trim().startsWith("modules/") ||
-      text.trim().startsWith("common/") ||
-      text.trim().startsWith("config/") ||
-      text.trim().startsWith("prisma/");
+      ["src/backend/", "modules/", "common/", "prisma/"].some((root) =>
+        text.trim().startsWith(root),
+      );
 
     return {
       Program(node) {
