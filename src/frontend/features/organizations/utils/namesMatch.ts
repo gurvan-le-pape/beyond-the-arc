@@ -1,4 +1,6 @@
 // src/frontend/features/organizations/utils/namesMatch.ts
+import { normalizeString } from "@/shared/utils/normalizeString";
+
 /**
  * Whether two spellings name the same place, ignoring case, accents,
  * punctuation and spacing: `"ARDECHE"` matches `"Ardèche"`, `"SUD"` does not
@@ -13,9 +15,5 @@ export function namesMatch(a: string, b: string): boolean {
 }
 
 function fold(name: string): string {
-  return name
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
+  return normalizeString(name).replaceAll(/[^a-z0-9]/g, "");
 }

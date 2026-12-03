@@ -8,6 +8,7 @@ import { Section } from "@/shared/components/blocks/Section";
 import { NoMatch } from "@/shared/components/feedback/NoMatch";
 import { SearchField } from "@/shared/components/forms/SearchField";
 import { TextLink } from "@/shared/components/primitives/TextLink";
+import { normalizeString } from "@/shared/utils/normalizeString";
 
 interface SearchableLinkListItem {
   id: number;
@@ -27,7 +28,8 @@ interface SearchableLinkListProps {
  * organisation. The names flow down one to four columns, so a committee's
  * fifty clubs read as an index rather than a wall of buttons.
  *
- * Filtering is **client-side over the whole list** — everything is already
+ * Filtering ignores case and accents, as every other name search does, and is
+ * **client-side over the whole list** — everything is already
  * loaded, so there is no query behind the box and the list is expected to stay
  * small enough to hold in memory.
  *
@@ -45,8 +47,9 @@ export function SearchableLinkList({
 
   const [search, setSearch] = useState("");
 
+  const query = normalizeString(search);
   const filteredItems = items.filter((item) =>
-    item.name.toLowerCase().includes(search.toLowerCase()),
+    normalizeString(item.name).includes(query),
   );
 
   if (items.length === 0) return null;
