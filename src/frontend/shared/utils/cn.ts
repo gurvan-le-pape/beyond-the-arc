@@ -38,6 +38,7 @@ const twMerge = extendTailwindMerge({
             "backdrop",
             "drawer",
             "modal",
+            "tooltip",
             "skip",
           ],
         },

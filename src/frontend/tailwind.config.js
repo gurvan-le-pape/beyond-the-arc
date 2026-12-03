@@ -106,6 +106,7 @@ module.exports = {
         backdrop: "40",
         drawer: "45",
         modal: "50",
+        tooltip: "55",
         skip: "60",
       },
 
