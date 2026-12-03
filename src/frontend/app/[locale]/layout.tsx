@@ -7,6 +7,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 
 import { type Locale, LOCALES } from "@/locales";
+import { SITE_URL } from "@/shared/constants/siteUrl";
 
 import { Providers } from "../providers";
 
@@ -22,8 +23,6 @@ import { Providers } from "../providers";
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }
-
-const FRONTEND_URL = process.env.FRONTEND_URL;
 
 // Open Graph wants language_TERRITORY, not the bare tag the routes use.
 const OG_LOCALES: Record<Locale, string> = { en: "en_US", fr: "fr_FR" };
@@ -45,7 +44,7 @@ export async function generateMetadata({
 }: Readonly<{ params: Promise<{ locale: string }> }>): Promise<Metadata> {
   const { locale } = await params;
   return {
-    metadataBase: FRONTEND_URL ? new URL(FRONTEND_URL) : undefined,
+    metadataBase: SITE_URL ? new URL(SITE_URL) : undefined,
     openGraph: {
       type: "website",
       siteName: "Beyond The Arc",

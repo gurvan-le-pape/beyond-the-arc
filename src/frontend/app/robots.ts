@@ -1,6 +1,8 @@
 // src/frontend/app/robots.ts
 import type { MetadataRoute } from "next";
 
+import { SITE_URL } from "@/shared/constants/siteUrl";
+
 /**
  * Crawlers asked to stay off the whole site: AI-training collectors and
  * commercial SEO crawlers. Neither sends visitors, and every page they fetch
@@ -37,18 +39,18 @@ const BLOCKED_CRAWLERS = [
  * {@link BLOCKED_CRAWLERS}. Pages that should not be indexed say so themselves
  * through their own metadata, `ServerErrorState` being the one that does.
  *
- * The sitemap URL is built from `FRONTEND_URL`, so an unset variable yields
- * `undefined/sitemap.xml` rather than failing the build.
+ * The `Sitemap:` line needs the site's origin, so a build without
+ * `FRONTEND_URL` (a local one) leaves it out rather than writing
+ * `undefined/sitemap.xml`.
  *
  * @returns the robots rules Next serialises to `/robots.txt`
  */
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.FRONTEND_URL;
   return {
     rules: [
       { userAgent: "*", allow: "/" },
       { userAgent: BLOCKED_CRAWLERS, disallow: "/" },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    ...(SITE_URL && { sitemap: `${SITE_URL}/sitemap.xml` }),
   };
 }

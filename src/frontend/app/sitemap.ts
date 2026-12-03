@@ -4,10 +4,9 @@ import type { MetadataRoute } from "next";
 import { clubsService } from "@/features/organizations/clubs/api/clubs.service";
 import { committeesService } from "@/features/organizations/committees/api/committees.service";
 import { leaguesService } from "@/features/organizations/leagues/api/leagues.service";
+import { SITE_URL } from "@/shared/constants/siteUrl";
 
 import { LOCALES } from "../locales";
-
-const BASE_URL = process.env.FRONTEND_URL;
 
 /**
  * Generated per request, never at build.
@@ -25,32 +24,39 @@ const BASE_URL = process.env.FRONTEND_URL;
  */
 export const dynamic = "force-dynamic";
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
+type ChangeFrequency = MetadataRoute.Sitemap[number]["changeFrequency"];
+
+/** The routes that exist once, as [path, change frequency, priority]. */
+const STATIC_ROUTES: [string, ChangeFrequency, number][] = [
+  ["", "daily", 1],
+  ["/about", "monthly", 0.5],
+  ["/product", "monthly", 0.5],
+  ["/docs", "weekly", 0.6],
+  ["/map", "weekly", 0.7],
+  ["/search", "weekly", 0.7],
+  ["/championships", "daily", 0.8],
+  ["/organizations/clubs", "weekly", 0.8],
+  ["/organizations/leagues", "weekly", 0.8],
+  ["/organizations/committees", "weekly", 0.7],
+];
 
 function localizedUrls(
+  origin: string,
   path: string,
-  options?: {
-    changeFrequency?: MetadataRoute.Sitemap[number]["changeFrequency"];
-    priority?: number;
-  },
+  changeFrequency: ChangeFrequency,
+  priority: number,
 ): MetadataRoute.Sitemap {
   return LOCALES.map((locale) => ({
-    url: `${BASE_URL}/${locale}${path}`,
-    changeFrequency: options?.changeFrequency ?? "weekly",
-    priority: options?.priority ?? 0.7,
+    url: `${origin}/${locale}${path}`,
+    changeFrequency,
+    priority,
     alternates: {
       languages: Object.fromEntries(
-        LOCALES.map((l) => [l, `${BASE_URL}/${l}${path}`]),
+        LOCALES.map((l) => [l, `${origin}/${l}${path}`]),
       ),
     },
   }));
 }
-
-// ---------------------------------------------------------------------------
-// Sitemap
-// ---------------------------------------------------------------------------
 
 /**
  * The sitemap Next generates: the static routes and the club, league and
@@ -67,36 +73,11 @@ function localizedUrls(
  * @returns the sitemap entries Next serialises to `/sitemap.xml`
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // --- Static routes -------------------------------------------------------
-  const staticRoutes: MetadataRoute.Sitemap = [
-    ...localizedUrls("", { changeFrequency: "daily", priority: 1 }),
-    ...localizedUrls("/about", { changeFrequency: "monthly", priority: 0.5 }),
-    ...localizedUrls("/product", {
-      changeFrequency: "monthly",
-      priority: 0.5,
-    }),
-    ...localizedUrls("/docs", { changeFrequency: "weekly", priority: 0.6 }),
-    ...localizedUrls("/map", { changeFrequency: "weekly", priority: 0.7 }),
-    ...localizedUrls("/search", { changeFrequency: "weekly", priority: 0.7 }),
-    ...localizedUrls("/championships", {
-      changeFrequency: "daily",
-      priority: 0.8,
-    }),
-    ...localizedUrls("/organizations/clubs", {
-      changeFrequency: "weekly",
-      priority: 0.8,
-    }),
-    ...localizedUrls("/organizations/leagues", {
-      changeFrequency: "weekly",
-      priority: 0.8,
-    }),
-    ...localizedUrls("/organizations/committees", {
-      changeFrequency: "weekly",
-      priority: 0.7,
-    }),
-  ];
+  if (!SITE_URL) {
+    throw new Error("FRONTEND_URL is not set, so the sitemap has no origin.");
+  }
+  const origin = SITE_URL;
 
-  // --- Dynamic routes ------------------------------------------------------
   // Each list degrades to [] on its own: one unavailable endpoint costs its own
   // entity's URLs, never the whole sitemap.
   const [clubs, leagues, committees] = await Promise.all([
@@ -105,26 +86,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     committeesService.getAll().catch(() => []),
   ]);
 
-  const dynamicRoutes: MetadataRoute.Sitemap = [
+  return [
+    ...STATIC_ROUTES.flatMap(([path, frequency, priority]) =>
+      localizedUrls(origin, path, frequency, priority),
+    ),
     ...clubs.flatMap((club) =>
-      localizedUrls(`/organizations/clubs/${club.id}`, {
-        changeFrequency: "weekly",
-        priority: 0.6,
-      }),
+      localizedUrls(origin, `/organizations/clubs/${club.id}`, "weekly", 0.6),
     ),
     ...leagues.flatMap((league) =>
-      localizedUrls(`/organizations/leagues/${league.id}`, {
-        changeFrequency: "weekly",
-        priority: 0.6,
-      }),
+      localizedUrls(
+        origin,
+        `/organizations/leagues/${league.id}`,
+        "weekly",
+        0.6,
+      ),
     ),
     ...committees.flatMap((committee) =>
-      localizedUrls(`/organizations/committees/${committee.id}`, {
-        changeFrequency: "monthly",
-        priority: 0.5,
-      }),
+      localizedUrls(
+        origin,
+        `/organizations/committees/${committee.id}`,
+        "monthly",
+        0.5,
+      ),
     ),
   ];
-
-  return [...staticRoutes, ...dynamicRoutes];
 }
