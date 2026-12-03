@@ -1,12 +1,18 @@
 // src/frontend/features/matches/components/detail/MatchBody.tsx
+import { CalendarClock, CircleAlert, Flag } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+
 import type { MatchDetail } from "@/features/matches/types/MatchDetail";
 import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
+import { forfeitSides } from "@/features/matches/utils/forfeitSides";
 import { MatchStatus } from "@/shared/constants/match-statuses";
+import {
+  formatMatchDate,
+  formatMatchTime,
+} from "@/shared/utils/helpers/date-helpers";
 
-import { ForfeitNotice } from "./ForfeitNotice";
+import { MatchNotice } from "./MatchNotice";
 import { MatchSummaryTabs } from "./MatchSummaryTabs";
-import { ResultUnavailableNotice } from "./ResultUnavailableNotice";
-import { UpcomingMatchNotice } from "./UpcomingMatchNotice";
 
 interface MatchBodyProps {
   readonly match: MatchDetail;
@@ -15,14 +21,28 @@ interface MatchBodyProps {
 }
 
 /**
- * What a match page shows under its hero, by the match's state: a forfeit
- * gets its notice; a played match its stats and play-by-play; a match the
- * simulator failed to play says its result is unavailable; and a match not
- * yet played, or being played, says when it tips off.
+ * What a match page shows under its hero, by the match's state: a played
+ * match its stats and play-by-play, and every other match a notice instead.
+ * A forfeit was never played, so it has neither; a match the simulator failed
+ * to play has no result; and a match not yet played, or being played, says
+ * when it tips off. No list links to a failed match, so a reader arrives at
+ * one by a direct link.
  */
 export function MatchBody({ match, homeTeam, awayTeam }: MatchBodyProps) {
+  const tMatches = useTranslations("matches");
+  const locale = useLocale();
+
   if (match.forfeit) {
-    return <ForfeitNotice homeTeam={homeTeam} awayTeam={awayTeam} />;
+    const { forfeiting, winner } = forfeitSides(homeTeam, awayTeam);
+    return (
+      <MatchNotice icon={Flag} title={tMatches("forfeitNotice.title")}>
+        {tMatches("forfeitNotice.body", {
+          team: forfeiting.teamName,
+          winner: winner.teamName,
+          score: `${winner.score}–${forfeiting.score}`,
+        })}
+      </MatchNotice>
+    );
   }
 
   switch (match.status) {
@@ -37,9 +57,26 @@ export function MatchBody({ match, homeTeam, awayTeam }: MatchBodyProps) {
         />
       );
     case MatchStatus.FAILED:
-      return <ResultUnavailableNotice />;
+      return (
+        <MatchNotice
+          icon={CircleAlert}
+          title={tMatches("resultUnavailableNotice.title")}
+        >
+          {tMatches("resultUnavailableNotice.body")}
+        </MatchNotice>
+      );
     case MatchStatus.SCHEDULED:
     case MatchStatus.GENERATING:
-      return <UpcomingMatchNotice startsAt={match.startsAt} />;
+      return (
+        <MatchNotice
+          icon={CalendarClock}
+          title={tMatches("upcomingMatch.title")}
+        >
+          {tMatches("upcomingMatch.body", {
+            date: formatMatchDate(match.startsAt, locale),
+            time: formatMatchTime(match.startsAt, locale),
+          })}
+        </MatchNotice>
+      );
   }
 }
