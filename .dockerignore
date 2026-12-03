@@ -1,15 +1,13 @@
-# All Dockerfiles build with the repo root as context (see docker/*/Dockerfile
-# and the compose build sections), so this file must live at the repo root —
-# a .dockerignore inside a subdirectory is silently ignored.
-#
-# Keeps local build contexts small (multi-GB otherwise) and identical to CI's
-# clean checkout: without the node_modules exclusion, a local build would COPY
-# the host's node_modules over the freshly installed ones inside the image.
-.git
+# Every image builds with the repo root as context, and the Dockerfiles copy only from
+# src/backend and src/frontend: everything else stays out. So does what a clean checkout
+# lacks, so that a local build sees the files CI's does.
+*
+!src/backend
+!src/frontend
 **/node_modules
 **/dist
 **/.next
-venv
-local
-docs
-.github
+**/coverage
+**/__pycache__
+src/backend/prisma/generated
+src/backend/db/sql
