@@ -21,7 +21,8 @@ export class CompetitionScopeQueryDto extends PaginationQueryDto {
   level?: CompetitionLevel;
 
   @ApiPropertyOptional({
-    description: "Committee ID (for departmental level)",
+    description:
+      "Committee ID: clubs of that committee, at any competition level",
     example: 1,
     type: Number,
   })
@@ -32,7 +33,8 @@ export class CompetitionScopeQueryDto extends PaginationQueryDto {
   committeeId?: number;
 
   @ApiPropertyOptional({
-    description: "League ID (for regional level)",
+    description:
+      "League ID: clubs in that league's area, at any competition level",
     example: 1,
     type: Number,
   })

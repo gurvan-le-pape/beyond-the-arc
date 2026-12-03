@@ -2961,9 +2961,9 @@ export interface operations {
                 limit?: number;
                 /** @description Competition level filter */
                 level?: "departmental" | "regional" | "national";
-                /** @description Committee ID (for departmental level) */
+                /** @description Committee ID: clubs of that committee, at any competition level */
                 committeeId?: number;
-                /** @description League ID (for regional level) */
+                /** @description League ID: clubs in that league's area, at any competition level */
                 leagueId?: number;
                 /** @description Age category filter */
                 category?: "U11" | "U13" | "U15" | "U18" | "U21" | "Seniors";
@@ -3105,9 +3105,9 @@ export interface operations {
                 limit?: number;
                 /** @description Competition level filter */
                 level?: "departmental" | "regional" | "national";
-                /** @description Committee ID (for departmental level) */
+                /** @description Committee ID: clubs of that committee, at any competition level */
                 committeeId?: number;
-                /** @description League ID (for regional level) */
+                /** @description League ID: clubs in that league's area, at any competition level */
                 leagueId?: number;
                 /** @description Age category filter */
                 category?: "U11" | "U13" | "U15" | "U18" | "U21" | "Seniors";
@@ -3281,9 +3281,9 @@ export interface operations {
                 limit?: number;
                 /** @description Competition level filter */
                 level?: "departmental" | "regional" | "national";
-                /** @description Committee ID (for departmental level) */
+                /** @description Committee ID: clubs of that committee, at any competition level */
                 committeeId?: number;
-                /** @description League ID (for regional level) */
+                /** @description League ID: clubs in that league's area, at any competition level */
                 leagueId?: number;
                 /** @description Age category filter */
                 category?: "U11" | "U13" | "U15" | "U18" | "U21" | "Seniors";
