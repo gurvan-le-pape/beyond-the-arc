@@ -32,10 +32,12 @@ export interface CareerStats {
 }
 
 /**
- * Aggregates a player's per-match stat rows into career totals and per-game
- * averages: games played is the row count, rebounds collapse offensive +
- * defensive into a single total, and per-game averages are
- * Number((total / gp).toFixed(1)) with gp guarded to at least 1.
+ * Aggregates per-match stat rows into totals and per-game averages: rebounds
+ * collapse offensive + defensive into a single total, and per-game averages
+ * are Number((total / gp).toFixed(1)) with gp guarded to at least 1.
+ *
+ * Games played defaults to the row count, one row per game for a player. A
+ * team passes its own count, since it has one row per player per game.
  *
  * One of the three aggregators built on `sumPlayerStats`; the other two are
  * `aggregateTeamMatchStats` (matches module) and `aggregateTeamSeasonStats`
@@ -43,11 +45,11 @@ export interface CareerStats {
  */
 export function aggregateCareerStats(
   rows: MappedPlayerMatchStats[],
+  gamesPlayed = rows.length,
 ): CareerStats {
   const totals = sumPlayerStats(rows);
   const rebounds = totals.reboundsOffensive + totals.reboundsDefensive;
 
-  const gamesPlayed = rows.length;
   const gp = gamesPlayed || 1;
   const perGame = (n: number) => Number((n / gp).toFixed(1));
 
