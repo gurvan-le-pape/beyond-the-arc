@@ -5,6 +5,7 @@ import type { GeoJsonData } from "@/features/geography/types/GeoJson";
 import type { Committee } from "@/features/organizations/committees/types/Committee";
 import type { League } from "@/features/organizations/leagues/types/League";
 import { normalizeDepartmentCode } from "@/features/organizations/utils/normalizeDepartmentCode";
+import { regionShapeCode } from "@/features/organizations/utils/regionShapeCode";
 
 import { generateLabelFeatures } from "./layerSources";
 
@@ -19,30 +20,14 @@ interface AreaLabelsInput {
   readonly showDepartments: boolean;
 }
 
-// Mapping from GeoJSON region codes to database region codes
-const GEOJSON_TO_DB_REGION_CODE: Record<string, string> = {
-  "11": "IDF",
-  "24": "CVL",
-  "27": "BFC",
-  "28": "NOR",
-  "32": "HDF",
-  "44": "GES",
-  "52": "PDL",
-  "53": "BRE",
-  "75": "NAQ",
-  "76": "OCC",
-  "84": "ARA",
-  "93": "PCA",
-  "94": "COR",
-};
-
 /**
  * The club-count labels of the regions and of the departments, one point per
  * boundary. Each set is `null` while its layer is hidden or its boundaries
  * have not loaded, so only the layer on screen is computed.
  *
- * A region boundary is matched to its league through the GeoJSON-to-database
- * region code table; a department boundary to its committee by department
+ * A region boundary is matched to its league by `regionShapeCode`, as the
+ * other maps match them, since the boundaries carry INSEE region codes and
+ * the API the federation's; a department boundary to its committee by department
  * code, normalised on both sides. A boundary with no match is labelled 0.
  *
  * @param root0 - the leagues and committees with their club counts, the two
@@ -61,8 +46,9 @@ export function useAreaLabels({
     if (!showRegions || !regionsGeoJson) return null;
 
     return generateLabelFeatures(regionsGeoJson.features, (properties) => {
-      const dbRegionCode = GEOJSON_TO_DB_REGION_CODE[properties.code];
-      const region = regions.find((r) => r.region.code === dbRegionCode);
+      const region = regions.find(
+        (r) => regionShapeCode(r.region.name) === properties.code,
+      );
       return region?.clubCount ?? 0;
     });
   }, [regionsGeoJson, regions, showRegions]);
