@@ -3,25 +3,10 @@ import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { Championship } from "@/features/competitions/championships/types/Championship";
+import { championship } from "@/features/competitions/championships/utils/championshipFixtures";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { ChampionshipMatrix } from "./ChampionshipMatrix";
-
-function championship(
-  id: number,
-  overrides: Partial<Championship> & Pick<Championship, "category" | "gender">,
-): Championship {
-  return {
-    id,
-    seasonYear: "2026-2027",
-    level: "regional",
-    division: 1,
-    leagueId: 1,
-    committeeId: null,
-    pools: [],
-    ...overrides,
-  } as Championship;
-}
 
 /** The cell at one category row and gender column, by their visible headers. */
 function cell(category: string, gender: "Men" | "Women") {
