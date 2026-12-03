@@ -39,7 +39,7 @@ async function buildMetadata({
   const routeParams = await params;
   const { locale } = routeParams;
   const playerId = parseRouteId(routeParams.playerId);
-  const tMeta = await getTranslations({ locale, namespace: "players" });
+  const t = await getTranslations({ locale, namespace: "players" });
 
   const player = await playersService
     .getById(playerId)
@@ -47,7 +47,7 @@ async function buildMetadata({
 
   return {
     title: player.name,
-    description: tMeta("meta", { name: player.name }),
+    description: t("meta", { name: player.name }),
   };
 }
 
@@ -58,7 +58,7 @@ async function PlayerDetailPage({
   const { locale } = routeParams;
   const playerId = parseRouteId(routeParams.playerId);
   setRequestLocale(locale);
-  const [tPlayers, tOrganizations] = await Promise.all([
+  const [t, tOrganizations] = await Promise.all([
     getTranslations({ locale, namespace: "players" }),
     getTranslations({ locale, namespace: "organizations" }),
   ]);
@@ -101,8 +101,8 @@ async function PlayerDetailPage({
 
       <SeasonShotChart
         shots={shots}
-        title={tPlayers("playerDetail.shotchartTitle")}
-        description={tPlayers("playerDetail.shotchartDescription")}
+        title={t("playerDetail.shotchartTitle")}
+        description={t("playerDetail.shotchartDescription")}
       />
     </PageLayout>
   );

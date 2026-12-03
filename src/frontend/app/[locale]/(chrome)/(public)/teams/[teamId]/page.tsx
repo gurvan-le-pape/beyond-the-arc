@@ -39,9 +39,9 @@ async function buildMetadata({
   const routeParams = await params;
   const { locale } = routeParams;
   const teamId = parseRouteId(routeParams.teamId);
-  const [tCommon, tMeta] = await Promise.all([
-    getTranslations({ locale, namespace: "common" }),
+  const [t, tCommon] = await Promise.all([
     getTranslations({ locale, namespace: "teams" }),
+    getTranslations({ locale, namespace: "common" }),
   ]);
 
   const team = await teamsService.getById(teamId).catch(handleServerError);
@@ -54,7 +54,7 @@ async function buildMetadata({
     tCommon(`gender.${team.gender}`),
   ].join(" · ");
 
-  return { title: name, description: tMeta("meta", { name }) };
+  return { title: name, description: t("meta", { name }) };
 }
 
 async function TeamDetailPage({ params }: LocalePageProps<{ teamId: string }>) {

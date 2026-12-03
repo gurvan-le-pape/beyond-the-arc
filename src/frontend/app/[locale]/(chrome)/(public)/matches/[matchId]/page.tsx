@@ -35,7 +35,7 @@ async function buildMetadata({
   const routeParams = await params;
   const { locale } = routeParams;
   const matchId = parseRouteId(routeParams.matchId);
-  const tMeta = await getTranslations({ locale, namespace: "matches" });
+  const t = await getTranslations({ locale, namespace: "matches" });
 
   const match = await matchesService.getById(matchId).catch(handleServerError);
 
@@ -45,8 +45,8 @@ async function buildMetadata({
   };
 
   return {
-    title: tMeta("matchTitle", teams),
-    description: tMeta("meta", teams),
+    title: t("matchTitle", teams),
+    description: t("meta", teams),
   };
 }
 

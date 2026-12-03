@@ -249,7 +249,7 @@ So the question to ask about a string is never "which pattern does this componen
 
 Feature components are usually the first kind — they are tied to one namespace by construction — so they resolve their own strings and take only domain props. `features/players/components/detail/PlayerHeader.tsx` and `features/teams/components/detail/TeamHeader.tsx` are the server-side pattern (`async` + `await getTranslations(...)`, domain props only); `features/competitions/championships/components/detail/ChampionshipPoolSelect.tsx` is the client-side equivalent.
 
-Pages resolve translations for their own JSX and for anything they pass down as content — breadcrumb `items`, `PageHero` copy, config arrays mapped to string props. A page calling `setRequestLocale(locale)` is what lets its server children use the request-scoped short form `await getTranslations("namespace")` instead of the `{ locale, namespace }` object form.
+Pages resolve translations for their own JSX and for anything they pass down as content — breadcrumb `items`, `PageHero` copy, config arrays mapped to string props. In a page, `t` is the page's own namespace, in `generateMetadata` as in the body, and any other is named after it (`tCommon`, `tOrganizations`); several load in one `Promise.all`, own namespace first. A page calling `setRequestLocale(locale)` is what lets its server children use the request-scoped short form `await getTranslations("namespace")` instead of the `{ locale, namespace }` object form.
 
 ### Capitalisation
 
