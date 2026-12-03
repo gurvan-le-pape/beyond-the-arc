@@ -63,7 +63,7 @@ describe("CommitteesService", () => {
     ...overrides,
   });
 
-  describe("findAllCommittees", () => {
+  describe("findCommittees", () => {
     it("should return all committees with department information", async () => {
       const mockCommittees = [
         mockCommitteeData({
@@ -86,7 +86,7 @@ describe("CommitteesService", () => {
         mockCommittees,
       );
 
-      const result = await service.findAllCommittees();
+      const result = await service.findCommittees({});
 
       expect(result).toHaveLength(2);
       expect(result[0].name).toBe("Comité Departmental de l'Ain");
@@ -94,6 +94,7 @@ describe("CommitteesService", () => {
 
       expect(mockPrismaService.client.committees.findMany).toHaveBeenCalledWith(
         {
+          where: { leagueId: undefined },
           select: EXPECTED_SELECT,
           orderBy: [{ name: "asc" }],
         },
@@ -103,7 +104,7 @@ describe("CommitteesService", () => {
     it("should return empty array when no committees exist", async () => {
       mockPrismaService.client.committees.findMany.mockResolvedValue([]);
 
-      const result = await service.findAllCommittees();
+      const result = await service.findCommittees({});
 
       expect(result).toEqual([]);
     });
@@ -112,14 +113,11 @@ describe("CommitteesService", () => {
       const dbError = new Error("Database connection failed");
       mockPrismaService.client.committees.findMany.mockRejectedValue(dbError);
 
-      await expect(service.findAllCommittees()).rejects.toThrow(
+      await expect(service.findCommittees({})).rejects.toThrow(
         "Database connection failed",
       );
     });
-  });
-
-  describe("findCommitteesByLeague", () => {
-    it("should return committees for given league", async () => {
+    it("should keep one league's committees when given its id", async () => {
       const mockCommittees = [
         mockCommitteeData({
           id: 1,
@@ -141,7 +139,7 @@ describe("CommitteesService", () => {
         mockCommittees,
       );
 
-      const result = await service.findCommitteesByLeague(1);
+      const result = await service.findCommittees({ leagueId: 1 });
 
       expect(result).toHaveLength(2);
       expect(result[0].leagueId).toBe(1);
@@ -158,7 +156,9 @@ describe("CommitteesService", () => {
     it("should return an empty array when no committees found", async () => {
       mockPrismaService.client.committees.findMany.mockResolvedValue([]);
 
-      await expect(service.findCommitteesByLeague(999)).resolves.toEqual([]);
+      await expect(service.findCommittees({ leagueId: 999 })).resolves.toEqual(
+        [],
+      );
     });
   });
 
