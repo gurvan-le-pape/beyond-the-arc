@@ -19,7 +19,7 @@ import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { GetTeamsQueryDto } from "./dto/teams.query.dto";
 import {
   TeamDetailResponseDto,
-  TeamMatchHistoryResponseDto,
+  TeamMatchHistoryDto,
   TeamResponseDto,
 } from "./dto/teams.response.dto";
 import { TeamsService } from "./teams.service";
@@ -69,14 +69,14 @@ export class TeamsController {
       "Retrieves all matches for a specific team, ordered by date (most recent first)",
   })
   @ApiIdParam("id", "Team")
-  @ApiEnvelope(
-    TeamMatchHistoryResponseDto,
-    "Match history successfully retrieved",
+  @ApiEnvelopeList(
+    TeamMatchHistoryDto,
+    "Match history, most recent first (may be empty)",
   )
   @ApiNotFound("Team")
   async getTeamMatchHistory(
     @Param("id", ParseEntityIdPipe) id: number,
-  ): Promise<TeamMatchHistoryResponseDto> {
+  ): Promise<TeamMatchHistoryDto[]> {
     return this.teamsService.findTeamMatchHistory(id);
   }
 

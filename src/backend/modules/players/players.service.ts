@@ -25,7 +25,6 @@ import type { GetPlayersQueryDto } from "./dto/players.query.dto";
 import type {
   PlayerDetailResponseDto,
   PlayerMatchHistoryDto,
-  PlayerMatchHistoryResponseDto,
   PlayerResponseDto,
 } from "./dto/players.response.dto";
 
@@ -171,7 +170,7 @@ export class PlayersService {
    */
   async findPlayerMatchHistory(
     playerId: number,
-  ): Promise<PlayerMatchHistoryResponseDto> {
+  ): Promise<PlayerMatchHistoryDto[]> {
     const player = await this.prisma.client.players.findUnique({
       where: { id: playerId },
       select: PLAYER_SUMMARY_SELECT,
@@ -212,9 +211,7 @@ export class PlayersService {
     `;
 
     const summary = mapPlayerSummary(player);
-    const matches = rows.map((row) => this.mapToMatchHistoryDto(row, summary));
-
-    return { matches };
+    return rows.map((row) => this.mapToMatchHistoryDto(row, summary));
   }
 
   private mapToDto(entity: PlayerSelectResult): PlayerResponseDto {

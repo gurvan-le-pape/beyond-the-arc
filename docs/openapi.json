@@ -1421,14 +1421,17 @@
         ],
         "responses": {
           "200": {
-            "description": "Match history successfully retrieved",
+            "description": "Match history, most recent first (may be empty)",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/PlayerMatchHistoryResponseDto"
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PlayerMatchHistoryDto"
+                      }
                     }
                   },
                   "required": [
@@ -1807,14 +1810,17 @@
         ],
         "responses": {
           "200": {
-            "description": "Match history successfully retrieved",
+            "description": "Match history, most recent first (may be empty)",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/TeamMatchHistoryResponseDto"
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TeamMatchHistoryDto"
+                      }
                     }
                   },
                   "required": [
@@ -4685,21 +4691,6 @@
           "player"
         ]
       },
-      "PlayerMatchHistoryResponseDto": {
-        "type": "object",
-        "properties": {
-          "matches": {
-            "description": "Match history entries, ordered by date (most recent first)",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PlayerMatchHistoryDto"
-            }
-          }
-        },
-        "required": [
-          "matches"
-        ]
-      },
       "ShotDto": {
         "type": "object",
         "properties": {
@@ -5123,21 +5114,6 @@
           "homeTeamScore",
           "awayTeamScore",
           "forfeit"
-        ]
-      },
-      "TeamMatchHistoryResponseDto": {
-        "type": "object",
-        "properties": {
-          "matches": {
-            "description": "Match history entries, ordered by date (most recent first)",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TeamMatchHistoryDto"
-            }
-          }
-        },
-        "required": [
-          "matches"
         ]
       },
       "ChampionshipsByLevelDto": {

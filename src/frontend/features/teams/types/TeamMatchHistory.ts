@@ -7,7 +7,3 @@ import type { components } from "@/shared/types/api.generated";
  * docs/openapi.json and api.generated.ts drift.
  */
 export type TeamMatchHistory = components["schemas"]["TeamMatchHistoryDto"];
-
-/** The full `/teams/:id/matches` response: the match list. */
-export type TeamMatchHistoryResponse =
-  components["schemas"]["TeamMatchHistoryResponseDto"];

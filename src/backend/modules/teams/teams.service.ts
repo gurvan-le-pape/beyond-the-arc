@@ -28,7 +28,6 @@ import type { GetTeamsQueryDto } from "./dto/teams.query.dto";
 import type {
   TeamDetailResponseDto,
   TeamMatchHistoryDto,
-  TeamMatchHistoryResponseDto,
   TeamResponseDto,
 } from "./dto/teams.response.dto";
 
@@ -194,9 +193,7 @@ export class TeamsService {
    * @returns Array of match history entries
    * @throws NotFoundException if team doesn't exist
    */
-  async findTeamMatchHistory(
-    teamId: number,
-  ): Promise<TeamMatchHistoryResponseDto> {
+  async findTeamMatchHistory(teamId: number): Promise<TeamMatchHistoryDto[]> {
     const teamExists = await this.prisma.client.teams.findUnique({
       where: { id: teamId },
       select: { id: true },
@@ -212,9 +209,7 @@ export class TeamsService {
       orderBy: { startsAt: "desc" },
     });
 
-    return {
-      matches: matches.map((match) => this.mapToMatchHistoryDto(match)),
-    };
+    return matches.map((match) => this.mapToMatchHistoryDto(match));
   }
 
   private mapToDto(entity: TeamSelectResult): TeamResponseDto {

@@ -63,13 +63,11 @@ async function PlayerDetailPage({
     getTranslations({ locale, namespace: "organizations" }),
   ]);
 
-  const [player, matchHistory, shots] = await Promise.all([
+  const [player, matches, shots] = await Promise.all([
     playersService.getById(playerId),
     playersService.getMatches(playerId),
     matchesService.getShotsByPlayerId(playerId),
   ]).catch(handleServerError);
-
-  const { matches } = matchHistory;
 
   return (
     <PageLayout>

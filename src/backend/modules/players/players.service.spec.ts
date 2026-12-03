@@ -375,19 +375,19 @@ describe("PlayersService", () => {
       const result = await service.findPlayerMatchHistory(1);
 
       // Assert
-      expect(result.matches).toHaveLength(1);
-      expect(result.matches[0].id).toBe(1);
-      expect(result.matches[0].status).toBe("completed");
-      expect(result.matches[0].homeTeam).toEqual({
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe(1);
+      expect(result[0].status).toBe("completed");
+      expect(result[0].homeTeam).toEqual({
         id: 1,
         number: 1,
         club: { id: 1, name: "Club A" },
       });
-      expect(result.matches[0].player.player).toEqual(player);
-      expect(result.matches[0].player.stats.points).toBe(15);
-      expect(result.matches[0].player.stats.rebounds.total).toBe(8); // 3 + 5
-      expect(result.matches[0].player.stats.rebounds.offensive).toBe(3);
-      expect(result.matches[0].player.stats.rebounds.defensive).toBe(5);
+      expect(result[0].player.player).toEqual(player);
+      expect(result[0].player.stats.points).toBe(15);
+      expect(result[0].player.stats.rebounds.total).toBe(8); // 3 + 5
+      expect(result[0].player.stats.rebounds.offensive).toBe(3);
+      expect(result[0].player.stats.rebounds.defensive).toBe(5);
       expect(result).not.toHaveProperty("career");
     });
 
@@ -420,7 +420,7 @@ describe("PlayersService", () => {
       const result = await service.findPlayerMatchHistory(1);
 
       // Assert
-      expect(result).toEqual({ matches: [] });
+      expect(result).toEqual([]);
     });
 
     it("should throw NotFoundException when player not found", async () => {

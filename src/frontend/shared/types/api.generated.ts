@@ -2085,10 +2085,6 @@ export interface components {
             /** @description Player and their statistics for this match */
             player: components["schemas"]["PlayerMatchEntryDto"];
         };
-        PlayerMatchHistoryResponseDto: {
-            /** @description Match history entries, ordered by date (most recent first) */
-            matches: components["schemas"]["PlayerMatchHistoryDto"][];
-        };
         ShotDto: {
             /**
              * @description Metres across the court from the baseline corner (0–15)
@@ -2344,10 +2340,6 @@ export interface components {
              * @example false
              */
             forfeit: boolean;
-        };
-        TeamMatchHistoryResponseDto: {
-            /** @description Match history entries, ordered by date (most recent first) */
-            matches: components["schemas"]["TeamMatchHistoryDto"][];
         };
         ChampionshipsByLevelDto: {
             /**
@@ -3175,14 +3167,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Match history successfully retrieved */
+            /** @description Match history, most recent first (may be empty) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["PlayerMatchHistoryResponseDto"];
+                        data: components["schemas"]["PlayerMatchHistoryDto"][];
                     };
                 };
             };
@@ -3353,14 +3345,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Match history successfully retrieved */
+            /** @description Match history, most recent first (may be empty) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["TeamMatchHistoryResponseDto"];
+                        data: components["schemas"]["TeamMatchHistoryDto"][];
                     };
                 };
             };

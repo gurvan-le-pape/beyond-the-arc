@@ -104,17 +104,6 @@ export class TeamSeasonStatsDto extends PlayerCareerStatsDto {
 }
 
 /**
- * A team's matches. The season stats are on the team itself.
- */
-export class TeamMatchHistoryResponseDto {
-  @ApiProperty({
-    description: "Match history entries, ordered by date (most recent first)",
-    type: [TeamMatchHistoryDto],
-  })
-  matches!: TeamMatchHistoryDto[];
-}
-
-/**
  * A roster player with their season totals and per-game averages. The season is
  * the player's whole stat history, since a player belongs to one season-specific
  * team.

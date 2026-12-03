@@ -134,17 +134,6 @@ export class PlayerMatchHistoryDto extends MatchHistoryEntryDto {
 }
 
 /**
- * A player's match history.
- */
-export class PlayerMatchHistoryResponseDto {
-  @ApiProperty({
-    description: "Match history entries, ordered by date (most recent first)",
-    type: [PlayerMatchHistoryDto],
-  })
-  matches!: PlayerMatchHistoryDto[];
-}
-
-/**
  * Detailed player response with their season stats. The season is the
  * player's whole stat history, since a player belongs to one season-specific
  * team.

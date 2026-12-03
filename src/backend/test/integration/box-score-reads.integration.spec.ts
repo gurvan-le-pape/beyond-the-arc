@@ -120,18 +120,18 @@ describe("box score reads", () => {
       starter,
     );
 
-    expect(history.matches.map((m) => [m.id, m.player.stats.points])).toEqual([
+    expect(history.map((m) => [m.id, m.player.stats.points])).toEqual([
       [matches.second, 8],
       [matches.first, 12],
     ]);
-    expect(history.matches[0]).toMatchObject({
+    expect(history[0]).toMatchObject({
       status: "completed",
       homeTeamScore: 65,
       awayTeamScore: 60,
       homeTeam: { id: away, club: { id: pool.clubIds[1] } },
       awayTeam: { id: home, club: { id: pool.clubIds[0] } },
     });
-    expect(history.matches[1].player.stats.playtimeIntervals).toEqual([
+    expect(history[1].player.stats.playtimeIntervals).toEqual([
       [0, 300],
       [600, 900],
     ]);
@@ -154,7 +154,7 @@ describe("box score reads", () => {
       benched,
     );
 
-    expect(history.matches.map((m) => m.id)).toEqual([matches.first]);
+    expect(history.map((m) => m.id)).toEqual([matches.first]);
   });
 
   it("reads a match's box score with each line's player", async () => {

@@ -341,10 +341,10 @@ describe("TeamsService", () => {
       const result = await service.findTeamMatchHistory(1);
 
       // Assert
-      expect(result.matches).toHaveLength(1);
-      expect(result.matches[0].id).toBe(1);
-      expect(result.matches[0].status).toBe("completed");
-      expect(result.matches[0].forfeit).toBe(false);
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe(1);
+      expect(result[0].status).toBe("completed");
+      expect(result[0].forfeit).toBe(false);
       expect(result).not.toHaveProperty("seasonStats");
     });
 
@@ -357,7 +357,7 @@ describe("TeamsService", () => {
       const result = await service.findTeamMatchHistory(1);
 
       // Assert
-      expect(result.matches).toEqual([]);
+      expect(result).toEqual([]);
     });
 
     it("should throw NotFoundException when team not found", async () => {
