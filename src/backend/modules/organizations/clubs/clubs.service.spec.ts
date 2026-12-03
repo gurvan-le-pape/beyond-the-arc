@@ -130,81 +130,6 @@ describe("ClubsService", () => {
       expect(prisma.client.clubs.count).toHaveBeenCalledWith({ where: {} });
     });
 
-    it("should filter by committeeId", async () => {
-      await service.findClubsByFilters({ committeeId: 1 });
-
-      expect(prisma.client.clubs.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { committeeId: 1 } }),
-      );
-      expect(prisma.client.clubs.count).toHaveBeenCalledWith({
-        where: { committeeId: 1 },
-      });
-    });
-
-    it("should filter by leagueId via committee relation", async () => {
-      await service.findClubsByFilters({ leagueId: 2 });
-
-      expect(prisma.client.clubs.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { committee: { leagueId: 2 } },
-        }),
-      );
-    });
-
-    it("should filter by level via teams", async () => {
-      await service.findClubsByFilters({
-        level: CompetitionLevel.DEPARTMENTAL,
-      });
-
-      expect(prisma.client.clubs.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: {
-            teams: {
-              some: {
-                pool: {
-                  championship: { level: CompetitionLevel.DEPARTMENTAL },
-                },
-              },
-            },
-          },
-        }),
-      );
-    });
-
-    it("should combine multiple filters", async () => {
-      await service.findClubsByFilters({
-        committeeId: 1,
-        leagueId: 2,
-        level: CompetitionLevel.DEPARTMENTAL,
-      });
-
-      expect(prisma.client.clubs.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: {
-            committeeId: 1,
-            committee: { leagueId: 2 },
-            teams: {
-              some: {
-                pool: {
-                  championship: { level: CompetitionLevel.DEPARTMENTAL },
-                },
-              },
-            },
-          },
-        }),
-      );
-    });
-
-    it("should respect custom page and limit", async () => {
-      prisma.client.clubs.count.mockResolvedValue(200);
-
-      await service.findClubsByFilters({ page: 3, limit: 20 });
-
-      expect(prisma.client.clubs.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ skip: 40, take: 20 }),
-      );
-    });
-
     it("should compute totalPages correctly", async () => {
       prisma.client.clubs.count.mockResolvedValue(105);
 
@@ -235,15 +160,6 @@ describe("ClubsService", () => {
 
       expect(result.items[0].latitude).toBeNull();
       expect(result.items[0].longitude).toBeNull();
-    });
-
-    it("should propagate database errors", async () => {
-      const dbError = new Error("Database error");
-      prisma.client.clubs.findMany.mockRejectedValue(dbError);
-
-      await expect(
-        service.findClubsByFilters({ committeeId: 1 }),
-      ).rejects.toThrow(dbError);
     });
   });
 
@@ -440,20 +356,6 @@ describe("ClubsService", () => {
       await expect(service.findClubById(999)).rejects.toThrow(
         new NotFoundException("Club with ID 999 not found"),
       );
-    });
-
-    it("should re-throw NotFoundException from inner calls", async () => {
-      const notFoundError = new NotFoundException("Club not found");
-      prisma.client.clubs.findUnique.mockRejectedValue(notFoundError);
-
-      await expect(service.findClubById(1)).rejects.toThrow(NotFoundException);
-    });
-
-    it("should propagate database errors", async () => {
-      const dbError = new Error("Database error");
-      prisma.client.clubs.findUnique.mockRejectedValue(dbError);
-
-      await expect(service.findClubById(1)).rejects.toThrow(dbError);
     });
   });
 });

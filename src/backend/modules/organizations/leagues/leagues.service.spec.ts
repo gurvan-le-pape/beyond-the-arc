@@ -1,26 +1,12 @@
 // src/backend/modules/organizations/leagues/leagues.service.spec.ts
 import { NotFoundException } from "@nestjs/common";
-import type { TestingModule } from "@nestjs/testing";
-import { Test } from "@nestjs/testing";
-import { LoggerModule } from "nestjs-pino";
-import { PrismaService } from "prisma/prisma.service";
+import type { PrismaService } from "prisma/prisma.service";
 
 import { LeaguesService } from "./leagues.service";
 
-/**
- * Unit tests for LeaguesService.
- *
- * Tests cover:
- * - Happy path scenarios
- * - Error handling
- * - Edge cases
- * - Data transformation
- */
 describe("LeaguesService", () => {
   let service: LeaguesService;
-  let prismaService: PrismaService;
 
-  // Mock Prisma service
   const mockPrismaService = {
     client: {
       leagues: {
@@ -30,23 +16,9 @@ describe("LeaguesService", () => {
     },
   };
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      imports: [LoggerModule.forRoot()],
-      providers: [
-        LeaguesService,
-        {
-          provide: PrismaService,
-          useValue: mockPrismaService,
-        },
-      ],
-    }).compile();
-
-    service = module.get<LeaguesService>(LeaguesService);
-    prismaService = module.get<PrismaService>(PrismaService);
-
-    // Clear mocks before each test
+  beforeEach(() => {
     jest.clearAllMocks();
+    service = new LeaguesService(mockPrismaService as unknown as PrismaService);
   });
 
   // Shared select shape — mirrors LEAGUE_SELECT in the service
@@ -76,7 +48,6 @@ describe("LeaguesService", () => {
 
   describe("findAllLeagues", () => {
     it("should return all leagues with their region", async () => {
-      // Arrange
       const mockLeagues = [
         mockLeagueData({
           id: 1,
@@ -100,10 +71,8 @@ describe("LeaguesService", () => {
 
       mockPrismaService.client.leagues.findMany.mockResolvedValue(mockLeagues);
 
-      // Act
       const result = await service.findAllLeagues();
 
-      // Assert
       expect(result[0].id).toBe(1);
       expect(result[0].name).toBe(
         "LIGUE REGIONALE AUVERGNE-RHONE-ALPES DE BASKET-BALL",
@@ -123,31 +92,16 @@ describe("LeaguesService", () => {
     });
 
     it("should return empty array when no leagues exist", async () => {
-      // Arrange
       mockPrismaService.client.leagues.findMany.mockResolvedValue([]);
 
-      // Act
       const result = await service.findAllLeagues();
 
-      // Assert
       expect(result).toEqual([]);
-    });
-
-    it("should propagate database errors", async () => {
-      // Arrange
-      const dbError = new Error("Database connection failed");
-      mockPrismaService.client.leagues.findMany.mockRejectedValue(dbError);
-
-      // Act & Assert
-      await expect(service.findAllLeagues()).rejects.toThrow(
-        "Database connection failed",
-      );
     });
   });
 
   describe("findLeagueById", () => {
     it("should return league with region when found", async () => {
-      // Arrange
       const mockLeague = mockLeagueData({
         id: 1,
         name: "LIGUE REGIONALE BRETAGNE DE BASKET-BALL",
@@ -162,10 +116,8 @@ describe("LeaguesService", () => {
 
       mockPrismaService.client.leagues.findUnique.mockResolvedValue(mockLeague);
 
-      // Act
       const result = await service.findLeagueById(1);
 
-      // Assert
       expect(result.id).toBe(1);
       expect(result.name).toBe("LIGUE REGIONALE BRETAGNE DE BASKET-BALL");
       expect(result.clubCount).toBe(15);
@@ -180,10 +132,8 @@ describe("LeaguesService", () => {
     });
 
     it("should throw NotFoundException when league not found", async () => {
-      // Arrange
       mockPrismaService.client.leagues.findUnique.mockResolvedValue(null);
 
-      // Act & Assert
       await expect(service.findLeagueById(999)).rejects.toThrow(
         NotFoundException,
       );

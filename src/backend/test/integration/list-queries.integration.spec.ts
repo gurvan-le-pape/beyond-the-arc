@@ -82,6 +82,11 @@ describe("list queries", () => {
       departmental.teamIds[1],
       "2026-04-01T12:00:00Z",
     );
+    // Every fixture match is matchday 1; this one is the second round.
+    await client.query("UPDATE matches SET matchday = 2 WHERE id = $1", [
+      matches.on30,
+    ]);
+
     await completeMatch(client, matches.earlyOn29, 80, 70);
     await completeMatch(client, matches.lateOn29, 60, 75);
 
@@ -158,6 +163,20 @@ describe("list queries", () => {
       expect(ids(result)).toEqual([matches.departmental]);
     });
 
+    it("keeps one matchday of a pool", async () => {
+      const first = await service().findMatches({
+        poolId: regional.poolId,
+        matchday: 1,
+      });
+      const second = await service().findMatches({
+        poolId: regional.poolId,
+        matchday: 2,
+      });
+
+      expect(ids(first)).toEqual([matches.earlyOn29, matches.lateOn29]);
+      expect(ids(second)).toEqual([matches.on30]);
+    });
+
     it("combines a club name search with an organization filter", async () => {
       const search = clubName.toLowerCase();
 
@@ -195,6 +214,27 @@ describe("list queries", () => {
       expect(ids(byLevel)).toEqual(departmental.teamIds);
     });
 
+    it("keeps a club's team and a team number within a pool", async () => {
+      const {
+        rows: [{ number }],
+      } = await client.query<{ number: number }>(
+        "SELECT number FROM teams WHERE id = $1",
+        [regional.teamIds[1]],
+      );
+
+      const byClub = await service().findTeams({
+        poolId: regional.poolId,
+        clubId: regional.clubIds[1],
+      });
+      const byNumber = await service().findTeams({
+        poolId: regional.poolId,
+        number,
+      });
+
+      expect(ids(byClub)).toEqual([regional.teamIds[1]]);
+      expect(ids(byNumber)).toEqual([regional.teamIds[1]]);
+    });
+
     it("returns the relations the team cards read", async () => {
       const { items } = await service().findTeams({
         poolId: regional.poolId,
@@ -215,6 +255,30 @@ describe("list queries", () => {
       const { items } = await service().findPlayers({ search: "ZÉPHYRINE" });
 
       expect(items.map((player) => player.name)).toEqual(["Zéphyrine Fixture"]);
+    });
+
+    it("keeps the players of a club and of a team number", async () => {
+      const {
+        rows: [{ number }],
+      } = await client.query<{ number: number }>(
+        "SELECT number FROM teams WHERE id = $1",
+        [regional.teamIds[0]],
+      );
+      // The fixture clubs are real seeded clubs, so the search narrows the
+      // result to the two fixture players.
+      const names = async (query: object) =>
+        (
+          await service().findPlayers({ search: "fixture", ...query })
+        ).items.map((player) => player.name);
+
+      expect(await names({ clubId: regional.clubIds[0] })).toEqual([
+        "Zéphyrine Fixture",
+      ]);
+      expect(await names({ clubId: regional.clubIds[1] })).toEqual([]);
+      expect(await names({ teamNumber: number })).toEqual([
+        "Zéphyrine Fixture",
+      ]);
+      expect(await names({ teamNumber: number + 100_000 })).toEqual([]);
     });
 
     it("filters through the team and its pool", async () => {
