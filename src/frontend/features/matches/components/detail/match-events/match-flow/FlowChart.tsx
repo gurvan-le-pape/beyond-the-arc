@@ -4,14 +4,13 @@ import { type KeyboardEvent, type MouseEvent, useId, useState } from "react";
 
 import { usePeriodLabel } from "@/features/matches/hooks/usePeriodLabel";
 import type { MatchTeam } from "@/features/matches/types/MatchTeam";
-import { getEventStyle } from "@/features/matches/utils/eventHelpers";
+import { nameInRole } from "@/features/matches/utils/eventDescription";
+import { formatClock } from "@/features/matches/utils/formatClock";
 import { Button } from "@/shared/components/primitives/Button";
-import { EventCategory } from "@/shared/constants/event-categories";
 import { Role } from "@/shared/constants/roles";
 import { cn } from "@/shared/utils/cn";
 
 import type { Play } from "../plays";
-import { formatClock } from "../plays";
 import { SIDE_CHUNKS, SIDE_TONE } from "../sides";
 import {
   flowGeometry,
@@ -21,20 +20,6 @@ import {
   VIEW_WIDTH,
 } from "./flowGeometry";
 import type { MarginPoint, PeriodEnd } from "./matchFlow";
-
-/**
- * The name of the player whose basket scored the play.
- *
- * @param play - a scoring play
- * @returns the shooter of its first made shot or free throw; `undefined` when none is named
- */
-function scorerName(play: Play): string | undefined {
-  const made = [play.lead, ...play.followers].find(
-    (event) =>
-      getEventStyle(event.eventType).eventCategory === EventCategory.MADE,
-  );
-  return made?.players?.find((p) => p.role === Role.SHOOTER)?.player.name;
-}
 
 interface FlowChartProps {
   /** The margin after each scoring play, in match order. */
@@ -89,7 +74,7 @@ export function FlowChart({
       clock,
       home: play.homeScore,
       away: play.awayScore,
-      who: scorerName(play) ?? "none",
+      who: (play.scorer && nameInRole(play.scorer, Role.SHOOTER)) ?? "none",
     });
   };
 

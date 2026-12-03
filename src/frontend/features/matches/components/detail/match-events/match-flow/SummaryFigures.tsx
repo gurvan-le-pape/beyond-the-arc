@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 
 import { usePeriodLabel } from "@/features/matches/hooks/usePeriodLabel";
 import type { MatchTeam } from "@/features/matches/types/MatchTeam";
+import { formatClock } from "@/features/matches/utils/formatClock";
 import { cn } from "@/shared/utils/cn";
 
-import { formatClock } from "../plays";
 import { type Side, SIDE_TONE } from "../sides";
 import type { MatchSummary } from "./matchFlow";
 

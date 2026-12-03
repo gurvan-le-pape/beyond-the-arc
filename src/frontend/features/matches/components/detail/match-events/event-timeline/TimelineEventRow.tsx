@@ -4,11 +4,11 @@ import { useEffect, useRef } from "react";
 
 import type { EventStyle } from "@/features/matches/types/EventStyle";
 import type { MatchTeam } from "@/features/matches/types/MatchTeam";
+import { formatClock } from "@/features/matches/utils/formatClock";
 import { TextLink } from "@/shared/components/primitives/TextLink";
 import { cn } from "@/shared/utils/cn";
 
 import type { Play, PlayReveal } from "../plays";
-import { formatClock } from "../plays";
 import { SIDE_TONE } from "../sides";
 import { EventScore } from "./EventScore";
 import { usePlayDescription } from "./usePlayDescription";

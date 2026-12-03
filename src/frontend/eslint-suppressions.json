@@ -42,7 +42,7 @@
   },
   "features/matches/components/detail/match-events/event-timeline/usePlayDescription.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
+      "count": 1
     }
   },
   "features/matches/components/detail/match-events/index.tsx": {
@@ -51,9 +51,6 @@
     }
   },
   "features/matches/components/detail/match-events/match-flow/FlowChart.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
     },

@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 import type { MatchPlayerWithStats } from "@/features/matches/types/MatchPlayerStats";
-import { formatPlaytime } from "@/features/matches/utils/formatPlaytime";
+import { formatClock } from "@/features/matches/utils/formatClock";
 import type { TableColumn } from "@/shared/components/table/DataTable";
 import type { NamedEntity } from "@/shared/types/NamedEntity";
 
@@ -139,7 +139,7 @@ export function usePlayerStatColumns(
         header: tMatches("playerMatchStats.playtime"),
         numeric: true,
         divider: "right",
-        render: (p) => formatPlaytime(p.stats.playtimeSeconds),
+        render: (p) => formatClock(p.stats.playtimeSeconds),
       },
       {
         key: "shots",
