@@ -165,8 +165,8 @@ export class PlayersService {
    * Returns all matches the player has participated in with their stats.
    *
    * @param playerId - The player ID
-   * @returns Array of match history entries
-   * @throws NotFoundException if player doesn't exist
+   * @returns Array of match history entries; empty for an unknown player, as
+   *   every list endpoint answers
    */
   async findPlayerMatchHistory(
     playerId: number,
@@ -176,9 +176,8 @@ export class PlayersService {
       select: PLAYER_SUMMARY_SELECT,
     });
 
-    if (!player) {
-      throw new NotFoundException(`Player with ID ${playerId} not found`);
-    }
+    // The player's team scopes the query, so an unknown player has no rows.
+    if (!player) return [];
 
     // A player only ever plays for their team, so its matches are the ones to
     // look in; only those the player has a line in come back, with that line

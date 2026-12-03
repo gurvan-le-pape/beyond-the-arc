@@ -423,18 +423,10 @@ describe("PlayersService", () => {
       expect(result).toEqual([]);
     });
 
-    it("should throw NotFoundException when player not found", async () => {
-      // Arrange
+    it("returns an empty list for an unknown player", async () => {
       mockPrismaService.client.players.findUnique.mockResolvedValue(null);
 
-      // Act & Assert
-      await expect(service.findPlayerMatchHistory(999)).rejects.toThrow(
-        NotFoundException,
-      );
-
-      await expect(service.findPlayerMatchHistory(999)).rejects.toThrow(
-        "Player with ID 999 not found",
-      );
+      expect(await service.findPlayerMatchHistory(999)).toEqual([]);
     });
   });
 

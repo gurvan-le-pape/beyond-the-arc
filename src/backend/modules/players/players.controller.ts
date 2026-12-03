@@ -73,7 +73,6 @@ export class PlayersController {
     PlayerMatchHistoryDto,
     "Match history, most recent first (may be empty)",
   )
-  @ApiNotFound("Player")
   async getPlayerMatchHistory(
     @Param("id", ParseEntityIdPipe) id: number,
   ): Promise<PlayerMatchHistoryDto[]> {

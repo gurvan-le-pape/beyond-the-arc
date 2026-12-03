@@ -334,7 +334,6 @@ describe("TeamsService", () => {
         },
       ];
 
-      mockPrismaService.client.teams.findUnique.mockResolvedValue({ id: 1 });
       mockPrismaService.client.matches.findMany.mockResolvedValue(mockMatches);
 
       // Act
@@ -350,7 +349,6 @@ describe("TeamsService", () => {
 
     it("should return an empty history when no matches found", async () => {
       // Arrange
-      mockPrismaService.client.teams.findUnique.mockResolvedValue({ id: 1 });
       mockPrismaService.client.matches.findMany.mockResolvedValue([]);
 
       // Act
@@ -358,19 +356,6 @@ describe("TeamsService", () => {
 
       // Assert
       expect(result).toEqual([]);
-    });
-
-    it("should throw NotFoundException when team not found", async () => {
-      // Arrange
-      mockPrismaService.client.teams.findUnique.mockResolvedValue(null);
-
-      // Act & Assert
-      await expect(service.findTeamMatchHistory(999)).rejects.toThrow(
-        NotFoundException,
-      );
-      await expect(service.findTeamMatchHistory(999)).rejects.toThrow(
-        "Team with ID 999 not found",
-      );
     });
   });
 

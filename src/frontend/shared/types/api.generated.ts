@@ -3187,15 +3187,6 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponseDto"];
                 };
             };
-            /** @description Player not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
         };
     };
     PlayersController_getShotsByPlayerId: {
@@ -3358,15 +3349,6 @@ export interface operations {
             };
             /** @description Invalid ID format */
             400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            /** @description Team not found */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };

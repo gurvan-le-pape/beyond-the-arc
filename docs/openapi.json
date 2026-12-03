@@ -1450,16 +1450,6 @@
                 }
               }
             }
-          },
-          "404": {
-            "description": "Player not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
-                }
-              }
-            }
           }
         },
         "summary": "Get player match history",
@@ -1832,16 +1822,6 @@
           },
           "400": {
             "description": "Invalid ID format",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Team not found",
             "content": {
               "application/json": {
                 "schema": {
