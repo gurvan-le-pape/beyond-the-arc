@@ -14,6 +14,4 @@ export interface ChampionshipFilters {
   committeeId?: number;
   category?: Category;
   gender?: Gender;
-  page?: number;
-  limit?: number;
 }
