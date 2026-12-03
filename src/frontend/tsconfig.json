@@ -19,7 +19,6 @@
     "**/*.mts",
     "**/*.tsx",
     "next-env.d.ts",
-    "types/competitions/Level.tsx",
     ".next/types/**/*.ts"
   ]
 }
