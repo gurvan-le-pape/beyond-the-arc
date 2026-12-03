@@ -1,6 +1,6 @@
 // src/frontend/features/matches/components/detail/match-events/event-timeline/PeriodSection.tsx
 import { useTranslations } from "next-intl";
-import { Fragment, type ReactNode, useId } from "react";
+import { Fragment, useId } from "react";
 
 import { usePeriodLabel } from "@/features/matches/hooks/usePeriodLabel";
 import type { EventStyle } from "@/features/matches/types/EventStyle";
@@ -8,19 +8,10 @@ import type { MatchTeam } from "@/features/matches/types/MatchTeam";
 import { Text } from "@/shared/components/typography/Text";
 
 import type { Play, PlayReveal } from "../plays";
+import { SIDE_CHUNKS } from "../sides";
 import type { PeriodScore } from "./periods";
 import { RunDivider } from "./RunDivider";
 import { TimelineEventRow } from "./TimelineEventRow";
-
-/** `t.rich` renderer for the home team's share of a two-team message. */
-function homeChunk(chunks: ReactNode) {
-  return <span className="font-semibold text-ink-home">{chunks}</span>;
-}
-
-/** `t.rich` renderer for the away team's share of a two-team message. */
-function awayChunk(chunks: ReactNode) {
-  return <span className="font-semibold text-ink-away">{chunks}</span>;
-}
 
 interface PeriodSectionProps {
   /** 1-based; 5 and above are overtimes. */
@@ -77,8 +68,7 @@ export function PeriodSection({
               {t.rich("periodPoints", {
                 home: score.home,
                 away: score.away,
-                h: homeChunk,
-                a: awayChunk,
+                ...SIDE_CHUNKS,
               })}
             </Text>
             <Text variant="caption" as="span" className="ml-auto">
@@ -108,11 +98,9 @@ export function PeriodSection({
           const divider = (
             <RunDivider
               points={run.points}
-              side={run.teamId === homeTeam.teamId ? "home" : "away"}
+              side={run.side}
               teamName={
-                run.teamId === homeTeam.teamId
-                  ? homeTeam.teamName
-                  : awayTeam.teamName
+                run.side === "home" ? homeTeam.teamName : awayTeam.teamName
               }
             />
           );

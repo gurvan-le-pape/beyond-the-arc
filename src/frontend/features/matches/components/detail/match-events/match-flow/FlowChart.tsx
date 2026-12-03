@@ -1,12 +1,6 @@
 // src/frontend/features/matches/components/detail/match-events/match-flow/FlowChart.tsx
 import { useTranslations } from "next-intl";
-import {
-  type KeyboardEvent,
-  type MouseEvent,
-  type ReactNode,
-  useId,
-  useState,
-} from "react";
+import { type KeyboardEvent, type MouseEvent, useId, useState } from "react";
 
 import { usePeriodLabel } from "@/features/matches/hooks/usePeriodLabel";
 import type { MatchTeam } from "@/features/matches/types/MatchTeam";
@@ -18,6 +12,7 @@ import { cn } from "@/shared/utils/cn";
 
 import type { Play } from "../plays";
 import { formatClock } from "../plays";
+import { SIDE_CHUNKS, SIDE_TONE } from "../sides";
 import {
   flowGeometry,
   nearestPoint,
@@ -39,16 +34,6 @@ function scorerName(play: Play): string | undefined {
       getEventStyle(event.eventType).eventCategory === EventCategory.MADE,
   );
   return made?.players?.find((p) => p.role === Role.SHOOTER)?.player.name;
-}
-
-/** `t.rich` renderer for the home team's share of a two-team message. */
-function homeChunk(chunks: ReactNode) {
-  return <span className="font-semibold text-ink-home">{chunks}</span>;
-}
-
-/** `t.rich` renderer for the away team's share of a two-team message. */
-function awayChunk(chunks: ReactNode) {
-  return <span className="font-semibold text-ink-away">{chunks}</span>;
 }
 
 interface FlowChartProps {
@@ -132,8 +117,7 @@ export function FlowChart({
 
   if (points.length === 0) return null;
   const pickedPoint = picked === null ? null : points[picked];
-  const pickedSide =
-    pickedPoint?.play.scoringTeamId === homeTeam.teamId ? "home" : "away";
+  const pickedSide = pickedPoint?.play.scoringSide ?? "away";
   const hoveredPoint = hovered === null ? null : points[hovered];
   const readout = picked ?? hovered;
 
@@ -147,8 +131,7 @@ export function FlowChart({
           {t.rich("flowLegend", {
             home: homeTeam.teamName,
             away: awayTeam.teamName,
-            h: homeChunk,
-            a: awayChunk,
+            ...SIDE_CHUNKS,
           })}
         </p>
       </figcaption>
@@ -173,14 +156,20 @@ export function FlowChart({
           {ticks.flatMap((tick) => [
             <span
               key={`h${tick}`}
-              className="absolute right-1 -translate-y-1/2 text-ink-home"
+              className={cn(
+                "absolute right-1 -translate-y-1/2",
+                SIDE_TONE.home.ink,
+              )}
               style={{ top: `${y(tick)}%` }}
             >
               +{tick}
             </span>,
             <span
               key={`a${tick}`}
-              className="absolute right-1 -translate-y-1/2 text-ink-away"
+              className={cn(
+                "absolute right-1 -translate-y-1/2",
+                SIDE_TONE.away.ink,
+              )}
               style={{ top: `${y(-tick)}%` }}
             >
               +{tick}

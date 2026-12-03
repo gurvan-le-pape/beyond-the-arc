@@ -3,10 +3,12 @@ import { useTranslations } from "next-intl";
 
 import { cn } from "@/shared/utils/cn";
 
+import { type Side, SIDE_TONE } from "../sides";
+
 interface RunDividerProps {
   /** Points scored in a row. */
   readonly points: number;
-  readonly side: "home" | "away";
+  readonly side: Side;
   readonly teamName: string;
 }
 
@@ -22,9 +24,8 @@ export function RunDivider({ points, side, teamName }: RunDividerProps) {
     <li
       className={cn(
         "px-3 sm:px-4 py-1.5 text-xs font-semibold border-b border-divide/60",
-        side === "home"
-          ? "bg-tint-home text-ink-home"
-          : "bg-tint-away text-ink-away",
+        SIDE_TONE[side].tint,
+        SIDE_TONE[side].ink,
       )}
     >
       {t("run", { points, team: teamName })}

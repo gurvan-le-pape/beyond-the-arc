@@ -97,7 +97,7 @@ function findDecidingPlay(plays: readonly Play[]): Play | null {
   let deciding: Play | null = null;
   let before = 0;
   for (const play of plays) {
-    if (play.scoringTeamId === undefined) continue;
+    if (play.scoringSide === undefined) continue;
     const now = Math.sign(play.homeScore - play.awayScore);
     if (now === winner && before !== winner) deciding = play;
     before = now;
@@ -113,8 +113,8 @@ function findDecidingPlay(plays: readonly Play[]): Play | null {
  */
 export function summarizeMatch(plays: readonly Play[]): MatchSummary {
   const bestRun = scoringStreaks(plays).reduce<Run | null>(
-    (best, { teamId, points }) =>
-      points > (best?.points ?? 0) ? { teamId, points } : best,
+    (best, { side, points }) =>
+      points > (best?.points ?? 0) ? { side, points } : best,
     null,
   );
 
@@ -148,7 +148,7 @@ export function marginPoints(
   tipOff: Date | string,
 ): MarginPoint[] {
   return plays
-    .filter((play) => play.scoringTeamId !== undefined)
+    .filter((play) => play.scoringSide !== undefined)
     .map((play) => ({
       play,
       seconds: gameSeconds(play.lead.occurredAt, tipOff),
