@@ -1,4 +1,5 @@
 // src/backend/modules/stats/stats.service.ts
+import { CompetitionLevel } from "@common/constants";
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "prisma/prisma.service";
 
@@ -26,9 +27,7 @@ export class StatsService {
       matches,
       leagues,
       committees,
-      nationalChampionships,
-      regionalChampionships,
-      departmentalChampionships,
+      championshipsByLevel,
     ] = await Promise.all([
       this.prisma.client.clubs.count(),
       this.prisma.client.teams.count(),
@@ -36,16 +35,15 @@ export class StatsService {
       this.prisma.client.matches.count(),
       this.prisma.client.leagues.count(),
       this.prisma.client.committees.count(),
-      this.prisma.client.championships.count({
-        where: { level: "national" },
-      }),
-      this.prisma.client.championships.count({
-        where: { level: "regional" },
-      }),
-      this.prisma.client.championships.count({
-        where: { level: "departmental" },
+      this.prisma.client.championships.groupBy({
+        by: ["level"],
+        _count: { _all: true },
       }),
     ]);
+    // A level with no championship has no group: it counts 0.
+    const countAt = (level: CompetitionLevel) =>
+      championshipsByLevel.find((group) => group.level === level)?._count
+        ._all ?? 0;
 
     return {
       clubs,
@@ -55,9 +53,9 @@ export class StatsService {
       leagues,
       committees,
       championshipsByLevel: {
-        national: nationalChampionships,
-        regional: regionalChampionships,
-        departmental: departmentalChampionships,
+        national: countAt(CompetitionLevel.NATIONAL),
+        regional: countAt(CompetitionLevel.REGIONAL),
+        departmental: countAt(CompetitionLevel.DEPARTMENTAL),
       },
     } satisfies StatsResponseDto;
   }

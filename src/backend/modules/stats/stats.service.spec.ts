@@ -25,7 +25,7 @@ describe("StatsService", () => {
       matches: { count: jest.fn() },
       leagues: { count: jest.fn() },
       committees: { count: jest.fn() },
-      championships: { count: jest.fn() },
+      championships: { groupBy: jest.fn() },
     },
   };
 
@@ -55,10 +55,11 @@ describe("StatsService", () => {
       mockPrismaService.client.matches.count.mockResolvedValue(48000);
       mockPrismaService.client.leagues.count.mockResolvedValue(26);
       mockPrismaService.client.committees.count.mockResolvedValue(95);
-      mockPrismaService.client.championships.count
-        .mockResolvedValueOnce(12)
-        .mockResolvedValueOnce(84)
-        .mockResolvedValueOnce(288);
+      mockPrismaService.client.championships.groupBy.mockResolvedValue([
+        { level: "national", _count: { _all: 12 } },
+        { level: "regional", _count: { _all: 84 } },
+        { level: "departmental", _count: { _all: 288 } },
+      ]);
 
       // Act
       const result = await service.getStats();
@@ -83,7 +84,7 @@ describe("StatsService", () => {
       mockPrismaService.client.matches.count.mockResolvedValue(0);
       mockPrismaService.client.leagues.count.mockResolvedValue(0);
       mockPrismaService.client.committees.count.mockResolvedValue(0);
-      mockPrismaService.client.championships.count.mockResolvedValue(0);
+      mockPrismaService.client.championships.groupBy.mockResolvedValue([]);
 
       // Act
       await service.getStats();
@@ -98,17 +99,8 @@ describe("StatsService", () => {
         1,
       );
       expect(
-        mockPrismaService.client.championships.count,
-      ).toHaveBeenCalledTimes(3);
-      expect(mockPrismaService.client.championships.count).toHaveBeenCalledWith(
-        { where: { level: "national" } },
-      );
-      expect(mockPrismaService.client.championships.count).toHaveBeenCalledWith(
-        { where: { level: "regional" } },
-      );
-      expect(mockPrismaService.client.championships.count).toHaveBeenCalledWith(
-        { where: { level: "departmental" } },
-      );
+        mockPrismaService.client.championships.groupBy,
+      ).toHaveBeenCalledWith({ by: ["level"], _count: { _all: true } });
     });
 
     it("should return zeroed counts when platform has no data", async () => {
@@ -119,7 +111,7 @@ describe("StatsService", () => {
       mockPrismaService.client.matches.count.mockResolvedValue(0);
       mockPrismaService.client.leagues.count.mockResolvedValue(0);
       mockPrismaService.client.committees.count.mockResolvedValue(0);
-      mockPrismaService.client.championships.count.mockResolvedValue(0);
+      mockPrismaService.client.championships.groupBy.mockResolvedValue([]);
 
       // Act
       const result = await service.getStats();
@@ -146,7 +138,7 @@ describe("StatsService", () => {
       mockPrismaService.client.matches.count.mockResolvedValue(0);
       mockPrismaService.client.leagues.count.mockResolvedValue(0);
       mockPrismaService.client.committees.count.mockResolvedValue(0);
-      mockPrismaService.client.championships.count.mockResolvedValue(0);
+      mockPrismaService.client.championships.groupBy.mockResolvedValue([]);
 
       // Act & Assert
       await expect(service.getStats()).rejects.toThrow(
@@ -160,18 +152,20 @@ describe("StatsService", () => {
       //
       // Each mock records how many queries had started by the time it resumed
       // from its first await. Under Promise.all every call is issued before any
-      // continuation runs, so every reading is 9. Serially the readings are
+      // continuation runs, so every reading is 7. Serially the readings are
       // 1, 2, 3 … — so the minimum is the discriminator, and it needs no timers.
-      const TOTAL_QUERIES = 9;
+      const TOTAL_QUERIES = 7;
       let started = 0;
       const startedOnResume: number[] = [];
 
-      const countingMock = () => async () => {
-        started += 1;
-        await Promise.resolve();
-        startedOnResume.push(started);
-        return 0;
-      };
+      const countingMock =
+        (result: unknown = 0) =>
+        async () => {
+          started += 1;
+          await Promise.resolve();
+          startedOnResume.push(started);
+          return result;
+        };
 
       mockPrismaService.client.clubs.count.mockImplementation(countingMock());
       mockPrismaService.client.teams.count.mockImplementation(countingMock());
@@ -181,8 +175,8 @@ describe("StatsService", () => {
       mockPrismaService.client.committees.count.mockImplementation(
         countingMock(),
       );
-      mockPrismaService.client.championships.count.mockImplementation(
-        countingMock(),
+      mockPrismaService.client.championships.groupBy.mockImplementation(
+        countingMock([]),
       );
 
       await service.getStats();

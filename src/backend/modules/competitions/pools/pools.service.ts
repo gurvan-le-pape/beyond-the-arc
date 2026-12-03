@@ -1,5 +1,5 @@
 // src/backend/modules/competitions/pools/pools.service.ts
-import { Category, CompetitionLevel } from "@common/constants";
+import { Category, CompetitionLevel, MatchStatus } from "@common/constants";
 import {
   computeStandings,
   countMatchdays,
@@ -87,7 +87,7 @@ export class PoolsService {
    */
   async findRecentPools(): Promise<RecentPoolResponseDto[]> {
     const latest = await this.prisma.client.matches.findFirst({
-      where: { status: "completed" },
+      where: { status: MatchStatus.COMPLETED },
       orderBy: { startsAt: "desc" },
       select: { startsAt: true },
     });
@@ -97,7 +97,7 @@ export class PoolsService {
     }
 
     const playedAt = latest.startsAt;
-    const playedInRound = { status: "completed", startsAt: playedAt };
+    const playedInRound = { status: MatchStatus.COMPLETED, startsAt: playedAt };
 
     const candidates = await this.prisma.client.pools.findMany({
       where: { teams: { some: { homeMatches: { some: playedInRound } } } },
@@ -166,7 +166,7 @@ export class PoolsService {
         select: STANDING_TEAM_SELECT,
       }),
       this.prisma.client.matches.findMany({
-        where: { homeTeam: { poolId }, status: "completed" },
+        where: { homeTeam: { poolId }, status: MatchStatus.COMPLETED },
         select: { id: true, ...STANDING_MATCH_SELECT },
         orderBy: { startsAt: "desc" },
       }),

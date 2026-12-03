@@ -1,5 +1,10 @@
 // src/backend/modules/organizations/clubs/clubs.service.ts
-import { Category, CompetitionLevel, Gender } from "@common/constants";
+import {
+  Category,
+  CompetitionLevel,
+  Gender,
+  MatchStatus,
+} from "@common/constants";
 import { PaginatedResponseDto } from "@common/dto";
 import {
   buildChampionshipWhere,
@@ -187,7 +192,10 @@ export class ClubsService {
         select: { id: true, poolId: true },
       }),
       this.prisma.client.matches.findMany({
-        where: { homeTeam: { poolId: { in: poolIds } }, status: "completed" },
+        where: {
+          homeTeam: { poolId: { in: poolIds } },
+          status: MatchStatus.COMPLETED,
+        },
         select: {
           homeTeam: { select: { poolId: true } },
           ...STANDING_MATCH_SELECT,
