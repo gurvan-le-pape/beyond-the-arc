@@ -9,10 +9,7 @@
  * the result hands back strings. Convert before comparing or sorting, or a
  * lookup by the original number silently misses.
  *
- * The nullish guard is deliberate: the signature already forbids it, so it only
- * fires for values arriving from untyped data rather than from a typed caller.
- *
- * @param items - the collection to bucket; a nullish value yields `{}`
+ * @param items - the collection to bucket
  * @param keyFn - derives the bucket key for one item
  * @returns one entry per distinct key, each holding its items in input order
  */
@@ -20,7 +17,6 @@ export function groupBy<T>(
   items: T[],
   keyFn: (item: T) => string | number,
 ): Record<string | number, T[]> {
-  if (!items) return {};
   return items.reduce(
     (acc, item) => {
       const key = keyFn(item);

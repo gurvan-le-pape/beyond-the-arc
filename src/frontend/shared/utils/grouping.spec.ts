@@ -26,8 +26,7 @@ describe("groupBy", () => {
     expect(Object.keys(groups)).toEqual(["3"]);
   });
 
-  it("is empty for no items, including untyped null data", () => {
+  it("is empty for no items", () => {
     expect(groupBy([], () => "x")).toEqual({});
-    expect(groupBy(null as unknown as [], () => "x")).toEqual({});
   });
 });
