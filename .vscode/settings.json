@@ -16,5 +16,5 @@
     "connectionId": "beyondthearc",
     "projectKey": "gurvan-le-pape_beyond-the-arc"
   },
-  "typescript.tsdk": "node_modules/typescript/lib"
+  "typescript.tsdk": "src/frontend/node_modules/typescript/lib"
 }
