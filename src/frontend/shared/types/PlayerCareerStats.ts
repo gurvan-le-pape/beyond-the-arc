@@ -1,4 +1,4 @@
-// src/frontend/features/stats/types/PlayerCareerStats.ts
+// src/frontend/shared/types/PlayerCareerStats.ts
 import type { components } from "@/shared/types/api.generated";
 
 /**

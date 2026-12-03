@@ -1,10 +1,10 @@
-// src/frontend/features/stats/components/PerGameStatsPanel.tsx
+// src/frontend/shared/components/domain/PerGameStatsPanel.tsx
 import { useFormatter, useTranslations } from "next-intl";
 
-import type { PlayerCareerStats } from "@/features/stats/types/PlayerCareerStats";
 import { Section } from "@/shared/components/blocks/Section";
 import { StatGroup } from "@/shared/components/blocks/StatGroup";
 import { Card } from "@/shared/components/primitives/Card";
+import type { PlayerCareerStats } from "@/shared/types/PlayerCareerStats";
 import { createStatFormat, type StatFormat } from "@/shared/utils/statFormat";
 
 const STAT_FIELDS = [

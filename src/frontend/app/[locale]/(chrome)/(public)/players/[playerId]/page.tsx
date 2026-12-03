@@ -8,7 +8,7 @@ import { PlayerComparison } from "@/features/players/components/detail/player-co
 import { PlayerHeader } from "@/features/players/components/detail/PlayerHeader";
 import { PlayerMatchHistoryTable } from "@/features/players/components/detail/PlayerMatchHistoryTable";
 import { SeasonShotChart } from "@/features/shot-chart/components/variants/SeasonShotChart";
-import { PerGameStatsPanel } from "@/features/stats/components/PerGameStatsPanel";
+import { PerGameStatsPanel } from "@/shared/components/domain/PerGameStatsPanel";
 import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
 import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
