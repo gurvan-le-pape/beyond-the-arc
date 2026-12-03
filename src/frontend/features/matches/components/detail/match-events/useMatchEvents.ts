@@ -13,13 +13,7 @@ import {
   FILTERABLE_CATEGORIES,
   filterPlays,
 } from "./playFilters";
-import {
-  groupPlays,
-  hasOvertime,
-  type Play,
-  type PlayReveal,
-  scoreEvents,
-} from "./plays";
+import { groupPlays, type Play, type PlayReveal, scoreEvents } from "./plays";
 
 // How long a play the reader jumped to stays highlighted.
 const HIGHLIGHT_MS = 2000;
@@ -135,7 +129,6 @@ export function useMatchEvents(
     reveal,
     revealPlay,
     filters: {
-      hasOvertime: hasOvertime(events),
       selectedQuarter,
       setSelectedQuarter,
       selectedCategories,

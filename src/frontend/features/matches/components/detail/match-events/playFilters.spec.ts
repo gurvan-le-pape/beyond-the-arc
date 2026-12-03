@@ -32,14 +32,14 @@ describe("filterPlays", () => {
   });
 
   it("narrows to a quarter, a category and players", () => {
-    expect(ids({ quarter: Quarter.Q2 })).toEqual([3, 4]);
+    expect(ids({ quarter: "2" })).toEqual([3, 4]);
     expect(ids({ categories: new Set([EventCategory.MADE]) })).toEqual([
       1, 2, 5,
     ]);
     expect(ids({ playerIds: new Set([10, 11]) })).toEqual([1, 3, 5]);
     expect(
       ids({
-        quarter: Quarter.Q1,
+        quarter: "1",
         categories: new Set([EventCategory.MADE]),
         playerIds: new Set([20]),
       }),

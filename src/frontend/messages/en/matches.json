@@ -113,6 +113,7 @@
       "substitutionGroup": "{entering} come in for {exiting}."
     },
     "categoryLabel": "Event type",
+    "quarterAbbr": "Q{n}",
     "quarterName": "Quarter {n}",
     "overtimeName": "{n, plural, =1 {Overtime} other {Overtime #}}",
     "periodPoints": "<h>{home}</h>–<a>{away}</a> in the period",

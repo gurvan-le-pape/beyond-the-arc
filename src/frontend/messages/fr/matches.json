@@ -113,6 +113,7 @@
       "substitutionGroup": "{entering} remplacent {exiting}."
     },
     "categoryLabel": "Type d'événement",
+    "quarterAbbr": "Q{n}",
     "quarterName": "Quart-temps {n}",
     "overtimeName": "{n, plural, =1 {Prolongation} other {Prolongation #}}",
     "periodPoints": "<h>{home}</h>–<a>{away}</a> sur la période",

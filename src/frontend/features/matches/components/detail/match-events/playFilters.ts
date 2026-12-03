@@ -2,11 +2,11 @@
 import { Quarter } from "@/features/matches/constants/quarter";
 import type { MatchEvent } from "@/features/matches/types/MatchEvent";
 import { getEventStyle } from "@/features/matches/utils/eventHelpers";
+import { REGULATION_PERIODS } from "@/features/matches/utils/periods";
 import { EventCategory } from "@/shared/constants/event-categories";
 import { EventType } from "@/shared/constants/event-types";
 
 import type { Play, ScoredMatchEvent } from "./plays";
-import { REGULATION_QUARTERS } from "./plays";
 
 /**
  * Whether an event's period belongs to the chosen quarter.
@@ -20,9 +20,9 @@ function isInQuarter(quarter: Quarter, period: number): boolean {
     case Quarter.ALL:
       return true;
     case Quarter.OT:
-      return period > REGULATION_QUARTERS;
+      return period > REGULATION_PERIODS;
     default:
-      return period === Number.parseInt(quarter.replace("Q", ""));
+      return period === Number(quarter);
   }
 }
 

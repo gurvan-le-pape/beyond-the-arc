@@ -2,12 +2,12 @@
 import { useTranslations } from "next-intl";
 import { Fragment, type ReactNode, useId } from "react";
 
+import { usePeriodLabel } from "@/features/matches/hooks/usePeriodLabel";
 import type { EventStyle } from "@/features/matches/types/EventStyle";
 import type { MatchTeam } from "@/features/matches/types/MatchTeam";
 import { Text } from "@/shared/components/typography/Text";
 
 import type { Play, PlayReveal } from "../plays";
-import { overtimeNumber } from "../plays";
 import type { PeriodScore } from "./periods";
 import { RunDivider } from "./RunDivider";
 import { TimelineEventRow } from "./TimelineEventRow";
@@ -61,11 +61,7 @@ export function PeriodSection({
   const t = useTranslations("matches.matchEvents");
   const headingId = useId();
 
-  const overtime = overtimeNumber(period);
-  const name =
-    overtime === null
-      ? t("quarterName", { n: period })
-      : t("overtimeName", { n: overtime });
+  const name = usePeriodLabel().long(period);
 
   return (
     <section aria-labelledby={headingId}>
