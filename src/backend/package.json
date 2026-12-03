@@ -4,9 +4,7 @@
   "scripts": {
     "prestart:dev": "npm run prisma:generate",
     "start:dev": "nest start --watch --ts-config tsconfig.build.json",
-    "poststart:dev": "find dist -type f -name '*.spec.js' -exec rm -f {} + 2>/dev/null || true",
     "clean:specs": "find dist -name '*.spec.js' -type f -delete 2>/dev/null || true",
-    "start": "nest start --ts-config tsconfig.json",
     "build": "prisma generate && nest build -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && npm run clean:specs",
     "start:prod": "node dist/main",
     "test": "prisma generate && jest",

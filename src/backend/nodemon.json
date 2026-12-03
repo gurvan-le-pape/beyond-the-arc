@@ -1,6 +1,0 @@
-{
-  "watch": ["dist"],
-  "ext": "js",
-  "ignore": ["dist/**/*.spec.js"],
-  "exec": "find dist -name '*.spec.js' -delete || true"
-}
