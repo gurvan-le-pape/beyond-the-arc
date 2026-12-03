@@ -2,6 +2,7 @@
 "use client";
 
 import { RouteErrorBoundary } from "@/shared/components/feedback/RouteErrorBoundary";
+import type { ErrorPageProps } from "@/shared/types/PageProps";
 
 /**
  * Boundary for the full-viewport routes. Without one of their own, this group
@@ -10,12 +11,6 @@ import { RouteErrorBoundary } from "@/shared/components/feedback/RouteErrorBound
  * Same scope caveat as the `(chrome)` boundary: a server render that throws
  * before any HTML is flushed still produces the `global-error` page.
  */
-export default function FullscreenError({
-  error,
-  reset,
-}: Readonly<{
-  error: Error & { digest?: string };
-  reset: () => void;
-}>) {
+export default function FullscreenError({ error, reset }: ErrorPageProps) {
   return <RouteErrorBoundary error={error} retry={reset} />;
 }

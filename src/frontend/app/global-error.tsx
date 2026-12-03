@@ -5,9 +5,7 @@ import * as Sentry from "@sentry/nextjs";
 import NextError from "next/error";
 import { useEffect } from "react";
 
-interface GlobalErrorProps {
-  readonly error: Error & { digest?: string };
-}
+import type { ErrorPageProps } from "@/shared/types/PageProps";
 
 /**
  * The last-resort boundary, for a failure in the root layout itself.
@@ -20,7 +18,7 @@ interface GlobalErrorProps {
  * Sentry is captured on mount because a failure this high never reaches the
  * server-side handler.
  */
-export default function GlobalError({ error }: GlobalErrorProps) {
+export default function GlobalError({ error }: ErrorPageProps) {
   useEffect(() => {
     Sentry.captureException(error);
   }, [error]);
