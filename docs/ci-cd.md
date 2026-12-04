@@ -74,7 +74,7 @@ Builds the backend, regenerates `docs/openapi.json`, regenerates the frontend's 
 
 #### Migration immutability
 
-On pull requests, fails when the pull request modifies or deletes a file under `src/backend/prisma/migrations/` (additions are unrestricted), because `prisma migrate deploy` does not checksum applied migrations and would silently ignore the edit everywhere it already ran. A title containing `[refresh-static-data]` lets the sanctioned `make refresh-static-data` rewrite through, with a warning that the description must carry the catch-up SQL — see [`data-pipeline.md`](./data-pipeline.md). Elsewhere the step is skipped, not the job, because `gate` does not accept a skipped job.
+On pull requests, fails when the pull request modifies or deletes a file under `src/backend/prisma/migrations/` (additions are unrestricted), because `prisma migrate deploy` would silently ignore the edit everywhere it already ran ([`data-model.md`](./data-model.md)). A title containing `[refresh-static-data]` lets the sanctioned `make refresh-static-data` rewrite through, with a warning that the description must carry the catch-up SQL — see [`data-pipeline.md`](./data-pipeline.md). Elsewhere the step is skipped, not the job, because `gate` does not accept a skipped job.
 
 #### Squawk
 
