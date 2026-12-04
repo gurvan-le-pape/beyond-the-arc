@@ -18,7 +18,7 @@ Everything below is a coupling that **no type and no check carries**. A change o
 
 The simulator writes every event at `starts_at + game seconds`, with no stoppages. Elapsed time therefore *is* the game clock, and two readers rely on it.
 
-The backend derives each event's `period` (1–4, then 5, 6, … for overtime) and `secondsLeft`, the time left in it, in `matchClock` (`src/backend/modules/matches/match-period.ts`). The frontend knows no period length: it shows `secondsLeft` as the clock, and the match-events chart places each period's buzzer at an event's elapsed time plus its `secondsLeft` (`periodEnds` in `src/frontend/features/matches/components/detail/match-events/match-flow/matchFlow.ts`).
+The backend derives each event's `period` (1–4, then 5, 6, … for overtime) and `secondsLeft`, the time left in it, in `matchClock` (`src/backend/modules/matches/match-period.ts`). The frontend knows no period length: it shows `secondsLeft` as the clock, and the match-events chart places each period's buzzer at an event's elapsed time plus its `secondsLeft` (`periodEnds` in `src/frontend/features/matches/components/detail/match-body/match-summary-tabs/match-events/match-flow/matchFlow.ts`).
 
 The period lengths are mirrored, not shared: `QUARTER_LENGTH` and `OVERTIME_LENGTH` in `src/backend/db/python/simulation/match_simulator.py`, and `QUARTER_SECONDS` and `OVERTIME_SECONDS` in `match-period.ts`. Each copy is pinned by its own tests — `src/backend/db/python/tests/test_quarters.py` asserts the buzzers, `match-period.spec.ts` the period boundaries and the clock at them — but nothing compares the two.
 

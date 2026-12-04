@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { matchesService } from "@/features/matches/api/matches.service";
-import { MatchBody } from "@/features/matches/components/detail/MatchBody";
+import { MatchBody } from "@/features/matches/components/detail/match-body";
 import { MatchBreadcrumb } from "@/features/matches/components/detail/MatchBreadcrumb";
 import { MatchHero } from "@/features/matches/components/detail/MatchHero";
 import { buildMatchTeam } from "@/features/matches/utils/buildMatchTeam";
