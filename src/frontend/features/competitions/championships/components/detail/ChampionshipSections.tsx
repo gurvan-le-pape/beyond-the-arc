@@ -10,24 +10,25 @@ import { cn } from "@/shared/utils/cn";
 type Section = "standings" | "matches";
 
 interface ChampionshipSectionsProps {
-  /** The breadcrumb and header, across the full width above both sections. */
-  readonly header: ReactNode;
   readonly standings: ReactNode;
   readonly matches: ReactNode;
 }
 
 /**
- * The championship page's body: the header across the full width, then its
- * standings and its matches side by side from `xl`. Both sections open on a
- * title of the same height, so their frames start on one line.
+ * The championship page's body below its header: the standings and the
+ * matches side by side from `xl`. Both sections open on a title of the same
+ * height, so their frames start on one line.
  *
  * Below `xl` the two would stack, and the matches start after the whole
  * standings table. There a switch shows one at a time, standings first. The
  * hidden section stays mounted, so the selected round and expanded matches
  * survive a switch.
+ *
+ * A flex column rather than `space-y-*`: the switch is only hidden from `xl`,
+ * and a `space-y` parent would still count it, adding a second gap above the
+ * sections.
  */
 export function ChampionshipSections({
-  header,
   standings,
   matches,
 }: ChampionshipSectionsProps) {
@@ -35,9 +36,7 @@ export function ChampionshipSections({
   const [section, setSection] = useState<Section>("standings");
 
   return (
-    <div className="space-y-6">
-      {header}
-
+    <div className="flex flex-col gap-6">
       <div className="xl:hidden">
         <SegmentedControl
           label={t("label")}
