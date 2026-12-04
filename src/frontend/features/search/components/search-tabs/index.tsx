@@ -1,4 +1,4 @@
-// src/frontend/features/search/components/SearchTabs.tsx
+// src/frontend/features/search/components/search-tabs/index.tsx
 "use client";
 
 import { useTranslations } from "next-intl";
