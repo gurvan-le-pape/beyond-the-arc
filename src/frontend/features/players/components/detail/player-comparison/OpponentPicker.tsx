@@ -48,7 +48,7 @@ export function OpponentPicker({
   const tPlayers = useTranslations("players");
 
   const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search, 300);
+  const debouncedSearch = useDebounce(search);
   const {
     data: results = [],
     isLoading,

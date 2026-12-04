@@ -2,36 +2,32 @@
 import { useEffect, useState } from "react";
 
 /**
- * useDebounce hook
- * Returns a debounced value that only updates after the specified delay
- *
- * @param value - The value to debounce
- * @param delay - Delay in milliseconds (default: 500)
- * @returns The debounced value
- *
- * @example
- * const [searchTerm, setSearchTerm] = useState("");
- * const debouncedSearchTerm = useDebounce(searchTerm, 400);
- *
- * // Use debouncedSearchTerm for API calls
- * useEffect(() => {
- *   if (debouncedSearchTerm) {
- *     fetchData(debouncedSearchTerm);
- *   }
- * }, [debouncedSearchTerm]);
+ * How long typing must pause before a search sends its request, for every
+ * search box: the combo boxes and quick search through {@link useDebounce},
+ * the list filters through `DebouncedSearchField`.
  */
-export function useDebounce<T>(value: T, delay: number = 500): T {
+export const SEARCH_DEBOUNCE_MS = 300;
+
+/**
+ * A value that follows `value` once it has stopped changing for
+ * {@link SEARCH_DEBOUNCE_MS}. For a search whose text React Aria already holds
+ * (a combo box), so only the query needs to wait.
+ *
+ * @param value - the value to follow
+ * @returns `value` as it was when it last settled
+ */
+export function useDebounce<T>(value: T): T {
   const [debouncedValue, setDebouncedValue] = useState<T>(value);
 
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedValue(value);
-    }, delay);
+    }, SEARCH_DEBOUNCE_MS);
 
     return () => {
       clearTimeout(handler);
     };
-  }, [value, delay]);
+  }, [value]);
 
   return debouncedValue;
 }

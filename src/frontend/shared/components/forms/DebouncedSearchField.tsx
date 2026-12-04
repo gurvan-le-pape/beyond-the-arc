@@ -3,6 +3,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { SEARCH_DEBOUNCE_MS } from "@/shared/hooks/useDebounce";
+
 import {
   SearchField,
   type SearchFieldName,
@@ -12,16 +14,16 @@ import {
 export type DebouncedSearchFieldProps = SearchFieldName &
   Omit<SearchFieldProps, "value" | "onChange" | keyof SearchFieldName> & {
     readonly value: string;
-    /** The text, once typing has settled for `debounceMs` (400 by default). */
+    /** The text, once typing has settled for `SEARCH_DEBOUNCE_MS`. */
     readonly onChange: (value: string) => void;
-    readonly debounceMs?: number;
   };
 
 /**
  * A `SearchField` that reports its text only once typing settles, for a search
  * that sends a request.
  *
- * Changing `value` from outside **cancels any pending callback**. That is what
+ * It debounces the callback rather than the value, as `useDebounce` does,
+ * because changing `value` from outside **cancels any pending callback**. That is what
  * makes a "reset all" hold: without it the timer armed a moment earlier would
  * still fire and re-apply the filter the user had just cleared.
  *
@@ -32,7 +34,6 @@ export function DebouncedSearchField({
   value: externalValue,
   onChange,
   onClear,
-  debounceMs = 400,
   ...props
 }: DebouncedSearchFieldProps) {
   const [localValue, setLocalValue] = useState(externalValue);
@@ -52,7 +53,7 @@ export function DebouncedSearchField({
   const handleChange = (value: string) => {
     setLocalValue(value);
     clearTimeout(timeoutRef.current);
-    timeoutRef.current = setTimeout(() => onChange(value), debounceMs);
+    timeoutRef.current = setTimeout(() => onChange(value), SEARCH_DEBOUNCE_MS);
   };
 
   // React Aria reports the emptied text through onChange first, which arms the

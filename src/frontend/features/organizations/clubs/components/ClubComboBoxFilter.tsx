@@ -46,7 +46,7 @@ export function ClubComboBoxFilter({
   const tCommon = useTranslations("common");
 
   const [clubSearch, setClubSearch] = useState("");
-  const debouncedClubSearch = useDebounce(clubSearch, 300);
+  const debouncedClubSearch = useDebounce(clubSearch);
   const {
     data: clubData,
     isLoading: clubsLoading,
