@@ -1,4 +1,4 @@
-// src/frontend/shared/utils/toSafeExternalUrl.ts
+// src/frontend/features/organizations/utils/toSafeExternalUrl.ts
 
 /**
  * The only schemes an externally-sourced link may use.

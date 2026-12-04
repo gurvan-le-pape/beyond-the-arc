@@ -8,7 +8,7 @@ import { MatchStatus } from "@/shared/constants/match-statuses";
 import {
   formatMatchDayMonth,
   formatMatchDayTime,
-} from "@/shared/utils/helpers/date-helpers";
+} from "@/shared/utils/matchDate";
 import { matchWinner } from "@/shared/utils/matchWinner";
 
 interface MatchWithTeams {

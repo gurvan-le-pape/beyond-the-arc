@@ -1,5 +1,5 @@
-// src/frontend/shared/utils/safeFetch.ts
-import { toApiError } from "./toApiError";
+// src/frontend/features/geography/api/safeFetch.ts
+import { toApiError } from "@/shared/utils/toApiError";
 
 /**
  * Fetches JSON, normalising a non-2xx into an ApiError.

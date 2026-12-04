@@ -3,9 +3,9 @@ import type { QueryFunctionContext } from "@tanstack/react-query";
 
 import type { GeoJsonData } from "@/features/geography/types/GeoJson";
 import { CACHE_TIERS } from "@/shared/constants/cache-tiers";
-import { safeFetch } from "@/shared/utils/safeFetch";
 
 import { geometriesKeys } from "./geometriesKeys";
+import { safeFetch } from "./safeFetch";
 
 /**
  * Metropolitan France, with generous margins. Corsica reaches ~9.6°E and

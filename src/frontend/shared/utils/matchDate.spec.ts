@@ -1,11 +1,11 @@
-// src/frontend/shared/utils/helpers/date-helpers.spec.ts
+// src/frontend/shared/utils/matchDate.spec.ts
 import { describe, expect, it } from "vitest";
 
 import {
   formatMatchDay,
   formatMatchDayMonth,
   formatMatchDayTime,
-} from "./date-helpers";
+} from "./matchDate";
 
 // 17:00 UTC on Saturday 24 October 2026 is 19:00 in Paris, the day before the
 // clocks go back — and 18:00 the day after, when they have.

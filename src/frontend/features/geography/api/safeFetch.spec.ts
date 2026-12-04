@@ -1,4 +1,4 @@
-// src/frontend/shared/utils/safeFetch.spec.ts
+// src/frontend/features/geography/api/safeFetch.spec.ts
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { safeFetch } from "./safeFetch";

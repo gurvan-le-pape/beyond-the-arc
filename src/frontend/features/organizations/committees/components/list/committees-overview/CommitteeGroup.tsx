@@ -8,7 +8,7 @@ import { distinctOfficialName } from "@/features/organizations/utils/distinctOff
 import { departmentCode } from "@/features/organizations/utils/organiser";
 import { Link } from "@/navigation";
 import { cn } from "@/shared/utils/cn";
-import { formatCommitteeName } from "@/shared/utils/formatOrganizationName";
+import { formatCommitteeName } from "@/shared/utils/organizationNames";
 
 interface CommitteeGroupProps {
   readonly leagueId: number;
