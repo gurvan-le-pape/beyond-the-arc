@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 
 import type { Player } from "@/features/players/types/Player";
-import { EntityCardBadges } from "@/shared/components/domain/EntityCardBadges";
+import { EntityBadges } from "@/shared/components/domain/EntityBadges";
 import { EntityCardBody } from "@/shared/components/domain/EntityCardBody";
 import {
   getLevelCardStyles,
@@ -51,7 +51,12 @@ export function PlayerCard({ player }: PlayerCardProps) {
         </Text>
       }
       badges={
-        <EntityCardBadges category={category} gender={gender} level={level} />
+        <EntityBadges
+          onTint
+          category={category}
+          gender={gender}
+          level={level}
+        />
       }
     >
       <EntityCardBody

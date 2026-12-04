@@ -10,7 +10,7 @@ import type { CompetitionLevel } from "@/shared/constants/competitionLevels";
 import type { Gender } from "@/shared/constants/genders";
 import { cn } from "@/shared/utils/cn";
 
-import { EntityHeaderBadges } from "./EntityHeaderBadges";
+import { EntityBadges } from "./EntityBadges";
 
 export interface EntityHeaderStat {
   readonly value: string;
@@ -79,13 +79,16 @@ export function EntityHeader({
             {title}
           </Text>
 
-          <EntityHeaderBadges
-            category={category}
-            gender={gender}
-            championship={pool?.championship}
-          >
-            {extraBadges}
-          </EntityHeaderBadges>
+          <div className="flex flex-wrap gap-2 mb-3">
+            <EntityBadges
+              category={category}
+              gender={gender}
+              division={pool?.championship.division}
+              level={pool?.championship.level}
+            >
+              {extraBadges}
+            </EntityBadges>
+          </div>
 
           {subtitle && (
             <span className="block text-sm font-medium text-text-heading">
