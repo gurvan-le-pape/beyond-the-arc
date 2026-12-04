@@ -1,4 +1,4 @@
-// src/frontend/features/matches/components/detail/match-body/MatchSummaryTabs.tsx
+// src/frontend/features/matches/components/detail/match-body/match-summary-tabs/index.tsx
 "use client";
 
 import { useTranslations } from "next-intl";

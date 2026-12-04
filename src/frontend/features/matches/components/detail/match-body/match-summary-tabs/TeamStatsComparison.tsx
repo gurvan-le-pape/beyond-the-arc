@@ -1,4 +1,4 @@
-// src/frontend/features/matches/components/detail/match-body/TeamStatsComparison.tsx
+// src/frontend/features/matches/components/detail/match-body/match-summary-tabs/TeamStatsComparison.tsx
 import { useTranslations } from "next-intl";
 
 import type { MatchTeamStats } from "@/features/matches/types/MatchTeamStats";

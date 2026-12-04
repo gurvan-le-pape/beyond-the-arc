@@ -8,8 +8,8 @@ import { forfeitSides } from "@/features/matches/utils/forfeitSides";
 import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { formatMatchDate, formatMatchTime } from "@/shared/utils/matchDate";
 
+import { MatchSummaryTabs } from "./match-summary-tabs";
 import { MatchNotice } from "./MatchNotice";
-import { MatchSummaryTabs } from "./MatchSummaryTabs";
 
 interface MatchBodyProps {
   readonly match: MatchDetail;
