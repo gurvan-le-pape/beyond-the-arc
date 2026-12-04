@@ -9,7 +9,7 @@
  * unauthenticated API that is a free heap-exhaustion path, and the `max`
  * option on `CacheModule.register()` does not close it —
  * `@nestjs/cache-manager@3` forwards only `ttl`, `refreshThreshold` and
- * `nonBlocking` when no `stores` are supplied, so `max` was silently dropped.
+ * `nonBlocking` when no `stores` are supplied, and silently drops `max`.
  *
  * Eviction is least-recently-used: `Map` preserves insertion order, so a
  * `get` that re-inserts moves the entry to the back of the queue and the
