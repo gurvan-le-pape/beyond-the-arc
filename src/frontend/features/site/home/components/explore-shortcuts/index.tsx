@@ -1,9 +1,9 @@
 // src/frontend/features/site/home/components/explore-shortcuts/index.tsx
 import { useTranslations } from "next-intl";
 
+import { Section } from "@/shared/components/blocks/Section";
 import { Grid } from "@/shared/components/primitives/Grid";
 
-import { HomeListHeading } from "../HomeListHeading";
 import { ExploreCard } from "./ExploreCard";
 
 /** The three search entry points, in display order. */
@@ -18,12 +18,11 @@ export function ExploreShortcuts() {
   const t = useTranslations("home.explore");
 
   return (
-    <section aria-labelledby="explore-shortcuts-title">
-      <HomeListHeading id="explore-shortcuts-title" divided>
-        {t("sectionTitle")}
-      </HomeListHeading>
-
-      <div className="border-b border-divide">
+    <Section
+      title={t("sectionTitle")}
+      className="border-b border-divide px-6 py-10 md:px-8"
+    >
+      <div className="overflow-hidden rounded-xl border border-divide">
         <Grid columns={{ base: 1, md: 3 }} divided>
           {EXPLORE_CARDS.map((card) => (
             <ExploreCard
@@ -37,6 +36,6 @@ export function ExploreShortcuts() {
           ))}
         </Grid>
       </div>
-    </section>
+    </Section>
   );
 }
