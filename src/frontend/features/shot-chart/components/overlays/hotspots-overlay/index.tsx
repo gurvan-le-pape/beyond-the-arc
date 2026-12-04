@@ -1,4 +1,4 @@
-// src/frontend/features/shot-chart/components/overlays/HotspotsOverlay.tsx
+// src/frontend/features/shot-chart/components/overlays/hotspots-overlay/index.tsx
 "use client";
 
 import { scaleSequential } from "d3-scale";

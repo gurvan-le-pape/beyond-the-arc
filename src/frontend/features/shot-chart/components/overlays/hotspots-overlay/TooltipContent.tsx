@@ -1,4 +1,4 @@
-// src/frontend/features/shot-chart/components/overlays/TooltipContent.tsx
+// src/frontend/features/shot-chart/components/overlays/hotspots-overlay/TooltipContent.tsx
 import { useFormatter, useTranslations } from "next-intl";
 import { createPortal } from "react-dom";
 

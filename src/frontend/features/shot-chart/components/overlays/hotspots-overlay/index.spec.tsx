@@ -1,4 +1,4 @@
-// src/frontend/features/shot-chart/components/overlays/HotspotsOverlay.spec.tsx
+// src/frontend/features/shot-chart/components/overlays/hotspots-overlay/index.spec.tsx
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -8,7 +8,7 @@ import {
 } from "@/features/shot-chart/utils/overlays/hotspots/hotspotZones";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
-import { HotspotsOverlay } from "./HotspotsOverlay";
+import { HotspotsOverlay } from ".";
 
 const WING_TWO = { x: 3, y: 5 };
 

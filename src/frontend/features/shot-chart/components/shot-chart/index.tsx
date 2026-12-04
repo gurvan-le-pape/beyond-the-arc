@@ -18,7 +18,7 @@ import { createStatFormat } from "@/shared/utils/statFormat";
 import { CourtMarkings } from "../court/CourtMarkings";
 import { ScatterHeader } from "../headers/ScatterHeader";
 import { HotspotsLegend } from "../legends/HotspotsLegend";
-import { HotspotsOverlay } from "../overlays/HotspotsOverlay";
+import { HotspotsOverlay } from "../overlays/hotspots-overlay";
 import { ScatterOverlay } from "../overlays/ScatterOverlay";
 import { useCourtSize } from "./useCourtSize";
 
