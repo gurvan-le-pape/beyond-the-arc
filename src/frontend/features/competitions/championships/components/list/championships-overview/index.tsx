@@ -9,7 +9,7 @@ import { ErrorMessage } from "@/shared/components/feedback/ErrorMessage";
 import { LoadingBlock } from "@/shared/components/feedback/LoadingBlock";
 import { MapListLayout } from "@/shared/components/layout/MapListLayout";
 
-import { LEVEL_CONFIG } from "./levelConfig";
+import { LEVEL_TAB_CONFIG } from "./levelTabConfig";
 import { OrganiserChampionships } from "./OrganiserChampionships";
 import { OrganiserMap } from "./OrganiserMap";
 import { OrganiserPicker } from "./OrganiserPicker";
@@ -30,7 +30,7 @@ interface ChampionshipsOverviewProps {
  */
 export function ChampionshipsOverview({ level }: ChampionshipsOverviewProps) {
   const tCommon = useTranslations("common");
-  const config = LEVEL_CONFIG[level];
+  const config = LEVEL_TAB_CONFIG[level];
   const {
     highlighted: hovered,
     setHighlighted: setHovered,

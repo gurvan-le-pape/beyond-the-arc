@@ -12,7 +12,7 @@ import { LoadingBlock } from "@/shared/components/feedback/LoadingBlock";
 import { Button } from "@/shared/components/primitives/Button";
 
 import { ChampionshipMatrix } from "../../ChampionshipMatrix";
-import { LEVEL_CONFIG } from "./levelConfig";
+import { LEVEL_TAB_CONFIG } from "./levelTabConfig";
 import type { OrganiserLevel } from "./useOrganisers";
 
 // "29 · Finistère" for a committee, the region's name for a league.
@@ -78,7 +78,7 @@ export function OrganiserChampionships({
     <div className="space-y-5">
       <Button variant="link" size="sm" className="px-0" onPress={onBack}>
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-        {t(LEVEL_CONFIG[level].back)}
+        {t(LEVEL_TAB_CONFIG[level].back)}
       </Button>
 
       <div className="space-y-1">

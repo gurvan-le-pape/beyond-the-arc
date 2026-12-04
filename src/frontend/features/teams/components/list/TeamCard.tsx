@@ -5,7 +5,7 @@ import type { Team } from "@/features/teams/types/Team";
 import { EntityCardBadges } from "@/shared/components/domain/EntityCardBadges";
 import { EntityCardBody } from "@/shared/components/domain/EntityCardBody";
 import {
-  getLevelConfig,
+  getLevelCardStyles,
   ListEntityCard,
 } from "@/shared/components/domain/ListEntityCard";
 import { Text } from "@/shared/components/typography/Text";
@@ -40,7 +40,7 @@ export function TeamCard({ team }: TeamCardProps) {
   const gender = team.gender;
   const teamName = formatTeamName(clubName, team.number);
 
-  const config = getLevelConfig(level);
+  const config = getLevelCardStyles(level);
 
   return (
     <ListEntityCard

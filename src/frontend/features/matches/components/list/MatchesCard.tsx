@@ -5,7 +5,7 @@ import type { Match } from "@/features/matches/types/Match";
 import { matchupSide } from "@/features/matches/utils/matchupSide";
 import { EntityCardBadges } from "@/shared/components/domain/EntityCardBadges";
 import {
-  getLevelConfig,
+  getLevelCardStyles,
   ListEntityCard,
 } from "@/shared/components/domain/ListEntityCard";
 import { Matchup } from "@/shared/components/domain/matches/Matchup";
@@ -35,7 +35,7 @@ export function MatchesCard({ match }: MatchesCardProps) {
   const locale = useLocale();
 
   const level = match.pool.championship.level;
-  const config = getLevelConfig(level);
+  const config = getLevelCardStyles(level);
 
   return (
     <ListEntityCard
