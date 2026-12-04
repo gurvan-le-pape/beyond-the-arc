@@ -11,7 +11,7 @@ Beyond The Arc's data comes from two distinct sources handled in two different w
 **Static data** — the real-world competition structure (leagues, committees, clubs) is seeded via SQL files.
 This data changes rarely and benefits from being human-readable and directly inspectable.
 
-**Dynamic data** — teams, players, championships, match schedules, match results, statistics, and shot charts are all produced by a Python pipeline. This runs as a dedicated Docker Compose service (`scheduler`) that boots with the application and keeps running indefinitely.
+**Dynamic data** — teams, players, championships, match schedules, match results, statistics, and shot charts are all produced by a Python pipeline. This runs as the `scheduler`: a Deployment of one replica in production, a Compose service locally, started with the application and running indefinitely.
 
 The pipeline is entirely self-contained: it connects directly to PostgreSQL via psycopg3, with no dependency on the NestJS backend. The NestJS API only ever reads from the database — it plays no role in data generation.
 
