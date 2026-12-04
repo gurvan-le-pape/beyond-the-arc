@@ -95,7 +95,7 @@ async function PlayerDetailPage({
 
       <PerGameStatsPanel stats={player.seasonStats} />
 
-      <PlayerMatchHistoryTable player={player} matches={matches} />
+      <PlayerMatchHistoryTable teamId={player.team.id} matches={matches} />
 
       <PlayerComparison player={player} />
 

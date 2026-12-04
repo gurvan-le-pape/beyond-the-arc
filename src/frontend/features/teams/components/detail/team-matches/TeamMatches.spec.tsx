@@ -4,11 +4,10 @@ import { describe, expect, it } from "vitest";
 
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
-import type { Team } from "../../../types/Team";
 import type { TeamMatchHistory } from "../../../types/TeamMatchHistory";
 import { TeamMatches } from "./index";
 
-const TEAM = { id: 1 } as Team;
+const TEAM_ID = 1;
 
 function match(
   id: number,
@@ -44,7 +43,7 @@ describe("TeamMatches", () => {
   ];
 
   it("shows played and upcoming matches, each with its own show-all", () => {
-    renderWithIntl(<TeamMatches team={TEAM} matches={SEASON} />);
+    renderWithIntl(<TeamMatches teamId={TEAM_ID} matches={SEASON} />);
 
     expect(screen.getByText("Match history")).toBeInTheDocument();
     expect(screen.getByText("Upcoming matches")).toBeInTheDocument();
@@ -53,7 +52,7 @@ describe("TeamMatches", () => {
   });
 
   it("toggles between all matches and the first few", () => {
-    renderWithIntl(<TeamMatches team={TEAM} matches={SEASON} />);
+    renderWithIntl(<TeamMatches teamId={TEAM_ID} matches={SEASON} />);
 
     fireEvent.click(screen.getByText("See all matches (6)"));
     expect(screen.getByText("See less")).toBeInTheDocument();
@@ -62,7 +61,7 @@ describe("TeamMatches", () => {
   it("hides the upcoming section once the season is over", () => {
     renderWithIntl(
       <TeamMatches
-        team={TEAM}
+        teamId={TEAM_ID}
         matches={SEASON.filter((m) => m.status === "completed")}
       />,
     );
@@ -71,7 +70,7 @@ describe("TeamMatches", () => {
   });
 
   it("says so when no match has been played", () => {
-    renderWithIntl(<TeamMatches team={TEAM} matches={[]} />);
+    renderWithIntl(<TeamMatches teamId={TEAM_ID} matches={[]} />);
 
     expect(
       screen.getByText("No matches played this season"),

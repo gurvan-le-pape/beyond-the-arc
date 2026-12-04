@@ -99,7 +99,7 @@ async function TeamDetailPage({ params }: LocalePageProps<{ teamId: string }>) {
 
       <TeamRoster players={team.players} />
 
-      <TeamMatches team={team} matches={matches} />
+      <TeamMatches teamId={team.id} matches={matches} />
 
       <SeasonShotChart
         shots={shots}
