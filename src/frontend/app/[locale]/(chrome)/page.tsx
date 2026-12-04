@@ -1,6 +1,6 @@
 // src/frontend/app/[locale]/(chrome)/page.tsx
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { championshipsService } from "@/features/competitions/championships/api/championships.service";
 import { poolsService } from "@/features/competitions/pools/api/pools.service";
@@ -19,8 +19,6 @@ import type { LocalePageProps } from "@/shared/types/PageProps";
 import { handleServerError } from "@/shared/utils/handleServerError";
 
 // Rendered per request: the image build has no backend to fetch stats from.
-// It never calls setRequestLocale, so next-intl reads headers(), which only
-// works because the page stays out of the prerender pass.
 export const dynamic = "force-dynamic";
 
 /**
@@ -42,7 +40,10 @@ export async function generateMetadata({
   };
 }
 
-async function Home() {
+async function Home({ params }: LocalePageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
   const [stats, [featuredPool]] = await Promise.all([
     statsService.getStats(),
     poolsService.getRecent(),
