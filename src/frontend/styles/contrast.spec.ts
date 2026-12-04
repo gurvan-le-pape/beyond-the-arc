@@ -4,6 +4,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { contrast, type Rgb } from "./contrast.mts";
+
 /**
  * WCAG contrast of every foreground/background pairing the design system
  * promises, in all three themes, read straight from the custom properties in
@@ -24,7 +26,6 @@ const TONES = Object.keys(
   JSON.parse(readFileSync(path.join(__dirname, "tones.json"), "utf8")),
 );
 
-type Rgb = readonly [number, number, number];
 type Palette = Record<string, Rgb>;
 
 const THEME_SELECTORS = {
@@ -64,21 +65,6 @@ function readPalettes(): Record<keyof typeof THEME_SELECTORS, Palette> {
       theme === "light" ? light : { ...light, ...read(selector) };
   }
   return palettes;
-}
-
-function relativeLuminance([r, g, b]: Rgb): number {
-  const channel = (value: number) => {
-    const c = value / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
-}
-
-function contrastRatio(a: Rgb, b: Rgb): number {
-  const [light, dark] = [relativeLuminance(a), relativeLuminance(b)].sort(
-    (x, y) => y - x,
-  );
-  return (light + 0.05) / (dark + 0.05);
 }
 
 const SURFACES = ["surface-base", "surface-subtle", "surface-raised"];
@@ -132,7 +118,7 @@ function failingPairs(): Record<string, number> {
   const failures: Record<string, number> = {};
   for (const [theme, palette] of Object.entries(readPalettes())) {
     for (const [fg, bg, pairMin] of promisedPairs(palette)) {
-      const ratio = contrastRatio(colourOf(palette, fg), colourOf(palette, bg));
+      const ratio = contrast(colourOf(palette, fg), colourOf(palette, bg));
       const isRole = fg.startsWith("on-solid-") || fg.startsWith("ink-");
       const min =
         pairMin ??

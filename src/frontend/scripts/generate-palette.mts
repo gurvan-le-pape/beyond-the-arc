@@ -3,6 +3,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 
+import { contrast, type Rgb } from "../styles/contrast.mts";
+
 /**
  * Writes `styles/roles.css`, the colour roles solved from the Radix Colors
  * scales. Run with `npm run palette` after changing the scale list,
@@ -53,13 +55,13 @@ const radix = require("@radix-ui/colors") as Record<
  * and 12 (in OKLab, by 5% increments) that clears 4.5:1 on the three
  * surfaces and on the tint: step 12 alone is near-black, and would drop the
  * hue the text is meant to carry. `styles/contrast.spec.ts` checks the result
- * independently.
+ * from the written `roles.css`, without the solver; both measure with
+ * `styles/contrast.mts`.
  *
  * The high-contrast theme runs the same rule at 7:1, WCAG's AAA level, which
  * is the promise that theme exists to keep.
  */
 
-type Rgb = readonly [number, number, number];
 const HIGH_CONTRAST = "high-contrast";
 type Theme = "light" | "dark" | typeof HIGH_CONTRAST;
 
@@ -93,25 +95,17 @@ function rgb(hex: string): Rgb {
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 }
 
-function luminance([r, g, b]: Rgb): number {
-  const linear = (v: number) => {
-    const c = v / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-}
-
-function contrast(a: Rgb, b: Rgb): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
-
 function step(scale: string, theme: Theme, n: number): Rgb {
   const name = theme === "light" ? scale : `${scale}Dark`;
   const steps = radix[name];
   if (!steps) throw new Error(`@radix-ui/colors has no "${name}" scale`);
   return rgb(steps[scale + n]);
 }
+
+const css = readFileSync(
+  join(import.meta.dirname, "..", "styles", "globals.css"),
+  "utf8",
+);
 
 /**
  * The three surfaces of a theme, read from `globals.css`.
@@ -120,10 +114,6 @@ function step(scale: string, theme: Theme, n: number): Rgb {
  * @returns base, subtle and raised, in that order
  */
 function surfaces(theme: Theme): Rgb[] {
-  const css = readFileSync(
-    join(import.meta.dirname, "..", "styles", "globals.css"),
-    "utf8",
-  );
   const read = (selector: string, name: string): Rgb | undefined => {
     const start = css.indexOf(`${selector} {`);
     const body = css.slice(start, css.indexOf("\n}", start));
