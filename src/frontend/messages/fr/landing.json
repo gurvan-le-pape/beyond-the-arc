@@ -128,11 +128,9 @@
     "quickLinks": {
       "github": "Dépôt GitHub",
       "viewSource": "Voir le code source",
-      "dataModel": "Modèle de données",
       "apiDocs": "Documentation API",
       "contact": "Obtenir de l'Aide",
       "getHelp": "Questions ?",
-      "pdf": "PDF",
       "swagger": "Swagger"
     },
     "sections": {

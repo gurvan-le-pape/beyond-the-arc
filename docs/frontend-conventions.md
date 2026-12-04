@@ -31,6 +31,10 @@ components/detail/match-card/
 - A single-file component stays a single PascalCase file; only create a folder when there are private sub-parts.
 - A folder holding only its `index.tsx` is a single-file component in disguise: make it the PascalCase file.
 
+### Static content: JSX or an array
+
+Copy that is laid out once (a page's highlight tiles, its shortcut cards) is written as JSX, one element per item. A `const X = [...]` array mapped into the same elements earns its place only when the list is iterated by more than the render, or when it is a long list of same-shaped entries that JSX would stretch past the function-length limit (the architecture page's stack table). An array that only maps translation keys to props adds a second place to read without removing one.
+
 ### When to split
 
 The rules above say **how** a component is split. Whether to split is decided by **responsibility, never by line count**: a 250-line component doing one thing stays whole, a 60-line one doing three does not.
