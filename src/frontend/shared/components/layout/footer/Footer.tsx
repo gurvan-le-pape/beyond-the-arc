@@ -1,6 +1,4 @@
 // src/frontend/shared/components/layout/footer/Footer.tsx
-"use client";
-
 import { ExternalLink, Github, Linkedin, Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -13,14 +11,20 @@ import {
   LINKEDIN_URL,
 } from "@/shared/constants/externalLinks";
 
+import { Copyright } from "./Copyright";
+
+const SOCIAL_LINKS = [
+  { href: GITHUB_PROFILE_URL, labelKey: "github", Icon: Github, newTab: true },
+  { href: LINKEDIN_URL, labelKey: "linkedin", Icon: Linkedin, newTab: true },
+  { href: CONTACT_MAILTO, labelKey: "email", Icon: Mail, newTab: false },
+] as const;
+
 /**
  * The site footer: brand blurb, social links, two link groups, and a closing
  * line — copyright on one side, where the data comes from on the other.
  *
- * **`"use client"` is here for the copyright year.** `new Date()` in a server
- * component is evaluated when the page renders — which, for a statically
- * rendered route, is at build time, freezing the year into the output. Reading
- * it on the client keeps it correct without making every page dynamic.
+ * A server component; only the copyright line, which reads the current year,
+ * renders on the client (`Copyright`).
  *
  * Destinations come from the shared link constants, and external ones open in a
  * new tab with `noopener noreferrer`. Adding a link is a change to the group
@@ -28,7 +32,6 @@ import {
  */
 export function Footer() {
   const t = useTranslations("navigation");
-  const currentYear = new Date().getFullYear();
 
   const footerLinks = {
     project: [
@@ -41,12 +44,10 @@ export function Footer() {
       {
         href: GITHUB_REPO_URL,
         label: t("footer.sourceCode"),
-        external: true,
       },
       {
         href: "https://www.ffbb.com/",
         label: t("footer.officialSite"),
-        external: true,
       },
     ],
   };
@@ -81,34 +82,21 @@ export function Footer() {
             {/* Pulled left by the icon buttons' padding, so the icons line up
                 with the text above. */}
             <div className="flex gap-2 -ml-2">
-              <a
-                href={GITHUB_PROFILE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={iconLinkClass}
-                aria-label={t("footer.github")}
-                title={t("footer.github")}
-              >
-                <Github className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
-              </a>
-              <a
-                href={LINKEDIN_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={iconLinkClass}
-                aria-label={t("footer.linkedin")}
-                title={t("footer.linkedin")}
-              >
-                <Linkedin className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
-              </a>
-              <a
-                href={CONTACT_MAILTO}
-                className={iconLinkClass}
-                aria-label={t("footer.email")}
-                title={t("footer.email")}
-              >
-                <Mail className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
-              </a>
+              {SOCIAL_LINKS.map(({ href, labelKey, Icon, newTab }) => (
+                <a
+                  key={labelKey}
+                  href={href}
+                  {...(newTab && {
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                  })}
+                  className={iconLinkClass}
+                  aria-label={t(`footer.${labelKey}`)}
+                  title={t(`footer.${labelKey}`)}
+                >
+                  <Icon className="w-5 h-5 transition-transform duration-200 group-hover:scale-110" />
+                </a>
+              ))}
             </div>
           </div>
 
@@ -143,24 +131,15 @@ export function Footer() {
               <ul className="space-y-2">
                 {footerLinks.resources.map((link) => (
                   <li key={link.href}>
-                    {link.external ? (
-                      <a
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`text-sm inline-flex items-center min-h-6 gap-1 group ${navLinkClass}`}
-                      >
-                        {link.label}
-                        <ExternalLink className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </a>
-                    ) : (
-                      <Link
-                        href={link.href}
-                        className={`text-sm inline-flex items-center min-h-6 ${navLinkClass}`}
-                      >
-                        {link.label}
-                      </Link>
-                    )}
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`text-sm inline-flex items-center min-h-6 gap-1 group ${navLinkClass}`}
+                    >
+                      {link.label}
+                      <ExternalLink className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -170,10 +149,7 @@ export function Footer() {
 
         <div className="pt-4 border-t border-divide flex flex-col sm:flex-row sm:justify-between gap-x-8 gap-y-1">
           <Text variant="caption" as="p">
-            {t("footer.copyright", {
-              year: currentYear,
-              name: "Gurvan LE PAPE",
-            })}
+            <Copyright />
             <span aria-hidden="true"> · </span>
             {t("footer.nonCommercial")}
           </Text>
