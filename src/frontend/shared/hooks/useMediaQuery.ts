@@ -1,6 +1,9 @@
 // src/frontend/shared/hooks/useMediaQuery.ts
 import { useCallback, useSyncExternalStore } from "react";
 
+/** Tailwind's `md` breakpoint: the viewport is not a phone. */
+export const MD_UP = "(min-width: 768px)";
+
 /**
  * Whether a CSS media query matches, kept current as it changes.
  *

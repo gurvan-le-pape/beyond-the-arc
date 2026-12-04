@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "@/navigation";
 import { BottomSheet } from "@/shared/components/primitives/BottomSheet";
 import { IconButton } from "@/shared/components/primitives/IconButton";
-import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
+import { MD_UP, useMediaQuery } from "@/shared/hooks/useMediaQuery";
 
 import { HamburgerButton } from "./HamburgerButton";
 import { LocaleSwitcher } from "./LocaleSwitcher";
@@ -32,7 +32,7 @@ export function MobileMenu() {
   const t = useTranslations("navigation");
   const tCommon = useTranslations("common");
   const pathname = usePathname();
-  const isPhone = useMediaQuery("(max-width: 767px)", false);
+  const isPhone = !useMediaQuery(MD_UP, true);
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
 
