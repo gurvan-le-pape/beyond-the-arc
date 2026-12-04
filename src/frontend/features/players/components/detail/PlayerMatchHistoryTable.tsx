@@ -8,7 +8,6 @@ import { MatchHistoryTable } from "@/features/matches/components/MatchHistoryTab
 import { useMatchHistoryColumns } from "@/features/matches/hooks/useMatchHistoryColumns";
 import type { TableColumn } from "@/shared/components/table/DataTable";
 
-import type { Player } from "../../types/Player";
 import type { PlayerMatchHistory } from "../../types/PlayerMatchHistory";
 
 /**
@@ -16,23 +15,19 @@ import type { PlayerMatchHistory } from "../../types/PlayerMatchHistory";
  * the per-game stat line. On a phone the line keeps only points, so the table
  * fits the screen instead of scrolling past the other six.
  *
- * `player` is read only for its team id, which the opponent column needs to
- * tell the other side, and the venue, from this player's point of view.
- *
- * Memoised on the player and locale — the returned array is a new reference
+ * Memoised on the team and locale — the returned array is a new reference
  * only when one of those changes, which is what keeps `DataTable` from
  * re-rendering every row on an unrelated parent update.
  *
- * @param player - the player the table belongs to; supplies the team id
+ * @param teamId - the player's team, which the opponent column needs to tell
+ *   the other side, and the venue, from this player's point of view
  * @returns column definitions, stable between renders
  */
 function usePlayerMatchHistoryColumns(
-  player: Player,
+  teamId: number,
 ): TableColumn<PlayerMatchHistory>[] {
   const t = useTranslations("common");
-  const matchColumns = useMatchHistoryColumns<PlayerMatchHistory>(
-    player.team.id,
-  );
+  const matchColumns = useMatchHistoryColumns<PlayerMatchHistory>(teamId);
 
   return useMemo<TableColumn<PlayerMatchHistory>[]>(
     () => [
@@ -92,7 +87,8 @@ function usePlayerMatchHistoryColumns(
 }
 
 interface PlayerMatchHistoryTableProps {
-  readonly player: Player;
+  /** The player's team: the opponent column uses it to tell which side was the player's. */
+  readonly teamId: number;
   readonly matches: PlayerMatchHistory[];
   readonly maxRows?: number;
 }
@@ -100,21 +96,17 @@ interface PlayerMatchHistoryTableProps {
 /**
  * A player's recent matches with their stat line for each.
  *
- * `player` is not rendered — it configures the columns, supplying the team id
- * the opponent column needs to work out which side this player was on. The rows
- * come entirely from `matches`.
- *
  * Shows `maxRows` (5 by default) behind a show-all toggle, so passing the full
  * history is expected rather than wasteful.
  */
 export function PlayerMatchHistoryTable({
-  player,
+  teamId,
   matches,
   maxRows = 5,
 }: PlayerMatchHistoryTableProps) {
   const tPlayers = useTranslations("players");
 
-  const columns = usePlayerMatchHistoryColumns(player);
+  const columns = usePlayerMatchHistoryColumns(teamId);
 
   return (
     <MatchHistoryTable
