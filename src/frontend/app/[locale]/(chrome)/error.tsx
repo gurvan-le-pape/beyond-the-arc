@@ -2,26 +2,22 @@
 "use client";
 
 import { RouteErrorBoundary } from "@/shared/components/feedback/RouteErrorBoundary";
+import type { ErrorPageProps } from "@/shared/types/PageProps";
 
 /**
- * Catch-all boundary for the chrome routes — home, about, features,
- * architecture, docs, and anything under `(public)` that has no closer
- * boundary of its own. It renders inside `(chrome)/layout.tsx`, so the header,
- * footer and page background survive the error.
+ * The boundary for every chrome route — home, about, product, architecture,
+ * docs and every data page under `(public)`, which has no layout of its own.
+ * It renders inside `(chrome)/layout.tsx`, so the header, footer and page
+ * background survive the error.
  *
  * Scope worth knowing: this catches client-side navigations into these routes
- * and errors thrown while rendering their client components. A server render
- * that throws before any HTML is flushed still produces the whole-document
- * `global-error` page — no `error.tsx` can intercept that, and the nested
- * `(public)` boundary behaves the same way. Flushing a shell first (a
- * `<Suspense>` boundary above the data fetch) is what would change that.
+ * and errors thrown while rendering their client components. A data page's
+ * failed server-side fetch is turned into an error state by
+ * `withServerErrorState` before it gets here; anything else a server render
+ * throws before any HTML is flushed still produces the whole-document
+ * `global-error` page. Flushing a shell first (a `<Suspense>` boundary above
+ * the data fetch) is what would change that.
  */
-export default function ChromeError({
-  error,
-  reset,
-}: Readonly<{
-  error: Error & { digest?: string };
-  reset: () => void;
-}>) {
+export default function ChromeError({ error, reset }: ErrorPageProps) {
   return <RouteErrorBoundary error={error} retry={reset} />;
 }

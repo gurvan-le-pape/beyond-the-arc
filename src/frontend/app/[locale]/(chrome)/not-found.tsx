@@ -21,6 +21,6 @@ import { RouteNotFound } from "@/shared/components/feedback/RouteNotFound";
  * The 404 itself lives in `RouteNotFound`, shared with the `(fullscreen)`
  * boundary — including the reason it must stay a client component.
  */
-export default function NotFound() {
+export default function ChromeNotFound() {
   return <RouteNotFound />;
 }

@@ -26,3 +26,12 @@ export interface LocalePageProps<TParams = object> {
 export interface SearchParamsProps<TSearch> {
   readonly searchParams: Promise<TSearch>;
 }
+
+/**
+ * Props Next passes an `error.tsx` boundary, and `global-error.tsx`. `reset`
+ * re-renders the failed segment; the name is Next's.
+ */
+export interface ErrorPageProps {
+  readonly error: Error & { digest?: string };
+  readonly reset: () => void;
+}
