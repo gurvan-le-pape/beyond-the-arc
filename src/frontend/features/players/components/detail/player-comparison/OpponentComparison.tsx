@@ -13,9 +13,7 @@ import { Spinner } from "@/shared/components/feedback/Spinner";
 import { SEASON_STATS } from "@/shared/constants/seasonStats";
 import { createStatFormat } from "@/shared/utils/statFormat";
 
-function labelForPlayer(p: Player) {
-  return `#${p.number} ${p.name}`;
-}
+import { formatPlayerLabel } from "./formatPlayerLabel";
 
 interface OpponentComparisonProps {
   readonly player: PlayerDetail;
@@ -61,8 +59,8 @@ export function OpponentComparison({
         variant="mirrored"
         sideA={player.seasonStats}
         sideB={data.seasonStats}
-        labelA={labelForPlayer(player)}
-        labelB={labelForPlayer(opponent)}
+        labelA={formatPlayerLabel(player)}
+        labelB={formatPlayerLabel(opponent)}
         config={statCategories}
       />
     </div>

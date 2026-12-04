@@ -14,7 +14,7 @@ import { playersQueries } from "./playersQueries";
  * Hook to fetch all players with optional filters and pagination.
  *
  * @param filters - Optional filter criteria (name, category, gender, etc.)
- * @param options - Additional query options
+ * @param options - `enabled: false` holds the request, e.g. until a filter is set
  * @returns React Query result with paginated players data
  *
  * @example
@@ -46,8 +46,7 @@ export function usePlayer(id: number) {
 /**
  * Hook to search players by name, for autocomplete dropdowns.
  *
- * Disabled until `search` reaches `minLength`, so an empty or one-character
- * box issues no request.
+ * Disabled while `search` is empty, so an empty box issues no request.
  *
  * `excludeId` is applied through `select` rather than in the request or the
  * query key: it drops one already-fetched row, so two dropdowns searching the
@@ -63,14 +62,14 @@ export function usePlayer(id: number) {
  */
 export function usePlayerSearch(
   search: string,
-  filters?: PlayerSearchFilters & { excludeId?: number; minLength?: number },
+  filters?: PlayerSearchFilters & { excludeId?: number },
 ) {
-  const { excludeId, minLength = 2, ...searchFilters } = filters ?? {};
+  const { excludeId, ...searchFilters } = filters ?? {};
   const trimmed = search.trim();
 
   return useQuery<Player[], ApiError, Player[]>({
     ...playersQueries.search(trimmed, searchFilters),
-    enabled: trimmed.length >= minLength,
+    enabled: trimmed.length > 0,
     select: (players) =>
       excludeId === undefined
         ? players
