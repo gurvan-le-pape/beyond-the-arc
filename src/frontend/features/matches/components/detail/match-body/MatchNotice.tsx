@@ -1,4 +1,4 @@
-// src/frontend/features/matches/components/detail/MatchNotice.tsx
+// src/frontend/features/matches/components/detail/match-body/MatchNotice.tsx
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 

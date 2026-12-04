@@ -1,4 +1,4 @@
-// src/frontend/features/matches/components/detail/MatchBody.spec.tsx
+// src/frontend/features/matches/components/detail/match-body/index.spec.tsx
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -7,7 +7,7 @@ import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
 import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
-import { MatchBody } from "./MatchBody";
+import { MatchBody } from ".";
 
 const HOME = {
   teamId: 1,

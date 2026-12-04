@@ -1,4 +1,4 @@
-// src/frontend/features/matches/components/detail/MatchBody.tsx
+// src/frontend/features/matches/components/detail/match-body/index.tsx
 import { CalendarClock, CircleAlert, Flag } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
