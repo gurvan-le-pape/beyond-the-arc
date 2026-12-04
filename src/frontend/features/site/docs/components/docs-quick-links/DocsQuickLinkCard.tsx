@@ -9,21 +9,14 @@ interface DocsQuickLinkCardProps {
   readonly icon: LucideIcon;
   readonly label: string;
   readonly sub: string;
+  /** Opens in a new tab, with `noopener`. */
   readonly external?: boolean;
-  readonly download?: boolean;
+  /** Drawn at the end of the tile, e.g. an arrow for an external link. */
   readonly trailIcon?: LucideIcon;
 }
 
 /**
  * A shortcut tile in the docs index.
- *
- * `external` and `download` change the anchor's behaviour rather than its look:
- * external adds a new tab with `noopener`, download asks the browser to save
- * rather than navigate. Setting both is contradictory — download wins, because
- * a saved file never opens a tab.
- *
- * `trailIcon` overrides the default chevron, which is how an external link
- * signals where it goes before it is clicked.
  */
 export function DocsQuickLinkCard({
   href,
@@ -31,14 +24,12 @@ export function DocsQuickLinkCard({
   label,
   sub,
   external,
-  download,
   trailIcon: TrailIcon,
 }: DocsQuickLinkCardProps) {
   return (
     <Card
       href={href}
       external={external}
-      download={download}
       padding="sm"
       className="flex items-center gap-3"
     >

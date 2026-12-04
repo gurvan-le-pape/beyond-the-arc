@@ -1,5 +1,4 @@
 // src/frontend/features/site/architecture/components/tech-stacks/index.tsx
-import type { LucideIcon } from "lucide-react";
 import {
   Activity,
   Bug,
@@ -20,30 +19,10 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import type { StackTone } from "@/features/site/architecture/constants/stackTones";
 import { Grid } from "@/shared/components/primitives/Grid";
 
 import { TechStackCard } from "./TechStackCard";
-
-/**
- * The static half of a tech-stack column: everything that is not translated.
- *
- * `TechStackItemConfig` (in `TechStackCard`) is the *resolved* shape the card
- * receives, with `description` already a string. This is the shape before
- * `TechStacks` resolves it, so the two are deliberately not the same type.
- */
-interface TechStackItemSpec {
-  readonly name: string;
-  readonly icon: LucideIcon;
-  readonly descriptionKey: string;
-}
-
-interface TechStackSpec {
-  readonly titleKey: string;
-  readonly icon: LucideIcon;
-  readonly tone: StackTone;
-  readonly items: readonly TechStackItemSpec[];
-}
+import { TechStackItem } from "./TechStackItem";
 
 /**
  * The three stack columns, in display order.
@@ -54,7 +33,7 @@ interface TechStackSpec {
  * a major lands, since nothing checks this against `package.json` or the
  * compose file.
  */
-export const TECH_STACKS = [
+const TECH_STACKS = [
   {
     titleKey: "architecture.frontendTitle",
     icon: Globe,
@@ -151,10 +130,7 @@ export const TECH_STACKS = [
       },
     ],
   },
-  // `as const` rather than a type annotation: next-intl types message keys as a
-  // literal union, so widening `descriptionKey` to `string` makes `t()` reject
-  // it. `satisfies` still checks the shape without erasing the literals.
-] as const satisfies readonly TechStackSpec[];
+] as const;
 
 /**
  * The stack, one card per layer: frontend, backend and data, infrastructure.
@@ -174,12 +150,16 @@ export function TechStacks() {
             title={t(stack.titleKey)}
             icon={stack.icon}
             tone={stack.tone}
-            items={stack.items.map((item) => ({
-              name: item.name,
-              icon: item.icon,
-              description: t(item.descriptionKey),
-            }))}
-          />
+          >
+            {stack.items.map((item) => (
+              <TechStackItem
+                key={item.name}
+                icon={item.icon}
+                name={item.name}
+                description={t(item.descriptionKey)}
+              />
+            ))}
+          </TechStackCard>
         ))}
       </Grid>
     </div>

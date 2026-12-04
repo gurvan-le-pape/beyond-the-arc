@@ -20,8 +20,6 @@ interface CardLinkProps {
    * anchor without this, opening in place.
    */
   readonly external?: boolean;
-  /** A file to save rather than a page to open: a plain anchor with `download`. */
-  readonly download?: boolean;
   readonly onClick?: never;
   readonly heading?: never;
 }
@@ -30,7 +28,6 @@ interface CardLinkProps {
 interface CardStaticProps {
   readonly href?: undefined;
   readonly external?: never;
-  readonly download?: never;
   /**
    * The card's title, drawn as an `h2` above the content. Every headed card
    * takes its heading from here, so they share one look.
@@ -98,22 +95,20 @@ export const Card = ({
   padding,
   href,
   external,
-  download,
   ref,
   heading,
   children,
   ...props
 }: CardProps) => {
-  // A plain anchor for anything the router does not handle: another site, a
-  // file to save, or a `mailto:` / `tel:` address.
-  if (href !== undefined && (external || download || !href.startsWith("/"))) {
+  // A plain anchor for anything the router does not handle: another site or a
+  // `mailto:` / `tel:` address.
+  if (href !== undefined && (external || !href.startsWith("/"))) {
     return (
       <a
         href={href}
         ref={ref as React.Ref<HTMLAnchorElement>}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
-        download={download || undefined}
         className={cn(
           "block",
           cardVariants({ variant, padding, clickable: true, className }),
