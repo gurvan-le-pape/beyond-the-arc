@@ -15,6 +15,7 @@ interface ClubListEmptyStateProps {
 /** Empty state shown in the club list when there are no clubs to display. */
 export function ClubListEmptyState({ query }: ClubListEmptyStateProps) {
   const t = useTranslations("clubs");
+  const tCommon = useTranslations("common");
 
   return query ? (
     <EmptyState
@@ -25,7 +26,7 @@ export function ClubListEmptyState({ query }: ClubListEmptyStateProps) {
   ) : (
     <EmptyState
       icon={<MapPinOff className="h-10 w-10" aria-hidden="true" />}
-      title={t("map.noClubsFound")}
+      title={tCommon("emptyState.clubs")}
     />
   );
 }

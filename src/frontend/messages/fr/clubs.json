@@ -29,7 +29,6 @@
     "title": "Clubs",
     "clubCount": "{count, plural, one {# club} other {# clubs}}",
     "noResults": "Aucun résultat",
-    "noClubsFound": "Aucun club trouvé",
     "tryAnotherSearch": "Essayez une autre recherche",
     "loadingMapClient": "Chargement de la carte ...",
     "searchPlaceholder": "Rechercher un club, une ville ...",

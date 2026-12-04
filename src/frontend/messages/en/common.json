@@ -13,7 +13,6 @@
   "breadcrumbAriaLabel": "Breadcrumb",
   "noData": "No data available",
   "notAvailable": "Not available",
-  "clear": "Clear",
   "clearSearch": "Clear search",
   "clearSelection": "Clear selection",
   "withColon": "{label}:",
@@ -113,7 +112,6 @@
     "loss": "Loss",
     "lossShort": "L",
     "forfeit": "forfeit",
-    "resultUnavailable": "Result unavailable",
     "noMatches": "No matches played this season",
     "seeAllMatches": "See all matches ({count})",
     "viewMatch": "View match {home} versus {away}"

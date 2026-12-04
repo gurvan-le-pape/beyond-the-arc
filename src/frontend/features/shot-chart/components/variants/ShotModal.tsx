@@ -43,6 +43,7 @@ export function ShotModal({
   header,
 }: ShotModalProps) {
   const tShotChart = useTranslations("shotChart");
+  const tCommon = useTranslations("common");
   const dialogRef = useModalDialog(open, onClose);
   const chartRef = useRef<HTMLDivElement>(null);
 
@@ -72,7 +73,7 @@ export function ShotModal({
               size="md"
               shape="circle"
               onPress={onClose}
-              label={tShotChart("close")}
+              label={tCommon("close")}
             >
               <X />
             </IconButton>
