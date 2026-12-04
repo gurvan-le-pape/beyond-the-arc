@@ -198,7 +198,6 @@ class MatchSimulator:
             next_state = self._apply_event(match, event, next_state)
         match.state = next_state
 
-        # Advance game clock
         time_spent = min(self._time_spent_for_state(next_state, match.shot_clock), match.shot_clock)
         match.time += time_spent
         match.shot_clock -= time_spent

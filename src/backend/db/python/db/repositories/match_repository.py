@@ -22,10 +22,6 @@ class ScheduledMatch:
     level: str
 
 
-# ---------------------------------------------------------------------------
-# Matches
-# ---------------------------------------------------------------------------
-
 def insert_scheduled_matches_bulk(
     cursor: psycopg.Cursor,
     rows: list[tuple],
@@ -144,10 +140,6 @@ def update_match_result(
     if cursor.rowcount != 1:
         raise RuntimeError(f"Match {match_id} is not generating; its result was not saved.")
 
-
-# ---------------------------------------------------------------------------
-# Match events
-# ---------------------------------------------------------------------------
 
 def event_players(event: Event) -> tuple[int | None, int | None]:
     """

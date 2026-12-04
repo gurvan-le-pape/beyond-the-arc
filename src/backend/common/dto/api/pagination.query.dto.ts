@@ -9,8 +9,6 @@ import { Type } from "class-transformer";
 import { IsInt, IsOptional, Max, Min } from "class-validator";
 
 /**
- * Shared pagination query parameters.
- *
  * Every paginated query DTO extends this class so page/limit validation,
  * documentation, and limits stay identical across endpoints. Defaults are
  * applied by resolvePagination() in the service layer, not here.

@@ -65,11 +65,9 @@ export function useMapData(
   const { data: allDepartments = [], error: departmentsError } =
     departmentsQuery;
 
-  // Fetch all clubs
   const clubsQuery = useAllClubs({ initialData: initialClubs });
   const { data: allClubs = [], error: clubsError } = clubsQuery;
 
-  // Fetch GeoJSON data
   const regionsGeoJsonQuery = useRegionsGeoJson();
   const { data: regionsGeoJson = null, error: regionsGeoJsonError } =
     regionsGeoJsonQuery;

@@ -140,7 +140,6 @@ class MatchGenerator:
             _play_on_through_overtime(home_playtimes, played.final_buzzer)
             _play_on_through_overtime(away_playtimes, played.final_buzzer)
 
-        # Append substitution events before sorting
         for sub in all_subs:
             match_events.append(Event(
                 "substitution",
