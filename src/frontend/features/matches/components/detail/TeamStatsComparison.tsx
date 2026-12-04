@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 
 import type { MatchTeamStats } from "@/features/matches/types/MatchTeamStats";
 import { Section } from "@/shared/components/blocks/Section";
-import { StatComparison } from "@/shared/components/blocks/stat-comparison";
+import { DualStatComparison } from "@/shared/components/blocks/stat-comparison";
 
 /**
  * The rows, in order: the stat, its label in `common`, and whether fewer is
@@ -58,8 +58,7 @@ export function TeamStatsComparison({
 
   return (
     <Section>
-      <StatComparison
-        variant="dual"
+      <DualStatComparison
         sideA={homeStats}
         sideB={awayStats}
         labelA={tMatches("playerMatchStats.home")}

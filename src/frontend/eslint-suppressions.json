@@ -137,11 +137,6 @@
       "count": 1
     }
   },
-  "shared/components/blocks/stat-comparison/index.tsx": {
-    "max-lines-per-function": {
-      "count": 2
-    }
-  },
   "shared/components/domain/ListEntityCard.tsx": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1

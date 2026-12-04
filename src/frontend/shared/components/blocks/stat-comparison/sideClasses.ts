@@ -5,14 +5,6 @@
  * in the home and away tones: side A is the home team or the first player.
  */
 export const SIDE_CLASSES = {
-  A: {
-    text: "text-ink-home",
-    bg: "bg-solid-home",
-    label: "text-ink-home",
-  },
-  B: {
-    text: "text-ink-away",
-    bg: "bg-solid-away",
-    label: "text-ink-away",
-  },
+  A: { text: "text-ink-home", bg: "bg-solid-home" },
+  B: { text: "text-ink-away", bg: "bg-solid-away" },
 } as const;
