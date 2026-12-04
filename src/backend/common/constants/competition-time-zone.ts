@@ -8,6 +8,6 @@
  * The same identifier is declared once per language: here, in the frontend's
  * `shared/utils/matchDate.ts` and in the scheduler's
  * `db/python/utils/schedule_utils.py`. A change touches all three. See
- * `docs/architecture.md`.
+ * `docs/boundary.md`.
  */
 export const COMPETITION_TIME_ZONE = "Europe/Paris";
