@@ -2,7 +2,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import React, { useState } from "react";
+import { useMemo, useState } from "react";
 
 import type { TeamPlayerRef } from "@/features/teams/types/TeamDetail";
 import { Section } from "@/shared/components/blocks/Section";
@@ -16,12 +16,24 @@ import { createStatFormat } from "@/shared/utils/statFormat";
 
 import type { SortConfig, SortKey } from "./types";
 
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
+/** The value each sortable column orders by. */
+const SORT_VALUE: Record<SortKey, (player: TeamPlayerRef) => number | string> =
+  {
+    number: (player) => player.number,
+    name: (player) => player.name,
+    ppg: (player) => player.seasonStats.pointsPerGame,
+    rpg: (player) => player.seasonStats.reboundsPerGame,
+    apg: (player) => player.seasonStats.assistsPerGame,
+  };
+
+function compareValues(a: number | string, b: number | string): number {
+  return typeof a === "string" && typeof b === "string"
+    ? a.localeCompare(b)
+    : Number(a) - Number(b);
+}
 
 interface TeamRosterProps {
-  readonly players?: TeamPlayerRef[];
+  readonly players: TeamPlayerRef[];
 }
 
 /**
@@ -36,18 +48,8 @@ interface TeamRosterProps {
  * **The first click on any column sorts descending**, including on `number`.
  * Only clicking an already-descending column flips it back to ascending; the
  * initial render is ascending by number.
- *
- * `players` is optional and memoised through a `?? []` fallback, because a fresh
- * empty array on every render would invalidate the sort memo below it.
  */
 export function TeamRoster({ players }: TeamRosterProps) {
-  // Memoized so the `?? []` fallback doesn't produce a fresh array on every
-  // render and invalidate the sort memo below.
-  const safePlayers: TeamPlayerRef[] = React.useMemo(
-    () => players ?? [],
-    [players],
-  );
-
   const tTeams = useTranslations("teams");
   const tCommon = useTranslations("common");
   const { perGame } = createStatFormat(useFormatter());
@@ -65,33 +67,11 @@ export function TeamRoster({ players }: TeamRosterProps) {
     }));
   };
 
-  const sortedPlayers = React.useMemo(() => {
-    return [...safePlayers].sort((a, b) => {
-      const dir = sortConfig.direction === "asc" ? 1 : -1;
-
-      switch (sortConfig.key) {
-        case "name":
-          return a.name.localeCompare(b.name) * dir;
-        case "number":
-          return (a.number - b.number) * dir;
-        case "ppg":
-          return (
-            (a.seasonStats.pointsPerGame - b.seasonStats.pointsPerGame) * dir
-          );
-        case "rpg":
-          return (
-            (a.seasonStats.reboundsPerGame - b.seasonStats.reboundsPerGame) *
-            dir
-          );
-        case "apg":
-          return (
-            (a.seasonStats.assistsPerGame - b.seasonStats.assistsPerGame) * dir
-          );
-        default:
-          return 0;
-      }
-    });
-  }, [safePlayers, sortConfig]);
+  const sortedPlayers = useMemo(() => {
+    const value = SORT_VALUE[sortConfig.key];
+    const dir = sortConfig.direction === "asc" ? 1 : -1;
+    return [...players].sort((a, b) => compareValues(value(a), value(b)) * dir);
+  }, [players, sortConfig]);
 
   const ariaSort = (key: SortKey) => {
     if (sortConfig.key !== key) return "none";
