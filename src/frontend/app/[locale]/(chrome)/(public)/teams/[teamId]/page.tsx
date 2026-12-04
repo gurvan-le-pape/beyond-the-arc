@@ -7,15 +7,14 @@ import { SeasonShotChart } from "@/features/shot-chart/components/variants/Seaso
 import { teamsService } from "@/features/teams/api/teams.service";
 import { TeamMatches } from "@/features/teams/components/detail/team-matches";
 import { TeamRoster } from "@/features/teams/components/detail/team-roster";
+import { TeamBreadcrumb } from "@/features/teams/components/detail/TeamBreadcrumb";
 import { TeamHeader } from "@/features/teams/components/detail/TeamHeader";
 import { PerGameStatsPanel } from "@/shared/components/domain/PerGameStatsPanel";
 import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
-import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
 import type { LocalePageProps } from "@/shared/types/PageProps";
 import { handleServerError } from "@/shared/utils/handleServerError";
 import { parseRouteId } from "@/shared/utils/parseRouteId";
-import { formatTeamName } from "@/shared/utils/teamName";
 import { withServerErrorMetadata } from "@/shared/utils/withServerErrorMetadata";
 
 /**
@@ -62,10 +61,7 @@ async function TeamDetailPage({ params }: LocalePageProps<{ teamId: string }>) {
   const { locale } = routeParams;
   const teamId = parseRouteId(routeParams.teamId);
   setRequestLocale(locale);
-  const [t, tOrganizations] = await Promise.all([
-    getTranslations({ locale, namespace: "teams" }),
-    getTranslations({ locale, namespace: "organizations" }),
-  ]);
+  const t = await getTranslations({ locale, namespace: "teams" });
 
   const [team, matches, shots] = await Promise.all([
     teamsService.getById(teamId),
@@ -75,24 +71,7 @@ async function TeamDetailPage({ params }: LocalePageProps<{ teamId: string }>) {
 
   return (
     <PageLayout>
-      {/* A team belongs to its club, so its trail continues the club's. */}
-      <Breadcrumb
-        items={[
-          { label: tOrganizations("breadcrumb"), href: "/organizations" },
-          {
-            label: tOrganizations("clubs.label"),
-            href: "/organizations/clubs",
-          },
-          {
-            label: team.club.name,
-            href: `/organizations/clubs/${team.club.id}`,
-          },
-          {
-            label: formatTeamName(team.club.name, team.number),
-            current: true,
-          },
-        ]}
-      />
+      <TeamBreadcrumb team={team} />
       <TeamHeader team={team} />
 
       <PerGameStatsPanel stats={team.seasonStats} />
