@@ -1,4 +1,4 @@
-// src/frontend/shared/constants/organization-types.ts
+// src/frontend/shared/constants/organizationTypes.ts
 export const OrganizationType = {
   LEAGUES: "leagues",
   COMMITTEES: "committees",
@@ -6,4 +6,5 @@ export const OrganizationType = {
 } as const;
 
 export const ORGANIZATION_TYPE_LIST = Object.values(OrganizationType);
-export type OrganizationType = (typeof ORGANIZATION_TYPE_LIST)[number];
+export type OrganizationType =
+  (typeof OrganizationType)[keyof typeof OrganizationType];

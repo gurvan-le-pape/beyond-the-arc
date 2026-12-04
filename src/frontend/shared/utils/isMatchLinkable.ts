@@ -1,5 +1,5 @@
 // src/frontend/shared/utils/isMatchLinkable.ts
-import { MatchStatus } from "@/shared/constants/match-statuses";
+import { MatchStatus } from "@/shared/constants/matchStatuses";
 
 /**
  * The one rule for whether a match links to its page: every status but

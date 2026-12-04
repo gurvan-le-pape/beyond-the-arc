@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 
 import { Select } from "@/shared/components/forms/Select";
-import { CompetitionLevel } from "@/shared/constants/competition-levels";
+import { CompetitionLevel } from "@/shared/constants/competitionLevels";
 import type { FilterProps } from "@/shared/hooks/useFilterState";
 
 /** The competition level and the committee or league it is scoped by. */

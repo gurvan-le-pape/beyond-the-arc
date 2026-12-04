@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/shared/components/primitives/Badge";
-import { MatchStatus } from "@/shared/constants/match-statuses";
+import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { cn } from "@/shared/utils/cn";
 import { matchWinner } from "@/shared/utils/matchWinner";
 

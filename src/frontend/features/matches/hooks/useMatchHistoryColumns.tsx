@@ -4,7 +4,7 @@ import { type ReactNode, useMemo } from "react";
 
 import { Badge } from "@/shared/components/primitives/Badge";
 import type { TableColumn } from "@/shared/components/table/DataTable";
-import { MatchStatus } from "@/shared/constants/match-statuses";
+import { MatchStatus } from "@/shared/constants/matchStatuses";
 import {
   formatMatchDayMonth,
   formatMatchDayTime,

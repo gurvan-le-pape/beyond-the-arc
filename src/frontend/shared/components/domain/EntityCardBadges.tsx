@@ -4,7 +4,7 @@
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/shared/components/primitives/Badge";
-import type { CompetitionLevel } from "@/shared/constants/competition-levels";
+import type { CompetitionLevel } from "@/shared/constants/competitionLevels";
 import type { Gender } from "@/shared/constants/genders";
 
 import { getLevelCardStyles } from "./ListEntityCard";

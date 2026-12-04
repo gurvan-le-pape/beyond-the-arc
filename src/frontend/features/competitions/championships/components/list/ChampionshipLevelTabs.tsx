@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { QueryTabs } from "@/shared/components/navigation/QueryTabs";
 import { TabPanel } from "@/shared/components/primitives/Tabs";
-import { CompetitionLevel } from "@/shared/constants/competition-levels";
+import { CompetitionLevel } from "@/shared/constants/competitionLevels";
 
 import { ChampionshipsOverview } from "./championships-overview";
 

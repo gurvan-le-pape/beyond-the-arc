@@ -10,7 +10,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 
 import { Badge, type BadgeProps } from "@/shared/components/primitives/Badge";
 import { Card } from "@/shared/components/primitives/Card";
-import { OrganizationType } from "@/shared/constants/organization-types";
+import { OrganizationType } from "@/shared/constants/organizationTypes";
 import { cn } from "@/shared/utils/cn";
 
 /**

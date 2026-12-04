@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "@/navigation";
 import { Dot } from "@/shared/components/primitives/Dot";
 import { Text } from "@/shared/components/typography/Text";
-import type { CompetitionLevel } from "@/shared/constants/competition-levels";
+import type { CompetitionLevel } from "@/shared/constants/competitionLevels";
 
 interface LevelRowProps {
   /** The level's listing; absent when the level has nothing to list yet. */

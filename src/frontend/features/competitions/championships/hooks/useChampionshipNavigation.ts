@@ -7,7 +7,7 @@ import { buildDivisionNavigation } from "@/features/competitions/championships/u
 import { buildGenderNavigation } from "@/features/competitions/championships/utils/buildGenderNavigation";
 import { buildLevelBelowNavigation } from "@/features/competitions/championships/utils/buildLevelBelowNavigation";
 import { findLevelAbove } from "@/features/competitions/championships/utils/findLevelAbove";
-import { CompetitionLevel } from "@/shared/constants/competition-levels";
+import { CompetitionLevel } from "@/shared/constants/competitionLevels";
 
 /**
  * The ways out of a championship's header: its siblings one facet away

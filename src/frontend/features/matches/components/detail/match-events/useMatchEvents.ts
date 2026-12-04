@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Quarter } from "@/features/matches/constants/quarter";
 import type { MatchEvent } from "@/features/matches/types/MatchEvent";
-import type { EventCategory } from "@/shared/constants/event-categories";
+import type { EventCategory } from "@/shared/constants/eventCategories";
 
 import {
   categoryOf,

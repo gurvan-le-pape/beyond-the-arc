@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { request } from "@/shared/api/request";
-import { CompetitionLevel } from "@/shared/constants/competition-levels";
+import { CompetitionLevel } from "@/shared/constants/competitionLevels";
 
 import { championshipsService } from "./championships.service";
 

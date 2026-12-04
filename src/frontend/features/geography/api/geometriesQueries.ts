@@ -2,7 +2,7 @@
 import type { QueryFunctionContext } from "@tanstack/react-query";
 
 import type { GeoJsonData } from "@/features/geography/types/GeoJson";
-import { CACHE_TIERS } from "@/shared/constants/cache-tiers";
+import { CACHE_TIERS } from "@/shared/constants/cacheTiers";
 
 import { geometriesKeys } from "./geometriesKeys";
 import { safeFetch } from "./safeFetch";

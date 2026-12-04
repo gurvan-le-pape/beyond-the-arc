@@ -17,7 +17,7 @@ import { matchesService } from "@/features/matches/api/matches.service";
 import { MatchesByRound } from "@/features/matches/components/list/matches-by-round";
 import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
-import { CompetitionLevel } from "@/shared/constants/competition-levels";
+import { CompetitionLevel } from "@/shared/constants/competitionLevels";
 import type {
   LocalePageProps,
   SearchParamsProps,

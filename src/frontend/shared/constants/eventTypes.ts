@@ -1,4 +1,9 @@
-// src/frontend/shared/constants/event-types.ts
+// src/frontend/shared/constants/eventTypes.ts
+import type { components } from "@/shared/types/api.generated";
+
+/** The contract's `MatchEventDto.eventType`. */
+export type EventType = components["schemas"]["MatchEventDto"]["eventType"];
+
 export const EventType = {
   // Game Start Event
   TIP_OFF: "tip_off",
@@ -49,7 +54,6 @@ export const EventType = {
   INBOUND: "inbound",
   // Substitution Events
   SUBSTITUTION: "substitution",
-} as const;
+} as const satisfies Record<string, EventType>;
 
 export const EVENT_TYPE_LIST = Object.values(EventType);
-export type EventType = (typeof EVENT_TYPE_LIST)[number];

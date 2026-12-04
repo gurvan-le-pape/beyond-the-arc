@@ -1,5 +1,5 @@
 // src/frontend/shared/utils/toApiError.ts
-import { REQUEST_ID_HEADER } from "@/shared/constants/request-id-header";
+import { REQUEST_ID_HEADER } from "@/shared/constants/requestIdHeader";
 import type { ApiErrorResponse } from "@/shared/types/Api";
 import { ApiError } from "@/shared/types/Api";
 

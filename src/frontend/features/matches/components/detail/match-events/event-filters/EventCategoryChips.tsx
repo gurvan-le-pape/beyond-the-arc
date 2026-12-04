@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 
 import { EVENT_CATEGORY_COLOR } from "@/features/matches/constants/eventColors";
 import { ToggleChips } from "@/shared/components/primitives/ToggleChips";
-import { EventCategory } from "@/shared/constants/event-categories";
+import { EventCategory } from "@/shared/constants/eventCategories";
 import { cn } from "@/shared/utils/cn";
 
 import { FILTERABLE_CATEGORIES } from "../playFilters";

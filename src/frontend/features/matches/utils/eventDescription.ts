@@ -1,7 +1,7 @@
 // src/frontend/features/matches/utils/eventDescription.ts
 import type { MatchEvent } from "@/features/matches/types/MatchEvent";
-import { EventCategory } from "@/shared/constants/event-categories";
-import { EventType } from "@/shared/constants/event-types";
+import { EventCategory } from "@/shared/constants/eventCategories";
+import { EventType } from "@/shared/constants/eventTypes";
 import { Role } from "@/shared/constants/roles";
 
 import { getEventStyle } from "./eventHelpers";

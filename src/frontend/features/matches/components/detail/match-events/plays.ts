@@ -4,8 +4,8 @@ import {
   getEventStyle,
   getTeamIdFromEvent,
 } from "@/features/matches/utils/eventHelpers";
-import { EventCategory } from "@/shared/constants/event-categories";
-import { EventType } from "@/shared/constants/event-types";
+import { EventCategory } from "@/shared/constants/eventCategories";
+import { EventType } from "@/shared/constants/eventTypes";
 
 import type { Side } from "./sides";
 

@@ -10,7 +10,7 @@ import { Card } from "@/shared/components/primitives/Card";
 import { LinkMenu } from "@/shared/components/primitives/LinkMenu";
 import { TextLink } from "@/shared/components/primitives/TextLink";
 import { Text } from "@/shared/components/typography/Text";
-import { CompetitionLevel } from "@/shared/constants/competition-levels";
+import { CompetitionLevel } from "@/shared/constants/competitionLevels";
 
 interface ChampionshipHeaderProps {
   readonly championship: Championship;

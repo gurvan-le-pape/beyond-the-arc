@@ -1,7 +1,7 @@
 // src/frontend/features/competitions/championships/api/championshipsQueries.ts
 import type { QueryFunctionContext } from "@tanstack/react-query";
 
-import { CACHE_TIERS } from "@/shared/constants/cache-tiers";
+import { CACHE_TIERS } from "@/shared/constants/cacheTiers";
 
 import type { ChampionshipFilters } from "../types/ChampionshipFilters";
 import { championshipsService } from "./championships.service";

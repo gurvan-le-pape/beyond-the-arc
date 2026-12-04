@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import type { MatchDetail } from "@/features/matches/types/MatchDetail";
 import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
-import { MatchStatus } from "@/shared/constants/match-statuses";
+import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { MatchBody } from "./MatchBody";

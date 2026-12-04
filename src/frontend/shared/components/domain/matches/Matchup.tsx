@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { Link } from "@/navigation";
 import { TextLink } from "@/shared/components/primitives/TextLink";
-import type { MatchStatus } from "@/shared/constants/match-statuses";
+import type { MatchStatus } from "@/shared/constants/matchStatuses";
 import { cn } from "@/shared/utils/cn";
 import { type MatchSide, matchWinner } from "@/shared/utils/matchWinner";
 

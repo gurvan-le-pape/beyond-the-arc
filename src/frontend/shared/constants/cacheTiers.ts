@@ -1,4 +1,4 @@
-// src/frontend/shared/constants/cache-tiers.ts
+// src/frontend/shared/constants/cacheTiers.ts
 
 const MINUTE = 60 * 1000;
 
