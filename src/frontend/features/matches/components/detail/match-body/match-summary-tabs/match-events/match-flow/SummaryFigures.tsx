@@ -3,11 +3,10 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { usePeriodLabel } from "@/features/matches/hooks/usePeriodLabel";
-import type { MatchTeam } from "@/features/matches/types/MatchTeam";
 import { formatClock } from "@/features/matches/utils/formatClock";
 import { cn } from "@/shared/utils/cn";
 
-import { type Side, SIDE_TONE } from "../sides";
+import { SIDE_TONE, type TeamNames } from "../sides";
 import type { MatchSummary } from "./matchFlow";
 
 interface FigureProps {
@@ -36,8 +35,8 @@ function Figure({ label, value, detail }: FigureProps) {
 
 interface SummaryFiguresProps {
   readonly summary: MatchSummary;
-  readonly homeTeam: MatchTeam;
-  readonly awayTeam: MatchTeam;
+  /** Each side's team name. */
+  readonly teamNames: TeamNames;
 }
 
 /**
@@ -45,16 +44,9 @@ interface SummaryFiguresProps {
  * biggest lead, the best run, and when the winner went ahead for good. The
  * last is left out of a match that ended level.
  */
-export function SummaryFigures({
-  summary,
-  homeTeam,
-  awayTeam,
-}: SummaryFiguresProps) {
+export function SummaryFigures({ summary, teamNames }: SummaryFiguresProps) {
   const t = useTranslations("matches.matchEvents");
   const periodAbbr = usePeriodLabel().short;
-
-  const nameOf = (side: Side) =>
-    side === "home" ? homeTeam.teamName : awayTeam.teamName;
 
   const { leadChanges, ties, biggestLead, bestRun, decidingPlay } = summary;
 
@@ -86,7 +78,7 @@ export function SummaryFigures({
         detail={
           bestRun && (
             <span className={cn("font-semibold", SIDE_TONE[bestRun.side].ink)}>
-              {nameOf(bestRun.side)}
+              {teamNames[bestRun.side]}
             </span>
           )
         }
@@ -102,7 +94,7 @@ export function SummaryFigures({
                 SIDE_TONE[decidingPlay.scoringSide].ink,
               )}
             >
-              {nameOf(decidingPlay.scoringSide)}
+              {teamNames[decidingPlay.scoringSide]}
             </span>
           }
         />

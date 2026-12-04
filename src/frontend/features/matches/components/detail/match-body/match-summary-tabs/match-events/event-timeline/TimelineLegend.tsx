@@ -1,10 +1,10 @@
 // src/frontend/features/matches/components/detail/match-body/match-summary-tabs/match-events/event-timeline/TimelineLegend.tsx
 
-import type { MatchTeam } from "@/features/matches/types/MatchTeam";
+import type { TeamNames } from "../sides";
 
 interface TimelineLegendProps {
-  readonly homeTeam: MatchTeam;
-  readonly awayTeam: MatchTeam;
+  /** Each side's team name. */
+  readonly teamNames: TeamNames;
 }
 
 /**
@@ -16,7 +16,7 @@ interface TimelineLegendProps {
  * own team instead, so exposing this too would only add an orphan pair of
  * team names before the list.
  */
-export function TimelineLegend({ homeTeam, awayTeam }: TimelineLegendProps) {
+export function TimelineLegend({ teamNames }: TimelineLegendProps) {
   return (
     <div
       aria-hidden="true"
@@ -24,11 +24,11 @@ export function TimelineLegend({ homeTeam, awayTeam }: TimelineLegendProps) {
     >
       <span className="flex items-center gap-2">
         <span className="size-3 shrink-0 rounded-sm bg-solid-home" />
-        {homeTeam.teamName}
+        {teamNames.home}
       </span>
       <span className="flex items-center gap-2">
         <span className="size-3 shrink-0 rounded-sm bg-solid-away" />
-        {awayTeam.teamName}
+        {teamNames.away}
       </span>
     </div>
   );

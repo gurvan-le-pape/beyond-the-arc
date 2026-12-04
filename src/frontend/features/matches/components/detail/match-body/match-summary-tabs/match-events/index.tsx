@@ -43,6 +43,7 @@ export function MatchEvents({
     homeTeam.teamId,
     awayTeam.teamId,
   );
+  const teamNames = { home: homeTeam.teamName, away: awayTeam.teamName };
 
   if (!events || events.length === 0) {
     return (
@@ -62,8 +63,7 @@ export function MatchEvents({
           plays={plays}
           events={events}
           tipOff={matchDate}
-          homeTeam={homeTeam}
-          awayTeam={awayTeam}
+          teamNames={teamNames}
           onGoToPlay={revealPlay}
         />
       </div>
@@ -81,8 +81,7 @@ export function MatchEvents({
         periodScores={periodScores}
         shownPlays={shownPlays}
         latestFirst={filters.latestFirst}
-        homeTeam={homeTeam}
-        awayTeam={awayTeam}
+        teamNames={teamNames}
         reveal={reveal}
       />
     </Section>

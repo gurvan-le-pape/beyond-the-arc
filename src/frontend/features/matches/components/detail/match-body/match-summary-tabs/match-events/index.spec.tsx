@@ -41,6 +41,25 @@ describe("MatchEvents", () => {
     expect(screen.getByText("Final 4–3")).toBeInTheDocument();
   });
 
+  it("names each play's own team, the home side's plays and the away side's", () => {
+    renderWithIntl(
+      <MatchEvents
+        events={EVENTS}
+        periodScores={PERIOD_SCORES}
+        homeTeam={team(HOME, "Home Club")}
+        awayTeam={team(AWAY, "Away Club")}
+        matchDate={TIP_OFF}
+      />,
+    );
+
+    // Three of the five plays are the home side's, two the away side's.
+    const rows = screen.getAllByRole("listitem");
+    const named = (name: string) =>
+      rows.filter((row) => row.textContent.includes(name)).length;
+    expect(named("Home Club")).toBe(3);
+    expect(named("Away Club")).toBe(2);
+  });
+
   it("says there is nothing to show for a match with no events", () => {
     renderWithIntl(
       <MatchEvents

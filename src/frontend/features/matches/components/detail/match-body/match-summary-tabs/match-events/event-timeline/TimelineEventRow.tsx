@@ -3,20 +3,19 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 
 import type { EventStyle } from "@/features/matches/types/EventStyle";
-import type { MatchTeam } from "@/features/matches/types/MatchTeam";
 import { formatClock } from "@/features/matches/utils/formatClock";
 import { TextLink } from "@/shared/components/primitives/TextLink";
 import { cn } from "@/shared/utils/cn";
 
 import type { Play, PlayReveal } from "../plays";
-import { SIDE_TONE } from "../sides";
+import { SIDE_TONE, type TeamNames } from "../sides";
 import { EventScore } from "./EventScore";
 import { usePlayDescription } from "./usePlayDescription";
 
 interface TimelineEventRowProps {
   readonly play: Play;
-  readonly homeTeam: MatchTeam;
-  readonly awayTeam: MatchTeam;
+  /** Each side's team name. */
+  readonly teamNames: TeamNames;
   /** Resolved display config for the play's lead event. */
   readonly style: EventStyle;
   /**
@@ -40,8 +39,7 @@ interface TimelineEventRowProps {
  */
 export function TimelineEventRow({
   play,
-  homeTeam,
-  awayTeam,
+  teamNames,
   style,
   reveal,
 }: TimelineEventRowProps) {
@@ -93,11 +91,7 @@ export function TimelineEventRow({
       />
 
       <div className="min-w-0">
-        {side && (
-          <span className="sr-only">
-            {side === "home" ? homeTeam.teamName : awayTeam.teamName}
-          </span>
-        )}
+        {side && <span className="sr-only">{teamNames[side]}</span>}
         <p className={cn("font-semibold text-sm", style.color)}>
           {label}
           {freeThrows && (
