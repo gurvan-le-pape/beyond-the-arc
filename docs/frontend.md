@@ -302,10 +302,12 @@ So the rules for a component are short. **Pair the role with its partner**: `on-
 - `text.*` — `muted` → `secondary` → `body` → `emphasis` → `heading`. **`secondary` is the lightest step that may carry text a reader is meant to read**; `muted` is for decorative icons, separators and disabled controls, and cannot be darkened to AA without collapsing into `secondary`.
 - `court.floor` / `court.line` / `court.label` — the shot chart; see [Shot chart](#shot-chart).
 - `event.*` — one label colour per match-event category, solved per theme to clear 4.5:1 on every surface while staying at least 23 CIE76 dE apart; see `features/matches/constants/eventColors.ts`.
+- `backdrop` — the scrim behind a modal, a bottom sheet or the map's drawer: black at 50%. The one colour that is the same in every theme, so it is a plain value, not a custom property.
 
 **Structural tokens:**
 
 - Corner radius uses Tailwind's own scale, with no custom keys: `rounded-xl` (12px) for cards, panels and tables, `rounded-lg` (8px) for buttons and other controls, `rounded-md` (6px) for inputs and menu items
+- `fontSize.2xs` — 11px, one step below `xs`, for dense labels (chart legends and axes, overline badges). It sets the size only, so the line height comes from the surrounding text; Tailwind's own `xs`–`3xl` cover the rest.
 - `boxShadow.card` / `boxShadow.card-hover` — elevation shadows
 - `zIndex` — named layers in order: `raised` (lifted inside its own component), `dropdown` (a menu anchored to a control), `header`, `backdrop` and `drawer` (a side panel and its scrim), `modal`, `tooltip` (a hover readout, which can sit over a modal), `skip` (the skip link). An element takes the layer of its job; a raw `z-50` has nothing saying what it outranks.
 

@@ -121,7 +121,7 @@ export function FlowChart({
         </p>
       </figcaption>
 
-      <div className="grid grid-cols-[1.75rem_minmax(0,1fr)] grid-rows-[1.25rem_9rem] sm:grid-rows-[1.25rem_11rem] mt-2 text-[11px] text-text-secondary tabular-nums">
+      <div className="grid grid-cols-[1.75rem_minmax(0,1fr)] grid-rows-[1.25rem_9rem] sm:grid-rows-[1.25rem_11rem] mt-2 text-2xs text-text-secondary tabular-nums">
         <span />
         <div aria-hidden="true" className="relative">
           {periods.map(({ period, start, end }) => (

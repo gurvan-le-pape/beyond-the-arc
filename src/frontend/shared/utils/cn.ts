@@ -4,7 +4,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 
 /**
  * tailwind-merge knows only Tailwind's own scales, so every custom key in
- * `tailwind.config.js` (`theme.extend.boxShadow`, `.animation`, `.zIndex`) is
+ * `tailwind.config.js` (`theme.extend.fontSize`, `.boxShadow`, `.animation`, `.zIndex`) is
  * listed here, or two conflicting
  * classes both stay and CSS source order picks the winner. `cn.spec.ts` reads
  * the config and fails on a key missing here.
@@ -16,6 +16,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
+      text: ["2xs"],
       shadow: ["card", "card-hover"],
       animate: [
         "fade-in",

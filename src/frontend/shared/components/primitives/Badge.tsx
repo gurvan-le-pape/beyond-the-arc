@@ -66,7 +66,7 @@ const badgeVariants = cva(
          * @example
          * <Badge variant="primary" size="overline">Players</Badge>
          */
-        overline: "px-2 py-0.5 text-[10px] font-bold tracking-widest uppercase",
+        overline: "px-2 py-0.5 text-2xs font-bold tracking-widest uppercase",
       },
     },
     defaultVariants: {
