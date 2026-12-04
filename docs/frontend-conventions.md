@@ -255,10 +255,10 @@ The same applies to explanatory prose in `docs/`: state the rule, not the histor
 
 ### A comment can be a symptom
 
-Two cases where the fix is code rather than prose. Both are rules stated elsewhere; this is where they surface:
+Two cases where the fix is code rather than prose:
 
-- **The comment is a better name than the name** — rename it. See `naming.md`: *a name that needs a comment to explain it is the wrong name*.
-- **The comment marks where one section ends and the next begins** — extract a component. `component-decomposition.md` lists exactly that as a split trigger. `{/* Features Grid */}` above a raw `<div className="grid …">` is naming the component that should exist.
+- **The comment is a better name than the name** — rename it. A name that needs a comment to explain it is the wrong name.
+- **The comment marks where one section ends and the next begins** — extract a component. `{/* Features Grid */}` above a raw `<div className="grid …">` is naming the component that should exist.
 
 Section labels therefore never survive on their own terms: if the section deserves a name it becomes a component, and if it does not, the label was noise. The exception is a comment that groups *several* siblings under a constraint they share — that is an ordering or layout fact, not a label.
 
