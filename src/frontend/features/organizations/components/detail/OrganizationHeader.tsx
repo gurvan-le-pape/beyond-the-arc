@@ -45,9 +45,7 @@ export function OrganizationHeader({
       <div className="flex items-center gap-4 p-4 sm:gap-6 sm:p-6">
         {mark}
         <div className="flex-1 min-w-0">
-          <Text variant="h1" className="text-xl md:text-2xl">
-            {name}
-          </Text>
+          <Text variant="pageTitle">{name}</Text>
           {firstPart && (
             <Text variant="body" className="mt-1 text-text-secondary">
               {otherParts.reduce(

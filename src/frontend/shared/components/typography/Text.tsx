@@ -22,9 +22,9 @@ const textVariants = cva("", {
       // that has it, not an override.
       title: "text-base font-semibold text-text-heading",
 
-      // Page title — use for route-level list pages (appears after a Breadcrumb,
-      // before a grid or table). One step smaller than h1 — intentional.
-      // For hero headings with a lead subtitle, use h1 instead.
+      // Page title — the h1 of every page without a hero: list pages and the
+      // entity headers (match, team, player, club, championship). One step
+      // smaller than h1 — intentional. A hero heading with a lead uses h1.
       pageTitle: "text-xl md:text-2xl font-bold text-text-heading",
 
       // Body

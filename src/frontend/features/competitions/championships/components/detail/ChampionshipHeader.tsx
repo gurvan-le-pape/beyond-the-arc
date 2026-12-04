@@ -108,8 +108,7 @@ export function ChampionshipHeader({
           {/* Named outright: computed from its content, the name would take in
             each menu's own label too ("Seniors Category · Men Gender …"). */}
           <Text
-            variant="h1"
-            className="text-xl md:text-2xl"
+            variant="pageTitle"
             aria-label={buildChampionshipHeading(championship, {
               gender: genderLabel,
               division: divisionLabel,
