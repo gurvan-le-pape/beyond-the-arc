@@ -1,4 +1,4 @@
-// src/frontend/features/competitions/standings/components/StandingsTable.tsx
+// src/frontend/features/competitions/standings/components/standings-table/index.tsx
 import { useFormatter, useTranslations } from "next-intl";
 
 import type { StandingRow } from "@/features/competitions/standings/types/StandingRow";
