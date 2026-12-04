@@ -1,4 +1,5 @@
 // src/frontend/shared/utils/clubMark.ts
+import { normalizeString } from "./normalizeString";
 
 // Words that name what a club is rather than which club it is. Skipping them
 // is what turns "BASKET CLUB BARCELONNETTE" into "BA" instead of "BC".
@@ -37,9 +38,7 @@ const GENERIC_WORDS = new Set([
  * @returns two uppercase letters, or "?" for an empty name
  */
 export function clubInitials(clubName: string): string {
-  const words = clubName
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+  const words = normalizeString(clubName)
     .toUpperCase()
     .split(/[^A-Z0-9]+/)
     .filter(Boolean);
