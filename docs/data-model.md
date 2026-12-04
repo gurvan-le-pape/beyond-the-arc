@@ -16,6 +16,10 @@ A table holds what cannot be derived from the others. Standings, a championship'
 
 The schema is owned by `prisma/schema.prisma` and applied through Prisma Migrate: the `0_init` baseline migration carries the original schema (including a hand-maintained section for what Prisma's schema language cannot express — CHECK constraints and partial indexes), and every later change is a new migration: generated from a `schema.prisma` edit via `prisma migrate dev`, or written by hand when it is one of those inexpressible objects. The migrations from `20261107120000_wipe_generated_data` to `20261108150000_forfeit_result` took the schema from seventeen tables to nine; see [History](#history).
 
+**A migration is never edited once applied.** `prisma migrate deploy` does not checksum the migrations it has already applied: it counts the pending ones, finds none, prints "No pending migrations to apply." and exits 0. An edit is therefore ignored, silently, by every database that already ran the file, production included, and takes effect only on a fresh one. The `contracts` CI job refuses the edit ([`ci-cd.md`](./ci-cd.md#migration-immutability)); `make refresh-static-data` is the one sanctioned exception ([`data-pipeline.md`](./data-pipeline.md)).
+
+**A migration runs while the site stays up.** Production applies it in a PreSync Job with the old pods still serving, so it must leave a schema the running backend still works with, and a backfill over a large table runs in batches after the deploy, not inside the migration.
+
 A migration file is not a transaction. `prisma migrate deploy` commits each statement on its own (measured on Prisma 7.9.1 against `postgres:18`), which has three consequences:
 
 - A statement that fails leaves the earlier ones applied, and the migration is recorded as failed until someone recovers it by hand. A file that must be all-or-nothing says `BEGIN` and `COMMIT` itself.
