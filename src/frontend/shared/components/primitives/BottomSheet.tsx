@@ -106,7 +106,7 @@ export function BottomSheet({
         "rounded-t-2xl shadow-2xl",
         "max-h-[90vh] w-full max-w-full flex flex-col",
         "p-0 m-0",
-        "backdrop:bg-black/50 backdrop:backdrop-blur-sm",
+        "backdrop:bg-backdrop backdrop:backdrop-blur-sm",
         !isDragging && "transition-transform duration-300",
       )}
       style={{ transform: `translateY(${dragOffset}px)` }}

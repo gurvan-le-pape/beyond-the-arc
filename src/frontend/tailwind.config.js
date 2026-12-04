@@ -91,6 +91,10 @@ module.exports = {
         })),
         ink: byTone((tone) => role(`ink-${tone}`)),
         line: byTone((tone) => role(`line-${tone}`)),
+
+        // The scrim behind a modal, a bottom sheet or a drawer, the same in
+        // every theme.
+        backdrop: "rgb(0 0 0 / 0.5)",
       },
 
       // -----------------------------------------------------------------------
@@ -99,6 +103,13 @@ module.exports = {
       // menu anchored to a control, the sticky header, a drawer's backdrop and
       // the drawer, a modal dialog, the skip link above everything.
       // -----------------------------------------------------------------------
+      // One step below xs, for dense labels: chart legends and axes, overline
+      // badges, the avatar's shirt number. Size only, so the line height comes
+      // from the surrounding text.
+      fontSize: {
+        "2xs": "0.6875rem",
+      },
+
       zIndex: {
         raised: "10",
         dropdown: "20",

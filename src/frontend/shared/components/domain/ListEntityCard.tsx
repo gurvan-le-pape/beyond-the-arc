@@ -99,7 +99,6 @@ export function ListEntityCard({
         className={cn(
           "flex items-center justify-between gap-3 flex-wrap",
           "px-5 py-3",
-          "border-b border-white/5",
           config.bg,
         )}
       >

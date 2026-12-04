@@ -87,7 +87,7 @@ export function QuickSearch() {
       </AriaButton>
       <ModalOverlay
         isDismissable
-        className="fixed inset-0 z-modal flex items-start justify-center bg-black/40 px-3 pt-[12vh] backdrop-blur-sm data-[entering]:animate-popover-in data-[exiting]:animate-popover-out"
+        className="fixed inset-0 z-modal flex items-start justify-center bg-backdrop px-3 pt-[12vh] backdrop-blur-sm data-[entering]:animate-popover-in data-[exiting]:animate-popover-out"
       >
         <Modal className="w-full max-w-xl">
           <Dialog

@@ -43,7 +43,7 @@ export function HotspotsLegend({ maxValue }: HotspotsLegendProps) {
             className="w-full h-4 rounded shadow-sm"
             style={{ background: `linear-gradient(to right, ${GRADIENT})` }}
           />
-          <div className="flex justify-between text-[11px] text-text-secondary px-0.5">
+          <div className="flex justify-between text-2xs text-text-secondary px-0.5">
             <span>0</span>
             <span>{maxValue}</span>
           </div>
