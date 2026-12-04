@@ -1,4 +1,4 @@
-// src/frontend/features/shot-chart/components/overlays/HotspotZoneShape.tsx
+// src/frontend/features/shot-chart/components/overlays/hotspots-overlay/HotspotZoneShape.tsx
 import type React from "react";
 
 import { COURT_COLOURS } from "@/features/shot-chart/constants/courtConstants";

@@ -1,4 +1,4 @@
-// src/frontend/features/shot-chart/components/overlays/ZoneStatLabel.tsx
+// src/frontend/features/shot-chart/components/overlays/hotspots-overlay/ZoneStatLabel.tsx
 import { useFormatter } from "next-intl";
 
 import { createStatFormat } from "@/shared/utils/statFormat";
