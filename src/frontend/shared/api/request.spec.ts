@@ -1,4 +1,4 @@
-// src/frontend/lib/services/api.spec.ts
+// src/frontend/shared/api/request.spec.ts
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /** A fetch that never answers, and rejects with the signal's reason on abort. */
@@ -85,7 +85,7 @@ async function loadRequest(runtime: "server" | "browser") {
   vi.stubEnv("INTERNAL_API_URL", "http://backend:4000/api");
   vi.stubEnv("NEXT_PUBLIC_API_URL", "/api");
   if (runtime === "browser") vi.stubGlobal("window", globalThis);
-  return (await import("./api")).request;
+  return (await import("./request")).request;
 }
 
 /** Records every call and answers each with `respond()`. */
@@ -347,7 +347,7 @@ describe("request — the HTTP contract", () => {
     vi.resetModules();
     vi.stubEnv("NEXT_PUBLIC_API_URL", "");
     vi.stubGlobal("window", globalThis);
-    const { request } = await import("./api");
+    const { request } = await import("./request");
 
     await expect(request("/teams")).rejects.toThrow(
       "NEXT_PUBLIC_API_URL is not set",

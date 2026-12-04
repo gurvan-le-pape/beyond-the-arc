@@ -36,7 +36,7 @@ export default defineConfig({
         ["lcov", { projectRoot: path.resolve(__dirname, "../..") }],
         "text-summary",
       ],
-      include: ["app/**", "features/**", "lib/**", "shared/**"],
+      include: ["app/**", "features/**", "shared/**"],
       exclude: ["**/*.spec.*", "**/types/**", "**/*.d.ts"],
     },
     projects: [

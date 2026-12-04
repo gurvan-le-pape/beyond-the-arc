@@ -9,7 +9,7 @@ import type { components } from "./api.generated";
  * of reach of the contract, and nothing then checks it: a claim like
  * `error: "NotFoundException"` can sit here while the API sends the HTTP status
  * name, `"Not Found"`. The `as Partial<ApiErrorResponse>` cast in
- * `lib/services/api.ts` would be asserting against a local belief.
+ * `shared/api/request.ts` would be asserting against a local belief.
  * Aliasing the generated schema makes them assertions against the document the
  * backend emits.
  */

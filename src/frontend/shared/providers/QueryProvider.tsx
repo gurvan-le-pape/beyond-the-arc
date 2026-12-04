@@ -1,4 +1,4 @@
-// src/frontend/lib/providers/query-client-provider.tsx
+// src/frontend/shared/providers/QueryProvider.tsx
 "use client";
 
 import {

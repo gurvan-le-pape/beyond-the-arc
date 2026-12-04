@@ -1,5 +1,5 @@
 // src/frontend/features/organizations/clubs/api/clubs.service.ts
-import { request, ServerRevalidate } from "@/lib/services/api";
+import { request, ServerRevalidate } from "@/shared/api/request";
 
 import type { ClubBasic } from "../types/ClubBasic";
 import type { ClubDetailed } from "../types/ClubDetailed";

@@ -262,13 +262,13 @@ export default [
           object: "AbortSignal",
           property: "any",
           message:
-            "Safari 17.4+. Combine signals with an AbortController instead — see withTimeout in lib/services/api.ts.",
+            "Safari 17.4+. Combine signals with an AbortController instead — see withTimeout in shared/api/request.ts.",
         },
         {
           object: "AbortSignal",
           property: "timeout",
           message:
-            "Safari 16+. Use an AbortController and setTimeout — see withTimeout in lib/services/api.ts.",
+            "Safari 16+. Use an AbortController and setTimeout — see withTimeout in shared/api/request.ts.",
         },
       ],
     },

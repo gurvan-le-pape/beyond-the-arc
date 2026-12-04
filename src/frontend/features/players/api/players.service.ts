@@ -1,5 +1,5 @@
 // src/frontend/features/players/api/players.service.ts
-import { request, ServerRevalidate } from "@/lib/services/api";
+import { request, ServerRevalidate } from "@/shared/api/request";
 import type { PaginatedResponse } from "@/shared/types/Pagination";
 
 import type { Player } from "../types/Player";

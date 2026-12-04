@@ -1,4 +1,4 @@
-// src/frontend/lib/services/api.ts
+// src/frontend/shared/api/request.ts
 import { ApiError } from "@/shared/types/Api";
 import { toApiError } from "@/shared/utils/toApiError";
 

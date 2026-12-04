@@ -4,8 +4,8 @@
     "barrels:lint": "cd src/backend && npx eslint --fix 'common/*/index.ts'",
     "quality": "npm run quality:knip && npm run quality:dup",
     "quality:knip": "knip --directory src/frontend --no-exit-code --no-progress && knip --directory src/backend --no-exit-code --no-progress",
-    "quality:deps": "depcruise src/frontend/app src/frontend/features src/frontend/shared src/frontend/lib --config .dependency-cruiser.cjs --ts-config src/frontend/tsconfig.json --output-type err-long && depcruise src/backend/common src/backend/modules --config .dependency-cruiser.cjs --ts-config src/backend/tsconfig.json --output-type err-long",
-    "quality:dup": "jscpd src/backend/common src/backend/modules src/frontend/app src/frontend/features src/frontend/shared src/frontend/lib"
+    "quality:deps": "depcruise src/frontend/app src/frontend/features src/frontend/shared --config .dependency-cruiser.cjs --ts-config src/frontend/tsconfig.json --output-type err-long && depcruise src/backend/common src/backend/modules --config .dependency-cruiser.cjs --ts-config src/backend/tsconfig.json --output-type err-long",
+    "quality:dup": "jscpd src/backend/common src/backend/modules src/frontend/app src/frontend/features src/frontend/shared"
   },
   "devDependencies": {
     "barrelsby": "^2.8.1",
