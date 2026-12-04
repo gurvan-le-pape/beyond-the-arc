@@ -43,8 +43,5 @@
   "mapCaptionDepartmental": "Cliquez sur un département pour voir les championnats de son comité.",
   "listColumns": {
     "category": "Catégorie"
-  },
-  "searchLabel": "Rechercher un département",
-  "searchPlaceholder": "Nom ou numéro",
-  "noMatch": "Aucun département ne correspond à « {query} »."
+  }
 }

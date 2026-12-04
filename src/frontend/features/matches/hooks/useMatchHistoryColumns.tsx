@@ -157,6 +157,7 @@ export function useMatchHistoryColumns<T extends MatchWithScore>(
   }: { withTime?: boolean; withResult?: boolean } = {},
 ): TableColumn<T>[] {
   const t = useTranslations("common");
+  const tMatches = useTranslations("matches");
   const locale = useLocale();
 
   return useMemo<TableColumn<T>[]>(() => {
@@ -181,8 +182,8 @@ export function useMatchHistoryColumns<T extends MatchWithScore>(
         loss: t("matchHistory.loss"),
         lossShort: t("matchHistory.lossShort"),
         forfeit: t("matchHistory.forfeit"),
-        unavailable: t("matchHistory.resultUnavailable"),
+        unavailable: tMatches("resultUnavailable"),
       }),
     ];
-  }, [t, locale, currentTeamId, withTime, withResult]);
+  }, [t, tMatches, locale, currentTeamId, withTime, withResult]);
 }

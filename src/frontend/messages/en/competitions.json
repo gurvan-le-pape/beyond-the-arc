@@ -43,8 +43,5 @@
   "mapCaptionDepartmental": "Click a department to see its committee's championships.",
   "listColumns": {
     "category": "Category"
-  },
-  "searchLabel": "Find a department",
-  "searchPlaceholder": "Name or number",
-  "noMatch": "No department matches “{query}”."
+  }
 }

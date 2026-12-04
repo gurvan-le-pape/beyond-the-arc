@@ -41,6 +41,7 @@ export function OrganiserPicker({
 }: OrganiserPickerProps) {
   const t = useTranslations("competitions");
   const tCommon = useTranslations("common");
+  const tOrganizations = useTranslations("organizations");
   const [query, setQuery] = useState("");
   const searchable = level === "departmental";
   const folded = normalizeString(query.trim());
@@ -53,8 +54,8 @@ export function OrganiserPicker({
       <p className="text-text-secondary">{t(LEVEL_TAB_CONFIG[level].pick)}</p>
       {searchable && (
         <SearchField
-          label={t("searchLabel")}
-          placeholder={t("searchPlaceholder")}
+          label={tOrganizations("committees.searchLabel")}
+          placeholder={tOrganizations("committees.searchPlaceholder")}
           value={query}
           onChange={(value) => {
             // A row the search removes never fires its mouse-leave.
@@ -76,7 +77,9 @@ export function OrganiserPicker({
         />
       )}
       {visible.length === 0 && organisers.length > 0 && (
-        <NoMatch>{t("noMatch", { query: query.trim() })}</NoMatch>
+        <NoMatch>
+          {tOrganizations("committees.noMatch", { query: query.trim() })}
+        </NoMatch>
       )}
     </div>
   );
