@@ -1,11 +1,11 @@
-// src/frontend/features/competitions/standings/components/StandingsTable.spec.tsx
+// src/frontend/features/competitions/standings/components/standings-table/index.spec.tsx
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { StandingRow } from "@/features/competitions/standings/types/StandingRow";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
-import { StandingsTable } from "./StandingsTable";
+import { StandingsTable } from ".";
 
 function row(
   teamId: number,

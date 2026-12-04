@@ -12,7 +12,7 @@ import { buildChampionshipTitle } from "@/features/competitions/championships/ut
 import { resolveOrganizationId } from "@/features/competitions/championships/utils/resolveOrganizationId";
 import { resolvePoolId } from "@/features/competitions/championships/utils/resolvePoolId";
 import { standingsService } from "@/features/competitions/standings/api/standings.service";
-import { StandingsTable } from "@/features/competitions/standings/components/StandingsTable";
+import { StandingsTable } from "@/features/competitions/standings/components/standings-table";
 import { matchesService } from "@/features/matches/api/matches.service";
 import { MatchesByRound } from "@/features/matches/components/list/matches-by-round";
 import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";

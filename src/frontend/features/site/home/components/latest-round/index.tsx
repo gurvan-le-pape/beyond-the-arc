@@ -6,7 +6,7 @@ import type { Championship } from "@/features/competitions/championships/types/C
 import { buildChampionshipHeading } from "@/features/competitions/championships/utils/buildChampionshipHeading";
 import { buildChampionshipOrganizer } from "@/features/competitions/championships/utils/buildChampionshipOrganizer";
 import type { RecentPool } from "@/features/competitions/pools/types/RecentPool";
-import { StandingsTable } from "@/features/competitions/standings/components/StandingsTable";
+import { StandingsTable } from "@/features/competitions/standings/components/standings-table";
 import type { StandingRow } from "@/features/competitions/standings/types/StandingRow";
 import type { Match } from "@/features/matches/types/Match";
 import { TextLink } from "@/shared/components/primitives/TextLink";
