@@ -4,11 +4,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { matchesService } from "@/features/matches/api/matches.service";
 import { SeasonShotChart } from "@/features/shot-chart/components/variants/SeasonShotChart";
-import { PerGameStatsPanel } from "@/features/stats/components/PerGameStatsPanel";
 import { teamsService } from "@/features/teams/api/teams.service";
 import { TeamMatches } from "@/features/teams/components/detail/team-matches";
 import { TeamRoster } from "@/features/teams/components/detail/team-roster";
 import { TeamHeader } from "@/features/teams/components/detail/TeamHeader";
+import { PerGameStatsPanel } from "@/shared/components/domain/PerGameStatsPanel";
 import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
 import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
