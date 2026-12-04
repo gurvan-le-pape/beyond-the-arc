@@ -15,6 +15,7 @@ runRule("enforce-component-folder-structure", rule, {
     { filename: `${components}/match-card/useCardState.ts`, code },
     { filename: `${components}/match-card/types.ts`, code },
     { filename: `${components}/match-card/formatScore.ts`, code },
+    { filename: `${components}/a/b/c/d/e/Score.tsx`, code },
     { filename: `${root}/shared/components/table/variants.ts`, code },
   ],
   invalid: [
@@ -45,7 +46,7 @@ runRule("enforce-component-folder-structure", rule, {
       ],
     },
     {
-      filename: `${components}/a/b/c/d/Score.tsx`,
+      filename: `${components}/a/b/c/d/e/f/Score.tsx`,
       code,
       errors: [{ messageId: "depthExceeded" }],
     },

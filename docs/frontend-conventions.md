@@ -75,7 +75,7 @@ The same holds one layer down: an interface piece that can be described without 
 ### Sections and depth
 
 - The first level under `components/` may be **section folders** (`detail/`, `list/`, `map/`) grouping components by the page area they serve. Section folders contain component files and composite folders; they have no `index.tsx` of their own.
-- **Maximum depth: 3 folder levels below `components/`** (section → composite → sub-composite). Deeper trees flatten into siblings, with ownership expressed by name prefix (`MatchStatusBadge` beside `MatchStatus`, not a `match-status/` folder).
+- **Maximum depth: 5 folder levels below `components/`** (a section, then composites nested inside the one composite that uses them). A composite used by only one other composite lives inside it, so a folder holds everything that only it uses — `detail/match-body/match-summary-tabs/match-events/event-timeline/`. Past five, flatten into siblings, with ownership expressed by name prefix (`MatchStatusBadge` beside `MatchStatus`, not a `match-status/` folder).
 - **Role grouping** (`shot-chart` style: `court/`, `overlays/`, `headers/`) is permitted for a feature that is essentially one component with many small parts — the same depth cap applies.
 - No `utils/`, `types/`, or `hooks/` *directories* inside `components/`. Component-private helpers live as files inside their composite folder; anything else belongs in the feature-level directories.
 
@@ -312,7 +312,7 @@ Custom ESLint rules in `src/frontend/eslint-rules/`, wired in `eslint.config.mjs
 
 | Rule | Enforces |
 | --- | --- |
-| `enforce-component-folder-structure` | `index.tsx` composite roots, no `_` prefixes, kebab-case folders, depth ≤ 3, no `utils/`/`types/`/`hooks/` dirs under `components/`, colocated files only inside composite folders |
+| `enforce-component-folder-structure` | `index.tsx` composite roots, no `_` prefixes, kebab-case folders, depth ≤ 5, no `utils/`/`types/`/`hooks/` dirs under `components/`, colocated files only inside composite folders |
 | `enforce-file-naming` | camelCase `useX` hook filenames (including `api/`), camelCase constants/utils filenames |
 | `no-cross-composite-import` | Composite folders are only imported via their folder path (`index.tsx`) |
 | `no-mixed-type-file` | `types/` files are purely generated-alias or purely hand-written |
@@ -332,7 +332,7 @@ Three upstream rules carry conventions of their own: `no-restricted-syntax` (no 
 1. Single file or composite? Split by responsibility (see [When to split](#when-to-split)); only create a folder if the component has private sub-parts; root is `index.tsx`.
 2. Does it draw a club, team, match, side or event? Use the shared domain component (see [The basketball vocabulary](#the-basketball-vocabulary)).
 3. Place hooks/types/helpers by consumer count: one composite → colocate inside it; two+ consumers (or pages/api) → feature-level directory.
-4. Respect the depth cap (≤ 3 below `components/`) — flatten with name prefixes instead of nesting deeper.
+4. Respect the depth cap (≤ 5 below `components/`) — flatten with name prefixes instead of nesting deeper.
 5. Strings: resolve the component's own vocabulary inside it (`useTranslations` / `await getTranslations`), and take the caller's content as plain `string` props. Never accept the translator itself as a prop — `no-translator-prop` enforces that half; which side a given string falls on is a judgement call, described under [Internationalisation](./frontend.md#internationalisation) in `frontend.md`.
 6. Props: a local `interface <Component>Props`, members `readonly` and documented where they carry a unit, a coordinate space or a sentinel. See [Props](#props).
 7. Layout: directive, imports, types, constants, helpers, then each component under its props, then trailing exports. See [File layout](#file-layout).
