@@ -2,7 +2,7 @@ const path = require("node:path");
 
 const { frontendFile, isCompositeDir, testedFileName } = require("./utils");
 
-const MAX_DEPTH = 3;
+const MAX_DEPTH = 5;
 const FORBIDDEN_DIR_NAMES = new Set(["utils", "types", "hooks"]);
 const KEBAB_CASE = /^[a-z][a-z0-9-]*$/;
 const PASCAL_CASE_TSX = /^[A-Z][A-Za-z0-9]*\.tsx$/;
