@@ -161,7 +161,6 @@ describe("CacheInterceptor", () => {
       const cacheManager = makeCacheManager();
       const { instance } = makeInterceptor(undefined, cacheManager);
 
-      // Simulate a slow upstream response
       let resolve!: (v: unknown) => void;
       const upstreamPromise = new Promise((r) => {
         resolve = r;
