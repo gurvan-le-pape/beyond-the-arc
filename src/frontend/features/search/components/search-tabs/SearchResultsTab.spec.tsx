@@ -1,4 +1,4 @@
-// src/frontend/features/search/components/SearchResultsTab.spec.tsx
+// src/frontend/features/search/components/search-tabs/SearchResultsTab.spec.tsx
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 

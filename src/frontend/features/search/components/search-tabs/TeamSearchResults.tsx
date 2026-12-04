@@ -1,4 +1,4 @@
-// src/frontend/features/search/components/TeamSearchResults.tsx
+// src/frontend/features/search/components/search-tabs/TeamSearchResults.tsx
 "use client";
 
 import { Users } from "lucide-react";

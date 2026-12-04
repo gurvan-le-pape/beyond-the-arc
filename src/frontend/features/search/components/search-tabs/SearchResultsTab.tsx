@@ -1,4 +1,4 @@
-// src/frontend/features/search/components/SearchResultsTab.tsx
+// src/frontend/features/search/components/search-tabs/SearchResultsTab.tsx
 "use client";
 
 import { Search } from "lucide-react";
