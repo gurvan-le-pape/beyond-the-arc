@@ -23,16 +23,4 @@ export interface StatComparisonProps {
   readonly labelA: string;
   readonly labelB: string;
   readonly config: StatConfig[];
-  /**
-   * dual     — single split bar, winner underlined
-   * mirrored — two bars growing from centre, winner pill
-   */
-  readonly variant?: "dual" | "mirrored";
-  /**
-   * Percentage key map, only applied in the "dual" variant.
-   * e.g. { fieldGoals: "fieldGoalPercentage" }
-   * Renders as "made (pct %)" — the mapped value is a number out of 100, and
-   * the percent sign is placed by the locale. A null percentage renders the made/attempted value alone.
-   */
-  readonly percentageMap?: Record<string, string>;
 }

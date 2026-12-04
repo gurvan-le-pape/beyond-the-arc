@@ -7,7 +7,7 @@ import { useMemo } from "react";
 import { usePlayer } from "@/features/players/api/usePlayers";
 import type { Player } from "@/features/players/types/Player";
 import type { PlayerDetail } from "@/features/players/types/PlayerDetail";
-import { StatComparison } from "@/shared/components/blocks/stat-comparison";
+import { MirroredStatComparison } from "@/shared/components/blocks/stat-comparison";
 import { ErrorMessage } from "@/shared/components/feedback/ErrorMessage";
 import { Spinner } from "@/shared/components/feedback/Spinner";
 import { SEASON_STATS } from "@/shared/constants/seasonStats";
@@ -55,8 +55,7 @@ export function OpponentComparison({
 
   return (
     <div className="max-w-2xl mx-auto animate-slide-up">
-      <StatComparison
-        variant="mirrored"
+      <MirroredStatComparison
         sideA={player.seasonStats}
         sideB={data.seasonStats}
         labelA={formatPlayerLabel(player)}
