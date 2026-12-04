@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 
 import type { Team } from "@/features/teams/types/Team";
-import { EntityCardBadges } from "@/shared/components/domain/EntityCardBadges";
+import { EntityBadges } from "@/shared/components/domain/EntityBadges";
 import { EntityCardBody } from "@/shared/components/domain/EntityCardBody";
 import {
   getLevelCardStyles,
@@ -56,7 +56,8 @@ export function TeamCard({ team }: TeamCardProps) {
         </Text>
       }
       badges={
-        <EntityCardBadges
+        <EntityBadges
+          onTint
           category={category}
           gender={gender}
           division={division}

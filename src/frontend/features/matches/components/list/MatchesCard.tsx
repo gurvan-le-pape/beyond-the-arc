@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import type { Match } from "@/features/matches/types/Match";
 import { matchupSide } from "@/features/matches/utils/matchupSide";
-import { EntityCardBadges } from "@/shared/components/domain/EntityCardBadges";
+import { EntityBadges } from "@/shared/components/domain/EntityBadges";
 import {
   getLevelCardStyles,
   ListEntityCard,
@@ -57,7 +57,8 @@ export function MatchesCard({ match }: MatchesCardProps) {
         </div>
       }
       badges={
-        <EntityCardBadges
+        <EntityBadges
+          onTint
           category={match.pool.championship.category}
           gender={match.pool.championship.gender}
           division={match.pool.championship.division}

@@ -19,13 +19,12 @@ import { cn } from "@/shared/utils/cn";
  */
 export const LIST_ENTITY_CARD_GRID = "grid grid-cols-1 xl:grid-cols-2 gap-4";
 
-/** A list card's colours for a competition level: tint, border, ink, badge and hover. */
+/** A list card's colours for a competition level: tint, border, ink and hover. */
 const LEVEL_CARD_STYLES = {
   departmental: {
     bg: "bg-tint-departmental",
     border: "border-solid-departmental",
     text: "text-ink-departmental",
-    badgeVariant: "departmental-on-header" as const,
     hover:
       "hover:border-line-departmental hover:shadow-[0_0_0_1px_rgb(var(--color-solid-departmental))]",
   },
@@ -34,7 +33,6 @@ const LEVEL_CARD_STYLES = {
     bg: "bg-tint-regional",
     border: "border-solid-regional",
     text: "text-ink-regional",
-    badgeVariant: "regional-on-header" as const,
     hover:
       "hover:border-line-regional hover:shadow-[0_0_0_1px_rgb(var(--color-solid-regional))]",
   },
@@ -43,7 +41,6 @@ const LEVEL_CARD_STYLES = {
     bg: "bg-tint-national",
     border: "border-solid-national",
     text: "text-ink-national",
-    badgeVariant: "national-on-header" as const,
     hover:
       "hover:border-line-national hover:shadow-[0_0_0_1px_rgb(var(--color-solid-national))]",
   },
@@ -52,7 +49,6 @@ const LEVEL_CARD_STYLES = {
     bg: "bg-surface-inset",
     border: "border-divide",
     text: "text-text-secondary",
-    badgeVariant: "default" as const,
     hover: "hover:border-divide",
   },
 } as const;
@@ -71,7 +67,7 @@ interface ListEntityCardProps {
   readonly level: CompetitionLevel | undefined;
   /** Header content after the status dot (title / date). */
   readonly headerLeft: ReactNode;
-  /** Right-aligned badge cluster (see EntityCardBadges). */
+  /** Right-aligned badge cluster (see EntityBadges). */
   readonly badges: ReactNode;
   /** Card body. */
   readonly children: ReactNode;
