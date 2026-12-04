@@ -1,0 +1,53 @@
+import { expect, test } from "../fixtures";
+
+// The seeded data is random: the journeys follow links and check that each
+// page shows real data, never a given name or score.
+
+test("home → standings → team → player", async ({ page }) => {
+  await page.goto("/en");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+  await page.getByRole("link", { name: "Full table" }).click();
+  await expect(page).toHaveURL(/\/en\/championships\/\d+/);
+  const teamLinks = page.getByRole("main").locator('a[href*="/teams/"]');
+  await expect(teamLinks.nth(1)).toBeVisible();
+
+  await teamLinks.first().click();
+  await expect(page).toHaveURL(/\/en\/teams\/\d+/);
+  await expect(page.getByRole("heading", { name: "Roster" })).toBeVisible();
+
+  const playerLinks = page.getByRole("main").locator('a[href*="/players/"]');
+  await expect(playerLinks).toHaveCount(12);
+  await playerLinks.first().click();
+  await expect(page).toHaveURL(/\/en\/players\/\d+/);
+  await expect(page.getByRole("heading", { name: "Season statistics" })).toBeVisible();
+  await expect(page.getByRole("main").locator('a[href*="/matches/"]').first()).toBeVisible();
+});
+
+test("match: box scores and play-by-play", async ({ page }) => {
+  await page.goto("/en");
+  await page.getByRole("main").locator('a[href*="/matches/"]').first().click();
+  await expect(page).toHaveURL(/\/en\/matches\/\d+/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(" vs ");
+
+  for (const tab of ["Home Team", "Away Team"]) {
+    await page.getByRole("tab", { name: tab }).click();
+    const panel = page.getByRole("tabpanel");
+    await expect(panel.locator('a[href*="/players/"]').first()).toBeVisible();
+  }
+
+  await page.getByRole("tab", { name: "Play-by-play" }).click();
+  await expect(page.getByRole("tabpanel")).not.toBeEmpty();
+});
+
+test("championships picker → a regional championship", async ({ page }) => {
+  await page.goto("/en/championships");
+  await page.getByRole("main").getByRole("link", { name: "Corse", exact: true }).first().click();
+  await expect(page).toHaveURL(/league=5/);
+  await expect(page.getByRole("heading", { name: "Corse" })).toBeVisible();
+
+  await page.getByRole("main").locator('a[href*="/championships/"]').first().click();
+  await expect(page).toHaveURL(/\/en\/championships\/\d+/);
+  await expect(page.getByRole("heading", { name: "Standings" })).toBeVisible();
+  await expect(page.getByRole("main").locator('a[href*="/teams/"]').nth(1)).toBeVisible();
+});
