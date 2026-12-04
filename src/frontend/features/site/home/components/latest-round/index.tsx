@@ -44,7 +44,6 @@ export function LatestRound({
   standings,
 }: LatestRoundProps) {
   const t = useTranslations("home.latestRound");
-  const tHome = useTranslations("home");
   const tCommon = useTranslations("common");
   const tCompetitions = useTranslations("competitions");
   const locale = useLocale();
@@ -55,7 +54,7 @@ export function LatestRound({
   // The organisation is the name and the rest of the title is detail under it.
   const championshipName = buildChampionshipOrganizer(
     championship,
-    tHome(`levels.${championship.level}.name`),
+    tCommon(`competition.levels.${championship.level}`),
   );
   const championshipDetails = [
     buildChampionshipHeading(championship, {
@@ -86,17 +85,13 @@ export function LatestRound({
   return (
     <section
       aria-labelledby="latest-round-title"
-      className="px-6 py-10 border-b border-divide"
+      className="border-b border-divide px-6 py-10 md:px-8"
     >
       <div className="mb-8">
         <Text variant="overline">
           {t("eyebrow", { matchday, date: playedOn })}
         </Text>
-        <Text
-          variant="h2"
-          id="latest-round-title"
-          className="mt-2 text-2xl md:text-3xl font-bold"
-        >
+        <Text variant="h1" as="h2" id="latest-round-title" className="mt-2">
           {championshipName}
         </Text>
         <Text variant="body" className="mt-1">
