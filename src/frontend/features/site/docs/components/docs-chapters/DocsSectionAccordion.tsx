@@ -44,7 +44,6 @@ export function DocsSectionAccordion({
         {({ isExpanded }) => (
           <>
             <Heading level={2}>
-              {/* Hover steps up to surface-raised via inset */}
               <Button
                 slot="trigger"
                 className="group w-full flex cursor-pointer items-center gap-4 p-6 text-left hover:bg-surface-inset transition-colors duration-200 focus-ring-inset"

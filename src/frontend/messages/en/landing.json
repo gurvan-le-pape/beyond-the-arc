@@ -142,15 +142,18 @@
     "database": {
       "diagramTitle": "Entity relationship diagram",
       "diagramAlt": "Database schema diagram showing all entities and their relationships",
-      "keyTables": "Key Database Tables",
+      "keyTables": "Database Tables",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "tables": {
+        "leagues": "Regional leagues, the top of the structure",
+        "committees": "Departmental committees and their league",
+        "clubs": "Clubs, their committees and locations",
         "championships": "Championships and tournament structures",
+        "pools": "Groups of teams within a championship",
         "teams": "Team information and rosters",
         "players": "Player profiles and details",
         "matches": "Match results and box scores",
-        "clubs": "Clubs, their committees and locations",
         "matchEvents": "Play-by-play events and shot locations"
       }
     }
