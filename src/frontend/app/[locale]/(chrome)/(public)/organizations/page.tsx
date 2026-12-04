@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { OrganizationTypes } from "@/features/organizations/components/organization-types";
+import { OrganizationTypes } from "@/features/organizations/components/OrganizationTypes";
 import { statsService } from "@/features/stats/api/stats.service";
 import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";

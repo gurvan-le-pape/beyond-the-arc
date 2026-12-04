@@ -8,7 +8,7 @@ import { standingsService } from "@/features/competitions/standings/api/standing
 import { matchesService } from "@/features/matches/api/matches.service";
 import { ClubsMapTeaser } from "@/features/site/home/components/clubs-map-teaser";
 import { CompetitionLevels } from "@/features/site/home/components/competition-levels";
-import { ExploreShortcuts } from "@/features/site/home/components/explore-shortcuts";
+import { ExploreShortcuts } from "@/features/site/home/components/ExploreShortcuts";
 import { HomeHero } from "@/features/site/home/components/HomeHero";
 import { HomeStats } from "@/features/site/home/components/HomeStats";
 import { LatestRound } from "@/features/site/home/components/latest-round";
