@@ -8,14 +8,13 @@ import { PlayerComparison } from "@/features/players/components/detail/player-co
 import { PlayerHeader } from "@/features/players/components/detail/PlayerHeader";
 import { PlayerMatchHistoryTable } from "@/features/players/components/detail/PlayerMatchHistoryTable";
 import { SeasonShotChart } from "@/features/shot-chart/components/variants/SeasonShotChart";
+import { TeamBreadcrumb } from "@/features/teams/components/detail/TeamBreadcrumb";
 import { PerGameStatsPanel } from "@/shared/components/domain/PerGameStatsPanel";
 import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
-import { Breadcrumb } from "@/shared/components/navigation/Breadcrumb";
 import type { LocalePageProps } from "@/shared/types/PageProps";
 import { handleServerError } from "@/shared/utils/handleServerError";
 import { parseRouteId } from "@/shared/utils/parseRouteId";
-import { formatTeamName } from "@/shared/utils/teamName";
 import { withServerErrorMetadata } from "@/shared/utils/withServerErrorMetadata";
 
 /**
@@ -58,10 +57,7 @@ async function PlayerDetailPage({
   const { locale } = routeParams;
   const playerId = parseRouteId(routeParams.playerId);
   setRequestLocale(locale);
-  const [t, tOrganizations] = await Promise.all([
-    getTranslations({ locale, namespace: "players" }),
-    getTranslations({ locale, namespace: "organizations" }),
-  ]);
+  const t = await getTranslations({ locale, namespace: "players" });
 
   const [player, matches, shots] = await Promise.all([
     playersService.getById(playerId),
@@ -71,26 +67,7 @@ async function PlayerDetailPage({
 
   return (
     <PageLayout>
-      {/* A player belongs to a team and the team to its club, so the trail
-          continues the club's and then the team's. */}
-      <Breadcrumb
-        items={[
-          { label: tOrganizations("breadcrumb"), href: "/organizations" },
-          {
-            label: tOrganizations("clubs.label"),
-            href: "/organizations/clubs",
-          },
-          {
-            label: player.team.club.name,
-            href: `/organizations/clubs/${player.team.club.id}`,
-          },
-          {
-            label: formatTeamName(player.team.club.name, player.team.number),
-            href: `/teams/${player.team.id}`,
-          },
-          { label: player.name, current: true },
-        ]}
-      />
+      <TeamBreadcrumb team={player.team} current={player.name} />
       <PlayerHeader player={player} />
 
       <PerGameStatsPanel stats={player.seasonStats} />
