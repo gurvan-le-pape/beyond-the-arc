@@ -184,9 +184,7 @@ The scheduler's Dockerfile creates a dedicated `appuser` and sets `PYTHONPATH` s
 
 ## Known limitations
 
-**No staging environment.** A merge to `main` reaches production within minutes. Cluster changes are tried on the lab first, which runs the same k3s release and the same manifests, but not the same data volume or traffic. The CX23 becomes staging in phase 7.
-
-**One node, one database instance.** A host failure is an outage, recovered by provisioning a new server with Ansible, bootstrapping Argo CD and restoring from R2. No high availability, no replica.
+**Cluster changes are tried on the lab, not on a copy of production.** The lab runs the same k3s release and the same manifests, but not the same data volume or traffic; there is no staging environment (see [`architecture.md`](./architecture.md#known-limitations)). The CX23 becomes staging in phase 7.
 
 **Host configuration is applied by hand.** The Ansible playbooks reproduce each host and `--check --diff` reports drift, but nothing runs them on a schedule or in CI, which holds no server access.
 

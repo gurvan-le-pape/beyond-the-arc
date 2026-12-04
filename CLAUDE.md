@@ -113,8 +113,6 @@ Two distinct data sources, handled differently:
 - **Static** (competition structure, geography) — real French basketball data for metropolitan France, scraped from FFBB's public site (`scripts/ffbb-import/`) and geocoded via the French government's BAN API, seeded by the `1_seed_static_data` Prisma migration and applied with the schema by `prisma migrate deploy`. Re-run with `make refresh-static-data` when it needs refreshing; see `docs/data-pipeline.md`.
 - **Dynamic** (match results, stats, shot charts) — generated continuously by the Python scheduler (`src/backend/db/python`, run as the `scheduler` service locally and Deployment in production), organized into `generation/` (season/match/playtime generation), `simulation/` (match simulator + game state manager), and `db/` (repository layer). `matches.status` is what stops a match being generated twice; season setup commits one league at a time and skips a league that already has teams in this season's championships.
 
-## Known limitations (intentional, not oversights)
+## Known limitations
 
-- No hosted staging environment — CI-passing changes on `main` reach production within minutes, through Argo CD Image Updater (`docs/adr/0002-gitops-deploys.md`).
-- Match data is simulated, not from a live feed (portfolio project).
-- One k3s node, one PostgreSQL instance — no high availability or DB replication (`docs/adr/0001-k3s-single-node.md`).
+No staging (a CI-passing merge to `main` reaches production within minutes), simulated match data, one node: intentional, listed in `docs/architecture.md` (*Known limitations*) and argued in `docs/adr/`.

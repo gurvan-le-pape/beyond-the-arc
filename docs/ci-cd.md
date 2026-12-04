@@ -8,7 +8,7 @@
 
 CI/CD is GitHub Actions: `.github/workflows/ci.yml`, plus `audit.yml` for the dependency audit, `image-scan.yml` for the deployed images, `renovate.yml` for the [update report](#update-report) and `ghcr-cleanup.yml` for old ones. Every job runs on self-hosted runners (see [Runners](#runners)). `ci.yml` runs on every pull request and every push to `main`, and can be started by hand (`workflow_dispatch`). On `main` it builds the production images, starts them, pushes them to the GitHub Container Registry (GHCR), and deploys them to the VPS over SSH.
 
-There is no separate staging environment. A push to `main` that passes CI goes straight to production.
+There is no staging environment (see [`architecture.md`](./architecture.md#known-limitations)): a push to `main` that passes CI goes straight to production.
 
 A ruleset on `main` refuses direct pushes, force-pushes and deletion: every change arrives through a pull request. It also requires one check, [`gate`](#gate), from the GitHub Actions app, to pass on the pull request's latest commit, which does not have to be up to date with `main`. The ruleset names it by job `name:`: renaming `gate` blocks every merge until the ruleset is updated, and any other job can be renamed as long as `gate` still needs it.
 
@@ -232,8 +232,6 @@ Four containers, `wsl-1` to `wsl-4`, on the developer's machine, selected with `
 ---
 
 ## Known limitations
-
-**No staging deployment.** Image Updater moves production to `main`'s newest images directly; nothing deploys to a staging environment first, because none exists yet (the CX23 becomes one after it stops being the rollback host).
 
 **The database image is not pushed to the registry.** It is the official `postgres` image, pulled from Docker Hub by the base Compose file, so it needs no build step here. The other four — frontend, backend, migrate and scheduler — are all published and pinned.
 
