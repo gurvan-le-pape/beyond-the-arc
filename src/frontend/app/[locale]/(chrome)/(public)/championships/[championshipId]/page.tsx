@@ -119,26 +119,18 @@ async function ChampionshipsDetailPage({
 
   return (
     <PageLayout>
-      <ChampionshipSections
-        header={
-          <>
-            <ChampionshipBreadcrumb championship={championship} />
-
-            <ChampionshipHeader
-              championship={championship}
-              siblings={championships}
-              otherLevel={otherLevel}
-              poolSelect={
-                pools.length > 1 && (
-                  <ChampionshipPoolSelect
-                    pools={pools}
-                    selectedPoolId={poolId}
-                  />
-                )
-              }
-            />
-          </>
+      <ChampionshipBreadcrumb championship={championship} />
+      <ChampionshipHeader
+        championship={championship}
+        siblings={championships}
+        otherLevel={otherLevel}
+        poolSelect={
+          pools.length > 1 && (
+            <ChampionshipPoolSelect pools={pools} selectedPoolId={poolId} />
+          )
         }
+      />
+      <ChampionshipSections
         standings={<StandingsTable standings={standings} />}
         matches={<MatchesByRound key={poolId} matches={matches} />}
       />
