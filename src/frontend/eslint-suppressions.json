@@ -24,7 +24,7 @@
       "count": 3
     }
   },
-  "features/matches/components/detail/match-events/event-timeline/TimelineEventRow.tsx": {
+  "features/matches/components/detail/match-body/match-summary-tabs/match-events/event-timeline/TimelineEventRow.tsx": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
@@ -32,47 +32,47 @@
       "count": 1
     }
   },
-  "features/matches/components/detail/match-events/event-timeline/periods.ts": {
+  "features/matches/components/detail/match-body/match-summary-tabs/match-events/event-timeline/periods.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },
-  "features/matches/components/detail/match-events/event-timeline/usePlayDescription.ts": {
+  "features/matches/components/detail/match-body/match-summary-tabs/match-events/event-timeline/usePlayDescription.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },
-  "features/matches/components/detail/match-events/index.tsx": {
+  "features/matches/components/detail/match-body/match-summary-tabs/match-events/index.tsx": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },
-  "features/matches/components/detail/match-events/match-flow/FlowChart.tsx": {
+  "features/matches/components/detail/match-body/match-summary-tabs/match-events/match-flow/FlowChart.tsx": {
     "max-lines-per-function": {
       "count": 1
     }
   },
-  "features/matches/components/detail/match-events/match-flow/matchFlow.ts": {
+  "features/matches/components/detail/match-body/match-summary-tabs/match-events/match-flow/matchFlow.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },
-  "features/matches/components/detail/match-events/playFilters.ts": {
+  "features/matches/components/detail/match-body/match-summary-tabs/match-events/playFilters.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },
-  "features/matches/components/detail/match-events/plays.ts": {
+  "features/matches/components/detail/match-body/match-summary-tabs/match-events/plays.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },
-  "features/matches/components/detail/match-events/useMatchEvents.ts": {
+  "features/matches/components/detail/match-body/match-summary-tabs/match-events/useMatchEvents.ts": {
     "max-lines-per-function": {
       "count": 1
     }
   },
-  "features/matches/components/detail/player-match-stats/usePlayerStatColumns.tsx": {
+  "features/matches/components/detail/match-body/match-summary-tabs/player-match-stats/usePlayerStatColumns.tsx": {
     "max-lines-per-function": {
       "count": 2
     }

@@ -4,8 +4,6 @@
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
-import { MatchEvents } from "@/features/matches/components/detail/match-events";
-import { PlayerMatchStats } from "@/features/matches/components/detail/player-match-stats";
 import type { MatchDetail } from "@/features/matches/types/MatchDetail";
 import type { MatchEvent } from "@/features/matches/types/MatchEvent";
 import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
@@ -17,6 +15,8 @@ import {
   Tabs,
 } from "@/shared/components/primitives/Tabs";
 
+import { MatchEvents } from "./match-events";
+import { PlayerMatchStats } from "./player-match-stats";
 import { TeamStatsComparison } from "./TeamStatsComparison";
 
 interface MatchSummaryTabsProps {
