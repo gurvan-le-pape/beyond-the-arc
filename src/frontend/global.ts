@@ -13,9 +13,9 @@ import type { Messages } from "./i18n";
  * Cross-locale drift is a separate problem this cannot see, since `Messages`
  * is generated from `en` alone: `scripts/check-message-parity.mts` covers it.
  *
- * `AppConfig.Locale` is deliberately left unset for now — typing it narrows
- * `locale` from `string` to the routing union everywhere it is read from route
- * params, which is a further ~35 call sites and its own change.
+ * `AppConfig.Locale` is not set: typing it would narrow `locale` from `string`
+ * to the routing union everywhere it is read from route params (~35 call
+ * sites), so a route param is checked with `hasLocale` where it matters.
  */
 declare module "next-intl" {
   interface AppConfig {

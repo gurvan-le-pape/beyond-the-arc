@@ -55,14 +55,12 @@ export type Messages = typeof referenceMessages;
 const namespaces = Object.keys(referenceMessages) as (keyof Messages)[];
 
 export default getRequestConfig(async ({ requestLocale }) => {
-  // This typically corresponds to the `[locale]` segment
   const locale = await requestLocale;
 
   if (!hasLocale(LOCALES, locale)) {
-    notFound(); // This will trigger Next.js 404 page
+    notFound();
   }
 
-  // Dynamically load all namespaces
   const messages = {} as Messages;
 
   await Promise.all(
