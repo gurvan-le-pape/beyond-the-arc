@@ -9,7 +9,7 @@ import { BottomSheet } from "@/shared/components/primitives/BottomSheet";
 import { IconButton } from "@/shared/components/primitives/IconButton";
 import { MD_UP, useMediaQuery } from "@/shared/hooks/useMediaQuery";
 
-import { HamburgerButton } from "./HamburgerButton";
+import { HamburgerIcon } from "./HamburgerIcon";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { NavTiles } from "./NavTiles";
 import { ThemePicker } from "./ThemePicker";
@@ -48,7 +48,7 @@ export function MobileMenu() {
         aria-expanded={isOpen}
         onPress={() => setIsOpen((open) => !open)}
       >
-        <HamburgerButton open={isOpen} />
+        <HamburgerIcon open={isOpen} />
       </IconButton>
       <BottomSheet
         isOpen={isOpen && isPhone}
