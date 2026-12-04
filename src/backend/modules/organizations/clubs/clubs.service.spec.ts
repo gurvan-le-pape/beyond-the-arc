@@ -93,7 +93,6 @@ describe("ClubsService", () => {
     };
 
     beforeEach(() => {
-      // findClubsByFilters now runs Promise.all([findMany, count])
       prisma.client.clubs.findMany.mockResolvedValue([mockClub]);
       prisma.client.clubs.count.mockResolvedValue(1);
     });
