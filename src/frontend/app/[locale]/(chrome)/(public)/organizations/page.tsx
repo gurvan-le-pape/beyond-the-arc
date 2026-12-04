@@ -6,7 +6,6 @@ import { OrganizationTypes } from "@/features/organizations/components/Organizat
 import { statsService } from "@/features/stats/api/stats.service";
 import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
-import { Text } from "@/shared/components/typography/Text";
 import type { LocalePageProps } from "@/shared/types/PageProps";
 import { handleServerError } from "@/shared/utils/handleServerError";
 
@@ -36,17 +35,8 @@ async function OrganizationsPage({ params }: LocalePageProps) {
   const stats = await statsService.getStats().catch(handleServerError);
 
   return (
-    <PageLayout centered>
-      {/* The header's active section names the page, and the three cards
-          explain it; the heading exists so the document does not start at
-          level 2 for a screen reader. It shares a wrapper with the cards so it
-          takes no slot in the column's spacing. */}
-      <div>
-        <Text variant="pageTitle" className="sr-only">
-          {t("title")}
-        </Text>
-        <OrganizationTypes stats={stats} />
-      </div>
+    <PageLayout centered hiddenTitle={t("title")}>
+      <OrganizationTypes stats={stats} />
     </PageLayout>
   );
 }

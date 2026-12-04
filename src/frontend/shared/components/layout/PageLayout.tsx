@@ -1,4 +1,5 @@
 // src/frontend/shared/components/layout/PageLayout.tsx
+import { Text } from "@/shared/components/typography/Text";
 import { cn } from "@/shared/utils/cn";
 
 interface PageLayoutProps {
@@ -12,6 +13,13 @@ interface PageLayoutProps {
    * Content is still capped at max-w-7xl, same as the default layout.
    */
   edgeToEdge?: boolean;
+  /**
+   * The page's heading, heard by screen readers and not shown — for a page
+   * whose header section and first component already name it on screen, so
+   * the document still opens on a level-1 heading. It sits outside the
+   * content column, so it takes no slot in the column's spacing.
+   */
+  hiddenTitle?: string;
 }
 
 /**
@@ -36,12 +44,16 @@ interface PageLayoutProps {
  *
  * // Full-bleed sections within the standard max-w-7xl column
  * <PageLayout edgeToEdge>...</PageLayout>
+ *
+ * // A heading only screen readers hear
+ * <PageLayout hiddenTitle={t("title")}>...</PageLayout>
  */
 export const PageLayout = ({
   children,
   contentClassName,
   centered,
   edgeToEdge,
+  hiddenTitle,
 }: PageLayoutProps) => (
   <main
     id="main-content"
@@ -51,6 +63,11 @@ export const PageLayout = ({
       centered ? "flex flex-col items-center justify-center" : "",
     )}
   >
+    {hiddenTitle !== undefined && (
+      <Text variant="pageTitle" className="sr-only">
+        {hiddenTitle}
+      </Text>
+    )}
     <div
       className={cn(
         "max-w-7xl mx-auto w-full",
