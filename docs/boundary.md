@@ -16,13 +16,9 @@ Everything below is a coupling that **no type and no check carries**. A change o
 
 ## 1. The timestamp is the game clock
 
-The simulator writes every event at `starts_at + game seconds`, with no stoppages. Elapsed time therefore *is* the game clock, and two readers rely on it:
+The simulator writes every event at `starts_at + game seconds`, with no stoppages. Elapsed time therefore *is* the game clock, and two readers rely on it.
 
-| reader | what it derives | file |
-| --- | --- | --- |
-| backend | the event's `period` (1–4, then 5, 6, … for overtime) and `secondsLeft`, the time left in it | `matchClock` in `src/backend/modules/matches/match-period.ts` |
-
-The frontend knows no period length: it shows `secondsLeft` as the clock, and the match-events chart places each period's buzzer at an event's elapsed time plus its `secondsLeft` (`periodEnds` in `src/frontend/features/matches/components/detail/match-events/match-flow/matchFlow.ts`).
+The backend derives each event's `period` (1–4, then 5, 6, … for overtime) and `secondsLeft`, the time left in it, in `matchClock` (`src/backend/modules/matches/match-period.ts`). The frontend knows no period length: it shows `secondsLeft` as the clock, and the match-events chart places each period's buzzer at an event's elapsed time plus its `secondsLeft` (`periodEnds` in `src/frontend/features/matches/components/detail/match-events/match-flow/matchFlow.ts`).
 
 The period lengths are mirrored, not shared: `QUARTER_LENGTH` and `OVERTIME_LENGTH` in `src/backend/db/python/simulation/match_simulator.py`, and `QUARTER_SECONDS` and `OVERTIME_SECONDS` in `match-period.ts`. Each copy is pinned by its own tests — `src/backend/db/python/tests/test_quarters.py` asserts the buzzers, `match-period.spec.ts` the period boundaries and the clock at them — but nothing compares the two.
 
@@ -45,11 +41,33 @@ Event types, roles, positions, genders, categories and competition levels each e
 | frontend | `src/frontend/shared/constants/` (the kebab-case files) |
 | scheduler | `src/backend/db/python/event_rules.py` and `simulation/tuning.py` |
 
-The generated API types carry the backend's values as string unions, but the frontend constants are not typed against them. The competition time zone follows the same posture; see [The competition time zone is mirrored in three languages, on purpose](./architecture.md#the-competition-time-zone-is-mirrored-in-three-languages-on-purpose).
+The generated API types carry the backend's values as string unions, but the frontend constants are not typed against them. The competition time zone follows the same posture (§4).
 
 **Breaks when:** a value is added or renamed in one place. An event type the frontend does not know renders with a generic icon, in the "other" category.
 
-## 4. Freshness is decided in three places
+## 4. The competition time zone
+
+Every match instant is stored in UTC. Its wall-clock meaning is defined in one zone — `Europe/Paris` — because the competition is French: a date filter of `2026-02-05` means the French calendar day, not the server's, which is UTC in the container and whatever a laptop is set to in development.
+
+Every image sets `TZ=UTC` in each of its final stages, since each starts from a fresh base image: date logic must give the same answer whatever zone the host is in.
+
+That identifier is named once per language, and the three are **deliberately not shared**:
+
+| language | constant | file |
+| --- | --- | --- |
+| backend (TS) | `COMPETITION_TIME_ZONE` | `src/backend/common/constants/competition-time-zone.ts` |
+| frontend (TS) | `COMPETITION_TIME_ZONE` | `src/frontend/shared/utils/matchDate.ts` |
+| scheduler (Python) | `PARIS` | `src/backend/db/python/utils/schedule_utils.py` |
+
+No cross-language mechanism exists in this repo and none was invented for one string. An environment variable would turn a compile-time constant into a runtime input, so a typo becomes a production bug instead of a build failure; a code generator is new build machinery for a value that has never changed. It is the posture §3 takes for the enum lists.
+
+The cost this accepts is that a change means editing three files. It is written down here so the duplication is not mistaken for an oversight and "fixed" into a shared runtime input.
+
+One deliberate exception: `matches.service.spec.ts` imports neither the backend constant nor the zone name — it writes its expected instants out as literal UTC timestamps. The spec is the oracle for that constant: importing it, or recomputing the expected instants from the zone, would compare the implementation with itself.
+
+**Breaks when:** one of the three changes alone. The scheduler, the backend's date filters and the frontend's dates then disagree on which calendar day a match belongs to.
+
+## 5. Freshness is decided in three places
 
 How stale a page can be is the combination of:
 
@@ -61,13 +79,13 @@ How stale a page can be is the combination of:
 
 **Breaks when:** one layer changes alone. A shorter client `staleTime` does nothing if the backend serves a cached response for longer.
 
-## 5. What the simulator says is shown as fact
+## 6. What the simulator says is shown as fact
 
 The match card and the timeline present the scheduler's output as basketball: `overtime`, `forfeit`, the event roles (who shot, who assisted, who fouled), and the absence of draws (enforced by the `no_draws_allowed` constraint on `matches`). The frontend checks none of it.
 
 **Breaks when:** the simulator changes what a field means. Run the season sample (see `CLAUDE.md`) before and after, and look at a match page — the aggregate numbers alone do not show a label that now lies.
 
-## 6. What a DTO contains
+## 7. What a DTO contains
 
 Which fields a response carries, and which derivations happen on the backend rather than in a component, is a joint decision. Unused fields and frontend-side recomputation are both invisible from one side: the backend sees a valid response, the frontend sees data it can use.
 
@@ -77,8 +95,9 @@ Which fields a response carries, and which derivations happen on the backend rat
 
 ## Checklist for a change
 
-1. Does it change how the simulator writes time, periods, or any event field? → §1, §5
+1. Does it change how the simulator writes time, periods, or any event field? → §1, §6
 2. Does it change the interceptor, the error filter, or pagination? → §2
 3. Does it add or rename an enum value anywhere? → §3
-4. Does it change a cache lifetime on any layer? → §4
-5. Does it add a field to a DTO, or a derivation to a frontend component? → §6
+4. Does it change how a date is scheduled, filtered or shown? → §4
+5. Does it change a cache lifetime on any layer? → §5
+6. Does it add a field to a DTO, or a derivation to a frontend component? → §7

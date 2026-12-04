@@ -1,6 +1,6 @@
 FROM node:24-alpine AS base
 WORKDIR /app
-# See docs/architecture.md, "The competition time zone".
+# See docs/boundary.md, "The competition time zone".
 ENV TZ=UTC
 COPY src/backend/package*.json ./
 COPY src/backend/prisma ./prisma
@@ -31,7 +31,7 @@ RUN npm run build
 # runs under plain node.
 FROM node:24-alpine AS prod
 WORKDIR /app
-# See docs/architecture.md, "The competition time zone".
+# See docs/boundary.md, "The competition time zone".
 ENV TZ=UTC
 ENV NODE_ENV=production
 COPY src/backend/package*.json ./

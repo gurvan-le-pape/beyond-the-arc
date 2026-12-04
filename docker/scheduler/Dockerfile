@@ -9,7 +9,7 @@ COPY ./src/backend/db/python/requirements.txt /app/db/python/requirements.txt
 RUN pip install --no-cache-dir -r /app/db/python/requirements.txt
 COPY ./src/backend/db/python /app/db/python
 
-# See docs/architecture.md, "The competition time zone".
+# See docs/boundary.md, "The competition time zone".
 ENV TZ=UTC
 
 # Package imports resolve from the python root.
