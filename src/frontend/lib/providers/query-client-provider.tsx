@@ -101,7 +101,6 @@ export function QueryProvider({ children }: Props) {
       defaultOptions: {
         queries: {
           staleTime: 60 * 1000,
-          gcTime: 5 * 60 * 1000,
           retry: (failureCount, error) => {
             if (
               error instanceof ApiError &&
@@ -112,10 +111,6 @@ export function QueryProvider({ children }: Props) {
             return failureCount < 2;
           },
           refetchOnWindowFocus: false,
-          refetchOnMount: true,
-        },
-        mutations: {
-          retry: 0,
         },
       },
     };
