@@ -97,23 +97,30 @@ interface QueryTabsProps {
  * Keeping it inside the component means a future page cannot use these tabs and
  * forget. Its fallback is the prerendered tab bar on the default tab, so a
  * visitor landing on `?tab=` sees the bar in place rather than a gap.
+ *
+ * The boundary sits inside a `div` so the tabs are one element wherever they
+ * go: React leaves a `<template>` marker beside a Suspense boundary's
+ * content, and a parent's `space-y-*` counts it as a sibling, which pushes
+ * tabs placed first in a column down by one gap.
  */
 export function QueryTabs({ tabs, defaultTab, children }: QueryTabsProps) {
   const fallbackTab = defaultTab ?? tabs[0].value;
 
   return (
-    <Suspense
-      fallback={
-        <QueryTabsView
-          tabs={tabs}
-          value={fallbackTab}
-          onValueChange={selectTab}
-        />
-      }
-    >
-      <QueryTabsContent tabs={tabs} defaultTab={fallbackTab}>
-        {children}
-      </QueryTabsContent>
-    </Suspense>
+    <div>
+      <Suspense
+        fallback={
+          <QueryTabsView
+            tabs={tabs}
+            value={fallbackTab}
+            onValueChange={selectTab}
+          />
+        }
+      >
+        <QueryTabsContent tabs={tabs} defaultTab={fallbackTab}>
+          {children}
+        </QueryTabsContent>
+      </Suspense>
+    </div>
   );
 }
