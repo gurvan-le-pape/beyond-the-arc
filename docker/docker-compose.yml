@@ -22,39 +22,22 @@ services:
         - SENTRY_AUTH_TOKEN=${SENTRY_AUTH_TOKEN}
         - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
         - FRONTEND_URL=${FRONTEND_URL}
-    # Loopback only. Nothing off-host consumes a published port: Nginx runs on
-    # the VPS itself and proxies to localhost, and every container-to-container
-    # call goes over my_network by service name. Publishing on 0.0.0.0 put the
-    # Postgres superuser port and an unauthenticated Prometheus one console rule
-    # away from the internet — Docker's published-port iptables rules sit in
-    # front of host firewalls, so that rule was the *only* control, it lives
-    # outside this repository, and the origin IP is in public DNS history.
+    # Loopback only: nothing off-host uses a published port. Nginx runs on the
+    # host and proxies to localhost, and containers talk over my_network by
+    # service name. Docker's published-port iptables rules sit in front of the
+    # host firewall, so a 0.0.0.0 bind would expose the port whatever the
+    # firewall says.
     #
-    # Both loopback addresses, not just 127.0.0.1: /etc/hosts on the VPS maps
-    # `localhost` to 127.0.0.1 *and* ::1, and the Nginx config proxies to
-    # `localhost` — an IPv4-only bind leaves half of that resolution dead.
+    # Both loopback addresses: the host maps `localhost` to 127.0.0.1 *and*
+    # ::1, and Nginx proxies to `localhost`.
     ports:
       - "127.0.0.1:3000:3000"
       - "[::1]:3000:3000"
-    # `service_healthy`, not the bare list form. Waiting only for the backend
-    # *container* to start is not waiting for anything useful: Nest and Prisma
-    # take seconds to come up after the process does, so `up -d` produced a
-    # window on every deploy where the frontend served requests that no backend
-    # could answer. That window used to be cosmetic — the pages 500'd and the
-    # client recovered. It stopped being cosmetic when those pages started
-    # answering 200: a 200 is written to the ISR cache, so one request landing
-    # in the window pins an error card on a `revalidate = 3600` route for the
-    # next hour, against a cache that a container recreate has just emptied.
-    # Measured: `x-nextjs-cache: HIT` still serving the error card long after
-    # the backend was healthy again. See shared/components/feedback/
-    # withServerErrorState.tsx.
-    #
-    # The trade-off, accepted: a backend that never reports healthy now keeps
-    # the frontend from starting at all, where before it would have come up and
-    # rendered error cards. The deploy already fails in that case — its own
-    # health gate covers both services — so the failure mode changes from
-    # "deploy fails with a degraded site" to "deploy fails", and the rollback
-    # is the same one either way.
+    # `service_healthy`: the backend container starts seconds before Nest and
+    # Prisma can answer. A page rendered in that window is a 200 error card,
+    # which ISR caches for the route's revalidate period (an hour) — see
+    # shared/components/feedback/withServerErrorState.tsx. The cost: a backend
+    # that never becomes healthy keeps the frontend from starting.
     depends_on:
       backend:
         condition: service_healthy
@@ -62,23 +45,18 @@ services:
       - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
       - INTERNAL_API_URL=${INTERNAL_API_URL}
       - FRONTEND_URL=${FRONTEND_URL}
-    # Requests a page rather than checking the port, because "listening but
-    # every render 500s" is the frontend failure this is for and a TCP probe
-    # cannot see it. `/` is a 307 to `/en` from the next-intl middleware;
-    # wget follows it, so this exercises a real render.
+    # Requests a page, not the port: the failure this catches is "listening,
+    # but every render 500s", which a TCP probe cannot see. `/` redirects to
+    # `/en`, and wget follows it, so this runs a real render.
     #
-    # `127.0.0.1`, never `localhost`. The Dockerfile sets `HOSTNAME=0.0.0.0`,
-    # so Next's standalone server binds **IPv4 only** — `/proc/net/tcp6` in the
-    # prod image is empty — while Alpine's /etc/hosts maps `localhost` to
-    # 127.0.0.1 *and* ::1. BusyBox wget tries ::1 and gets ECONNREFUSED. This
-    # is the same half-dead resolution the port comments above describe for
-    # Nginx, one layer in: it passed in dev (where `next dev` binds dual-stack)
-    # and failed on the first production deploy.
+    # `127.0.0.1`, never `localhost`: the Dockerfile sets `HOSTNAME=0.0.0.0`,
+    # so Next's standalone server binds IPv4 only, while Alpine maps
+    # `localhost` to ::1 as well, where BusyBox wget gets ECONNREFUSED.
+    # (`next dev` binds both, so dev does not show it.)
     #
-    # That render calls the backend over my_network, so a backend outage marks
-    # the frontend unhealthy too. That coupling is deliberate: the page really
-    # is broken then, and nothing acts on the status automatically (see the
-    # backend service below).
+    # The render calls the backend, so a backend outage marks the frontend
+    # unhealthy too, on purpose: the page is broken then. Nothing acts on the
+    # status (see the backend service below).
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/"]
       interval: 30s
@@ -112,29 +90,19 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
-    # What finally calls /api/health. The endpoint has run the database ping,
-    # the 300 MB heap check and the 90 % disk check since it was written, and
-    # nothing invoked it: Prometheus scrapes only /metrics, every alert rule is
-    # a Prometheus expression, and the sole caller under /health was one
-    # post-deploy curl in ci.yml. The checks were dead code that read as a
-    # control in place — the exact conditions of the 2026-07 disk incident.
+    # Runs /api/health (database ping, 300 MB heap, 90 % disk) on a schedule,
+    # so its verdict shows in `docker compose ps`. `--spider` sends HEAD, which
+    # Express answers from the GET handler, so the checks still run; a 503
+    # exits non-zero and marks the container unhealthy.
     #
-    # `--spider` sends HEAD; Express answers it from the same GET handler, so
-    # the indicators still run and only the body is discarded.
+    # `127.0.0.1` to match the frontend's probe. Nest binds dual-stack, so
+    # `localhost` would work here, but neither probe should depend on a bind
+    # default.
     #
-    # `127.0.0.1` for the same reason the frontend uses it, though this one
-    # would work either way: Nest's `app.listen(port)` binds `::` dual-stack,
-    # so ::1 resolves here. Written explicitly so the two probes match and
-    # neither depends on a bind default that is not stated anywhere. A 503 from a
-    # failing indicator is a non-zero exit, which is what marks it unhealthy.
-    #
-    # **This does not restart anything.** Measured, not assumed: a container
-    # held unhealthy for 20 s under `restart: unless-stopped` showed
-    # RestartCount 0 and an unchanged StartedAt. Docker's restart policy fires
-    # on process *exit*, not on health status; auto-restart on unhealthy needs
-    # Swarm or an autoheal sidecar, neither of which is here. What this buys is
-    # that the checks execute on a schedule and their verdict is visible in
-    # `docker compose ps` — nothing pages anyone. See docs/observability.md.
+    # **This restarts nothing.** Docker's restart policy fires on process exit,
+    # not on health status; restarting on unhealthy needs Swarm or an autoheal
+    # sidecar, and neither is here. Nothing pages on it either: see
+    # docs/observability.md.
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:4000/api/health"]
       interval: 30s
