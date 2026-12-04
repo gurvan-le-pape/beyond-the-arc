@@ -3,7 +3,7 @@ import { Category, Gender } from "@common/constants";
 import {
   ClubRefDto,
   MatchHistoryEntryDto,
-  PlayerCareerStatsDto,
+  PlayerSeasonStatsDto,
   PlayerSummaryDto,
   PoolRefDto,
 } from "@common/dto";
@@ -91,10 +91,10 @@ export class TeamMatchHistoryDto extends MatchHistoryEntryDto {
 
 /**
  * Aggregated season totals for a team: the same counting totals and per-game
- * averages as a player's career, summed over the team's players, plus the
+ * averages as a player's season, summed over the team's players, plus the
  * number of distinct players who appeared for the team.
  */
-export class TeamSeasonStatsDto extends PlayerCareerStatsDto {
+export class TeamSeasonStatsDto extends PlayerSeasonStatsDto {
   @ApiProperty({
     description: "Number of distinct players who appeared for the team",
     example: 14,
@@ -111,9 +111,9 @@ export class TeamSeasonStatsDto extends PlayerCareerStatsDto {
 export class TeamRosterPlayerDto extends PlayerSummaryDto {
   @ApiProperty({
     description: "Season totals and per-game averages",
-    type: PlayerCareerStatsDto,
+    type: PlayerSeasonStatsDto,
   })
-  seasonStats!: PlayerCareerStatsDto;
+  seasonStats!: PlayerSeasonStatsDto;
 }
 
 /**

@@ -1804,7 +1804,7 @@ export interface components {
             /** @description Team information */
             team: components["schemas"]["PlayerTeamDto"];
         };
-        PlayerCareerStatsDto: {
+        PlayerSeasonStatsDto: {
             /**
              * @description Games played
              * @example 24
@@ -1927,7 +1927,7 @@ export interface components {
             /** @description Team information */
             team: components["schemas"]["PlayerTeamDto"];
             /** @description Season totals and per-game averages */
-            seasonStats: components["schemas"]["PlayerCareerStatsDto"];
+            seasonStats: components["schemas"]["PlayerSeasonStatsDto"];
         };
         PlayerSummaryDto: {
             /**
@@ -2173,7 +2173,7 @@ export interface components {
              */
             teamId: number;
             /** @description Season totals and per-game averages */
-            seasonStats: components["schemas"]["PlayerCareerStatsDto"];
+            seasonStats: components["schemas"]["PlayerSeasonStatsDto"];
         };
         TeamSeasonStatsDto: {
             /**

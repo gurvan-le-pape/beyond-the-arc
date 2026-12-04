@@ -2,7 +2,7 @@
 import { Category, Gender, MatchStatus, Position } from "@common/constants";
 import { PaginatedResponseDto } from "@common/dto";
 import {
-  aggregateCareerStats,
+  aggregateSeasonStats,
   buildChampionshipWhere,
   buildClubOrganizationWhere,
   CLUB_REF_SELECT,
@@ -152,7 +152,7 @@ export class PlayersService {
 
     return {
       ...this.mapToDto(player),
-      seasonStats: aggregateCareerStats(
+      seasonStats: aggregateSeasonStats(
         rows.map((row) =>
           parseBoxScoreLine(row.line, `match ${row.id}, player ${id}`),
         ),

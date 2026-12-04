@@ -4,7 +4,7 @@ import type { MappedPlayerMatchStats } from "./box-score.mapper";
 /**
  * Raw box-score totals summed over a set of player-match stat rows. The single
  * source of truth for "which counting stats exist"; every aggregator
- * (career/season, team-season, team-match) derives its own shape from these
+ * (player season, team season, team match) derives its own shape from these
  * totals rather than re-implementing the reduce loop.
  *
  * Rebounds stay split into offensive/defensive here; consumers collapse them
@@ -32,7 +32,7 @@ export interface StatTotals {
 /**
  * Sums a set of mapped player-match stat rows into raw box-score totals.
  * Games played is intentionally not derived here — callers use the row count
- * (career/roster) or a distinct-match count (team season) as their denominator.
+ * (player season, roster) or a distinct-match count (team season) as their denominator.
  */
 export function sumPlayerStats(rows: MappedPlayerMatchStats[]): StatTotals {
   const totals: StatTotals = {

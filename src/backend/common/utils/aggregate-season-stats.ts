@@ -1,17 +1,17 @@
-// src/backend/common/utils/aggregate-career-stats.ts
+// src/backend/common/utils/aggregate-season-stats.ts
 import type { MappedPlayerMatchStats } from "./box-score.mapper";
 import { sumPlayerStats } from "./sum-player-stats";
 
 /**
- * A player's box score reduced to career/season shape: counting stats with
+ * A player's box score reduced to season shape: counting stats with
  * rebounds already collapsed into one total, plus the per-game average of
  * each.
  *
- * `PlayerCareerStatsDto` (common/dto) carries the same fifteen fields with
+ * `PlayerSeasonStatsDto` (common/dto) carries the same fifteen fields with
  * their Swagger decorators, and a value of this type is assignable to it. It is
  * not imported here because common/dto already imports common/utils.
  */
-export interface CareerStats {
+export interface SeasonStats {
   gamesPlayed: number;
   points: number;
   rebounds: number;
@@ -41,10 +41,10 @@ export interface CareerStats {
  * `aggregateTeamMatchStats` (matches module) and `aggregateTeamSeasonStats`
  * (teams module).
  */
-export function aggregateCareerStats(
+export function aggregateSeasonStats(
   rows: MappedPlayerMatchStats[],
   gamesPlayed = rows.length,
-): CareerStats {
+): SeasonStats {
   const totals = sumPlayerStats(rows);
   const rebounds = totals.reboundsOffensive + totals.reboundsDefensive;
 

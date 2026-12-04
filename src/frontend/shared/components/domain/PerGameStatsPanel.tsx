@@ -4,59 +4,13 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Section } from "@/shared/components/blocks/Section";
 import { StatGroup } from "@/shared/components/blocks/StatGroup";
 import { Card } from "@/shared/components/primitives/Card";
-import type { PlayerCareerStats } from "@/shared/types/PlayerCareerStats";
-import { createStatFormat, type StatFormat } from "@/shared/utils/statFormat";
-
-const STAT_FIELDS = [
-  {
-    abbr: "gamesPlayedShort",
-    full: "gamesPlayed",
-    value: (s) => String(s.gamesPlayed),
-  },
-  {
-    abbr: "points.abbr",
-    full: "pointsPerGame",
-    value: (s, { perGame }) => perGame(s.pointsPerGame),
-  },
-  {
-    abbr: "rebounds.abbr",
-    full: "reboundsPerGame",
-    value: (s, { perGame }) => perGame(s.reboundsPerGame),
-  },
-  {
-    abbr: "assists.abbr",
-    full: "assistsPerGame",
-    value: (s, { perGame }) => perGame(s.assistsPerGame),
-  },
-  {
-    abbr: "steals.abbr",
-    full: "stealsPerGame",
-    value: (s, { perGame }) => perGame(s.stealsPerGame),
-  },
-  {
-    abbr: "blocks.abbr",
-    full: "blocksPerGame",
-    value: (s, { perGame }) => perGame(s.blocksPerGame),
-  },
-  {
-    abbr: "turnovers.abbr",
-    full: "turnoversPerGame",
-    value: (s, { perGame }) => perGame(s.turnoversPerGame),
-  },
-  {
-    abbr: "fouls.abbr",
-    full: "foulsPerGame",
-    value: (s, { perGame }) => perGame(s.foulsPerGame),
-  },
-] as const satisfies readonly {
-  abbr: string;
-  full: string;
-  value: (s: PlayerCareerStats, format: StatFormat) => string;
-}[];
+import { SEASON_STATS } from "@/shared/constants/seasonStats";
+import type { PlayerSeasonStats } from "@/shared/types/PlayerSeasonStats";
+import { createStatFormat } from "@/shared/utils/statFormat";
 
 interface PerGameStatsPanelProps {
   /** A season aggregate. A team's season stats are a superset of this. */
-  readonly stats: PlayerCareerStats;
+  readonly stats: PlayerSeasonStats;
 }
 
 /**
@@ -66,7 +20,8 @@ interface PerGameStatsPanelProps {
  *
  * Shared verbatim by player detail and team detail — both
  * consume the same aggregate shape, so there is one panel, one field list and
- * one heading rather than a copy per feature.
+ * one heading rather than a copy per feature. The fields come from
+ * `SEASON_STATS`, which the player comparison reads too.
  *
  * **The averages arrive precomputed and zero-guarded from the backend**, which
  * divides by `gamesPlayed || 1`. Nothing is divided here, so a player or team
@@ -81,10 +36,12 @@ export function PerGameStatsPanel({ stats }: PerGameStatsPanelProps) {
       <Card padding="none">
         <StatGroup
           columns={{ base: 4, lg: 8 }}
-          stats={STAT_FIELDS.map((field) => ({
+          stats={SEASON_STATS.map((field) => ({
             label: tCommon(`stats.${field.abbr}`),
-            fullLabel: tCommon(`stats.${field.full}`),
-            value: field.value(stats, statFormat),
+            fullLabel: tCommon(`stats.${field.key}`),
+            value: field.average
+              ? statFormat.perGame(stats[field.key])
+              : String(stats[field.key]),
           }))}
         />
       </Card>

@@ -1,6 +1,6 @@
 // src/backend/modules/teams/aggregate-team-season-stats.ts
 import type { BoxScoreLineDto, PlayerSummaryDto } from "@common/dto";
-import { aggregateCareerStats } from "@common/utils";
+import { aggregateSeasonStats } from "@common/utils";
 
 import type { TeamSeasonStatsDto } from "./dto/teams.response.dto";
 
@@ -35,7 +35,7 @@ export function aggregateTeamSeasonStats(
   );
 
   return {
-    ...aggregateCareerStats(
+    ...aggregateSeasonStats(
       participants.map((p) => p.stats),
       teamMatches.length,
     ),
