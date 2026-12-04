@@ -51,10 +51,8 @@ async function AboutPage({ params }: LocalePageProps) {
         icon={Target}
       />
 
-      <div className="space-y-6">
-        <AboutData stats={stats} />
-        <AboutStack />
-      </div>
+      <AboutData stats={stats} />
+      <AboutStack />
     </PageLayout>
   );
 }
