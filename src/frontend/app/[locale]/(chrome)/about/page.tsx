@@ -24,9 +24,9 @@ export async function generateMetadata({
   params,
 }: LocalePageProps): Promise<Metadata> {
   const { locale } = await params;
-  const tMeta = await getTranslations({ locale, namespace: "landing" });
+  const t = await getTranslations({ locale, namespace: "landing" });
 
-  return { title: tMeta("about.title"), description: tMeta("about.intro") };
+  return { title: t("about.title"), description: t("about.intro") };
 }
 
 /**

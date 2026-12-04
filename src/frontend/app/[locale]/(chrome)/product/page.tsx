@@ -16,11 +16,11 @@ export async function generateMetadata({
   params,
 }: LocalePageProps): Promise<Metadata> {
   const { locale } = await params;
-  const tMeta = await getTranslations({ locale, namespace: "landing" });
+  const t = await getTranslations({ locale, namespace: "landing" });
 
   return {
-    title: tMeta("product.title"),
-    description: tMeta("product.subtitle"),
+    title: t("product.title"),
+    description: t("product.subtitle"),
   };
 }
 

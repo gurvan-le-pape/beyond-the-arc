@@ -33,13 +33,13 @@ async function buildMetadata({
   const routeParams = await params;
   const { locale } = routeParams;
   const clubId = parseRouteId(routeParams.clubId);
-  const tMeta = await getTranslations({ locale, namespace: "clubs" });
+  const t = await getTranslations({ locale, namespace: "clubs" });
 
   const club = await clubsService.getById(clubId).catch(handleServerError);
 
   return {
     title: club.name,
-    description: tMeta("detail.meta", { name: club.name }),
+    description: t("detail.meta", { name: club.name }),
   };
 }
 

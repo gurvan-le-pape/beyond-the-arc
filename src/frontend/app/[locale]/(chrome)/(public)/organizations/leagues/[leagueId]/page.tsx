@@ -37,7 +37,7 @@ async function buildMetadata({
   const routeParams = await params;
   const { locale } = routeParams;
   const leagueId = parseRouteId(routeParams.leagueId);
-  const tMeta = await getTranslations({ locale, namespace: "organizations" });
+  const t = await getTranslations({ locale, namespace: "organizations" });
 
   const league = await leaguesService
     .getById(leagueId)
@@ -49,7 +49,7 @@ async function buildMetadata({
 
   return {
     title: placeName,
-    description: tMeta("leagueMeta", { name: placeName }),
+    description: t("leagueMeta", { name: placeName }),
   };
 }
 

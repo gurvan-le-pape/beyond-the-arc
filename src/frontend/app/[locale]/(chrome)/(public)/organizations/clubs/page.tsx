@@ -15,11 +15,11 @@ export async function generateMetadata({
   params,
 }: LocalePageProps): Promise<Metadata> {
   const { locale } = await params;
-  const tMeta = await getTranslations({ locale, namespace: "organizations" });
+  const t = await getTranslations({ locale, namespace: "organizations" });
 
   return {
-    title: tMeta("clubs.label"),
-    description: tMeta("clubs.description"),
+    title: t("clubs.label"),
+    description: t("clubs.description"),
   };
 }
 

@@ -36,7 +36,7 @@ async function buildMetadata({
   const routeParams = await params;
   const { locale } = routeParams;
   const committeeId = parseRouteId(routeParams.committeeId);
-  const tMeta = await getTranslations({ locale, namespace: "organizations" });
+  const t = await getTranslations({ locale, namespace: "organizations" });
 
   const committee = await committeesService
     .getById(committeeId)
@@ -48,7 +48,7 @@ async function buildMetadata({
 
   return {
     title: placeName,
-    description: tMeta("committeeMeta", { name: placeName }),
+    description: t("committeeMeta", { name: placeName }),
   };
 }
 

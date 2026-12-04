@@ -38,9 +38,9 @@ async function buildMetadata({
   const routeParams = await params;
   const { locale } = routeParams;
   const championshipId = parseRouteId(routeParams.championshipId);
-  const [tCommon, tCompetitions] = await Promise.all([
-    getTranslations({ locale, namespace: "common" }),
+  const [t, tCommon] = await Promise.all([
     getTranslations({ locale, namespace: "competitions" }),
+    getTranslations({ locale, namespace: "common" }),
   ]);
 
   const championship = await championshipsService
@@ -51,14 +51,14 @@ async function buildMetadata({
   // full, organiser and season included.
   const name = buildChampionshipTitle(championship, {
     gender: tCommon(`gender.${championship.gender}`),
-    division: tCompetitions("divisionWithValue", {
+    division: t("divisionWithValue", {
       value: championship.division,
     }),
   });
 
   return {
     title: name,
-    description: tCompetitions("championshipMeta", { name }),
+    description: t("championshipMeta", { name }),
   };
 }
 

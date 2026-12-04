@@ -28,15 +28,15 @@ export async function generateMetadata({
   params,
 }: LocalePageProps): Promise<Metadata> {
   const { locale } = await params;
-  const tMeta = await getTranslations({ locale, namespace: "home" });
+  const t = await getTranslations({ locale, namespace: "home" });
 
   // Absolute: the home page is the site, so it does not want the
   // "· Beyond The Arc" suffix every other route inherits.
   return {
     title: {
-      absolute: tMeta("hero.metaTitle"),
+      absolute: t("hero.metaTitle"),
     },
-    description: tMeta("hero.subtitle"),
+    description: t("hero.subtitle"),
   };
 }
 
