@@ -6,21 +6,32 @@ import { useTranslations } from "next-intl";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 
 import { Button } from "@/shared/components/primitives/Button";
+import { buttonVariants } from "@/shared/components/primitives/buttonStyles";
 import { Grid } from "@/shared/components/primitives/Grid";
 import { Text } from "@/shared/components/typography/Text";
+import { cn } from "@/shared/utils/cn";
 
+/** Every table of the schema, from the federation down to the play. */
 const DATABASE_TABLES = [
+  { name: "Leagues", descKey: "docs.database.tables.leagues" },
+  { name: "Committees", descKey: "docs.database.tables.committees" },
+  { name: "Clubs", descKey: "docs.database.tables.clubs" },
   { name: "Championships", descKey: "docs.database.tables.championships" },
+  { name: "Pools", descKey: "docs.database.tables.pools" },
   { name: "Teams", descKey: "docs.database.tables.teams" },
   { name: "Players", descKey: "docs.database.tables.players" },
   { name: "Matches", descKey: "docs.database.tables.matches" },
-  { name: "Clubs", descKey: "docs.database.tables.clubs" },
   { name: "MatchEvents", descKey: "docs.database.tables.matchEvents" },
 ] as const;
 
+const DOWNLOAD_CLASS = cn(
+  buttonVariants({ variant: "primary", size: "sm" }),
+  "gap-1",
+);
+
 /**
  * The database chapter of the docs page: its intro, the zoomable ERD with
- * its downloads, and the key tables.
+ * its downloads, and what each table holds.
  *
  * The diagram is a static asset, so a schema change updates the image
  * separately from this component and the two can drift.
@@ -38,19 +49,11 @@ export function DataModel() {
             {t("docs.database.diagramTitle")}
           </Text>
           <div className="flex gap-2">
-            <a
-              href="/docs/data-model.pdf"
-              download
-              className="px-3 py-1 bg-solid-primary text-on-solid-primary rounded-lg text-sm hover:bg-solid-primary-hover transition-colors duration-200 flex items-center gap-1 focus-ring"
-            >
+            <a href="/docs/data-model.pdf" download className={DOWNLOAD_CLASS}>
               <Download className="w-4 h-4" aria-hidden />
               PDF
             </a>
-            <a
-              href="/docs/data-model.svg"
-              download
-              className="px-3 py-1 bg-solid-success text-on-solid-success rounded-lg text-sm hover:bg-solid-success-hover transition-colors duration-200 flex items-center gap-1 focus-ring"
-            >
+            <a href="/docs/data-model.svg" download className={DOWNLOAD_CLASS}>
               <Download className="w-4 h-4" aria-hidden />
               SVG
             </a>

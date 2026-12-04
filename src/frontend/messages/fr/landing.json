@@ -142,15 +142,18 @@
     "database": {
       "diagramTitle": "Diagramme des relations entre entités",
       "diagramAlt": "Diagramme du schéma de base de données montrant toutes les entités et leurs relations",
-      "keyTables": "Tables principales de la base de données",
+      "keyTables": "Tables de la base de données",
       "zoomIn": "Zoomer",
       "zoomOut": "Dézoomer",
       "tables": {
+        "leagues": "Ligues régionales, le sommet de la structure",
+        "committees": "Comités départementaux et leur ligue",
+        "clubs": "Clubs, leurs comités et leur localisation",
         "championships": "Championships et structures de tournois",
+        "pools": "Poules d'équipes au sein d'un championnat",
         "teams": "Informations et effectifs des équipes",
         "players": "Profils et détails des joueurs",
         "matches": "Résultats et feuilles de match",
-        "clubs": "Clubs, leurs comités et leur localisation",
         "matchEvents": "Actions de jeu et positions des tirs"
       }
     }
