@@ -57,7 +57,7 @@ export function usePlayer(id: number) {
  * @returns React Query result with the matching players
  *
  * @example
- * const debounced = useDebounce(query, 400);
+ * const debounced = useDebounce(query);
  * const { data = [], isLoading } = usePlayerSearch(debounced, { excludeId });
  */
 export function usePlayerSearch(

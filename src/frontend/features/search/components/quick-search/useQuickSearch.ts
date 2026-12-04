@@ -26,7 +26,7 @@ const PER_GROUP = 4;
  * @returns the term the results answer, the three groups, and their state
  */
 export function useQuickSearch(term: string) {
-  const query = useDebounce(term.trim(), 250);
+  const query = useDebounce(term.trim());
   const enabled = query.length >= MIN_LENGTH;
 
   const clubs = useQuery({
