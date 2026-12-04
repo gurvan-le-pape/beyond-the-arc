@@ -149,7 +149,7 @@ It has no write token: the ruleset requires no approval, so a token that can wri
 
 ### The lint baseline
 
-`no-unnecessary-condition`, `complexity` (10), `max-lines-per-function` (80), `max-params` (4), `max-depth` (3) and `no-nested-conditional` are `error` in both ESLint configs, for application code. The violations that predate them are recorded in `eslint-suppressions.json` in each application, as a count per file and rule, and ESLint reads that file by default, so the lint jobs need no flag. The file is written by ESLint and ignored by Prettier.
+`no-unnecessary-condition`, `max-lines-per-function` (80), `max-params` (4), `max-depth` (3) and `no-nested-conditional` are `error` in both ESLint configs, for application code; the backend adds cyclomatic `complexity` (10), and both enforce `sonarjs/cognitive-complexity` (15), the measure SonarCloud reports. The violations that predate them are recorded in `eslint-suppressions.json` in each application, as a count per file and rule, and ESLint reads that file by default, so the lint jobs need no flag. The file is written by ESLint and ignored by Prettier.
 
 - **More violations than the count**, in a listed file or a new one, fail lint and report every occurrence in that file for that rule.
 - **Fewer violations than the count** make lint exit 2, until `npm run lint:prune` lowers the count and the file is committed. The baseline can only shrink.
