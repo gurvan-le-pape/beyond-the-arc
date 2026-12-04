@@ -2,8 +2,8 @@
 import { useTranslations } from "next-intl";
 
 import type { Stats } from "@/features/stats/types/Stats";
+import { Section } from "@/shared/components/blocks/Section";
 
-import { HomeListHeading } from "../HomeListHeading";
 import { LevelRow } from "./LevelRow";
 
 /**
@@ -40,16 +40,12 @@ export function CompetitionLevels({
   });
 
   return (
-    <section aria-labelledby="competition-levels-title">
-      <HomeListHeading id="competition-levels-title">
-        {t("sectionTitle")}
-      </HomeListHeading>
-
-      <div className="flex flex-col gap-2 px-6 pb-10">
+    <Section title={t("sectionTitle")} className="px-6 py-10 md:px-8">
+      <div className="flex flex-col gap-2">
         {levels.map((level) => (
           <LevelRow key={level.name} {...level} />
         ))}
       </div>
-    </section>
+    </Section>
   );
 }
