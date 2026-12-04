@@ -14,7 +14,6 @@ const { theme } = require("../../tailwind.config.js") as {
 const SCALES = [
   { scale: "boxShadow", prefix: "shadow", stock: "shadow-none" },
   { scale: "animation", prefix: "animate", stock: "animate-none" },
-  { scale: "spacing", prefix: "w", stock: "w-full" },
   { scale: "zIndex", prefix: "z", stock: "z-0" },
 ] as const;
 

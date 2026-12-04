@@ -4,8 +4,8 @@ import { extendTailwindMerge } from "tailwind-merge";
 
 /**
  * tailwind-merge knows only Tailwind's own scales, so every custom key in
- * `tailwind.config.js` (`theme.extend.boxShadow`, `.animation`, `.spacing`,
- * `.zIndex`) is listed here, or two conflicting
+ * `tailwind.config.js` (`theme.extend.boxShadow`, `.animation`, `.zIndex`) is
+ * listed here, or two conflicting
  * classes both stay and CSS source order picks the winner. `cn.spec.ts` reads
  * the config and fails on a key missing here.
  *
@@ -25,7 +25,6 @@ const twMerge = extendTailwindMerge({
         "popover-out",
         "bar-grow",
       ],
-      spacing: ["sidebar", "panel", "panel-lg", "panel-xl"],
     },
     // z-index has no theme scale in tailwind-merge, so its names extend the group.
     classGroups: {
