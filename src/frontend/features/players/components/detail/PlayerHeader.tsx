@@ -69,7 +69,7 @@ export async function PlayerHeader({ player }: PlayerHeaderProps) {
 
   return (
     <EntityHeader
-      visual={<PlayerAvatar name={name} number={number} size="lg" />}
+      visual={<PlayerAvatar name={name} number={number} />}
       title={name}
       category={team.category}
       gender={team.gender}

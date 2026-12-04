@@ -1,7 +1,7 @@
-// src/frontend/features/teams/utils/splitMatchHistory.spec.ts
+// src/frontend/features/teams/components/detail/team-matches/splitMatchHistory.spec.ts
 import { describe, expect, it } from "vitest";
 
-import type { TeamMatchHistory } from "../types/TeamMatchHistory";
+import type { TeamMatchHistory } from "../../../types/TeamMatchHistory";
 import { splitMatchHistory } from "./splitMatchHistory";
 
 function match(

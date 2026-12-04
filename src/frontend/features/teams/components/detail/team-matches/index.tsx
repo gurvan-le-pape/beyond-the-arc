@@ -4,11 +4,11 @@
 import { useTranslations } from "next-intl";
 
 import { MatchHistoryTable } from "@/features/matches/components/MatchHistoryTable";
+import { useMatchHistoryColumns } from "@/features/matches/hooks/useMatchHistoryColumns";
 
-import { useTeamMatchHistoryColumns } from "../../../hooks/useTeamMatchHistoryColumns";
 import type { Team } from "../../../types/Team";
 import type { TeamMatchHistory } from "../../../types/TeamMatchHistory";
-import { splitMatchHistory } from "../../../utils/splitMatchHistory";
+import { splitMatchHistory } from "./splitMatchHistory";
 
 interface TeamMatchesProps {
   readonly team: Team;
@@ -28,8 +28,10 @@ interface TeamMatchesProps {
 export function TeamMatches({ team, matches }: TeamMatchesProps) {
   const tTeams = useTranslations("teams");
   const { past, upcoming } = splitMatchHistory(matches);
-  const pastColumns = useTeamMatchHistoryColumns(team);
-  const upcomingColumns = useTeamMatchHistoryColumns(team, {
+  const pastColumns = useMatchHistoryColumns<TeamMatchHistory>(team.id);
+  // A fixture's start time is still worth knowing; a result's is not.
+  const upcomingColumns = useMatchHistoryColumns<TeamMatchHistory>(team.id, {
+    withTime: true,
     withResult: false,
   });
 

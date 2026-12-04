@@ -1,7 +1,7 @@
-// src/frontend/features/teams/utils/splitMatchHistory.ts
+// src/frontend/features/teams/components/detail/team-matches/splitMatchHistory.ts
 import { MatchStatus } from "@/shared/constants/match-statuses";
 
-import type { TeamMatchHistory } from "../types/TeamMatchHistory";
+import type { TeamMatchHistory } from "../../../types/TeamMatchHistory";
 
 /**
  * Splits a team's season into the matches that are over and those still to
