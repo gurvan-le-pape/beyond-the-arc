@@ -2,9 +2,9 @@
 import { useMemo } from "react";
 
 import type { MatchEvent } from "@/features/matches/types/MatchEvent";
-import type { MatchTeam } from "@/features/matches/types/MatchTeam";
 
 import type { Play } from "../plays";
+import type { TeamNames } from "../sides";
 import { FlowChart } from "./FlowChart";
 import { marginPoints, periodEnds, summarizeMatch } from "./matchFlow";
 import { SummaryFigures } from "./SummaryFigures";
@@ -16,8 +16,8 @@ interface MatchFlowProps {
   readonly events: readonly MatchEvent[];
   /** When the match started, to place plays in game time. */
   readonly tipOff: Date | string;
-  readonly homeTeam: MatchTeam;
-  readonly awayTeam: MatchTeam;
+  /** Each side's team name. */
+  readonly teamNames: TeamNames;
   /** Called with the play the reader asked to go to from the chart. */
   readonly onGoToPlay: (play: Play) => void;
 }
@@ -31,8 +31,7 @@ export function MatchFlow({
   plays,
   events,
   tipOff,
-  homeTeam,
-  awayTeam,
+  teamNames,
   onGoToPlay,
 }: MatchFlowProps) {
   const summary = useMemo(() => summarizeMatch(plays), [plays]);
@@ -41,16 +40,11 @@ export function MatchFlow({
 
   return (
     <div className="flex flex-col gap-2">
-      <SummaryFigures
-        summary={summary}
-        homeTeam={homeTeam}
-        awayTeam={awayTeam}
-      />
+      <SummaryFigures summary={summary} teamNames={teamNames} />
       <FlowChart
         points={margins}
         periodEnds={ends}
-        homeTeam={homeTeam}
-        awayTeam={awayTeam}
+        teamNames={teamNames}
         onGoTo={onGoToPlay}
       />
     </div>

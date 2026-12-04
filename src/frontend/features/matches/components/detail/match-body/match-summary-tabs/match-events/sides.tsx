@@ -4,6 +4,9 @@ import type { ReactNode } from "react";
 /** One side of the match, as the play-by-play colours it. */
 export type Side = "home" | "away";
 
+/** Each side's team name, as the play-by-play labels it. */
+export type TeamNames = Readonly<Record<Side, string>>;
+
 /**
  * Each side's theme colours as classes: `ink` for its text, `solid` for a
  * mark or stripe, `tint` for a band behind its text. Written out in full so

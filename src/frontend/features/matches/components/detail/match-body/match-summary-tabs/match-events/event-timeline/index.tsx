@@ -5,10 +5,10 @@ import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 import type { MatchDetail } from "@/features/matches/types/MatchDetail";
-import type { MatchTeam } from "@/features/matches/types/MatchTeam";
 import { Text } from "@/shared/components/typography/Text";
 
 import type { Play, PlayReveal } from "../plays";
+import type { TeamNames } from "../sides";
 import { groupByPeriod, scorePeriods } from "./periods";
 import { PeriodSection } from "./PeriodSection";
 import { TimelineLegend } from "./TimelineLegend";
@@ -20,8 +20,8 @@ interface EventTimelineProps {
   readonly shownPlays: readonly Play[];
   /** The plays run newest first. */
   readonly latestFirst: boolean;
-  readonly homeTeam: MatchTeam;
-  readonly awayTeam: MatchTeam;
+  /** Each side's team name. */
+  readonly teamNames: TeamNames;
   /** The jump the reader just made to a play, if any. */
   readonly reveal: PlayReveal | null;
 }
@@ -40,8 +40,7 @@ export function EventTimeline({
   periodScores: matchPeriodScores,
   shownPlays,
   latestFirst,
-  homeTeam,
-  awayTeam,
+  teamNames,
   reveal,
 }: EventTimelineProps) {
   const tMatches = useTranslations("matches");
@@ -54,7 +53,7 @@ export function EventTimeline({
 
   return (
     <div>
-      <TimelineLegend homeTeam={homeTeam} awayTeam={awayTeam} />
+      <TimelineLegend teamNames={teamNames} />
 
       {periods.length === 0 ? (
         <Text variant="caption" className="py-8 text-center">
@@ -73,8 +72,7 @@ export function EventTimeline({
               isLast={period === lastPeriod}
               plays={plays}
               latestFirst={latestFirst}
-              homeTeam={homeTeam}
-              awayTeam={awayTeam}
+              teamNames={teamNames}
               reveal={reveal}
             />
           ))}

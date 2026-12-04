@@ -3,7 +3,6 @@ import { useTranslations } from "next-intl";
 import { type KeyboardEvent, type MouseEvent, useId, useState } from "react";
 
 import { usePeriodLabel } from "@/features/matches/hooks/usePeriodLabel";
-import type { MatchTeam } from "@/features/matches/types/MatchTeam";
 import { nameInRole } from "@/features/matches/utils/eventDescription";
 import { formatClock } from "@/features/matches/utils/formatClock";
 import { Button } from "@/shared/components/primitives/Button";
@@ -11,7 +10,7 @@ import { Role } from "@/shared/constants/roles";
 import { cn } from "@/shared/utils/cn";
 
 import type { Play } from "../plays";
-import { SIDE_CHUNKS, SIDE_TONE } from "../sides";
+import { SIDE_CHUNKS, SIDE_TONE, type TeamNames } from "../sides";
 import {
   flowGeometry,
   nearestPoint,
@@ -26,8 +25,8 @@ interface FlowChartProps {
   readonly points: readonly MarginPoint[];
   /** Each period's buzzer, in period order; the last one ends the time axis. */
   readonly periodEnds: readonly PeriodEnd[];
-  readonly homeTeam: MatchTeam;
-  readonly awayTeam: MatchTeam;
+  /** Each side's team name. */
+  readonly teamNames: TeamNames;
   /** Called with the play the reader asked to go to. */
   readonly onGoTo: (play: Play) => void;
 }
@@ -50,8 +49,7 @@ interface FlowChartProps {
 export function FlowChart({
   points,
   periodEnds,
-  homeTeam,
-  awayTeam,
+  teamNames,
   onGoTo,
 }: FlowChartProps) {
   const t = useTranslations("matches.matchEvents");
@@ -114,8 +112,8 @@ export function FlowChart({
         </p>
         <p className="text-xs text-text-secondary">
           {t.rich("flowLegend", {
-            home: homeTeam.teamName,
-            away: awayTeam.teamName,
+            home: teamNames.home,
+            away: teamNames.away,
             ...SIDE_CHUNKS,
           })}
         </p>

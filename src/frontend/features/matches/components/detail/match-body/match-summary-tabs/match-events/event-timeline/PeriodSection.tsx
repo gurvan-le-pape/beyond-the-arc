@@ -3,12 +3,11 @@ import { useTranslations } from "next-intl";
 import { Fragment, useId } from "react";
 
 import { usePeriodLabel } from "@/features/matches/hooks/usePeriodLabel";
-import type { MatchTeam } from "@/features/matches/types/MatchTeam";
 import { getEventStyle } from "@/features/matches/utils/eventHelpers";
 import { Text } from "@/shared/components/typography/Text";
 
 import type { Play, PlayReveal } from "../plays";
-import { SIDE_CHUNKS } from "../sides";
+import { SIDE_CHUNKS, type TeamNames } from "../sides";
 import type { PeriodScore } from "./periods";
 import { RunDivider } from "./RunDivider";
 import { TimelineEventRow } from "./TimelineEventRow";
@@ -23,8 +22,8 @@ interface PeriodSectionProps {
   readonly plays: readonly Play[];
   /** The plays run newest first: a run's band then goes above its last basket. */
   readonly latestFirst: boolean;
-  readonly homeTeam: MatchTeam;
-  readonly awayTeam: MatchTeam;
+  /** Each side's team name. */
+  readonly teamNames: TeamNames;
   /** The jump the reader just made to a play, if any. */
   readonly reveal: PlayReveal | null;
 }
@@ -43,8 +42,7 @@ export function PeriodSection({
   isLast,
   plays,
   latestFirst,
-  homeTeam,
-  awayTeam,
+  teamNames,
   reveal,
 }: PeriodSectionProps) {
   const t = useTranslations("matches.matchEvents");
@@ -84,8 +82,7 @@ export function PeriodSection({
           const row = (
             <TimelineEventRow
               play={play}
-              homeTeam={homeTeam}
-              awayTeam={awayTeam}
+              teamNames={teamNames}
               style={getEventStyle(play.lead.eventType)}
               reveal={play.lead.id === reveal?.playId ? reveal : null}
             />
@@ -97,9 +94,7 @@ export function PeriodSection({
             <RunDivider
               points={run.points}
               side={run.side}
-              teamName={
-                run.side === "home" ? homeTeam.teamName : awayTeam.teamName
-              }
+              teamName={teamNames[run.side]}
             />
           );
           return (
