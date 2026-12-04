@@ -180,21 +180,7 @@ Every other assumption the scheduler, backend and frontend make about each other
 
 ## Data pipeline
 
-The data in Beyond The Arc comes from two distinct sources, each handled differently.
-
-**Static data — Prisma migration**
-The competition structure (leagues, committees, clubs, geography) changes rarely and is real French basketball data, scraped from FFBB's public site and geocoded via France's BAN API (`scripts/ffbb-import/`), seeded by the `1_seed_static_data` Prisma migration alongside the schema.
-
-**Dynamic data — Python scripts**
-Match results, player statistics, and shot chart data are generated and updated by a Python scheduler, a Deployment of its own in production (`scheduler`, one replica). It contains:
-
-- `generation/` — season schedule generation, match generation, playtime generation
-- `simulation/` — match simulator with a game state manager and event generator
-- `db/repositories/` — database access layer for the pipeline
-
-The scheduler runs continuously and is restarted if it stops. `matches.status` keeps a match from being generated twice, and season setup skips a league that already has teams this season.
-
-More detail in → [`data-pipeline.md`](./data-pipeline.md)
+The competition structure is real, scraped from FFBB's public site and seeded by the `1_seed_static_data` migration. The matches, stats and shot charts are simulated by a Python scheduler that runs continuously, a Deployment of its own in production, writing straight to PostgreSQL. → [`data-pipeline.md`](./data-pipeline.md)
 
 ---
 
