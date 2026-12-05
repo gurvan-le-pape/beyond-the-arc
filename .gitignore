@@ -37,3 +37,7 @@ src/frontend/next-env.d.ts
 # Python cache
 **/__pycache__/
 *.pyc
+
+# Playwright output (e2e/)
+test-results/
+playwright-report/

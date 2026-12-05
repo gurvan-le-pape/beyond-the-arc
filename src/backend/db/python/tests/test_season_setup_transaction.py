@@ -42,7 +42,7 @@ def steps(monkeypatch):
 
 
 def test_the_only_commit_comes_after_the_last_championship(steps):
-    season_generator._setup_league(1)
+    season_generator.setup_league(1)
 
     names = [call[0] for call in steps.mock_calls]
     assert names.count("conn.commit") == 1
@@ -63,7 +63,7 @@ def test_a_failure_anywhere_commits_nothing(steps, failing_call):
     steps._create_championships.side_effect = create
 
     with pytest.raises(RuntimeError):
-        season_generator._setup_league(1)
+        season_generator.setup_league(1)
 
     steps.conn.commit.assert_not_called()
     steps.conn.rollback.assert_called_once()

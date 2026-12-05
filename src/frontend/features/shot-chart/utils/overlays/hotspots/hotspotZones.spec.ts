@@ -21,8 +21,34 @@ import {
   SHORT_PAINT_RADIUS,
 } from "./hotspotZones";
 
+/**
+ * Each zone's bounding box. Most of the grid's points fall outside all but one
+ * or two of them, and the arcs are drawn as many short chords, so checking the
+ * box first spares most of the polygon walks that made the grid test slow.
+ */
+const ZONE_BOXES = new Map(
+  HOTSPOT_ZONES.map((zone) => {
+    const points = zone.rings.flat();
+    const xs = points.map(([x]) => x);
+    const ys = points.map(([, y]) => y);
+    return [
+      zone.key,
+      {
+        minX: Math.min(...xs),
+        maxX: Math.max(...xs),
+        minY: Math.min(...ys),
+        maxY: Math.max(...ys),
+      },
+    ];
+  }),
+);
+
 /** Even-odd point-in-polygon over all of a zone's rings, as SVG fills it. */
 function drawnOver(zone: HotspotZone, x: number, y: number) {
+  const box = ZONE_BOXES.get(zone.key);
+  if (box && (x < box.minX || x > box.maxX || y < box.minY || y > box.maxY)) {
+    return false;
+  }
   let inside = false;
   for (const ring of zone.rings) {
     ring.forEach(([x1, y1], i) => {
@@ -111,9 +137,7 @@ describe("HOTSPOT_ZONES", () => {
       }
     }
     expect(mismatches).toEqual([]);
-    // About 84,000 points, each tested against all 13 zones: under coverage
-    // on a CI runner this takes around 5 s, the default limit.
-  }, 30_000);
+  });
 
   it("places each label inside its own zone", () => {
     for (const zone of HOTSPOT_ZONES) {

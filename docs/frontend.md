@@ -6,7 +6,7 @@
 
 ## Overview
 
-The frontend is a Next.js 15 application using the App Router. It is not a pure server-rendered app nor a pure SPA — it uses a deliberate split: server components and SSR for the initial page load, TanStack Query for client-side data that needs to stay fresh or respond to user interaction. The rest of this document covers each area where a non-obvious decision was made.
+The frontend is a Next.js 16 application using the App Router. It is not a pure server-rendered app nor a pure SPA — it uses a deliberate split: server components and SSR for the initial page load, TanStack Query for client-side data that needs to stay fresh or respond to user interaction. The rest of this document covers each area where a non-obvious decision was made.
 
 How feature code is organized on disk — component folder structure, hooks/types placement, naming, imports — is defined and lint-enforced separately in [frontend-conventions.md](./frontend-conventions.md).
 
@@ -86,7 +86,7 @@ A server component calls the method bare; a query function passes TanStack's `si
 
 It also unwraps the standard response envelope (`{ data: ... }`), so services return typed data rather than extracting `.data` at every call site, and serialises `params` to a query string, leaving out `undefined` and `null` values. Every request carries a 30-second timeout, since native `fetch` has none.
 
-**Caching belongs on the fetch.** A `revalidate` exported from a page caches rendered HTML, cannot apply to a `force-dynamic` route, and does nothing at all unless the fetch underneath is cacheable; in Next 15 a fetch that passes neither `cache` nor `next.revalidate` is `no-store`, so an uncached fetch means one backend query per request per page regardless of what the page declares.
+**Caching belongs on the fetch.** A `revalidate` exported from a page caches rendered HTML, cannot apply to a `force-dynamic` route, and does nothing at all unless the fetch underneath is cacheable; since Next 15 a fetch that passes neither `cache` nor `next.revalidate` is `no-store`, so an uncached fetch means one backend query per request per page regardless of what the page declares.
 
 ### Query Options pattern
 
@@ -536,4 +536,4 @@ Every failed request throws an `ApiError`, on the server and in the browser alik
 
 **Internationalisation covers two locales.** The app supports `en` and `fr`, declared once in `locales.ts` and read from there by `navigation.ts` (next-intl routing), `i18n.ts` (request-config validation), the `[locale]` layout (`generateStaticParams` and its 404 guard) and `sitemap.ts`. Adding a locale means editing that one file and adding `messages/<locale>/*.json`.
 
-The middleware `matcher` names no locale: it matches every path without a dot, so a new locale is routed with nothing to edit. `npm run check:messages` reads the declared list and fails when a locale has no messages directory, when a directory exists for a locale nobody declared, when a key is missing on one side, or when a translation drops or adds an ICU argument (read with `@formatjs/icu-messageformat-parser`, the parser next-intl formats with). It compares against the declared list, not against the directories on disk — discovering locales by listing directories is what lets an entire locale be deleted with nothing left to compare against.
+The proxy's `matcher` (`proxy.ts`) names no locale: it matches every path without a dot, so a new locale is routed with nothing to edit. `npm run check:messages` reads the declared list and fails when a locale has no messages directory, when a directory exists for a locale nobody declared, when a key is missing on one side, or when a translation drops or adds an ICU argument (read with `@formatjs/icu-messageformat-parser`, the parser next-intl formats with). It compares against the declared list, not against the directories on disk — discovering locales by listing directories is what lets an entire locale be deleted with nothing left to compare against.

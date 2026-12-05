@@ -121,7 +121,7 @@ From an empty Hetzner project to a serving site, in order. No data is restored: 
 
 ### frontend
 
-A Next.js 15 application served on port 3000.
+A Next.js 16 application served on port 3000.
 
 In development, the source directory is bind-mounted into the container and the dev server runs with hot reload. In production, the image is built in CI, pushed to the container registry, and pulled onto the VPS — no build happens on the server.
 
