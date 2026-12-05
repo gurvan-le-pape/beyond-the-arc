@@ -46,7 +46,7 @@ One `npm ci`, then every backend check. A step that fails does not stop the next
 
 - **Lint**: `prisma generate`, then `npm run lint`, and `npm run format:check`. The generate step is not optional: the ESLint config is type-aware, the generated client is gitignored and Prisma 7 no longer creates it on install, so without it the whole Prisma surface types as `any` and rules like `no-floating-promises` go quiet on exactly the calls that matter. Lint runs before the steps that write `coverage/` and `dist/`.
 - **Typecheck**: `npm run typecheck`, `tsc --noEmit` over the whole project, specs included.
-- **Unit tests**: `npm test -- --coverage --coverageReporters=lcov`. The `lcov.info` is kept as an artifact for a week and consumed by `sonarcloud`.
+- **Unit tests**: `npm test -- --coverage --coverageReporters=lcov`. They include property tests with fast-check (`*.properties.spec.ts`), which check what must hold on any input, such as the standings handing out 3 points a match and not depending on the order of the matches. A failure prints the smallest counterexample fast-check found and the seed that replays it. The `lcov.info` is kept as an artifact for a week and consumed by `sonarcloud`.
 - **Build**: `npm run build`: `nest build`, `tsc-alias` to rewrite the path aliases in `dist/`, then `clean:specs` to delete the compiled specs.
 
 `test`, `test:integration` and `build` each begin with `prisma generate` too, so each also works run alone; the repeats cost a second or two each.
@@ -58,7 +58,7 @@ Built like `backend`: one `npm ci`, then `npm run lint`, `npm run format:check`,
 
 ### scheduler
 
-The scheduler's pytest suite, on Python 3.14 (the version of the scheduler image's base) with `requirements-dev.txt`, then ruff (`src/backend/db/python/ruff.toml`: pyflakes, complexity, import order, pyupgrade, bugbear and pycodestyle warnings), which fails the job on any finding. It runs even when a test fails.
+The scheduler's pytest suite, on Python 3.14 (the version of the scheduler image's base) with `requirements-dev.txt`. It includes property tests (`tests/test_properties.py`, Hypothesis): every pair of a pool meets twice, once at each home, and on any simulation seed the score is the sum of the players' points, no stat line contradicts itself and five players a side are on court from tip-off to the final buzzer. Hypothesis draws new inputs on every run and keeps no example database. A failure prints the `@reproduce_failure` line that replays it, and is a defect, never a flake to rerun. Then ruff (`src/backend/db/python/ruff.toml`: pyflakes, complexity, import order, pyupgrade, bugbear and pycodestyle warnings), which fails the job on any finding. It runs even when a test fails.
 
 ### contracts
 
