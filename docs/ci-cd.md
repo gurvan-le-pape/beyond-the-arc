@@ -46,7 +46,7 @@ One `npm ci`, then every backend check. A step that fails does not stop the next
 
 - **Lint**: `prisma generate`, then `npm run lint`, and `npm run format:check`. The generate step is not optional: the ESLint config is type-aware, the generated client is gitignored and Prisma 7 no longer creates it on install, so without it the whole Prisma surface types as `any` and rules like `no-floating-promises` go quiet on exactly the calls that matter. Lint runs before the steps that write `coverage/` and `dist/`.
 - **Typecheck**: `npm run typecheck`, `tsc --noEmit` over the whole project, specs included.
-- **Unit tests**: `npm test -- --coverage --coverageReporters=lcov`. The `lcov.info` is kept as an artifact for a week and consumed by `sonarcloud`.
+- **Unit tests**: `npm test -- --coverage --coverageReporters=lcov`. They include property tests with fast-check (`*.properties.spec.ts`), which check what must hold on any input, such as the standings handing out 3 points a match and not depending on the order of the matches. A failure prints the smallest counterexample fast-check found and the seed that replays it. The `lcov.info` is kept as an artifact for a week and consumed by `sonarcloud`.
 - **Build**: `npm run build`: `nest build`, `tsc-alias` to rewrite the path aliases in `dist/`, then `clean:specs` to delete the compiled specs.
 
 `test`, `test:integration` and `build` each begin with `prisma generate` too, so each also works run alone; the repeats cost a second or two each.
@@ -58,7 +58,7 @@ Built like `backend`: one `npm ci`, then `npm run lint`, `npm run format:check`,
 
 ### scheduler
 
-The scheduler's pytest suite, on Python 3.14 (the version of the scheduler image's base) with `requirements-dev.txt`, then ruff (`src/backend/db/python/ruff.toml`: pyflakes, complexity, import order, pyupgrade, bugbear and pycodestyle warnings), which fails the job on any finding. It runs even when a test fails.
+The scheduler's pytest suite, on Python 3.14 (the version of the scheduler image's base) with `requirements-dev.txt`. It includes property tests (`tests/test_properties.py`, Hypothesis): every pair of a pool meets twice, once at each home, and on any simulation seed the score is the sum of the players' points, no stat line contradicts itself and five players a side are on court from tip-off to the final buzzer. Hypothesis draws new inputs on every run and keeps no example database. A failure prints the `@reproduce_failure` line that replays it, and is a defect, never a flake to rerun. Then ruff (`src/backend/db/python/ruff.toml`: pyflakes, complexity, import order, pyupgrade, bugbear and pycodestyle warnings), which fails the job on any finding. It runs even when a test fails.
 
 ### contracts
 
@@ -117,6 +117,8 @@ The harness refuses a database whose name does not end in `_test`, so a stray `D
 ### images-check, images
 
 Both use the composite action `.github/actions/build-images`: build the four production images on the host Docker daemon, whose layer cache outlives the job, scan them with `scripts/ci/trivy-scan.sh` (see [Image scan](#image-scan)), then start them with `scripts/ci/boot-check.sh`. That script migrates a throwaway `postgres:18.7`, imports the scheduler's entry point, starts the backend and requests `/api/health/live` and `/api/leagues`, then starts the frontend against it and requests two pages. A container that exits or doesn't answer within 60 s fails the job, which prints its logs. To run it locally, from the repo root: `scripts/ci/boot-check.sh`.
+
+Then the action runs the end-to-end journeys (`E2E=1`). Before the backend starts, so that no cache keeps an empty answer, `python -m tests.e2e_seed` in the scheduler image sets up one league's season, Corse with 15 clubs, and plays every match already due: about 1,200 matches in 25 s, where the scheduler would set up all 13 leagues. Once both containers answer, Playwright runs `e2e/` in its own image on the same network, against the production frontend, for desktop and mobile viewports. Every test fails on an uncaught exception in the page or a 5xx response. The frontend's browser bundle calls the API at the URL it was built with, which the network cannot reach (a placeholder here, production's on `main`), so the tests answer those requests from the backend under test. Runs never retry: a test that fails once has a defect to find, in the app or in the test. Locally, from the repo root: `E2E=1 scripts/ci/boot-check.sh`. Against the dev stack (`make up-dev`): `make e2e`, which first requests every route so that the dev server's on-demand compiling does not run into a test's timeout. The `verify` skill (`.claude/skills/verify/`) covers when to use which, and how to check a change's own effect.
 
 They are the only jobs that run what ships. Every other job has dev dependencies installed and none starts an application, so they miss a crash at startup, a package missing from the production dependencies and a file the `prod` stage strips by hand.
 

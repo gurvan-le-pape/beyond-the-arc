@@ -9,6 +9,13 @@
 # With arguments it checks the images scripts/ci/images.sh names for <image-prefix> and
 # <tag>, which must exist. Without, it builds them first (scripts/ci/build-images.sh) and
 # removes them afterwards.
+#
+# With E2E=1 it also runs the end-to-end journeys in e2e/: the database gets one league's
+# season (tests.e2e_seed in the scheduler image) before the backend starts, so no cache
+# holds an empty answer, and Playwright runs on the same network once both answer.
+# NEXT_PUBLIC_API_URL must then name the API URL the frontend image was built with.
+# With E2E_RESULTS set to a directory, a failed run's Playwright output (traces, error
+# contexts) is copied there.
 set -euo pipefail
 
 prefix="${1:-boot-check}"
@@ -18,11 +25,14 @@ network="boot-check-$id"
 database="boot-check-db-$id"
 app="boot-check-app-$id"
 web="boot-check-web-$id"
+journeys="boot-check-e2e-$id"
 database_url="postgres://postgres:boot@$database:5432/boot"
 timeout_seconds=60
+# Its version is e2e/package.json's @playwright/test, which Renovate moves with it.
+playwright=mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
 
 cleanup() {
-  docker rm -fv "$web" "$app" "$database" > /dev/null 2>&1 || true
+  docker rm -fv "$journeys" "$web" "$app" "$database" > /dev/null 2>&1 || true
   docker network rm "$network" > /dev/null 2>&1 || true
 }
 trap cleanup EXIT
@@ -52,8 +62,14 @@ wait_for() {
 
 if [ $# -eq 0 ]; then
   trap 'cleanup; scripts/ci/images.sh "$prefix" "$tag" | xargs docker image rm > /dev/null 2>&1 || true' EXIT
-  NEXT_PUBLIC_API_URL=https://boot-check.invalid/api FRONTEND_URL=https://boot-check.invalid \
-    scripts/ci/build-images.sh "$prefix" "$tag"
+  export NEXT_PUBLIC_API_URL=https://boot-check.invalid/api
+  FRONTEND_URL=https://boot-check.invalid scripts/ci/build-images.sh "$prefix" "$tag"
+fi
+
+e2e="${E2E:-0}"
+if [ "$e2e" = 1 ] && [ -z "${NEXT_PUBLIC_API_URL:-}" ]; then
+  echo "::error::E2E=1 needs NEXT_PUBLIC_API_URL, the API URL the frontend was built with."
+  exit 1
 fi
 
 docker network create "$network" > /dev/null
@@ -76,6 +92,11 @@ docker run --rm --network "$network" -e DATABASE_URL="$database_url" "$prefix/ba
 docker run --rm --network "$network" -e DATABASE_URL="$database_url" "$prefix/scheduler:$tag" \
   python -c "import run_scheduler"
 
+if [ "$e2e" = 1 ]; then
+  docker run --rm --network "$network" -e DATABASE_URL="$database_url" "$prefix/scheduler:$tag" \
+    python -m tests.e2e_seed
+fi
+
 docker run -d --name "$app" --network "$network" \
   -e NODE_ENV=production -e DATABASE_URL="$database_url" \
   -e FRONTEND_URL=https://boot-check.invalid "$prefix/backend:$tag" > /dev/null
@@ -91,3 +112,21 @@ wait_for "$web" http://127.0.0.1:3000/en
 wait_for "$web" http://127.0.0.1:3000/fr/organizations/leagues
 
 echo "boot check passed"
+
+if [ "$e2e" = 1 ]; then
+  # Copied in rather than mounted: in CI this runs in a container, whose paths the
+  # Docker daemon does not see.
+  # Kept after it exits, so that a failure's output can be copied out; cleanup removes it.
+  status=0
+  tar -C e2e --exclude node_modules --exclude test-results -c . |
+    docker run -i --name "$journeys" --network "$network" --ipc host \
+      -e E2E_BASE_URL="http://$web:3000" \
+      -e E2E_PUBLIC_API_URL="$NEXT_PUBLIC_API_URL" -e E2E_API_URL="http://$app:4000/api" \
+      "$playwright" sh -c 'mkdir /e2e && cd /e2e && tar -x && npm ci --no-audit --no-fund --loglevel error && npx playwright test' ||
+    status=$?
+  if [ "$status" -ne 0 ] && [ -n "${E2E_RESULTS:-}" ]; then
+    mkdir -p "$E2E_RESULTS"
+    docker cp "$journeys:/e2e/test-results/." "$E2E_RESULTS" || true
+  fi
+  exit "$status"
+fi

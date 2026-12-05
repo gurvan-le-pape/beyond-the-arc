@@ -57,12 +57,13 @@ def setup_season() -> None:
         if done:
             logger.info("League %s: already set up for %s, skipping.", league_id, SEASON_YEAR)
             continue
-        _setup_league(league_id)
+        setup_league(league_id)
 
     logger.info("Season setup complete.")
 
 
-def _setup_league(league_id: int) -> None:
+def setup_league(league_id: int) -> None:
+    """Create a league's championships, pools, teams, players and match schedule."""
     # One transaction for the whole league: a league with any team is skipped
     # on restart, so an interrupted setup must leave nothing behind. The
     # pool's connection() commits on a clean exit and rolls back on an
