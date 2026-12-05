@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { Quarter } from "@/features/matches/constants/quarter";
+import { eventOf } from "@/features/matches/utils/matchEventFixtures";
 import { EventCategory } from "@/shared/constants/eventCategories";
 import { EventType } from "@/shared/constants/eventTypes";
 import { Role } from "@/shared/constants/roles";
@@ -73,9 +74,10 @@ describe("filterPlays", () => {
     expect(latest[0].homeScore).toBe(4);
   });
 
-  it("narrows to every overtime period at once", () => {
+  it("narrows to every overtime period at once, and nothing of Q4", () => {
     const withOvertime = playsOf([
       ...EVENTS,
+      event(55, EventType.MADE_LAYUP, Role.SHOOTER, 20, AWAY, 4),
       event(6, EventType.MADE_LAYUP, Role.SHOOTER, 10, HOME, 5),
       event(7, EventType.MADE_LAYUP, Role.SHOOTER, 20, AWAY, 6),
     ]);
@@ -84,6 +86,52 @@ describe("filterPlays", () => {
       quarter: Quarter.OT,
     });
     expect(shown.map((p) => p.lead.id)).toEqual([6, 7]);
+  });
+
+  describe("a play with several players and several events", () => {
+    // A shooting foul by the away side's 5 on the home side's 6, who makes
+    // the first free throw and misses the second: one play, three events.
+    const tripToTheLine = playsOf([
+      eventOf({
+        id: 1,
+        type: EventType.TWO_POINT_EXT_SHOOTING_FOUL,
+        at: 100,
+        players: [
+          { role: Role.SHOOTER, id: 6, teamId: HOME },
+          { role: Role.FOULER, id: 5, teamId: AWAY },
+        ],
+      }),
+      eventOf({
+        id: 2,
+        type: EventType.FREE_THROW_MADE,
+        at: 100.001,
+        players: [{ role: Role.SHOOTER, id: 6, teamId: HOME }],
+      }),
+      eventOf({
+        id: 3,
+        type: EventType.FREE_THROW_MISSED,
+        at: 100.002,
+        players: [{ role: Role.SHOOTER, id: 6, teamId: HOME }],
+      }),
+    ]);
+    const shown = (filter: Partial<MatchEventsFilter>) =>
+      filterPlays(tripToTheLine, { ...NO_FILTER, ...filter }).map(
+        (p) => p.lead.id,
+      );
+
+    it("shows for any one of its players", () => {
+      expect(shown({ playerIds: new Set([5]) })).toEqual([1]);
+      expect(shown({ playerIds: new Set([6]) })).toEqual([1]);
+      expect(shown({ playerIds: new Set([7]) })).toEqual([]);
+    });
+
+    it("shows under the category of any one of its events", () => {
+      expect(shown({ categories: new Set([EventCategory.MADE]) })).toEqual([1]);
+      expect(shown({ categories: new Set([EventCategory.FOUL]) })).toEqual([1]);
+      expect(shown({ categories: new Set([EventCategory.TURNOVER]) })).toEqual(
+        [],
+      );
+    });
   });
 
   it("leaves out the end of each period", () => {
