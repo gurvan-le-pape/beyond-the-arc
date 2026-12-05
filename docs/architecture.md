@@ -29,7 +29,7 @@ The data is a mix of static reference data (the competition structure, organisat
 │  k3s, single node (CX33)    ▼ Traefik                    │
 │                                                          │
 │  ┌─────────────┐   ┌─────────────┐   ┌───────────────┐   │
-│  │  Next.js 15 │   │  NestJS 11  │   │  PostgreSQL   │   │
+│  │  Next.js 16 │   │  NestJS 11  │   │  PostgreSQL   │   │
 │  │  (frontend) │-->│  (backend)  │-->│  (database)   │   │
 │  └─────────────┘   └─────────────┘   └───────────────┘   │
 │                                              ^           │
@@ -54,7 +54,7 @@ Production runs on single-node k3s, every component deployed by Argo CD from thi
 
 | Layer          | Technology                                                          |
 | -------------- | ------------------------------------------------------------------- |
-| Frontend       | Next.js 15, React 19, TanStack Query, MapLibre GL, D3, Tailwind CSS |
+| Frontend       | Next.js 16, React 19, TanStack Query, MapLibre GL, D3, Tailwind CSS |
 | Backend        | NestJS 11, Prisma 7, Node.js 24                                     |
 | Database       | PostgreSQL 18, CloudNativePG, backups to Cloudflare R2              |
 | Data pipeline  | Python (scheduling, simulation, generation)                         |
@@ -87,7 +87,7 @@ Production runs on single-node k3s, every component deployed by Argo CD from thi
 
 ## Frontend structure
 
-The frontend is a Next.js 15 app using the App Router with a `[locale]` dynamic segment for internationalisation. The data pages live under `app/[locale]/(chrome)/(public)/`; the site pages (`about`, `architecture`, `docs`, `product`) sit beside that group in `(chrome)/`, and the club map is `app/[locale]/(fullscreen)/map`:
+The frontend is a Next.js 16 app using the App Router with a `[locale]` dynamic segment for internationalisation. The data pages live under `app/[locale]/(chrome)/(public)/`; the site pages (`about`, `architecture`, `docs`, `product`) sit beside that group in `(chrome)/`, and the club map is `app/[locale]/(fullscreen)/map`:
 
 ```
 (public)/

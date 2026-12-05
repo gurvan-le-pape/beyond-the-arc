@@ -8,7 +8,7 @@ The competition structure is real: clubs, leagues and committees scraped from th
 
 | Part      | Technology                                                                            | Code                         |
 | --------- | ------------------------------------------------------------------------------------- | ---------------------------- |
-| Frontend  | Next.js 15 (App Router), TanStack Query, MapLibre                                     | `src/frontend`               |
+| Frontend  | Next.js 16 (App Router), TanStack Query, MapLibre                                     | `src/frontend`               |
 | Backend   | NestJS 11, read-only public REST API                                                  | `src/backend`                |
 | Database  | PostgreSQL through Prisma 7                                                           | `src/backend/prisma`         |
 | Scheduler | Python, generates match results, stats and shot charts                                | `src/backend/db/python`      |

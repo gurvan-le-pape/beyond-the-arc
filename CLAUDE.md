@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-**Beyond The Arc** — a basketball data platform modelling the French competition structure (leagues → committees → clubs → teams → players → matches). Frontend is Next.js 15, backend is NestJS 11 + Prisma over PostgreSQL, with a Python scheduler generating match/stat data. Full architecture writeup: `docs/architecture.md` (and `docs/api.md`, `docs/data-model.md`, `docs/data-pipeline.md`, `docs/frontend.md`, `docs/infrastructure.md`, `docs/ci-cd.md`, `docs/observability.md`). Why the platform is built the way it is: `docs/adr/`. Production runs on single-node k3s, driven from `infra/k8s` (Argo CD), `infra/ansible` (the hosts) and `infra/terraform` (Hetzner, Cloudflare, GitHub), each with its own README.
+**Beyond The Arc** — a basketball data platform modelling the French competition structure (leagues → committees → clubs → teams → players → matches). Frontend is Next.js 16, backend is NestJS 11 + Prisma over PostgreSQL, with a Python scheduler generating match/stat data. Full architecture writeup: `docs/architecture.md` (and `docs/api.md`, `docs/data-model.md`, `docs/data-pipeline.md`, `docs/frontend.md`, `docs/infrastructure.md`, `docs/ci-cd.md`, `docs/observability.md`). Why the platform is built the way it is: `docs/adr/`. Production runs on single-node k3s, driven from `infra/k8s` (Argo CD), `infra/ansible` (the hosts) and `infra/terraform` (Hetzner, Cloudflare, GitHub), each with its own README.
 
 The API is read-only and fully public — no auth.
 
@@ -107,7 +107,7 @@ Several dependencies sit at or past the model's training cutoff, so recalled API
 
 **1. First-party `llms.txt`** — authoritative, free, just `WebFetch` it. Each is an index; follow its links to the specific page rather than pulling the multi-MB `llms-full.txt` variant.
 
-- Next 15 App Router (fetch caching, `revalidate`, prerendering vs `force-dynamic`) — `https://nextjs.org/docs/llms.txt`
+- Next 16 App Router (fetch caching, `revalidate`, prerendering vs `force-dynamic`) — `https://nextjs.org/docs/llms.txt`
 - Prisma 7.x (client API, `@prisma/adapter-pg`, migrations) — `https://www.prisma.io/docs/llms.txt`, and check `https://www.prisma.io/changelog.md` for breaking changes first, as that index itself instructs
 - NestJS 11 — `https://docs.nestjs.com/llms.txt`
 
