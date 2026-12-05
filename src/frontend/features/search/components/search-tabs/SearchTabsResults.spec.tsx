@@ -58,19 +58,23 @@ vi.mock("@/features/players/components/list/PlayersFilters", () => ({
   PlayersFilters: () => null,
 }));
 vi.mock("@/features/players/components/list/PlayerCard", () => ({
-  PlayerCard: () => null,
+  PlayerCard: ({ player }: { player: { id: number } }) => (
+    <p>player card {player.id}</p>
+  ),
 }));
 vi.mock("@/features/teams/components/list/TeamsFilters", () => ({
   TeamsFilters: () => null,
 }));
 vi.mock("@/features/teams/components/list/TeamCard", () => ({
-  TeamCard: () => null,
+  TeamCard: ({ team }: { team: { id: number } }) => <p>team card {team.id}</p>,
 }));
 vi.mock("@/features/matches/components/list/matches-filters", () => ({
   MatchesFilters: () => null,
 }));
 vi.mock("@/features/matches/components/list/MatchesCard", () => ({
-  MatchesCard: () => null,
+  MatchesCard: ({ match }: { match: { id: number } }) => (
+    <p>match card {match.id}</p>
+  ),
 }));
 
 describe("search result tabs", () => {
@@ -128,13 +132,21 @@ describe("search result tabs", () => {
       error: null,
       refetch: vi.fn(),
     });
-    vi.mocked(usePlayers).mockReturnValueOnce(found([{ id: 1 }]) as never);
-    vi.mocked(useTeams).mockReturnValueOnce(found([{ id: 2 }]) as never);
-    vi.mocked(useMatches).mockReturnValueOnce(found([{ id: 3 }]) as never);
+    vi.mocked(usePlayers).mockReturnValueOnce(
+      found([{ id: 1 }, { id: 2 }]) as never,
+    );
+    vi.mocked(useTeams).mockReturnValueOnce(found([{ id: 3 }]) as never);
+    vi.mocked(useMatches).mockReturnValueOnce(found([{ id: 4 }]) as never);
     renderWithIntl(<PlayerSearchResults />);
     renderWithIntl(<TeamSearchResults />);
     renderWithIntl(<MatchSearchResults />);
-    expect(screen.queryByText("Start a search")).not.toBeInTheDocument();
-    expect(screen.queryByText(/No .* found/)).not.toBeInTheDocument();
+    expect(
+      screen.getAllByText(/card \d/).map((card) => card.textContent),
+    ).toEqual([
+      "player card 1",
+      "player card 2",
+      "team card 3",
+      "match card 4",
+    ]);
   });
 });
