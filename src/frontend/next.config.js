@@ -11,6 +11,13 @@ const nextConfig = {
   // No `X-Powered-By: Next.js` on every response: a hint about the stack for
   // anyone probing it, and no use to a visitor.
   poweredByHeader: false,
+  // Every response waits for generateMetadata and puts the metadata in
+  // <head>. By default Next streams it into <body> when it is not ready by
+  // the time the shell flushes, so under load the same page came out in two
+  // shapes, and hydrating one of them failed (React error #418) about once in
+  // twenty cold loads. Our generateMetadata reads translations or the record
+  // the page fetches anyway, so waiting for it costs little.
+  htmlLimitedBots: /.*/,
   eslint: {
     // `next build` runs ESLint without reading eslint-suppressions.json, so it
     // would report every baselined violation as an error. The `frontend` job is
