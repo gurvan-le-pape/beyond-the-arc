@@ -2,18 +2,19 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
+  Autocomplete,
   Button,
-  ComboBox as AriaComboBox,
-  Input,
-  Label,
+  Dialog,
+  DialogTrigger,
   ListBox,
   ListBoxItem,
   Popover,
   Text as AriaText,
 } from "react-aria-components";
 
+import { SearchField } from "@/shared/components/forms/SearchField";
 import { cn } from "@/shared/utils/cn";
 
 import {
@@ -49,23 +50,23 @@ export interface ComboBoxProps<V extends OptionValue = OptionValue> {
    */
   readonly hideLabel?: boolean;
   /**
-   * Offer the chevron, which opens the results of the empty search. False for
-   * a search with nothing to show before something is typed. Default: true.
+   * Whether the empty search lists results. False for a search with nothing
+   * to show before something is typed. Default: true.
    */
   readonly browsable?: boolean;
-  /** Shown in the empty field. */
+  /** Shown on the button while nothing is chosen. */
   readonly placeholder?: string;
   /** The results of the latest search. */
   readonly options: ComboBoxOption<NoInfer<V>>[];
   readonly value: V | undefined;
   /**
-   * The field's text while `value` is set and nobody is typing. The results of
-   * a search seldom include the chosen option, so it cannot be read from them.
+   * The chosen option's name, shown on the button. The results of a search
+   * seldom include the chosen option, so it cannot be read from them.
    */
   readonly selectedLabel: string | undefined;
   /** Called with the picked option's value, or `undefined` when cleared. */
   readonly onChange: (value: V | undefined) => void;
-  /** Called with what is typed, and with "" when the typing is abandoned. */
+  /** Called with what is typed, and with "" when the panel closes. */
   readonly onSearchChange: (search: string) => void;
   /** The latest search is in flight. */
   readonly isLoading?: boolean;
@@ -75,12 +76,14 @@ export interface ComboBoxProps<V extends OptionValue = OptionValue> {
    */
   readonly error?: string;
   /**
-   * Copy the field cannot know: the clear button's name and what the list
-   * says while loading, when nothing matches, and — for a field that is not
-   * `browsable` — before anything is typed.
+   * Copy the field cannot know: the names of the clear-choice and
+   * clear-search buttons, and what the list says while loading, when nothing
+   * matches, and — for a field that is not `browsable` — before anything is
+   * typed.
    */
   readonly labels: {
     readonly clear: string;
+    readonly clearSearch: string;
     readonly loading: string;
     readonly empty: string;
     readonly typeToSearch?: string;
@@ -88,23 +91,16 @@ export interface ComboBoxProps<V extends OptionValue = OptionValue> {
 }
 
 /**
- * An autocomplete over a server-side search, on React Aria's ComboBox: the
- * field is the search, and its results open below it as you type, or from the
- * chevron when `browsable`.
+ * A picker over a server-side search: a button showing the chosen option,
+ * which opens a panel with a search field over its results.
  *
- * Picking an option reports it and shows `selectedLabel` in the field. Leaving
- * the field without picking puts `selectedLabel` back, and the search with it;
- * leaving it emptied, or pressing ✕, clears the value. React Aria owns the
- * keyboard (↓/↑ through the results, Enter picks, Escape closes then reverts),
- * the virtual focus on the options, and the announcements.
- *
- * The field's value and text are both controlled, so React Aria leaves the
- * text to this component and reports through its own callbacks:
- * `onInputChange` for typing, `onChange` for a pick and again on blur and
- * Escape to have the chosen name put back, and `onBlur` only when the field
- * is really left, not when its virtual focus moves into the list. Escape on
- * an emptied field is the one case React Aria cannot see, so the input
- * handles it.
+ * The chosen value and the typed search live in different elements, so
+ * neither has to be reconciled with the other: the button shows
+ * `selectedLabel`, the field holds only the search, and the search starts
+ * empty each time the panel opens. React Aria owns the rest — focus into the
+ * field and back to the button, ↓/↑ through the results while typing, Enter
+ * to pick the highlighted one (the first, until an arrow moves), Escape to
+ * clear the search and then to close, a click outside to close.
  *
  * @example
  * <ComboBox
@@ -116,6 +112,7 @@ export interface ComboBoxProps<V extends OptionValue = OptionValue> {
  *   onChange={setClubId}
  *   onSearchChange={setSearch}
  *   isLoading={isLoading}
+ *   labels={labels}
  * />
  */
 export function ComboBox<V extends OptionValue>({
@@ -132,138 +129,141 @@ export function ComboBox<V extends OptionValue>({
   error,
   labels,
 }: ComboBoxProps<V>) {
-  // What is typed, or null while the field shows the chosen option.
-  const [draft, setDraft] = useState<string | null>(null);
-  const shownText = draft ?? (value === undefined ? "" : (selectedLabel ?? ""));
+  const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const labelId = useId();
+  const valueId = useId();
 
-  const settle = () => {
-    setDraft(null);
-    onSearchChange("");
+  const typeSearch = (text: string) => {
+    setSearch(text);
+    onSearchChange(text);
   };
 
-  const pick = (picked: V | undefined) => {
-    settle();
-    onChange(picked);
+  const openChange = (open: boolean) => {
+    setIsOpen(open);
+    if (!open) typeSearch("");
   };
 
   const emptyStateText = () => {
     if (isLoading) return labels.loading;
     if (error) return error;
-    if (!browsable && shownText.trim() === "" && labels.typeToSearch)
+    if (!browsable && search.trim() === "" && labels.typeToSearch)
       return labels.typeToSearch;
     return labels.empty;
   };
 
+  const chosen = value === undefined ? undefined : selectedLabel;
+
   return (
-    <AriaComboBox
-      className="relative w-full"
-      items={options.map((option) => ({ ...option, id: option.value }))}
-      // React Aria keys cannot be undefined; options standing for "all" are
-      // not offered in a search.
-      value={value ?? null}
-      onChange={(key) => {
-        // React Aria commits the selection again when the field loses focus;
-        // the same value is no change, and the search's results may no
-        // longer hold its label.
-        if (key === null || key === value) settle();
-        else pick(key as V);
-      }}
-      inputValue={shownText}
-      onInputChange={(text) => {
-        // React Aria writes the chosen option's name back when that option is
-        // clicked again: showing the chosen name is not a search.
-        if (value !== undefined && text === selectedLabel) settle();
-        else {
-          setDraft(text);
-          onSearchChange(text);
-        }
-      }}
-      // With the text controlled, React Aria leaves clearing an emptied field
-      // to this component.
-      onBlur={() => {
-        if (draft === "" && value !== undefined) pick(undefined);
-      }}
-      allowsEmptyCollection
-    >
-      {({ isOpen }) => (
-        <>
-          <Label className={cn(FIELD_LABEL, hideLabel && "sr-only")}>
-            {label}
-          </Label>
+    <div className="relative w-full">
+      <span
+        id={labelId}
+        className={cn(FIELD_LABEL, "block", hideLabel && "sr-only")}
+      >
+        {label}
+      </span>
 
-          <div className="relative">
-            <Input
-              placeholder={placeholder}
+      <div className="relative">
+        <DialogTrigger isOpen={isOpen} onOpenChange={openChange}>
+          <Button
+            aria-labelledby={`${labelId} ${valueId}`}
+            className={cn(
+              DROPDOWN_TRIGGER_BASE,
+              "flex items-center text-left",
+              chosen !== undefined && "pr-16",
+            )}
+          >
+            <span
+              id={valueId}
               className={cn(
-                DROPDOWN_TRIGGER_BASE,
-                browsable && value !== undefined && "pr-16",
-                "truncate",
+                "block truncate",
+                chosen === undefined && "text-text-secondary",
               )}
-              // React Aria's Escape puts the name back only when the text
-              // differs from the chosen option's name in the current results.
-              // A search's results seldom hold the chosen club, so an emptied
-              // field looks unchanged to it.
-              onKeyDown={(event) => {
-                if (event.key === "Escape") settle();
-              }}
-            />
-
-            <span className="absolute inset-y-0 right-0 flex items-center gap-1 pr-2">
-              {value !== undefined && (
-                // slot={null}: outside the ComboBox's ButtonContext, which
-                // would make this a second trigger that opens the list.
-                <IconButton
-                  slot={null}
-                  size="xs"
-                  label={labels.clear}
-                  onPress={() => pick(undefined)}
-                >
-                  <X aria-hidden="true" />
-                </IconButton>
-              )}
-              {browsable && (
-                <Button className="rounded p-1 focus-ring">
-                  <SelectChevron open={isOpen} />
-                </Button>
-              )}
+            >
+              {chosen ?? placeholder}
             </span>
-          </div>
+          </Button>
 
           <Popover
             placement="bottom start"
             offset={4}
             containerPadding={16}
-            className={DROPDOWN_POPUP}
+            className={cn(DROPDOWN_POPUP, "min-w-72")}
           >
-            <ListBox
-              className={DROPDOWN_LIST}
-              renderEmptyState={() => (
-                <p className={DROPDOWN_EMPTY}>{emptyStateText()}</p>
-              )}
-            >
-              {(option: ComboBoxOption<V>) => (
-                <ListBoxItem
-                  id={option.value}
-                  textValue={option.label}
-                  className={DROPDOWN_OPTION}
-                >
-                  <AriaText slot="label" className="block">
-                    {option.label}
-                  </AriaText>
-                  {option.description && (
-                    <AriaText
-                      slot="description"
-                      className="block text-xs font-normal text-text-secondary"
-                    >
-                      {option.description}
-                    </AriaText>
+            <Dialog aria-label={label} className="focus-visible:outline-none">
+              <Autocomplete inputValue={search} onInputChange={typeSearch}>
+                <div className="border-b border-divide p-2">
+                  <SearchField
+                    aria-label={label}
+                    // The panel opens to type into this field.
+                    // eslint-disable-next-line jsx-a11y/no-autofocus
+                    autoFocus
+                    labels={{ clear: labels.clearSearch }}
+                  />
+                </div>
+                <ListBox
+                  aria-label={label}
+                  items={options.map((option) => ({
+                    ...option,
+                    id: option.value,
+                  }))}
+                  selectionMode="single"
+                  selectedKeys={value === undefined ? [] : [value]}
+                  onSelectionChange={(keys) => {
+                    // Pressing the chosen option again deselects it in React
+                    // Aria's terms; here it only closes the panel.
+                    const [picked] = keys === "all" ? [] : [...keys];
+                    // The set is empty when the chosen option is pressed again.
+                    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+                    if (picked !== undefined) onChange(picked as V);
+                    openChange(false);
+                  }}
+                  className={DROPDOWN_LIST}
+                  renderEmptyState={() => (
+                    <p className={DROPDOWN_EMPTY}>{emptyStateText()}</p>
                   )}
-                </ListBoxItem>
-              )}
-            </ListBox>
+                >
+                  {(option: ComboBoxOption<V>) => (
+                    <ListBoxItem
+                      id={option.value}
+                      textValue={option.label}
+                      className={DROPDOWN_OPTION}
+                    >
+                      <AriaText slot="label" className="block">
+                        {option.label}
+                      </AriaText>
+                      {option.description && (
+                        <AriaText
+                          slot="description"
+                          className="block text-xs font-normal text-text-secondary"
+                        >
+                          {option.description}
+                        </AriaText>
+                      )}
+                    </ListBoxItem>
+                  )}
+                </ListBox>
+              </Autocomplete>
+            </Dialog>
           </Popover>
-        </>
-      )}
-    </AriaComboBox>
+        </DialogTrigger>
+        {/* Outside the DialogTrigger: a Button inside it becomes another
+          trigger, and pressing ✕ would open the panel. */}
+        <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center gap-1 pr-3">
+          {chosen !== undefined && (
+            <span className="pointer-events-auto">
+              <IconButton
+                size="xs"
+                label={labels.clear}
+                onPress={() => onChange(undefined)}
+              >
+                <X aria-hidden="true" />
+              </IconButton>
+            </span>
+          )}
+          <SelectChevron open={isOpen} />
+        </span>
+      </div>
+    </div>
   );
 }

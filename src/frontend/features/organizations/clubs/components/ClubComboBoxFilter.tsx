@@ -61,6 +61,7 @@ export function ClubComboBoxFilter({
     <ComboBox
       labels={{
         clear: tCommon("clearSelection"),
+        clearSearch: tCommon("clearSearch"),
         loading: tCommon("loading"),
         empty: tCommon("empty"),
       }}
