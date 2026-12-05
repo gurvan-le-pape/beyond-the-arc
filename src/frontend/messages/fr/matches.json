@@ -88,6 +88,8 @@
     "rebounds": "Rebonds",
     "substitutions": "Remplacements",
     "players": "Joueurs",
+    "allPlayers": "Tous les joueurs",
+    "playersPicked": "{count, plural, one {# joueur} other {# joueurs}}",
     "latestFirst": "Récent d'abord",
     "quarter": "Quart-temps",
     "descriptions": {

@@ -29,7 +29,6 @@ interface EventFiltersProps {
   readonly totalRows: number;
   readonly selectedPlayerIds: Set<number>;
   readonly setSelectedPlayerIds: (ids: Set<number>) => void;
-  readonly togglePlayer: (id: number) => void;
   readonly latestFirst: boolean;
   readonly setLatestFirst: (b: boolean) => void;
 }
@@ -53,7 +52,6 @@ export function EventFilters({
   totalRows,
   selectedPlayerIds,
   setSelectedPlayerIds,
-  togglePlayer,
   latestFirst,
   setLatestFirst,
 }: EventFiltersProps) {
@@ -73,7 +71,6 @@ export function EventFilters({
           awayTeam={awayTeam}
           selectedPlayerIds={selectedPlayerIds}
           setSelectedPlayerIds={setSelectedPlayerIds}
-          togglePlayer={togglePlayer}
         />
 
         <div className="ml-auto">

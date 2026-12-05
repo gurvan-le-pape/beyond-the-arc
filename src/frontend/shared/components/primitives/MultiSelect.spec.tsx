@@ -2,114 +2,132 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { MultiSelect } from "./MultiSelect";
 
-const LABELS = {
-  summary: (count: number) =>
-    count === 0 ? "Players" : `Players, ${count} selected`,
-  close: "Close",
-  clear: "Clear all",
-};
+const SECTIONS = [
+  {
+    title: "Brest",
+    options: [
+      { value: 1, label: "#4 Le Gall" },
+      { value: 2, label: "#7 Morvan" },
+    ],
+  },
+  {
+    title: "Quimper",
+    options: [
+      { value: 3, label: "#5 Tanguy" },
+      { value: 4, label: "#9 Riou" },
+    ],
+  },
+];
+
+const trigger = () => screen.getByRole("button", { name: /Players/ });
 
 interface HarnessProps {
   readonly initial?: number[];
+  readonly onChange?: (value: Set<number>) => void;
 }
 
-/** Two teams' players, checked state held the way the match page holds it. */
-function Harness({ initial = [] }: HarnessProps) {
+/** The picked ids held as one Set, the way the match page holds them. */
+function Harness({ initial = [], onChange }: HarnessProps) {
   const [picked, setPicked] = useState(new Set(initial));
-  const toggle = (id: number) =>
-    setPicked((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  const item = (id: number, label: string) => ({
-    id,
-    label,
-    checked: picked.has(id),
-    onToggle: () => toggle(id),
-  });
 
   return (
-    <MultiSelect
+    <MultiSelect<number>
       label="Players"
-      selectedCount={picked.size}
-      onClear={() => setPicked(new Set())}
-      labels={LABELS}
-      columns={[
-        { title: "Brest", items: [item(1, "Le Gall"), item(2, "Kerjean")] },
-        { title: "Rennes", items: [item(3, "Morvan")] },
-      ]}
+      hideLabel
+      placeholder="All players"
+      sections={SECTIONS}
+      value={picked}
+      onChange={(next) => {
+        setPicked(next);
+        onChange?.(next);
+      }}
+      labels={{ clear: "Clear", picked: (count) => `${count} players` }}
     />
   );
 }
 
 describe("MultiSelect", () => {
-  it("names its trigger with the selection count", () => {
-    render(<Harness initial={[1, 3]} />);
+  it("shows the placeholder, the one pick, or how many are picked", () => {
+    const { rerender } = render(<Harness />);
+    expect(trigger()).toHaveTextContent("All players");
 
-    expect(
-      screen.getByRole("button", { name: "Players, 2 selected" }),
-    ).toBeInTheDocument();
+    rerender(<Harness key="one" initial={[3]} />);
+    expect(trigger()).toHaveTextContent("#5 Tanguy");
+
+    rerender(<Harness key="two" initial={[1, 4]} />);
+    expect(trigger()).toHaveTextContent("2 players");
   });
 
-  it("opens a dialog of checkboxes grouped by column", async () => {
-    const user = userEvent.setup();
-    render(<Harness initial={[3]} />);
-
-    await user.click(screen.getByRole("button", { name: /Players/ }));
-
-    const dialog = screen.getByRole("dialog", { name: "Players" });
-    const rennes = within(dialog).getByRole("group", { name: "Rennes" });
-    expect(
-      within(rennes).getByRole("checkbox", { name: "Morvan" }),
-    ).toBeChecked();
-    expect(
-      within(dialog).getByRole("checkbox", { name: "Le Gall" }),
-    ).not.toBeChecked();
-  });
-
-  it("toggles a player and updates the count", async () => {
+  it("lists every option under its section's heading", async () => {
     const user = userEvent.setup();
     render(<Harness />);
 
-    await user.click(screen.getByRole("button", { name: "Players" }));
-    await user.click(screen.getByRole("checkbox", { name: "Kerjean" }));
+    await user.click(trigger());
 
-    expect(screen.getByRole("checkbox", { name: "Kerjean" })).toBeChecked();
+    const quimper = screen.getByRole("group", { name: "Quimper" });
     expect(
-      screen.getByRole("button", { name: "Players, 1 selected", hidden: true }),
-    ).toBeInTheDocument();
+      within(quimper)
+        .getAllByRole("option")
+        .map((option) => option.textContent),
+    ).toEqual(["#5 Tanguy", "#9 Riou"]);
   });
 
-  it("offers Clear all only with a selection, and keeps focus in the panel after it", async () => {
+  it("stays open while options are toggled, and reports the whole set", async () => {
     const user = userEvent.setup();
-    render(<Harness initial={[1, 2]} />);
+    const onChange = vi.fn();
+    render(<Harness onChange={onChange} />);
 
-    await user.click(screen.getByRole("button", { name: /Players/ }));
-    await user.click(screen.getByRole("button", { name: "Clear all" }));
+    await user.click(trigger());
+    await user.click(screen.getByRole("option", { name: "#7 Morvan" }));
+    await user.click(screen.getByRole("option", { name: "#9 Riou" }));
 
-    expect(screen.queryByRole("button", { name: "Clear all" })).toBeNull();
-    for (const box of screen.getAllByRole("checkbox")) {
-      expect(box).not.toBeChecked();
-    }
-    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    expect(onChange).toHaveBeenLastCalledWith(new Set([2, 4]));
+
+    await user.click(screen.getByRole("option", { name: "#7 Morvan" }));
+    expect(onChange).toHaveBeenLastCalledWith(new Set([4]));
   });
 
-  it("closes on Escape and returns focus to the trigger", async () => {
+  it("is driven by the keyboard, and gives focus back to the trigger", async () => {
     const user = userEvent.setup();
-    render(<Harness />);
-    const trigger = screen.getByRole("button", { name: "Players" });
+    const onChange = vi.fn();
+    render(<Harness onChange={onChange} />);
 
-    await user.click(trigger);
-    await user.keyboard("{Escape}");
+    trigger().focus();
+    await user.keyboard("{Enter}{ArrowDown}{ArrowDown} {Escape}");
 
-    expect(screen.queryByRole("dialog")).toBeNull();
-    // React Aria restores focus once the popover has unmounted.
-    await waitFor(() => expect(trigger).toHaveFocus());
+    expect(onChange).toHaveBeenLastCalledWith(new Set([3]));
+    expect(screen.queryByRole("listbox")).toBeNull();
+    await waitFor(() => expect(trigger()).toHaveFocus());
+  });
+
+  it("marks the picked options as selected", async () => {
+    const user = userEvent.setup();
+    render(<Harness initial={[1, 4]} />);
+
+    await user.click(trigger());
+
+    expect(
+      screen
+        .getAllByRole("option", { selected: true })
+        .map((option) => option.textContent),
+    ).toEqual(["#4 Le Gall", "#9 Riou"]);
+  });
+
+  it("clears every pick from ✕ without opening the list, and only offers it while one is set", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<Harness initial={[1, 4]} onChange={onChange} />);
+
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(new Set());
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(trigger()).toHaveTextContent("All players");
+    expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
   });
 });
