@@ -269,4 +269,47 @@ describe("ComboBox", () => {
     expect(field()).toHaveValue("Brest Baske");
     expect(onSearchChange).toHaveBeenLastCalledWith("Brest Baske");
   });
+
+  it("keeps the chosen club when a search picks it again, and ends the search", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onSearchChange = vi.fn();
+    render(
+      <Harness
+        initial={1}
+        onChange={onChange}
+        onSearchChange={onSearchChange}
+      />,
+    );
+
+    await user.clear(field());
+    await user.type(field(), "bre");
+    await user.click(screen.getByRole("option", { name: "Brest Basket" }));
+
+    expect(field()).toHaveValue("Brest Basket");
+    expect(onSearchChange).toHaveBeenLastCalledWith("");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("puts the chosen club back on Escape from an emptied field, when the list does not hold it", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onSearchChange = vi.fn();
+    // A server-side search's first page seldom holds the chosen club.
+    render(
+      <Harness
+        initial={1}
+        options={CLUBS.filter((club) => club.value !== 1)}
+        onChange={onChange}
+        onSearchChange={onSearchChange}
+      />,
+    );
+
+    await user.clear(field());
+    await user.keyboard("{Escape}");
+
+    expect(field()).toHaveValue("Brest Basket");
+    expect(onSearchChange).toHaveBeenLastCalledWith("");
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });
