@@ -1,5 +1,5 @@
 // src/frontend/features/teams/components/detail/team-matches/TeamMatches.spec.tsx
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { renderWithIntl } from "@/testing/renderWithIntl";
@@ -24,6 +24,38 @@ function match(
     homeTeamScore: played ? 80 : null,
     awayTeamScore: played ? 70 : null,
     forfeit: false,
+  } as TeamMatchHistory;
+}
+
+/**
+ * A match the team has played, from either side.
+ *
+ * @param opponent - the other club's name, with its own initial per row: it finds the row and gives the id
+ * @param venue - which side the team was on
+ * @param score - the team's score, then the opponent's
+ * @param extra - a status or a forfeit flag, when the match has one
+ * @returns the match as the API returns it
+ */
+function played(
+  opponent: string,
+  venue: "home" | "away",
+  score: [number, number],
+  extra: Partial<TeamMatchHistory> = {},
+): TeamMatchHistory {
+  const us = { id: TEAM_ID, number: 1, club: { id: 10, name: "Our Club" } };
+  const them = { id: 99, number: 1, club: { id: 90, name: opponent } };
+  const home = venue === "home";
+  const [own, theirs] = score;
+  return {
+    id: opponent.codePointAt(0) ?? 0,
+    startsAt: "2026-10-03T18:00:00Z",
+    status: "completed",
+    homeTeam: home ? us : them,
+    awayTeam: home ? them : us,
+    homeTeamScore: home ? own : theirs,
+    awayTeamScore: home ? theirs : own,
+    forfeit: false,
+    ...extra,
   } as TeamMatchHistory;
 }
 
@@ -75,5 +107,73 @@ describe("TeamMatches", () => {
     expect(
       screen.getByText("No matches played this season"),
     ).toBeInTheDocument();
+  });
+
+  describe("the result column, read from the team's own side", () => {
+    const resultOf = (opponent: string) => {
+      const row = screen.getByRole("row", { name: new RegExp(opponent) });
+      const cells = within(row).getAllByRole("cell");
+      return cells[cells.length - 1].textContent;
+    };
+
+    it("gives each played match its venue, its outcome and the team's score first", () => {
+      renderWithIntl(
+        <TeamMatches
+          teamId={TEAM_ID}
+          matches={[
+            played("Alpha", "home", [80, 70]),
+            played("Bravo", "away", [75, 60]),
+            played("Charlie", "home", [70, 82]),
+            played("Delta", "away", [0, 20], { forfeit: true }),
+            played("Echo", "home", [0, 0], {
+              status: "failed",
+              homeTeamScore: null,
+              awayTeamScore: null,
+            }),
+          ]}
+        />,
+      );
+
+      expect(screen.getByText("vs Alpha")).toBeInTheDocument();
+      expect(screen.getByText("at Bravo")).toBeInTheDocument();
+      // The badge's letter is hidden from screen readers, which hear the word.
+      expect(resultOf("Alpha")).toBe("WWin80–70");
+      expect(resultOf("Bravo")).toBe("WWin75–60");
+      expect(resultOf("Charlie")).toBe("LLoss70–82");
+      expect(resultOf("Delta")).toBe("LLoss0–20forfeit");
+      expect(resultOf("Echo")).toBe("Result unavailable");
+    });
+  });
+
+  it("dates a played match by its day, a fixture by its weekday and time, and gives a fixture no result", () => {
+    renderWithIntl(
+      <TeamMatches
+        teamId={TEAM_ID}
+        matches={[
+          played("Foxtrot", "away", [0, 0], {
+            status: "scheduled",
+            startsAt: "2026-10-10T18:00:00Z",
+            homeTeamScore: null,
+            awayTeamScore: null,
+          }),
+          played("Alpha", "home", [80, 70]),
+        ]}
+      />,
+    );
+
+    const [history, upcoming] = screen.getAllByRole("table");
+    const headers = (table: HTMLElement) =>
+      within(table)
+        .getAllByRole("columnheader")
+        .map((header) => header.textContent);
+    const dateOf = (opponent: string) =>
+      within(
+        screen.getByRole("row", { name: new RegExp(opponent) }),
+      ).getAllByRole("cell")[0].textContent;
+    expect(headers(history)).toEqual(["Date", "Opponent", "Result"]);
+    expect(headers(upcoming)).toEqual(["Date", "Opponent"]);
+    // 18:00 UTC is 20:00 in Paris, the time zone every page shows.
+    expect(dateOf("Alpha")).toBe("Oct 3");
+    expect(dateOf("Foxtrot")).toBe("Sat, Oct 10, 08:00 PM");
   });
 });
