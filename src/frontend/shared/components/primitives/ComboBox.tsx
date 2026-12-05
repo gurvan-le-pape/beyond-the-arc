@@ -98,6 +98,14 @@ export interface ComboBoxProps<V extends OptionValue = OptionValue> {
  * keyboard (↓/↑ through the results, Enter picks, Escape closes then reverts),
  * the virtual focus on the options, and the announcements.
  *
+ * The field's value and text are both controlled, so React Aria leaves the
+ * text to this component and reports through its own callbacks:
+ * `onInputChange` for typing, `onChange` for a pick and again on blur and
+ * Escape to have the chosen name put back, and `onBlur` only when the field
+ * is really left, not when its virtual focus moves into the list. Escape on
+ * an emptied field is the one case React Aria cannot see, so the input
+ * handles it.
+ *
  * @example
  * <ComboBox
  *   label="Clubs"
@@ -127,11 +135,6 @@ export function ComboBox<V extends OptionValue>({
   // What is typed, or null while the field shows the chosen option.
   const [draft, setDraft] = useState<string | null>(null);
   const shownText = draft ?? (value === undefined ? "" : (selectedLabel ?? ""));
-
-  const type = (text: string) => {
-    setDraft(text);
-    onSearchChange(text);
-  };
 
   const settle = () => {
     setDraft(null);
@@ -166,9 +169,20 @@ export function ComboBox<V extends OptionValue>({
         else pick(key as V);
       }}
       inputValue={shownText}
-      // React Aria also writes the input when it resets it, to the text of an
-      // option it may not have; the field's text is ours, from typing.
-      onInputChange={() => {}}
+      onInputChange={(text) => {
+        // React Aria writes the chosen option's name back when that option is
+        // clicked again: showing the chosen name is not a search.
+        if (value !== undefined && text === selectedLabel) settle();
+        else {
+          setDraft(text);
+          onSearchChange(text);
+        }
+      }}
+      // With the text controlled, React Aria leaves clearing an emptied field
+      // to this component.
+      onBlur={() => {
+        if (draft === "" && value !== undefined) pick(undefined);
+      }}
       allowsEmptyCollection
     >
       {({ isOpen }) => (
@@ -185,15 +199,10 @@ export function ComboBox<V extends OptionValue>({
                 browsable && value !== undefined && "pr-16",
                 "truncate",
               )}
-              onChange={(event) => type(event.target.value)}
-              onBlur={(event) => {
-                // React Aria's virtual focus sends a blur when it moves onto
-                // an option, while the field keeps the real focus: the field
-                // has not been left.
-                if (event.currentTarget === document.activeElement) return;
-                if (draft === "" && value !== undefined) pick(undefined);
-                else settle();
-              }}
+              // React Aria's Escape puts the name back only when the text
+              // differs from the chosen option's name in the current results.
+              // A search's results seldom hold the chosen club, so an emptied
+              // field looks unchanged to it.
               onKeyDown={(event) => {
                 if (event.key === "Escape") settle();
               }}
