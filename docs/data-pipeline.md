@@ -165,7 +165,7 @@ The entire persist step runs within a single transaction. The caller (`Scheduler
 
 ## Match simulator
 
-`MatchSimulator` drives the game using a **finite state machine** whose tables, `GAME_STATES` and `TRANSITION_EVENTS`, are in `simulation/tuning.py`. Every number that shapes how a match plays lives in that one module: the state machine's weights, free-throw and assist rates, the clock seconds each state takes, the position weights and the player level range. Change a value there, and measure it with `tests.season_sample` before and after.
+`MatchSimulator` drives the game using a **finite state machine** whose tables, `GAME_STATES` and `TRANSITION_EVENTS`, are in `simulation/tuning.py`. Every number that shapes how a match plays lives in that one module: the state machine's weights, free-throw and assist rates, the clock seconds each state takes, the position weights and the player level range. Change a value there, then run `python -m tests.season_sample --write`: the committed report `tests/season_sample.txt` changes, and `test_season_sample` fails until it does, so the pull request shows how every average moved.
 
 ### States
 
