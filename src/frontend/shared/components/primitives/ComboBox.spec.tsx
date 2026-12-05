@@ -1,5 +1,5 @@
 // src/frontend/shared/components/primitives/ComboBox.spec.tsx
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -243,5 +243,30 @@ describe("ComboBox", () => {
     expect(
       screen.getByRole("option", { name: /Brest Basket/ }),
     ).toHaveTextContent("Finistère");
+  });
+
+  it("keeps the search when React Aria moves its virtual focus onto an option", async () => {
+    const user = userEvent.setup();
+    const onSearchChange = vi.fn();
+    render(<Harness initial={1} onSearchChange={onSearchChange} />);
+
+    await user.click(field());
+    await user.keyboard("{End}{Backspace}");
+    // In a browser, opening the list onto the chosen club sends the field a
+    // blur and a focusout naming that option while the field keeps the focus:
+    // React Aria's virtual focus (dispatchVirtualBlur in react-aria's
+    // focus/virtualFocus). jsdom orders the update differently and never
+    // sends them, so the test does, as React Aria does.
+    const option = screen.getAllByRole("option")[0];
+    act(() => {
+      field().dispatchEvent(new FocusEvent("blur", { relatedTarget: option }));
+      field().dispatchEvent(
+        new FocusEvent("focusout", { bubbles: true, relatedTarget: option }),
+      );
+    });
+
+    expect(field()).toHaveFocus();
+    expect(field()).toHaveValue("Brest Baske");
+    expect(onSearchChange).toHaveBeenLastCalledWith("Brest Baske");
   });
 });

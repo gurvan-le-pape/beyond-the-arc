@@ -186,7 +186,11 @@ export function ComboBox<V extends OptionValue>({
                 "truncate",
               )}
               onChange={(event) => type(event.target.value)}
-              onBlur={() => {
+              onBlur={(event) => {
+                // React Aria's virtual focus sends a blur when it moves onto
+                // an option, while the field keeps the real focus: the field
+                // has not been left.
+                if (event.currentTarget === document.activeElement) return;
                 if (draft === "" && value !== undefined) pick(undefined);
                 else settle();
               }}
