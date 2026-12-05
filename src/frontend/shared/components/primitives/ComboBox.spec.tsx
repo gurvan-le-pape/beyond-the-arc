@@ -2,7 +2,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ComboBox, type ComboBoxProps } from "./ComboBox";
 
@@ -73,12 +73,6 @@ function Harness({
 }
 
 describe("ComboBox", () => {
-  beforeAll(() => {
-    // React Aria scrolls the highlighted result into view as the search
-    // changes; jsdom lays nothing out and has no scrollTo.
-    Element.prototype.scrollTo = () => {};
-  });
-
   it("names the button with the label and the chosen club", () => {
     render(<Harness initial={2} />);
 

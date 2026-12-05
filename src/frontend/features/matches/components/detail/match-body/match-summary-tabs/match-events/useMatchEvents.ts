@@ -50,15 +50,6 @@ export function useMatchEvents(
     new Set(),
   );
 
-  const togglePlayer = useCallback((playerId: number) => {
-    setSelectedPlayerIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(playerId)) next.delete(playerId);
-      else next.add(playerId);
-      return next;
-    });
-  }, []);
-
   const toggleCategory = useCallback((category: EventCategory) => {
     setSelectedCategories((prev) => {
       const next = new Set(prev);
@@ -139,7 +130,6 @@ export function useMatchEvents(
       totalRows,
       selectedPlayerIds,
       setSelectedPlayerIds,
-      togglePlayer,
       latestFirst,
       setLatestFirst,
     },
