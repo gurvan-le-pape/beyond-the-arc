@@ -1,8 +1,8 @@
 // src/frontend/shared/components/primitives/ComboBox.spec.tsx
-import { act, render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ComboBox, type ComboBoxProps } from "./ComboBox";
 
@@ -14,12 +14,20 @@ const CLUBS = [
 
 const LABELS = {
   clear: "Clear club",
+  clearSearch: "Clear search",
   loading: "Searching…",
   empty: "No club found",
   typeToSearch: "Type a club name",
 };
 
-const field = () => screen.getByRole("combobox", { name: "Club" });
+/** The button that shows the chosen club and opens the search panel. */
+const trigger = () => screen.getByRole("button", { name: /^Club / });
+/** The search box inside the open panel. */
+const search = () => screen.getByRole("searchbox", { name: "Club" });
+
+const open = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(trigger());
+};
 
 type HarnessProps = Partial<ComboBoxProps<number>> & {
   readonly initial?: number;
@@ -44,39 +52,53 @@ function Harness({
   );
 
   return (
-    <>
-      <ComboBox<number>
-        label="Club"
-        placeholder="All clubs"
-        options={options}
-        value={value}
-        selectedLabel={CLUBS.find((club) => club.value === value)?.label}
-        onChange={(next) => {
-          setValue(next);
-          onChange?.(next);
-        }}
-        onSearchChange={(next) => {
-          setSearch(next);
-          onSearchChange?.(next);
-        }}
-        labels={LABELS}
-        {...props}
-      />
-      {/* Somewhere to click away to. While the list is open React Aria hides
-          everything outside it from the accessibility tree, so a test finds
-          this by its text rather than its role. */}
-      <button type="button">elsewhere</button>
-    </>
+    <ComboBox<number>
+      label="Club"
+      placeholder="All clubs"
+      options={options}
+      value={value}
+      selectedLabel={CLUBS.find((club) => club.value === value)?.label}
+      onChange={(next) => {
+        setValue(next);
+        onChange?.(next);
+      }}
+      onSearchChange={(next) => {
+        setSearch(next);
+        onSearchChange?.(next);
+      }}
+      labels={LABELS}
+      {...props}
+    />
   );
 }
 
 describe("ComboBox", () => {
-  it("searches as you type and picks a result", async () => {
+  beforeAll(() => {
+    // React Aria scrolls the highlighted result into view as the search
+    // changes; jsdom lays nothing out and has no scrollTo.
+    Element.prototype.scrollTo = () => {};
+  });
+
+  it("names the button with the label and the chosen club", () => {
+    render(<Harness initial={2} />);
+
+    expect(trigger()).toHaveAccessibleName("Club Quimper UJAP");
+  });
+
+  it("shows the placeholder while nothing is chosen", () => {
+    render(<Harness />);
+
+    expect(trigger()).toHaveAccessibleName("Club All clubs");
+  });
+
+  it("opens onto the search box, searches as you type and picks a result", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(<Harness onChange={onChange} />);
 
-    await user.type(field(), "basket");
+    await open(user);
+    expect(search()).toHaveFocus();
+    await user.keyboard("basket");
     expect(
       screen.getAllByRole("option").map((option) => option.textContent),
     ).toEqual(["Brest Basket", "Rennes Basket"]);
@@ -84,22 +106,24 @@ describe("ComboBox", () => {
     await user.click(screen.getByRole("option", { name: "Rennes Basket" }));
 
     expect(onChange).toHaveBeenCalledExactlyOnceWith(3);
-    expect(field()).toHaveValue("Rennes Basket");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(trigger()).toHaveAccessibleName("Club Rennes Basket");
   });
 
-  it("is driven by the keyboard", async () => {
+  it("is driven by the keyboard, and gives focus back to the button", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(<Harness onChange={onChange} />);
 
-    await user.type(field(), "quim");
-    await user.keyboard("{ArrowDown}{Enter}");
+    trigger().focus();
+    await user.keyboard("{Enter}");
+    await user.keyboard("quim{ArrowDown}{Enter}");
 
     expect(onChange).toHaveBeenCalledExactlyOnceWith(2);
-    expect(field()).toHaveValue("Quimper UJAP");
+    await waitFor(() => expect(trigger()).toHaveFocus());
   });
 
-  it("puts the chosen club back when the field is left mid-search", async () => {
+  it("clears the search on a first Escape and closes on the next, keeping the choice", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     const onSearchChange = vi.fn();
@@ -111,28 +135,50 @@ describe("ComboBox", () => {
       />,
     );
 
-    await user.clear(field());
-    await user.type(field(), "ren");
-    await user.click(screen.getByText("elsewhere"));
+    await open(user);
+    await user.keyboard("ren{Escape}");
+    expect(search()).toHaveValue("");
+    expect(screen.getAllByRole("option")).toHaveLength(3);
 
-    expect(field()).toHaveValue("Brest Basket");
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(trigger()).toHaveAccessibleName("Club Brest Basket");
     expect(onSearchChange).toHaveBeenLastCalledWith("");
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it("clears the value when the field is left empty", async () => {
+  it("starts each opening with an empty search", async () => {
+    const user = userEvent.setup();
+    const onSearchChange = vi.fn();
+    render(<Harness initial={1} onSearchChange={onSearchChange} />);
+
+    await open(user);
+    await user.keyboard("ren");
+    await user.click(document.body);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(onSearchChange).toHaveBeenLastCalledWith("");
+
+    await open(user);
+
+    expect(search()).toHaveValue("");
+    expect(screen.getAllByRole("option")).toHaveLength(3);
+  });
+
+  it("keeps the chosen club when it is picked again, and closes", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(<Harness initial={1} onChange={onChange} />);
 
-    await user.clear(field());
-    await user.click(screen.getByText("elsewhere"));
+    await open(user);
+    await user.click(screen.getByRole("option", { name: "Brest Basket" }));
 
-    expect(onChange).toHaveBeenCalledExactlyOnceWith(undefined);
-    expect(field()).toHaveValue("");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(trigger()).toHaveAccessibleName("Club Brest Basket");
+    expect(onChange).not.toHaveBeenCalled();
   });
 
-  it("clears the value from the ✕ button, which only shows while one is set", async () => {
+  it("clears the choice from the ✕ button without opening the panel", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(<Harness initial={2} onChange={onChange} />);
@@ -140,7 +186,8 @@ describe("ComboBox", () => {
     await user.click(screen.getByRole("button", { name: "Clear club" }));
 
     expect(onChange).toHaveBeenCalledExactlyOnceWith(undefined);
-    expect(field()).toHaveValue("");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(trigger()).toHaveAccessibleName("Club All clubs");
     expect(screen.queryByRole("button", { name: "Clear club" })).toBeNull();
   });
 
@@ -148,7 +195,8 @@ describe("ComboBox", () => {
     const user = userEvent.setup();
     const { rerender } = render(<Harness isLoading />);
 
-    await user.type(field(), "zzz");
+    await open(user);
+    await user.keyboard("zzz");
     expect(screen.getByRole("listbox")).toHaveTextContent("Searching…");
 
     rerender(<Harness error="Search failed" />);
@@ -162,68 +210,17 @@ describe("ComboBox", () => {
     const user = userEvent.setup();
     render(<Harness browsable={false} options={[]} />);
 
-    await user.type(field(), " ");
+    await open(user);
 
     expect(screen.getByRole("listbox")).toHaveTextContent("Type a club name");
-  });
-
-  it("puts the chosen club back when the field is tabbed out of mid-search", async () => {
-    const user = userEvent.setup();
-    const onChange = vi.fn();
-    const onSearchChange = vi.fn();
-    render(
-      <Harness
-        initial={1}
-        onChange={onChange}
-        onSearchChange={onSearchChange}
-      />,
-    );
-
-    await user.clear(field());
-    await user.type(field(), "ren");
-    await user.tab();
-
-    expect(field()).not.toHaveFocus();
-    expect(field()).toHaveValue("Brest Basket");
-    expect(onSearchChange).toHaveBeenLastCalledWith("");
-    expect(onChange).not.toHaveBeenCalled();
-  });
-
-  it("puts the chosen club back on Escape mid-search", async () => {
-    const user = userEvent.setup();
-    const onChange = vi.fn();
-    const onSearchChange = vi.fn();
-    render(
-      <Harness
-        initial={1}
-        onChange={onChange}
-        onSearchChange={onSearchChange}
-      />,
-    );
-
-    await user.clear(field());
-    await user.type(field(), "ren");
-    await user.keyboard("{Escape}");
-
-    expect(field()).toHaveValue("Brest Basket");
-    expect(onSearchChange).toHaveBeenLastCalledWith("");
-    expect(onChange).not.toHaveBeenCalled();
-  });
-
-  it("opens every result from the chevron, before anything is typed", async () => {
-    const user = userEvent.setup();
-    render(<Harness />);
-
-    await user.click(screen.getByRole("button", { name: /Club/ }));
-
-    expect(screen.getAllByRole("option")).toHaveLength(3);
   });
 
   it("says nothing matched, not to type, once a search is typed", async () => {
     const user = userEvent.setup();
     render(<Harness browsable={false} />);
 
-    await user.type(field(), "zzz");
+    await open(user);
+    await user.keyboard("zzz");
 
     expect(screen.getByRole("listbox")).toHaveTextContent("No club found");
   });
@@ -238,78 +235,10 @@ describe("ComboBox", () => {
       />,
     );
 
-    await user.type(field(), "b");
+    await open(user);
 
     expect(
       screen.getByRole("option", { name: /Brest Basket/ }),
     ).toHaveTextContent("Finistère");
-  });
-
-  it("keeps the search when React Aria moves its virtual focus onto an option", async () => {
-    const user = userEvent.setup();
-    const onSearchChange = vi.fn();
-    render(<Harness initial={1} onSearchChange={onSearchChange} />);
-
-    await user.click(field());
-    await user.keyboard("{End}{Backspace}");
-    // In a browser, opening the list onto the chosen club sends the field a
-    // blur and a focusout naming that option while the field keeps the focus:
-    // React Aria's virtual focus (dispatchVirtualBlur in react-aria's
-    // focus/virtualFocus). jsdom orders the update differently and never
-    // sends them, so the test does, as React Aria does.
-    const option = screen.getAllByRole("option")[0];
-    act(() => {
-      field().dispatchEvent(new FocusEvent("blur", { relatedTarget: option }));
-      field().dispatchEvent(
-        new FocusEvent("focusout", { bubbles: true, relatedTarget: option }),
-      );
-    });
-
-    expect(field()).toHaveFocus();
-    expect(field()).toHaveValue("Brest Baske");
-    expect(onSearchChange).toHaveBeenLastCalledWith("Brest Baske");
-  });
-
-  it("keeps the chosen club when a search picks it again, and ends the search", async () => {
-    const user = userEvent.setup();
-    const onChange = vi.fn();
-    const onSearchChange = vi.fn();
-    render(
-      <Harness
-        initial={1}
-        onChange={onChange}
-        onSearchChange={onSearchChange}
-      />,
-    );
-
-    await user.clear(field());
-    await user.type(field(), "bre");
-    await user.click(screen.getByRole("option", { name: "Brest Basket" }));
-
-    expect(field()).toHaveValue("Brest Basket");
-    expect(onSearchChange).toHaveBeenLastCalledWith("");
-    expect(onChange).not.toHaveBeenCalled();
-  });
-
-  it("puts the chosen club back on Escape from an emptied field, when the list does not hold it", async () => {
-    const user = userEvent.setup();
-    const onChange = vi.fn();
-    const onSearchChange = vi.fn();
-    // A server-side search's first page seldom holds the chosen club.
-    render(
-      <Harness
-        initial={1}
-        options={CLUBS.filter((club) => club.value !== 1)}
-        onChange={onChange}
-        onSearchChange={onSearchChange}
-      />,
-    );
-
-    await user.clear(field());
-    await user.keyboard("{Escape}");
-
-    expect(field()).toHaveValue("Brest Basket");
-    expect(onSearchChange).toHaveBeenLastCalledWith("");
-    expect(onChange).not.toHaveBeenCalled();
   });
 });
