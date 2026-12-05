@@ -5,7 +5,7 @@ DEV := $(COMPOSE) -f docker/docker-compose.dev.yml
 PSQL := $(COMPOSE) exec database psql -U $(DATABASE_USER) -d $(DATABASE_NAME)
 
 .PHONY: build up-dev down clean logs-dev ps psql dev-frontend dev-backend barrels \
-	refresh-static-data venv logs-scheduler reset-failed-matches season-progress match-progress
+	refresh-static-data venv logs-scheduler reset-failed-matches season-progress match-progress e2e
 
 # Build Docker images from scratch
 build:
@@ -14,6 +14,22 @@ build:
 # Start Docker containers in dev mode (with rebuild)
 up-dev:
 	$(DEV) up -d --build
+
+# Run the end-to-end journeys (e2e/) against the stack on localhost:3000, in the
+# Playwright image boot-check.sh pins: this machine's own browsers lack system
+# libraries. Copied in, not mounted, so `npm ci` writes nothing root-owned here.
+PLAYWRIGHT := $(shell sed -n 's/^playwright=//p' scripts/ci/boot-check.sh)
+E2E_BASE_URL ?= http://localhost:3000
+# A dev server compiles a route on its first request, which can outlast a test's
+# 30 s when four workers hit new routes at once: each route is requested first.
+E2E_ROUTES := en fr en/championships en/championships/1 en/teams/1 en/players/1 en/matches/1 \
+  en/organizations/leagues en/organizations/leagues/1 en/organizations/committees/1 \
+  en/organizations/clubs/1 en/search en/map
+e2e:
+	for route in $(E2E_ROUTES); do curl -s -o /dev/null --max-time 120 $(E2E_BASE_URL)/$$route; done
+	tar -C e2e --exclude node_modules --exclude test-results -c . | \
+	  docker run --rm -i --network host --ipc host -e E2E_BASE_URL=$(E2E_BASE_URL) $(PLAYWRIGHT) \
+	  sh -c 'mkdir /e2e && cd /e2e && tar -x && npm ci --no-audit --no-fund --loglevel error && npx playwright test $(ARGS)'
 
 # Stop Docker containers
 down:
