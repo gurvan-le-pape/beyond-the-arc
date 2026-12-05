@@ -43,7 +43,7 @@ npm run typecheck                   # tsc --noEmit && tsc -p tsconfig.scripts.js
 npm run build
 ```
 
-Scheduler (`src/backend/db/python`) — pytest, in the image the scheduler runs on. `tests/season_sample.py` simulates a seeded sample of matches with no database and prints per-team, per-game averages; run it before and after any simulator change, since the simulator's behaviour is only observable in aggregate:
+Scheduler (`src/backend/db/python`) — pytest, in the image the scheduler runs on. `tests/season_sample.py` simulates a seeded sample of matches with no database and prints per-team, per-game averages, since the simulator's behaviour is only observable in aggregate. `tests/season_sample.txt` commits that report and `test_season_sample` fails when the output differs: a change meant to alter the simulator runs `python -m tests.season_sample --write` and commits the file, so the PR diff shows how every average moved; a refactor leaves it untouched:
 ```bash
 docker run --rm -v "$PWD/src/backend/db/python":/app -w /app -e PYTHONDONTWRITEBYTECODE=1 python:3.14-slim \
   sh -c 'pip install -q -r requirements-dev.txt && python -m pytest && python -m tests.season_sample'

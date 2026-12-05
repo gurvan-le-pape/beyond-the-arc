@@ -8,9 +8,11 @@ per-game figures a box score would show.
 """
 
 import random
+import sys
 from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from pathlib import Path
 
 from config import FORFEIT_ODDS
 from generation.match_generator import STAT_COLUMNS, MatchGenerator, draw_forfeit
@@ -87,21 +89,34 @@ def forfeit_rates(draws: int, seed: int) -> dict[str, float]:
     }
 
 
-if __name__ == "__main__":
+# The committed report (tests/season_sample.txt) that test_season_sample holds
+# the simulator to, so that a change to its behaviour shows as a diff in review.
+REPORT_PATH = Path(__file__).with_name("season_sample.txt")
+
+
+def render_report() -> str:
+    """The seeded sample's report, as printed and as committed."""
     report = simulate_sample(matches=300, seed=1)
-    for name, value in sorted(report.per_team_game.items()):
-        print(f"{name:28} {value:6.2f}")
-    print()
-    for name, value in sorted(report.events_per_team_game.items(), key=lambda kv: -kv[1])[:20]:
-        print(f"{name:28} {value:6.2f}")
-    print()
+    lines = [f"{name:28} {value:6.2f}" for name, value in sorted(report.per_team_game.items())]
+    lines.append("")
+    events = sorted(report.events_per_team_game.items(), key=lambda kv: -kv[1])[:20]
+    lines += [f"{name:28} {value:6.2f}" for name, value in events]
+    lines.append("")
     shown = ("points", "three_points_attempted", "two_points_int_attempted", "assists",
              "rebounds_offensive", "rebounds_defensive", "steals", "blocks", "turnovers", "fouls")
-    print("per player and game " + "".join(f"{p:>7}" for p in ROSTER_POSITIONS[:5]))
+    lines.append("per player and game " + "".join(f"{p:>7}" for p in ROSTER_POSITIONS[:5]))
     for name in shown:
         values = "".join(f"{report.per_position_player_game[p].get(name, 0):7.2f}" for p in ROSTER_POSITIONS[:5])
-        print(f"{name:28}{values}")
-    print()
-    print("forfeit rate            drawn    odds")
+        lines.append(f"{name:28}{values}")
+    lines.append("")
+    lines.append("forfeit rate            drawn    odds")
     for level, rate in forfeit_rates(draws=100_000, seed=1).items():
-        print(f"{level:20} {rate:8.4f} {FORFEIT_ODDS[level]:7.4f}")
+        lines.append(f"{level:20} {rate:8.4f} {FORFEIT_ODDS[level]:7.4f}")
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    text = render_report()
+    if sys.argv[1:] == ["--write"]:
+        REPORT_PATH.write_text(text)
+    print(text, end="")
