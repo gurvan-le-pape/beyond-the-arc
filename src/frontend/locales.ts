@@ -10,7 +10,7 @@
  * locale and nothing reports it.
  *
  * This file has no imports on purpose. It is read by the Next.js runtime, by
- * the middleware, and by `scripts/check-message-parity.mts`, which reads it as
+ * the proxy, and by `scripts/check-message-parity.mts`, which reads it as
  * text — so it must stay free of path aliases and of anything that is not
  * erasable.
  */
