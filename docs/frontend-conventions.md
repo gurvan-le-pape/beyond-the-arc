@@ -298,7 +298,30 @@ Tests are **Vitest**, run by `npm run test` and by the `frontend` CI job, each c
 
 A component that reads copy renders through `renderWithIntl` (`testing/renderWithIntl.tsx`): the real `messages/<locale>` catalogue, the time zone pinned, and a missing message thrown rather than rendered as its key. Assert on the English copy unless the test is about the French one. `@/navigation`'s `Link` renders as-is — its `href` carries the locale prefix (`/en/championships/4`), which is worth asserting.
 
-**Coverage is measured.** Everything under `app/`, `features/` and `shared/` counts: the `frontend` CI job reports it to Sonar, whose gate asks for 80% on a pull request's new lines. `npx vitest run --coverage` prints the summary locally and writes the HTML report to `coverage/lcov-report/`.
+### What earns a test
+
+A test protects a **rule** — what is requested, offered, cleared, or shown instead of what — that a visitor would notice breaking and that the end-to-end journeys (`e2e/`) would miss, since they follow a few paths and try no combinations. The search filter chain, the sitemap against the pages that exist, a match showing a score only once played: each is a rule with a visible failure.
+
+Not tested on purpose: styling (which score is bold, grid columns), the React Aria wrappers' behaviour, which React Aria tests, and pages that only assemble parts, which the journeys load.
+
+### Fake only the edges
+
+Run the real hooks, components, translations and URL state, and fake what the app does not own:
+
+- **the backend** — mock `request` from `@/shared/api/request` with a function answering each path as the API would (`app/sitemap.spec.ts`, the matches filters' spec);
+- **Next's URL** — mock `useSearchParams` and keep it in step with `history.replaceState`, as Next does (`shared/hooks/useFilterState.spec.tsx`). Spread the actual `next/navigation` module into the mock: other modules import its other exports.
+
+Replacing a sibling component or hook with a stub tests the wiring as written, not the behaviour: it passes when the stub and the code agree, whatever a visitor would see.
+
+Drive a control the way a visitor does. A test that starts from a URL already holding a value never exercises the control that sets it. A Select's trigger is named by its value then its label (`"Select a division first Pools"`), so match the label at the end.
+
+Make fixtures differ wherever the rule decides. If every championship is U13, "ignore the category" passes.
+
+### Prove it
+
+Break the rule in the source and the test must fail; a test that still passes is rewritten or deleted. For a file of rules, `npm run mutate -- --mutate <files>` (Stryker) does this systematically: it lists every change no test notices, to sort into real gaps and noise. By hand, never in CI, and its score is never a target — see `.claude/skills/mutation-check`.
+
+**Coverage is measured, not targeted.** Everything under `app/`, `features/` and `shared/` counts: the `frontend` CI job reports it to Sonar, whose gate asks for 80% on a pull request's new lines. That gate is advisory — the required check is `gate`, and Sonar's verdict is not part of it — and a test written to reach it, rather than to protect a rule, is the kind this section rules out. `npx vitest run --coverage` prints the summary locally and writes the HTML report to `coverage/lcov-report/`.
 
 `styles/contrast.spec.ts` is the one test over the stylesheet rather than code: it reads every colour token in the three themes and fails CI on any promised text/background pair below its WCAG floor. See the design system section of [`frontend.md`](./frontend.md#design-system).
 
