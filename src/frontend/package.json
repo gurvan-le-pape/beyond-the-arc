@@ -21,6 +21,7 @@
     "format:check": "prettier --check . --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.scripts.json",
     "test": "vitest run",
+    "mutate": "stryker run",
     "check:messages": "node scripts/check-message-parity.mts",
     "typegen": "openapi-typescript ../../docs/openapi.json -o shared/types/api.generated.ts",
     "palette": "node scripts/generate-palette.mts"
@@ -52,6 +53,8 @@
     "@formatjs/icu-messageformat-parser": "^3.5.8",
     "@next/eslint-plugin-next": "^16.5.0",
     "@radix-ui/colors": "3.0.0",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@tanstack/react-query-devtools": "^5.100.10",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "7.0.1",

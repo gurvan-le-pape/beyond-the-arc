@@ -1,6 +1,12 @@
 // src/frontend/features/matches/components/list/matches-filters/index.spec.tsx
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useSyncExternalStore } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -56,6 +62,7 @@ const LEAGUES = [
 ] as League[];
 
 const COMMITTEES = [
+  { id: 11, leagueId: ARA, department: { code: "01", name: "Ain" } },
   { id: 10, leagueId: ARA, department: { code: "69", name: "Rhône" } },
 ] as Committee[];
 
@@ -84,9 +91,16 @@ const ARA_CHAMPIONSHIPS = [
     category: "U13",
     gender: "female",
     pools: [
-      { id: 1021, letter: "B", nbMatchdays: 6 },
+      { id: 1021, letter: "B", nbMatchdays: 4 },
       { id: 1020, letter: "A", nbMatchdays: 6 },
     ],
+  },
+  {
+    id: 103,
+    division: 1,
+    category: "U15",
+    gender: "female",
+    pools: [{ id: 1030, letter: "C", nbMatchdays: 5 }],
   },
 ] as Championship[];
 
@@ -100,6 +114,18 @@ const BRETAGNE_CHAMPIONSHIPS = [
   },
 ] as Championship[];
 
+/** The Rhône committee's departmental championships. */
+const RHONE = 10;
+const RHONE_CHAMPIONSHIPS = [
+  {
+    id: 300,
+    division: 1,
+    category: "U13",
+    gender: "female",
+    pools: [{ id: 3000, letter: "A", nbMatchdays: 7 }],
+  },
+] as Championship[];
+
 /** The backend: answers each path the services ask for, as the API would. */
 function backend(path: string, options?: RequestOptions): Promise<unknown> {
   switch (path) {
@@ -108,16 +134,18 @@ function backend(path: string, options?: RequestOptions): Promise<unknown> {
     case "/committees":
       return Promise.resolve(COMMITTEES);
     case "/championships": {
-      const { level, leagueId } = (options?.params ?? {}) as {
+      const { level, leagueId, committeeId } = (options?.params ?? {}) as {
         level?: string;
         leagueId?: number;
+        committeeId?: number;
       };
+      const scope = `${level}:${leagueId ?? committeeId}`;
       const items =
-        level === "regional" && leagueId === ARA
-          ? ARA_CHAMPIONSHIPS
-          : level === "regional" && leagueId === BRETAGNE
-            ? BRETAGNE_CHAMPIONSHIPS
-            : [];
+        {
+          [`regional:${ARA}`]: ARA_CHAMPIONSHIPS,
+          [`regional:${BRETAGNE}`]: BRETAGNE_CHAMPIONSHIPS,
+          [`departmental:${RHONE}`]: RHONE_CHAMPIONSHIPS,
+        }[scope] ?? [];
       return Promise.resolve({ items, total: items.length });
     }
     default:
@@ -224,37 +252,48 @@ describe("the matches filter chain", () => {
   });
 
   it("offers the pools of the one championship the division, category and gender name", async () => {
-    renderPanel("?level=regional&league=1&division=1&category=U13");
+    renderPanel("?level=regional&league=1&category=U13&gender=female");
     await waitFor(() =>
-      expect(picker("Pools")).toHaveTextContent(
-        "Select a category and gender first",
-      ),
+      expect(picker("Divisions")).toHaveTextContent("Select a division"),
     );
+    expect(picker("Pools")).toHaveTextContent("Select a division first");
 
-    await pick("Genders", "Women");
-    await waitFor(() => expect(picker("Pools")).toHaveTextContent("All pools"));
+    await pick("Divisions", "Division 1");
+    expect(url()).toMatchObject({ division: "1" });
     expect(await optionsOf("Pools")).toEqual(["All pools", "Pool A", "Pool B"]);
 
+    await pick("Categories", "U15");
+    expect(await optionsOf("Pools")).toEqual(["All pools", "Pool C"]);
+
+    await pick("Categories", "U13");
     await pick("Genders", "Men");
     expect(await optionsOf("Pools")).toEqual(["All pools", "Pool A"]);
+
+    await pick("Genders", "All genders");
+    expect(picker("Pools")).toHaveTextContent(
+      "Select a category and gender first",
+    );
   });
 
-  it("offers as many matchdays as the chosen pool has", async () => {
+  it("offers as many matchdays as the pool picked has", async () => {
     renderPanel(
-      "?level=regional&league=1&division=1&category=U13&gender=female&pool=1020",
+      "?level=regional&league=1&division=1&category=U13&gender=female",
     );
-    await waitFor(() =>
-      expect(picker("Matchday")).toHaveTextContent("All matchdays"),
-    );
+    await waitFor(() => expect(picker("Pools")).toHaveTextContent("All pools"));
+    expect(picker("Matchday")).toHaveTextContent("Select a pool first");
+
+    await pick("Pools", "Pool B");
+    expect(url()).toMatchObject({ pool: "1021" });
     expect(await optionsOf("Matchday")).toEqual([
       "All matchdays",
       "R1",
       "R2",
       "R3",
       "R4",
-      "R5",
-      "R6",
     ]);
+
+    await pick("Matchday", "R3");
+    expect(url()).toMatchObject({ pool: "1021", matchday: "3" });
   });
 
   it("clears the division, pool and matchday chosen under another league", async () => {
@@ -270,6 +309,9 @@ describe("the matches filter chain", () => {
       category: "U13",
       gender: "female",
     });
+    expect(
+      screen.getByRole("button", { name: "Remove Bretagne filter" }),
+    ).toBeInTheDocument();
     await waitFor(() =>
       expect(picker("Divisions")).toHaveTextContent("Select a division"),
     );
@@ -293,6 +335,57 @@ describe("the matches filter chain", () => {
       category: "U13",
       gender: "male",
     });
+  });
+
+  it("asks for a committee's championships at departmental level", async () => {
+    renderPanel();
+    await pick("Levels", "Departmental");
+    expect(picker("Divisions")).toHaveTextContent("Select a level first");
+
+    await pick("Committees", "69 · Rhône");
+    await waitFor(() =>
+      expect(picker("Divisions")).toHaveTextContent("Select a division"),
+    );
+    expect(championshipRequests()).toEqual([
+      expect.objectContaining({ level: "departmental", committeeId: RHONE }),
+    ]);
+    expect(await optionsOf("Divisions")).toEqual([
+      "Select a division",
+      "Division 1",
+    ]);
+    expect(screen.queryByText(/Failed to fetch/)).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Remove 69 · Rhône filter" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a shared link's club name and date in their fields", () => {
+    renderPanel("?q=lyon&date=2026-11-14");
+    expect(screen.getByRole("searchbox", { name: "Search club" })).toHaveValue(
+      "lyon",
+    );
+    expect(screen.getByLabelText("Date")).toHaveValue("2026-11-14");
+  });
+
+  it("filters by the club name and the date typed in", async () => {
+    renderPanel();
+    const user = userEvent.setup();
+
+    await user.type(
+      screen.getByRole("searchbox", { name: "Search club" }),
+      "lyon",
+    );
+    await waitFor(() => expect(url()).toEqual({ q: "lyon" }));
+
+    const date = screen.getByLabelText("Date");
+    fireEvent.change(date, { target: { value: "2026-11-14" } });
+    expect(url()).toEqual({ q: "lyon", date: "2026-11-14" });
+
+    fireEvent.change(date, { target: { value: "" } });
+    expect(url()).toEqual({ q: "lyon" });
+
+    await user.click(screen.getByRole("button", { name: "Clear search" }));
+    await waitFor(() => expect(url()).toEqual({}));
   });
 
   it("names each active filter in words, and removing one clears what depends on it", async () => {
@@ -324,27 +417,45 @@ describe("the matches filter chain", () => {
     });
   });
 
-  it("drops a league no list offers, but only once the list has loaded", async () => {
-    let answerLeagues: (leagues: League[]) => void = () => undefined;
+  it.each([
+    ["league", "regional", "/leagues", LEAGUES],
+    ["committee", "departmental", "/committees", COMMITTEES],
+  ] as const)(
+    "drops a %s no list offers, but only once the list has loaded",
+    async (filter, level, path, list) => {
+      let answer: (items: unknown) => void = () => undefined;
+      serve((requested, options) =>
+        requested === path
+          ? new Promise((resolve) => {
+              answer = resolve;
+            })
+          : backend(requested, options),
+      );
+
+      renderPanel(`?level=${level}&${filter}=999`);
+      await waitFor(() =>
+        expect(vi.mocked(request)).toHaveBeenCalledWith(
+          path,
+          expect.anything(),
+        ),
+      );
+      expect(url()).toEqual({ level, [filter]: "999" });
+
+      act(() => answer(list));
+      await waitFor(() => expect(url()).toEqual({ level }));
+    },
+  );
+
+  it("says the leagues or committees failed to load", async () => {
     serve((path, options) =>
       path === "/leagues"
-        ? new Promise<League[]>((resolve) => {
-            answerLeagues = resolve;
-          })
+        ? Promise.reject(new Error("backend down"))
         : backend(path, options),
     );
-
-    renderPanel("?level=regional&league=999");
-    await waitFor(() =>
-      expect(vi.mocked(request)).toHaveBeenCalledWith(
-        "/leagues",
-        expect.anything(),
-      ),
-    );
-    expect(url()).toEqual({ level: "regional", league: "999" });
-
-    act(() => answerLeagues(LEAGUES));
-    await waitFor(() => expect(url()).toEqual({ level: "regional" }));
+    renderPanel("?level=regional");
+    expect(
+      await screen.findByText("Failed to fetch leagues or committees."),
+    ).toBeInTheDocument();
   });
 
   it("says the championships failed to load, rather than showing no division, and retries", async () => {

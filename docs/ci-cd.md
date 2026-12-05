@@ -56,6 +56,8 @@ One `npm ci`, then every backend check. A step that fails does not stop the next
 
 Built like `backend`: one `npm ci`, then `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run check:messages` (the `en`/`fr` message catalogues agree) and `npm run test -- --coverage` (Vitest), each run even if an earlier one failed. The `lcov.info` is kept as an artifact for a week and consumed by `sonarcloud`.
 
+Mutation testing (`npm run mutate -- --mutate <files>`, Stryker) is deliberately not a job: it reruns the tests once per deliberate change, which is minutes for a few files and far longer for the whole frontend, and its survivors need a person to sort the ones a visitor would notice from styling and equivalent changes. Its score is never a target. How to run and triage it: `.claude/skills/mutation-check`.
+
 ### scheduler
 
 The scheduler's pytest suite, on Python 3.14 (the version of the scheduler image's base) with `requirements-dev.txt`. It includes property tests (`tests/test_properties.py`, Hypothesis): every pair of a pool meets twice, once at each home, and on any simulation seed the score is the sum of the players' points, no stat line contradicts itself and five players a side are on court from tip-off to the final buzzer. Hypothesis draws new inputs on every run and keeps no example database. A failure prints the `@reproduce_failure` line that replays it, and is a defect, never a flake to rerun. Then ruff (`src/backend/db/python/ruff.toml`: pyflakes, complexity, import order, pyupgrade, bugbear and pycodestyle warnings), which fails the job on any finding. It runs even when a test fails.

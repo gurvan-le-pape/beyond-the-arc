@@ -1,7 +1,7 @@
 // src/frontend/vitest.config.ts
 import path from "node:path";
 
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 /**
  * Two kinds of test, told apart by extension so a spec never has to say which
@@ -27,6 +27,9 @@ export default defineConfig({
     jsx: { runtime: "automatic" },
   },
   test: {
+    // Stryker's sandbox is a copy of the project, specs included; an
+    // interrupted `npm run mutate` leaves it behind.
+    exclude: [...configDefaults.exclude, ".stryker-tmp/**"],
     coverage: {
       provider: "v8",
       // lcov for the sonarcloud job, with paths from the repository root
