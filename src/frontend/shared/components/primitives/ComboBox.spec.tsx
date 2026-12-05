@@ -166,4 +166,82 @@ describe("ComboBox", () => {
 
     expect(screen.getByRole("listbox")).toHaveTextContent("Type a club name");
   });
+
+  it("puts the chosen club back when the field is tabbed out of mid-search", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onSearchChange = vi.fn();
+    render(
+      <Harness
+        initial={1}
+        onChange={onChange}
+        onSearchChange={onSearchChange}
+      />,
+    );
+
+    await user.clear(field());
+    await user.type(field(), "ren");
+    await user.tab();
+
+    expect(field()).not.toHaveFocus();
+    expect(field()).toHaveValue("Brest Basket");
+    expect(onSearchChange).toHaveBeenLastCalledWith("");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("puts the chosen club back on Escape mid-search", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onSearchChange = vi.fn();
+    render(
+      <Harness
+        initial={1}
+        onChange={onChange}
+        onSearchChange={onSearchChange}
+      />,
+    );
+
+    await user.clear(field());
+    await user.type(field(), "ren");
+    await user.keyboard("{Escape}");
+
+    expect(field()).toHaveValue("Brest Basket");
+    expect(onSearchChange).toHaveBeenLastCalledWith("");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("opens every result from the chevron, before anything is typed", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+
+    await user.click(screen.getByRole("button", { name: /Club/ }));
+
+    expect(screen.getAllByRole("option")).toHaveLength(3);
+  });
+
+  it("says nothing matched, not to type, once a search is typed", async () => {
+    const user = userEvent.setup();
+    render(<Harness browsable={false} />);
+
+    await user.type(field(), "zzz");
+
+    expect(screen.getByRole("listbox")).toHaveTextContent("No club found");
+  });
+
+  it("shows an option's description under its name", async () => {
+    const user = userEvent.setup();
+    render(
+      <Harness
+        options={[
+          { value: 1, label: "Brest Basket", description: "Finistère" },
+        ]}
+      />,
+    );
+
+    await user.type(field(), "b");
+
+    expect(
+      screen.getByRole("option", { name: /Brest Basket/ }),
+    ).toHaveTextContent("Finistère");
+  });
 });
