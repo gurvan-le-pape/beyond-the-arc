@@ -1,5 +1,5 @@
 name: Build images
-description: Builds the production images as <prefix>/<name>:<tag> (scripts/ci/build-images.sh), then scans them (scripts/ci/trivy-scan.sh) and starts them (scripts/ci/boot-check.sh). Caller must check out the repo first.
+description: Builds the production images as <prefix>/<name>:<tag> (scripts/ci/build-images.sh), then scans them (scripts/ci/trivy-scan.sh), starts them and runs the end-to-end journeys against them (scripts/ci/boot-check.sh). Caller must check out the repo first.
 
 inputs:
   prefix:
@@ -40,10 +40,12 @@ runs:
         mapfile -t images < <(scripts/ci/images.sh "$PREFIX" "$TAG")
         scripts/ci/trivy-scan.sh "${images[@]}"
 
-    - name: Start the images
+    - name: Start the images and run the journeys
       shell: bash
       env:
         PREFIX: ${{ inputs.prefix }}
         TAG: ${{ inputs.tag }}
+        E2E: "1"
+        NEXT_PUBLIC_API_URL: ${{ inputs.next-public-api-url }}
         BOOT_CHECK_ID: gh-${{ github.run_id }}-${{ github.run_attempt }}
       run: scripts/ci/boot-check.sh "$PREFIX" "$TAG"

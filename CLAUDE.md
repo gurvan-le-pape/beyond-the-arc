@@ -48,6 +48,8 @@ docker run --rm -v "$PWD/src/backend/db/python":/app -w /app -e PYTHONDONTWRITEB
   sh -c 'pip install -q -r requirements-dev.txt && python -m pytest && python -m tests.season_sample'
 ```
 
+End-to-end journeys (`e2e/`, Playwright) run in CI against the production images over a seeded league; locally, from the repo root, `E2E=1 scripts/ci/boot-check.sh` builds the images, seeds, and runs them. Setup in `docs/ci-cd.md`.
+
 Root-level `npm run quality` prints the knip and jscpd reports (`quality:knip`, `quality:dup` run one). They are measurements: nothing fails on them. `npm run quality:deps` runs dependency-cruiser, whose module-boundary rules do fail the build. See `docs/ci-cd.md`.
 
 `no-unnecessary-condition`, `max-lines-per-function`, `max-params`, `max-depth` and `sonarjs/no-nested-conditional` are `error` in both ESLint configs, and so is `sonarjs/cognitive-complexity`; the backend also keeps cyclomatic `complexity`. The violations that predate them are counted per file and rule in each project's `eslint-suppressions.json`. A new violation fails lint, in a file listed there or not. Fixing a listed one makes lint exit **2** until `npm run lint:prune` lowers the count and the file is committed; here that exit code is not a broken config. Never add to the baseline to get a change through. `noUncheckedIndexedAccess` is off, so `no-unnecessary-condition` calls a guard on a value read from an array unnecessary: keep a guard that is real and give it an inline disable saying why.

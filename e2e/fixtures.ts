@@ -1,0 +1,45 @@
+import { test as base, expect } from "@playwright/test";
+
+/**
+ * The frontend's browser bundle calls the API at the URL it was built with
+ * (NEXT_PUBLIC_API_URL), which the test network cannot reach: a pull request
+ * builds with a placeholder, main with production's. E2E_PUBLIC_API_URL names
+ * that URL and E2E_API_URL the backend under test; requests to the first are
+ * answered from the second.
+ */
+const publicApiUrl = process.env.E2E_PUBLIC_API_URL;
+const apiUrl = process.env.E2E_API_URL;
+
+/**
+ * Every test fails on an uncaught exception in the page, and on a 5xx from
+ * the frontend or the API, even when the page still renders something.
+ */
+export const test = base.extend({
+  context: async ({ context }, use) => {
+    if (publicApiUrl && apiUrl && publicApiUrl !== apiUrl) {
+      await context.route(`${publicApiUrl}/**`, async (route) => {
+        const response = await route.fetch({
+          url: route.request().url().replace(publicApiUrl, apiUrl),
+        });
+        await route.fulfill({
+          response,
+          headers: { ...response.headers(), "access-control-allow-origin": "*" },
+        });
+      });
+    }
+    await use(context);
+  },
+  page: async ({ page }, use) => {
+    const failures: string[] = [];
+    page.on("pageerror", (error) => failures.push(`uncaught: ${error.message}`));
+    page.on("response", (response) => {
+      if (response.status() >= 500) {
+        failures.push(`${response.status()} ${response.url()}`);
+      }
+    });
+    await use(page);
+    expect(failures, "errors while the test ran").toEqual([]);
+  },
+});
+
+export { expect };
