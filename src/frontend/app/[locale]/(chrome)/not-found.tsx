@@ -14,7 +14,7 @@ import { RouteNotFound } from "@/shared/components/feedback/RouteNotFound";
  * here too, since `[...rest]/page.tsx` catches it and calls `notFound()` — a
  * boundary alone never covers those, because Next renders it when a route
  * *calls* `notFound()` and an unknown URL enters no route. What is left over is
- * paths the middleware skips, anything with a dot per its matcher: they carry
+ * paths the proxy skips, anything with a dot per its matcher: they carry
  * no locale, so they have neither a translation nor the message provider and
  * still land on Next's built-in page.
  *
