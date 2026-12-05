@@ -66,9 +66,7 @@ vi.mock("@/features/teams/components/list/TeamsFilters", () => ({
   TeamsFilters: () => null,
 }));
 vi.mock("@/features/teams/components/list/TeamCard", () => ({
-  TeamCard: ({ team }: { team: { id: number } }) => (
-    <p>team card {team.id}</p>
-  ),
+  TeamCard: ({ team }: { team: { id: number } }) => <p>team card {team.id}</p>,
 }));
 vi.mock("@/features/matches/components/list/matches-filters", () => ({
   MatchesFilters: () => null,
