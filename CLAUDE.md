@@ -21,6 +21,7 @@ make dev-backend         # npm run start:dev inside the backend container
 make logs-dev            # tail logs
 make down                # stop containers
 make refresh-static-data # re-scrape FFBB and regenerate the static-data migration (host-side, ~1h20)
+make e2e                 # end-to-end journeys (e2e/) against the running dev stack
 ```
 
 Backend (`src/backend`):
@@ -48,7 +49,7 @@ docker run --rm -v "$PWD/src/backend/db/python":/app -w /app -e PYTHONDONTWRITEB
   sh -c 'pip install -q -r requirements-dev.txt && python -m pytest && python -m tests.season_sample'
 ```
 
-End-to-end journeys (`e2e/`, Playwright) run in CI against the production images over a seeded league; locally, from the repo root, `E2E=1 scripts/ci/boot-check.sh` builds the images, seeds, and runs them. Setup in `docs/ci-cd.md`.
+End-to-end journeys (`e2e/`, Playwright) run in CI against the production images over a seeded league; locally, from the repo root, `E2E=1 scripts/ci/boot-check.sh` builds the images, seeds, and runs them. Setup in `docs/ci-cd.md`. Before calling a behavioural change done, follow the `verify` skill: run the app, run the journeys, and check the change's own effect.
 
 Root-level `npm run quality` prints the knip and jscpd reports (`quality:knip`, `quality:dup` run one). They are measurements: nothing fails on them. `npm run quality:deps` runs dependency-cruiser, whose module-boundary rules do fail the build. See `docs/ci-cd.md`.
 
