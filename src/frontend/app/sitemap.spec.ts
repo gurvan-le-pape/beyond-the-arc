@@ -120,19 +120,33 @@ describe("sitemap", () => {
     }
   });
 
-  it("loses only a failing list's own pages", async () => {
+  it.each([
+    ["/clubs/all", "/organizations/clubs/7"],
+    ["/leagues", "/organizations/leagues/3"],
+    ["/committees", "/organizations/committees/12"],
+  ])("loses only its own pages when %s fails", async (failing, lost) => {
     serve((path) =>
-      path === "/leagues"
+      path === failing
         ? Promise.reject(new Error("backend down"))
         : backend(path),
     );
     const urls = (await sitemap()).map((entry) => entry.url);
 
-    expect(urls.some((url) => url.includes("/organizations/leagues/"))).toBe(
-      false,
+    const entityPages = [
+      "/organizations/clubs/7",
+      "/organizations/leagues/3",
+      "/organizations/committees/12",
+    ];
+    const entityUrls = urls.filter((url) =>
+      /\/organizations\/\w+\/[^/]+$/.test(url),
     );
-    expect(urls).toContain(`${ORIGIN}/en/organizations/clubs/7`);
-    expect(urls).toContain(`${ORIGIN}/en/organizations/committees/12`);
-    expect(urls).toContain(`${ORIGIN}/en/organizations/leagues`);
+    expect(entityUrls.sort()).toEqual(
+      LOCALES.flatMap((locale) =>
+        entityPages
+          .filter((page) => page !== lost)
+          .map((page) => `${ORIGIN}/${locale}${page}`),
+      ).sort(),
+    );
+    expect(urls).toContain(`${ORIGIN}/en/organizations`);
   });
 });

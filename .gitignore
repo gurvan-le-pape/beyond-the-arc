@@ -17,6 +17,9 @@ dist/
 *.tsbuildinfo
 # Test coverage reports (`--coverage`, Jest and Vitest alike)
 coverage/
+# Mutation testing (`npm run mutate` in src/frontend): reports and sandboxes
+src/frontend/reports/
+.stryker-tmp/
 
 # OS files
 .DS_Store

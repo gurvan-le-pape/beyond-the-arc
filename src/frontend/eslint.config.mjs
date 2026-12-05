@@ -298,6 +298,9 @@ export default [
     ignores: [
       ".next",
       "node_modules",
+      // Stryker's sandbox, a copy of the project, left behind by an
+      // interrupted `npm run mutate`.
+      ".stryker-tmp",
       "*.config.js",
       "next-env.d.ts",
       "shared/types/api.generated.ts",

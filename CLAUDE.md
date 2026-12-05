@@ -41,6 +41,7 @@ npm run lint
 npm run lint:fix                    # same two steps as the backend's
 npm run typecheck                   # tsc --noEmit && tsc -p tsconfig.scripts.json
 npm run build
+npm run mutate -- --mutate "a.ts,b.tsx"   # Stryker on named files; by hand, never in CI — .claude/skills/mutation-check
 ```
 
 Scheduler (`src/backend/db/python`) — pytest, in the image the scheduler runs on. `tests/season_sample.py` simulates a seeded sample of matches with no database and prints per-team, per-game averages, since the simulator's behaviour is only observable in aggregate. `tests/season_sample.txt` commits that report and `test_season_sample` fails when the output differs: a change meant to alter the simulator runs `python -m tests.season_sample --write` and commits the file, so the PR diff shows how every average moved; a refactor leaves it untouched:
