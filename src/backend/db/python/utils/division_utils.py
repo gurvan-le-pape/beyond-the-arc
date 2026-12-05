@@ -17,20 +17,14 @@ def compute_divisions_and_pools(
     if num_teams == 0:
         return []
 
+    # Spread the teams evenly over every pool, never filling one pool to the
+    # cap first: filling leaves the remainder in the last pool, and at 48k + 1
+    # teams that is a pool of one, which has no opponent to play.
     num_pools = math.ceil(num_teams / max_teams_per_pool)
-    num_divisions = math.ceil(num_pools / max_pools_per_division)
+    smaller, larger_count = divmod(num_teams, num_pools)
+    pool_sizes = [smaller + 1] * larger_count + [smaller] * (num_pools - larger_count)
 
-    pools_per_division = []
-    for _ in range(num_divisions):
-        remaining = num_pools - sum(pools_per_division)
-        pools_per_division.append(min(max_pools_per_division, remaining))
-
-    teams_per_pool_per_division = []
-    remaining_teams = num_teams
-    for num_pools_in_division in pools_per_division:
-        teams_in_division = min(remaining_teams, num_pools_in_division * max_teams_per_pool)
-        per_pool = math.ceil(teams_in_division / num_pools_in_division)
-        teams_per_pool_per_division.append([per_pool] * num_pools_in_division)
-        remaining_teams -= teams_in_division
-
-    return teams_per_pool_per_division
+    return [
+        pool_sizes[start : start + max_pools_per_division]
+        for start in range(0, num_pools, max_pools_per_division)
+    ]
