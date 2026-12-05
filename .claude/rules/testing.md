@@ -12,7 +12,7 @@ paths:
 ## Current state, stated plainly
 
 - **Backend:** `jest@30.4.2`, `ts-jest@29.4.9`, `@types/jest@30.0.0`, `@nestjs/testing@11.1.12`. Test script: `prisma generate && jest`. `[manifest]`
-- **Frontend:** `vitest@4.1.11`, `@vitest/coverage-v8@4.1.11`, `jsdom@30.1.3`, `@testing-library/react@16.3.3`, `@testing-library/dom@10.4.2`, `@testing-library/user-event@14.6.8`, `@testing-library/jest-dom@7.0.1`. Test script: `vitest run`. No Jest and no Playwright. `[manifest]`
+- **Frontend:** `vitest@4.1.11`, `@vitest/coverage-v8@4.1.11`, `jsdom@30.1.3`, `@testing-library/react@16.3.3`, `@testing-library/dom@10.4.2`, `@testing-library/user-event@14.6.8`, `@testing-library/jest-dom@7.0.1`. Test script: `vitest run`. No Jest. Playwright (`@playwright/test@1.64.1`) is not a frontend dependency: it is its own package in `e2e/`, for the end-to-end journeys. `[manifest]`
 
 Frontend tests run on Vitest, not Jest: the Jest 30 sections below do not apply to them. `[manifest]`
 
@@ -49,7 +49,7 @@ Frontend tests run on Vitest, not Jest: the Jest 30 sections below do not apply 
 - Prefer testing services against a real database in a disposable schema over mocking the Prisma client. A mocked client asserts that you called the ORM a certain way, not that the query is correct. `[principle]`
 - Never point tests at a shared or production database. `[principle]`
 
-**There is no test database.** Prisma is mocked entirely: specs provide a plain mock object for `PrismaService` via `{ provide: PrismaService, useValue: mockPrismaService }` in `Test.createTestingModule`. Assert on what the service asked of Prisma and on what it returned — never introduce a real connection, and don't reach for an in-memory Postgres. `[project]`
+**Two suites.** Unit specs (`*.spec.ts`, `npm run test`) mock Prisma: a service is constructed directly with a plain mock object (`new PoolsService(mockPrismaService)`), and a spec asserts on what the service returns, not on the shape of the query it sent. Whether a query is correct is the integration suite's job: `test/integration/*.integration.spec.ts` (`npm run test:integration`, `jest.integration.config.js`) runs against a real, throwaway PostgreSQL of the version production runs; setup in `docs/ci-cd.md`. No in-memory Postgres. `[project]`
 
 ## Fixing a bug
 
