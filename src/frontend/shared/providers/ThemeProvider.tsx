@@ -20,7 +20,9 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   return (
     <NextThemesProvider
       attribute="class"
-      defaultTheme="light"
+      // A first visit follows the device's light or dark setting; a theme
+      // picked in the header then sticks.
+      defaultTheme="system"
       themes={["light", "dark", "high-contrast"]}
       // Off because next-themes only maps "light" and "dark" to a
       // color-scheme and pins "light" on any other theme. Each theme's block
