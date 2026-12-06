@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ApiError } from "@/shared/types/Api";
 
 import type { ClubBasic } from "../types/ClubBasic";
+import type { ClubDetailed } from "../types/ClubDetailed";
 import type { ClubFilters } from "../types/ClubFilters";
 import type { ClubsPaginatedResponse } from "../types/ClubsPaginatedResponse";
 import { clubsQueries } from "./clubsQueries";
@@ -70,5 +71,25 @@ export function useClubSearch(
 ) {
   return useQuery<ClubsPaginatedResponse, ApiError>({
     ...clubsQueries.search(search, filters),
+  });
+}
+
+/**
+ * Hook to fetch one club by id; idle while there is no id.
+ *
+ * The club filters read the chosen club's name from it, so the URL carries
+ * the id alone.
+ *
+ * @param id - the club's id, or `undefined` for no club
+ * @returns React Query result with the club
+ *
+ * @example
+ * const { data: club } = useClub(filters.club);
+ */
+export function useClub(id: number | undefined) {
+  return useQuery<ClubDetailed, ApiError>({
+    // Disabled without an id, so the placeholder 0 never reaches the API.
+    ...clubsQueries.detail(id ?? 0),
+    enabled: id !== undefined,
   });
 }

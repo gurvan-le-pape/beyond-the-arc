@@ -3,6 +3,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { useClub } from "@/features/organizations/clubs/api/useClubs";
 import { ClubComboBoxFilter } from "@/features/organizations/clubs/components/ClubComboBoxFilter";
 import { useDropUnknownLocation } from "@/features/organizations/hooks/useDropUnknownLocation";
 import { useLocationOptions } from "@/features/organizations/hooks/useLocationOptions";
@@ -51,9 +52,10 @@ export function PlayersFilters({ filters, set, onReset }: PlayersFiltersProps) {
     retry: retryLocation,
   } = locationOptions;
 
-  const { q, club, clubName, number, teamNumber, committee, league } = filters;
+  const { q, club, number, teamNumber, committee, league } = filters;
 
   useDropUnknownLocation(locationOptions, { filters, set });
+  const clubName = useClub(club).data?.name;
 
   const { categoryGenderChips, levelLocationChips } = useCommonFilterChips({
     filters,
@@ -70,8 +72,9 @@ export function PlayersFilters({ filters, set, onReset }: PlayersFiltersProps) {
     },
     club && {
       key: "club",
-      label: clubName || String(club),
-      onRemove: () => set({ club: undefined, clubName: undefined }),
+      // The id while the club loads.
+      label: clubName ?? String(club),
+      onRemove: () => set({ club: undefined }),
     },
     ...categoryGenderChips,
     number && {
@@ -115,8 +118,7 @@ export function PlayersFilters({ filters, set, onReset }: PlayersFiltersProps) {
           committeeId={committee}
           leagueId={league}
           clubId={club}
-          clubName={clubName}
-          onChange={(club, clubName) => set({ club, clubName })}
+          onChange={(club) => set({ club })}
         />
 
         <CategoryGenderSelects filters={filters} set={set} />

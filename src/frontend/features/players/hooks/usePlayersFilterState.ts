@@ -12,7 +12,6 @@ import { enumParam, intParam, textParam } from "@/shared/utils/urlStateCodec";
 const CODECS = {
   q: textParam,
   club: intParam,
-  clubName: textParam,
   category: enumParam(CATEGORY_LIST),
   gender: enumParam(GENDER_LIST),
   number: intParam,
