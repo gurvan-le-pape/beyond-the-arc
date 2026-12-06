@@ -4,6 +4,9 @@ import { useCallback, useSyncExternalStore } from "react";
 /** Tailwind's `md` breakpoint: the viewport is not a phone. */
 export const MD_UP = "(min-width: 768px)";
 
+/** Tailwind's `lg` breakpoint: room for a side panel beside the content. */
+export const LG_UP = "(min-width: 1024px)";
+
 /**
  * Whether a CSS media query matches, kept current as it changes.
  *
