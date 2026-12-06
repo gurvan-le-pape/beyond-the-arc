@@ -68,6 +68,10 @@ export function DataModel() {
             initialScale={0.8}
             minScale={0.2}
             maxScale={3}
+            // Each wheel event scales by exp(step × |deltaY|), and a mouse
+            // notch is a deltaY of about 100: at 0.001 one notch takes the
+            // diagram from 0.8 to 0.9, where the library's 0.015 would jump
+            // straight to the 3× cap.
             wheel={{ step: 0.001 }}
             centerOnInit
           >
