@@ -57,3 +57,10 @@ test("championships picker → a regional championship", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Standings" })).toBeVisible();
   await expect(page.getByRole("main").locator('a[href*="/teams/"]').nth(1)).toBeVisible();
 });
+
+test("championships picker drops its map on a phone and keeps the list", async ({ page, isMobile }) => {
+  await page.goto("/en/championships");
+  await expect(page.getByRole("main").getByRole("link", { name: "Corse", exact: true }).first()).toBeVisible();
+  const map = page.getByText("Click a region to see its league's championships.");
+  await (isMobile ? expect(map).toBeHidden() : expect(map).toBeVisible());
+});
