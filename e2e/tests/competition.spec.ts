@@ -26,7 +26,13 @@ test("home → standings → team → player", async ({ page }) => {
 
 test("match: box scores and play-by-play", async ({ page }) => {
   await page.goto("/en");
-  await page.getByRole("main").locator('a[href*="/matches/"]').first().click();
+  // A forfeit has no box scores and no play-by-play, and the seed makes some.
+  await page
+    .getByRole("main")
+    .locator('a[href*="/matches/"]')
+    .filter({ hasNotText: "Forfeit" })
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/en\/matches\/\d+/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(" vs ");
 
