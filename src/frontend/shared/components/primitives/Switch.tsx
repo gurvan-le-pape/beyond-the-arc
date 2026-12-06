@@ -6,13 +6,19 @@ import { Switch as AriaSwitch } from "react-aria-components";
 import { cn } from "@/shared/utils/cn";
 
 const SIZES = {
-  sm: { track: "h-5 w-9", thumb: "h-3.5 w-3.5", on: "translate-x-4" },
-  md: { track: "h-6 w-11", thumb: "h-4 w-4", on: "translate-x-6" },
+  sm: {
+    track: "h-5 w-9",
+    thumb: "h-3.5 w-3.5 group-data-[selected]:translate-x-4",
+  },
+  md: {
+    track: "h-6 w-11",
+    thumb: "h-4 w-4 group-data-[selected]:translate-x-6",
+  },
 } as const;
 
 export interface SwitchProps {
-  readonly checked: boolean;
-  readonly onCheckedChange: (checked: boolean) => void;
+  readonly isSelected: boolean;
+  readonly onChange: (isSelected: boolean) => void;
   /** Shown before the track, and the switch's accessible name. */
   readonly label: string;
   readonly size?: keyof typeof SIZES;
@@ -23,15 +29,16 @@ export interface SwitchProps {
  * with the switch role.
  *
  * The label and the track share one `<label>`, so clicking either toggles it
- * and the label names it. Use for on/off settings and preferences; for
+ * and the label names it. Track and thumb both follow React Aria's
+ * `data-selected`, so they cannot disagree. Use for on/off settings and preferences; for
  * switching between views, a `SegmentedControl`.
  *
  * @example
- * <Switch checked={latestFirst} onCheckedChange={setLatestFirst} label="Latest first" size="sm" />
+ * <Switch isSelected={latestFirst} onChange={setLatestFirst} label="Latest first" size="sm" />
  */
 export function Switch({
-  checked,
-  onCheckedChange,
+  isSelected,
+  onChange,
   label,
   size = "md",
 }: SwitchProps) {
@@ -39,8 +46,8 @@ export function Switch({
 
   return (
     <AriaSwitch
-      isSelected={checked}
-      onChange={onCheckedChange}
+      isSelected={isSelected}
+      onChange={onChange}
       className="group focus-ring inline-flex cursor-pointer items-center gap-2 rounded-sm text-sm text-text-secondary"
     >
       {label}
@@ -53,8 +60,7 @@ export function Switch({
       >
         <span
           className={cn(
-            "inline-block rounded-full bg-surface-raised shadow-sm transition-transform",
-            checked ? s.on : "translate-x-1",
+            "inline-block translate-x-1 rounded-full bg-surface-raised shadow-sm transition-transform",
             s.thumb,
           )}
         />

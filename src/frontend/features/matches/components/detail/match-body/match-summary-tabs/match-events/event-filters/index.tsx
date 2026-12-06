@@ -75,8 +75,8 @@ export function EventFilters({
 
         <div className="ml-auto">
           <Switch
-            checked={latestFirst}
-            onCheckedChange={setLatestFirst}
+            isSelected={latestFirst}
+            onChange={setLatestFirst}
             label={t("matchEvents.latestFirst")}
             size="sm"
           />
