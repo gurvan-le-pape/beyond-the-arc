@@ -4,7 +4,10 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { useClubSearch } from "@/features/organizations/clubs/api/useClubs";
+import {
+  useClub,
+  useClubSearch,
+} from "@/features/organizations/clubs/api/useClubs";
 import { ComboBox } from "@/shared/components/primitives/ComboBox";
 import { useDebounce } from "@/shared/hooks/useDebounce";
 
@@ -12,23 +15,19 @@ interface ClubComboBoxFilterProps {
   readonly committeeId: number | undefined;
   readonly leagueId: number | undefined;
   readonly clubId: number | undefined;
-  /**
-   * The chosen club's name, kept beside its id: the search's results seldom
-   * include the chosen club once the search is cleared, so the box cannot
-   * read the name from them.
-   */
-  readonly clubName: string | undefined;
-  /** Called with the chosen club's id and name, or with neither when cleared. */
-  readonly onChange: (
-    clubId: number | undefined,
-    clubName: string | undefined,
-  ) => void;
+  /** Called with the chosen club's id, or `undefined` when cleared. */
+  readonly onChange: (clubId: number | undefined) => void;
 }
 
 /**
  * Debounced club search combo box for the filter panels: searches clubs scoped
- * to the selected committee/league and reports the chosen club id + name back.
+ * to the selected committee/league and reports the chosen club's id back.
  * Owns its own search input state.
+ *
+ * **The chosen club's name comes from its id** (`useClub`), not from the
+ * search: once the search is cleared its results seldom include the chosen
+ * club. Right after a pick the name is already in the results, so the field
+ * does not wait for the club to load.
  *
  * **A failed search is reported in the list, not in place of the field**, so
  * what was typed and the club already chosen both stay. Editing the text runs
@@ -40,7 +39,6 @@ export function ClubComboBoxFilter({
   committeeId,
   leagueId,
   clubId,
-  clubName,
   onChange,
 }: ClubComboBoxFilterProps) {
   const tCommon = useTranslations("common");
@@ -56,6 +54,9 @@ export function ClubComboBoxFilter({
     value: c.id,
     label: c.name,
   }));
+  const { data: club } = useClub(clubId);
+  const clubName =
+    club?.name ?? clubOptions.find((c) => c.value === clubId)?.label;
 
   return (
     <ComboBox
@@ -69,12 +70,9 @@ export function ClubComboBoxFilter({
       placeholder={tCommon("filters.allClubs")}
       options={clubOptions}
       value={clubId}
-      // A link may carry the id without the name; the filter's chip falls
-      // back the same way.
-      selectedLabel={clubName || String(clubId)}
-      onChange={(id) =>
-        onChange(id, clubOptions.find((c) => c.value === id)?.label)
-      }
+      // The id while the club loads, as the filter's chip does.
+      selectedLabel={clubName ?? String(clubId)}
+      onChange={onChange}
       onSearchChange={setClubSearch}
       isLoading={clubsLoading}
       // A failed search also produces an empty option list, so without this

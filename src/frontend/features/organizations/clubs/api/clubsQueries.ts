@@ -47,6 +47,22 @@ export const clubsQueries = {
   }),
 
   /**
+   * Query options for one club, its teams included.
+   *
+   * @example
+   * useQuery(clubsQueries.detail(42))
+   *
+   * @param id - the club's id
+   * @returns query options to spread into `useQuery` — key, fetcher and cache policy together
+   */
+  detail: (id: number) => ({
+    queryKey: clubsKeys.detail(id),
+    queryFn: ({ signal }: QueryFunctionContext) =>
+      clubsService.getById(id, signal),
+    ...CACHE_TIERS.entity,
+  }),
+
+  /**
    * Query options for the club name-search combo box.
    *
    * No `enabled` here, deliberately. Whether a search should run is a decision

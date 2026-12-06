@@ -6,12 +6,11 @@ import { CATEGORY_LIST } from "@/shared/constants/categories";
 import { COMPETITION_LEVEL_LIST } from "@/shared/constants/competitionLevels";
 import { GENDER_LIST } from "@/shared/constants/genders";
 import { useFilterState } from "@/shared/hooks/useFilterState";
-import { enumParam, intParam, textParam } from "@/shared/utils/urlStateCodec";
+import { enumParam, intParam } from "@/shared/utils/urlStateCodec";
 
 /** The teams tab's query parameters, one codec each. */
 const CODECS = {
   club: intParam,
-  clubName: textParam,
   number: intParam,
   category: enumParam(CATEGORY_LIST),
   gender: enumParam(GENDER_LIST),
