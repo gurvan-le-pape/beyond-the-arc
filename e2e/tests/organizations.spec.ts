@@ -23,3 +23,10 @@ test("map renders", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Clubs map" })).toBeVisible();
   await expect(page.locator("canvas").first()).toBeVisible();
 });
+
+test("clubs directory keeps its filters on a phone and drops the map", async ({ page, isMobile }) => {
+  await page.goto("/en/organizations/clubs");
+  await expect(page.getByRole("searchbox", { name: "Club name" })).toBeVisible();
+  const map = page.getByText("Click a department to list its clubs, and again to clear it.");
+  await (isMobile ? expect(map).toBeHidden() : expect(map).toBeVisible());
+});
