@@ -16,11 +16,7 @@ describe("Switch", () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(
-      <Switch
-        isSelected={false}
-        label="Latest first"
-        onChange={onChange}
-      />,
+      <Switch isSelected={false} label="Latest first" onChange={onChange} />,
     );
 
     await user.click(screen.getByText("Latest first"));
@@ -31,9 +27,7 @@ describe("Switch", () => {
   it("toggles from the space bar", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(
-      <Switch isSelected label="Latest first" onChange={onChange} />,
-    );
+    render(<Switch isSelected label="Latest first" onChange={onChange} />);
 
     await user.tab();
     await user.keyboard(" ");
