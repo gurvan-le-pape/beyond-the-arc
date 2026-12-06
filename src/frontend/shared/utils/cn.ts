@@ -20,10 +20,13 @@ const twMerge = extendTailwindMerge({
       shadow: ["card", "card-hover"],
       animate: [
         "fade-in",
+        "fade-out",
         "slide-up",
         "slide-down",
         "popover-in",
         "popover-out",
+        "sheet-in",
+        "sheet-out",
         "bar-grow",
       ],
     },

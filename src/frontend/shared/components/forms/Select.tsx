@@ -58,8 +58,8 @@ export interface SelectProps<V extends OptionValue = OptionValue> {
  * Home/End, typeahead, Enter/Space, Escape), focus, which moves into the list
  * while it is open and back to the trigger after, and the labelling.
  *
- * The list is portalled to `<body>`, or into the nearest `BottomSheet`, which
- * provides its `<dialog>` as the portal container.
+ * The list is portalled to `<body>`; opened inside a `BottomSheet`, React Aria
+ * stacks it above the sheet.
  *
  * @example
  * <Select

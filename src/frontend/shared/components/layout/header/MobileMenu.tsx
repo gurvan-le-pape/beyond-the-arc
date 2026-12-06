@@ -19,9 +19,9 @@ import { ThemePicker } from "./ThemePicker";
  * then language and theme.
  *
  * **The sheet is gated on the viewport, not only hidden by CSS.** `BottomSheet`
- * is a modal `<dialog>`; left open while the window widens past `md` it would
- * keep the page inert behind a `display: none` element, so it closes as soon
- * as the viewport is wide.
+ * is a modal; left open while the window widens past `md` it would keep the
+ * page hidden and unscrollable behind a `display: none` element, so it closes
+ * as soon as the viewport is wide.
  *
  * **Closes on every route change.** Next keeps the header mounted across
  * navigations, and back or forward while the sheet is open presses none of

@@ -3,9 +3,13 @@
 
 import { X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { UNSAFE_PortalProvider as AriaPortalProvider } from "react-aria";
+import {
+  Dialog as AriaDialog,
+  Heading as AriaHeading,
+  Modal as AriaModal,
+  ModalOverlay as AriaModalOverlay,
+} from "react-aria-components";
 
-import { useModalDialog } from "@/shared/hooks/useModalDialog";
 import { cn } from "@/shared/utils/cn";
 
 import { IconButton } from "./IconButton";
@@ -21,20 +25,24 @@ interface BottomSheetProps {
 }
 
 /**
- * A drag-to-dismiss sheet anchored to the bottom of the viewport, built on a
- * native `<dialog>` so focus trapping and the backdrop come from the platform.
+ * A drag-to-dismiss sheet anchored to the bottom of the viewport, on React
+ * Aria's modal: focus moves into the sheet and stays there, the page behind
+ * is hidden from assistive technology and stops scrolling, and on close focus
+ * returns to whatever opened it.
  *
- * **`isOpen` drives the modal, not the mount** (through `useModalDialog`), so
- * both usage patterns work: keep the sheet mounted and toggle the prop (as
- * `FiltersShell` does), or mount it only while open.
+ * `onClose` fires on the close button, Escape, a tap on the scrim, and once a
+ * drag passes roughly a third of the sheet's height. A popup opened inside
+ * (a `Select`'s list) portals to `<body>` like any other and React Aria
+ * stacks it above the sheet; a tap in that popup does not close the sheet.
+ *
+ * **`isOpen` drives the modal**, so the caller can keep the sheet mounted and
+ * toggle the prop (as `FiltersShell` does), or mount it only while open.
  *
  * **Mobile only, and the caller must enforce that.** The sheet carries
- * `md:hidden`, which hides it without preventing it: rendered open on a wide
- * viewport it would still take the top layer and lock body scroll behind a
- * `display: none` element. Gate it at the call site, as `FiltersShell` does.
- *
- * `onClose` fires on the close button, on backdrop dismissal via `onCancel`,
- * and once a drag passes roughly a third of the sheet's height.
+ * `md:hidden`, which hides it without closing it: rendered open on a wide
+ * viewport it would still hide the page from assistive technology and lock
+ * its scroll behind a `display: none` element. Gate it at the call site, as
+ * `FiltersShell` and `MobileMenu` do.
  */
 export function BottomSheet({
   isOpen,
@@ -44,7 +52,7 @@ export function BottomSheet({
   footer,
   labels,
 }: BottomSheetProps) {
-  const dialogRef = useModalDialog(isOpen);
+  const sheetRef = useRef<HTMLElement>(null);
   const dragStartY = useRef<number | null>(null);
   // The offset is read from a ref in `handleDragEnd` so that callback can be
   // stable — otherwise it is recreated on every drag frame and the
@@ -73,10 +81,10 @@ export function BottomSheet({
   }, []);
 
   const handleDragEnd = useCallback(() => {
-    const sheetHeight = dialogRef.current?.offsetHeight ?? 300;
+    const sheetHeight = sheetRef.current?.offsetHeight ?? 300;
     if (dragOffsetRef.current > sheetHeight * 0.35) onClose();
     resetDrag();
-  }, [onClose, dialogRef, resetDrag]);
+  }, [onClose, resetDrag]);
 
   useEffect(() => {
     if (!isDragging) return;
@@ -90,69 +98,73 @@ export function BottomSheet({
     };
   }, [isDragging, handleDragMove, handleDragEnd]);
 
-  if (!isOpen) return null;
-
   return (
-    <dialog
-      ref={dialogRef}
-      aria-label={title}
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
+    <AriaModalOverlay
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
       }}
-      className={cn(
-        "fixed bottom-0 inset-x-0 z-modal md:hidden",
-        "surface-raised",
-        "rounded-t-2xl shadow-2xl",
-        "max-h-[90vh] w-full max-w-full flex flex-col",
-        "p-0 m-0",
-        "backdrop:bg-backdrop backdrop:backdrop-blur-sm",
-        !isDragging && "transition-transform duration-300",
-      )}
-      style={{ transform: `translateY(${dragOffset}px)` }}
+      isDismissable
+      className="fixed inset-0 z-modal bg-backdrop backdrop-blur-sm md:hidden data-[entering]:animate-fade-in data-[exiting]:animate-fade-out"
     >
-      <button
-        type="button"
-        aria-label={labels.dragToClose}
-        className="flex justify-center pt-3 pb-1 cursor-grab active:cursor-grabbing touch-none w-full"
-        onTouchStart={(e) => handleDragStart(e.touches[0].clientY)}
-        onTouchMove={(e) => handleDragMove(e.touches[0].clientY)}
-        onTouchEnd={handleDragEnd}
-        // The system took the touch: the reader never let go, so nothing closes.
-        onTouchCancel={resetDrag}
-        onMouseDown={(e) => handleDragStart(e.clientY)}
-        onKeyDown={(e) => {
-          // Enter and Space both close, matching native button activation;
-          // Space's default (page scroll) must be suppressed.
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onClose();
-          }
-        }}
+      <AriaModal
+        className={cn(
+          "fixed bottom-0 inset-x-0",
+          "data-[entering]:animate-sheet-in data-[exiting]:animate-sheet-out",
+          !isDragging && "transition-transform duration-300",
+        )}
+        style={{ transform: `translateY(${dragOffset}px)` }}
       >
-        <div className="w-10 h-1 rounded-full bg-divide" />
-      </button>
+        <AriaDialog
+          ref={sheetRef}
+          className={cn(
+            "surface-raised rounded-t-2xl shadow-2xl",
+            "max-h-[90vh] flex flex-col outline-none",
+          )}
+        >
+          <button
+            type="button"
+            aria-label={labels.dragToClose}
+            className="flex justify-center pt-3 pb-1 cursor-grab active:cursor-grabbing touch-none w-full"
+            onTouchStart={(e) => handleDragStart(e.touches[0].clientY)}
+            onTouchMove={(e) => handleDragMove(e.touches[0].clientY)}
+            onTouchEnd={handleDragEnd}
+            // The system took the touch: the reader never let go, so nothing closes.
+            onTouchCancel={resetDrag}
+            onMouseDown={(e) => handleDragStart(e.clientY)}
+            onKeyDown={(e) => {
+              // Enter and Space both close, matching native button activation;
+              // Space's default (page scroll) must be suppressed.
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onClose();
+              }
+            }}
+          >
+            <div className="w-10 h-1 rounded-full bg-divide" />
+          </button>
 
-      <div className="flex items-center justify-between px-5 py-3 border-b border-divide">
-        <span className="text-base font-semibold text-text-heading">
-          {title}
-        </span>
-        <IconButton label={labels.close} onPress={onClose}>
-          <X aria-hidden="true" />
-        </IconButton>
-      </div>
+          <div className="flex items-center justify-between px-5 py-3 border-b border-divide">
+            <AriaHeading
+              slot="title"
+              className="text-base font-semibold text-text-heading"
+            >
+              {title}
+            </AriaHeading>
+            <IconButton label={labels.close} onPress={onClose}>
+              <X aria-hidden="true" />
+            </IconButton>
+          </div>
 
-      <div className="flex-1 overflow-y-auto px-5 py-4">
-        {/* The dialog is in the top layer: a popup portalled to <body> would
-            open behind it. */}
-        <AriaPortalProvider getContainer={() => dialogRef.current}>
-          {children}
-        </AriaPortalProvider>
-      </div>
+          <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
+            {children}
+          </div>
 
-      {footer && (
-        <div className="px-5 py-4 border-t border-divide">{footer}</div>
-      )}
-    </dialog>
+          {footer && (
+            <div className="px-5 py-4 border-t border-divide">{footer}</div>
+          )}
+        </AriaDialog>
+      </AriaModal>
+    </AriaModalOverlay>
   );
 }
