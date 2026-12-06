@@ -108,7 +108,9 @@ describe("useOrganisers", () => {
     await waitFor(() => expect(result.current.error).not.toBeNull());
 
     answers["/leagues"] = () => Promise.resolve(LEAGUES);
-    await act(() => result.current.retry());
+    await act(async () => {
+      await result.current.retry();
+    });
 
     await waitFor(() => expect(result.current.error).toBeNull());
     expect(result.current.organisers.map((o) => o.group)).toEqual([
