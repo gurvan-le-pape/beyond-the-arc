@@ -12,8 +12,6 @@ import {
   ModalOverlay,
 } from "react-aria-components";
 
-import { useRouter } from "@/navigation";
-
 import { QuickSearchPanel } from "./QuickSearchPanel";
 
 const subscribeNever = () => () => {};
@@ -46,7 +44,6 @@ function useShortcutLabel(): string | null {
  */
 export function QuickSearch() {
   const t = useTranslations("search.quick");
-  const router = useRouter();
   const shortcut = useShortcutLabel();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -60,11 +57,6 @@ export function QuickSearch() {
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, []);
-
-  const navigate = (href: string) => {
-    setIsOpen(false);
-    router.push(href);
-  };
 
   return (
     <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
@@ -94,7 +86,7 @@ export function QuickSearch() {
             aria-label={t("title")}
             className="surface-raised overflow-hidden rounded-2xl border border-divide shadow-card-hover focus-visible:outline-none"
           >
-            <QuickSearchPanel onNavigate={navigate} />
+            <QuickSearchPanel onPick={() => setIsOpen(false)} />
           </Dialog>
         </Modal>
       </ModalOverlay>
