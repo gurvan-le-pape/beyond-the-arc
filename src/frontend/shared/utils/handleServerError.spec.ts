@@ -1,12 +1,17 @@
 // src/frontend/shared/utils/handleServerError.spec.ts
+import * as Sentry from "@sentry/nextjs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/shared/types/Api";
 
 import { handleServerError } from "./handleServerError";
-import { logger } from "./logger";
 
-vi.mock("./logger", () => ({ logger: { error: vi.fn() } }));
+/**
+ * A server-side fetch failure, through the real logger: only what leaves the
+ * process is faked, Sentry, and watched, the console line Loki indexes.
+ */
+
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 
 function apiError(statusCode: number, requestId?: string) {
   return new ApiError({
@@ -18,35 +23,55 @@ function apiError(statusCode: number, requestId?: string) {
 }
 
 describe("handleServerError", () => {
+  let consoleError: ReturnType<typeof vi.spyOn>;
+
   beforeEach(() => {
-    vi.mocked(logger.error).mockClear();
+    vi.mocked(Sentry.captureException).mockClear();
+    consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
+    consoleError.mockRestore();
   });
 
-  it("turns a backend 404 into the not-found boundary, without logging it", () => {
+  it("turns a backend 404 into the not-found boundary, writing and reporting nothing", () => {
     expect(() => handleServerError(apiError(404))).toThrow(
       expect.objectContaining({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" }),
     );
-    expect(logger.error).not.toHaveBeenCalled();
+    expect(consoleError).not.toHaveBeenCalled();
+    expect(Sentry.captureException).not.toHaveBeenCalled();
   });
 
-  it("logs anything else once, with the request id inline, and rethrows it", () => {
+  it("puts the request id on the console line's first words, reports it once to Sentry, and rethrows", () => {
     const error = apiError(500, "req-42");
 
     expect(() => handleServerError(error)).toThrow(error);
-    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith(
+      "[Server fetch failed x-request-id=req-42]",
       error,
-      "Server fetch failed x-request-id=req-42",
+    );
+    expect(Sentry.captureException).toHaveBeenCalledExactlyOnceWith(
+      error,
+      expect.objectContaining({ tags: { request_id: "req-42" } }),
     );
   });
 
-  it("logs a failure with no response without an id", () => {
+  it("logs any other backend status as a failure, not as a missing page", () => {
+    const error = apiError(400, "req-7");
+
+    expect(() => handleServerError(error)).toThrow(error);
+    expect(consoleError).toHaveBeenCalledOnce();
+  });
+
+  it("logs a failure with no response without an id, and rethrows it", () => {
     const error = new TypeError("fetch failed");
 
     expect(() => handleServerError(error)).toThrow(error);
-    expect(logger.error).toHaveBeenCalledWith(error, "Server fetch failed");
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith(
+      "[Server fetch failed]",
+      error,
+    );
+    expect(Sentry.captureException).toHaveBeenCalledOnce();
   });
 });
