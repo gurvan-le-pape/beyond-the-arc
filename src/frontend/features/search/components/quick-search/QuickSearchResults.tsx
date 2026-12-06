@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import {
   Header,
-  type Key,
   ListBox,
   ListBoxItem,
   ListBoxSection,
@@ -34,16 +33,16 @@ const exploreHref = (query: string) =>
   `/search?${new URLSearchParams({ tab: "players", q: query }).toString()}`;
 
 interface ResultRowProps {
-  /** The row's key and the path it opens. */
-  readonly id: string;
+  /** The path the row opens, without the locale; also its key. */
+  readonly href: string;
   readonly title: string;
   /** A line telling same-named rows apart; a club with no city has none. */
   readonly detail: string | null;
 }
 
-function ResultRow({ id, title, detail }: ResultRowProps) {
+function ResultRow({ href, title, detail }: ResultRowProps) {
   return (
-    <ListBoxItem id={id} textValue={title} className={ROW}>
+    <ListBoxItem id={href} href={href} textValue={title} className={ROW}>
       <span className="min-w-0 truncate font-medium">{title}</span>
       {detail && (
         <span className="min-w-0 truncate text-xs text-text-secondary sm:shrink-0">
@@ -82,7 +81,8 @@ function ExploreRow({ query }: ExploreRowProps) {
   return (
     <ListBoxSection id="explore" className="mt-1 border-t border-divide pt-2">
       <ListBoxItem
-        id={exploreHref(query)}
+        id="see-all"
+        href={exploreHref(query)}
         textValue={t("seeAll", { query })}
         className={`${ROW_BASE} items-center text-ink-primary`}
       >
@@ -104,14 +104,16 @@ interface QuickSearchResultsProps {
   readonly players: readonly Player[];
   /** Shown in place of the rows when there are none: a prompt, a wait, a miss. */
   readonly emptyMessage: string;
-  readonly onNavigate: (href: string) => void;
+  /** Called when a row is picked, before React Aria follows its link. */
+  readonly onPick: () => void;
 }
 
 /**
  * The quick search's rows, a group per kind with a heading, and a last row
- * handing the term to Explore. Each row's key is the path it opens, so a pick
- * needs no lookup. Empty groups are left out; with no rows at all the list
- * shows `emptyMessage`.
+ * handing the term to Explore. Every row is a link: React Aria renders it as
+ * an `<a>` and follows it through the app's `RouterProvider`, so it can also
+ * be opened in a new tab. Empty groups are left out; with no rows at all the
+ * list shows `emptyMessage`.
  */
 export function QuickSearchResults({
   query,
@@ -119,7 +121,7 @@ export function QuickSearchResults({
   teams,
   players,
   emptyMessage,
-  onNavigate,
+  onPick,
 }: QuickSearchResultsProps) {
   const t = useTranslations("search.quick");
   const tCommon = useTranslations("common");
@@ -128,7 +130,7 @@ export function QuickSearchResults({
   return (
     <ListBox
       aria-label={t("results")}
-      onAction={(key: Key) => onNavigate(String(key))}
+      onAction={onPick}
       renderEmptyState={() => (
         <p className="px-3 py-6 text-center text-sm text-text-secondary">
           {emptyMessage}
@@ -141,7 +143,7 @@ export function QuickSearchResults({
           {clubs.map((club) => (
             <ResultRow
               key={club.id}
-              id={`/organizations/clubs/${club.id}`}
+              href={`/organizations/clubs/${club.id}`}
               title={club.name}
               detail={club.city}
             />
@@ -153,7 +155,7 @@ export function QuickSearchResults({
           {teams.map((team) => (
             <ResultRow
               key={team.id}
-              id={`/teams/${team.id}`}
+              href={`/teams/${team.id}`}
               title={formatTeamName(team.club.name, team.number)}
               detail={t("teamDetail", {
                 category: team.category,
@@ -168,7 +170,7 @@ export function QuickSearchResults({
           {players.map((player) => (
             <ResultRow
               key={player.id}
-              id={`/players/${player.id}`}
+              href={`/players/${player.id}`}
               title={player.name}
               detail={formatTeamName(player.team.club.name, player.team.number)}
             />

@@ -11,8 +11,8 @@ import { QuickSearchResults } from "./QuickSearchResults";
 import { useQuickSearch } from "./useQuickSearch";
 
 interface QuickSearchPanelProps {
-  /** Called with the path of the row the reader picked. */
-  readonly onNavigate: (href: string) => void;
+  /** Called when a row is picked, before its link is followed. */
+  readonly onPick: () => void;
 }
 
 /**
@@ -24,7 +24,7 @@ interface QuickSearchPanelProps {
  * screen reader hears the active row. The rows come filtered from the server,
  * so the Autocomplete is given no `filter` of its own.
  */
-export function QuickSearchPanel({ onNavigate }: QuickSearchPanelProps) {
+export function QuickSearchPanel({ onPick }: QuickSearchPanelProps) {
   const t = useTranslations("search.quick");
   const tCommon = useTranslations("common");
   const [term, setTerm] = useState("");
@@ -57,7 +57,7 @@ export function QuickSearchPanel({ onNavigate }: QuickSearchPanelProps) {
         teams={teams}
         players={players}
         emptyMessage={status}
-        onNavigate={onNavigate}
+        onPick={onPick}
       />
     </Autocomplete>
   );

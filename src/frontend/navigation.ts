@@ -9,4 +9,5 @@ export const routing = defineRouting({
   defaultLocale: DEFAULT_LOCALE,
 });
 
-export const { Link, usePathname, useRouter } = createNavigation(routing);
+export const { Link, getPathname, usePathname, useRouter } =
+  createNavigation(routing);
