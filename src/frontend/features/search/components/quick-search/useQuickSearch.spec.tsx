@@ -4,54 +4,72 @@ import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { clubsService } from "@/features/organizations/clubs/api/clubs.service";
-import { playersService } from "@/features/players/api/players.service";
-import { playersKeys } from "@/features/players/api/playersKeys";
-import { teamsService } from "@/features/teams/api/teams.service";
-import { teamsKeys } from "@/features/teams/api/teamsKeys";
+import { request } from "@/shared/api/request";
+import { SEARCH_DEBOUNCE_MS } from "@/shared/hooks/useDebounce";
 
 import { useQuickSearch } from "./useQuickSearch";
 
-vi.mock("@/features/organizations/clubs/api/clubs.service", () => ({
-  clubsService: { getAll: vi.fn() },
-}));
-vi.mock("@/features/teams/api/teams.service", () => ({
-  teamsService: { getAll: vi.fn() },
-}));
-vi.mock("@/features/players/api/players.service", () => ({
-  playersService: { search: vi.fn() },
+/**
+ * The quick search's three name searches, through the real queries: only the
+ * backend, which `request` stands in for, is faked, so the requests it sends
+ * can be counted.
+ */
+
+vi.mock("@/shared/api/request", async (actual) => ({
+  ...(await actual<object>()),
+  request: vi.fn(),
 }));
 
+type Group = "/clubs" | "/teams" | "/players";
+type Answer = () => Promise<unknown>;
+
+/** What each group answers next; a test swaps one out. */
+let answers: Record<Group, Answer>;
+
+/** Six rows per group: more than the four a group shows. */
 const rows = (prefix: string) =>
   Array.from({ length: 6 }, (_, i) => ({ id: i + 1, name: `${prefix} ${i}` }));
 
-function page(items: unknown[]) {
-  return { items, total: items.length, page: 1, limit: 20, totalPages: 1 };
+const page = (items: unknown[]) => ({ items, total: items.length });
+
+beforeEach(() => {
+  vi.mocked(request).mockReset();
+  answers = {
+    "/clubs": () => Promise.resolve(page(rows("Club"))),
+    "/teams": () => Promise.resolve(page(rows("Team"))),
+    "/players": () => Promise.resolve(page(rows("Player"))),
+  };
+  vi.mocked(request).mockImplementation((path) =>
+    path in answers
+      ? (answers[path as Group]() as never)
+      : Promise.reject(new Error(`unexpected request ${path}`)),
+  );
+});
+
+const requestsTo = (path: Group) =>
+  vi.mocked(request).mock.calls.filter(([called]) => called === path);
+
+function failing(): Promise<unknown> {
+  return Promise.reject(new Error("backend down"));
 }
 
-function renderQuickSearch(term: string) {
-  const client = new QueryClient();
-  const wrapper = ({ children }: { readonly children: ReactNode }) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
-  );
-  return { client, ...renderHook(() => useQuickSearch(term), { wrapper }) };
+function renderInOneClient<T>(hook: () => T) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return renderHook(hook, {
+    wrapper: ({ children }: { readonly children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    ),
+  });
 }
 
 describe("useQuickSearch", () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it("runs the three name searches and keeps the first four rows of each", async () => {
-    vi.mocked(clubsService.getAll).mockResolvedValue(
-      page(rows("Club")) as never,
-    );
-    vi.mocked(teamsService.getAll).mockResolvedValue(
-      page(rows("Team")) as never,
-    );
-    vi.mocked(playersService.search).mockResolvedValue(rows("Player") as never);
-
-    const { result, client } = renderQuickSearch("asvel");
+  it("sends the trimmed term to the three searches and keeps four rows of each", async () => {
+    const { result } = renderInOneClient(() => useQuickSearch("  asvel "));
 
     await waitFor(() => expect(result.current.players).toHaveLength(4));
+    expect(result.current.query).toBe("asvel");
     expect(result.current.clubs.map((club) => club.name)).toEqual([
       "Club 0",
       "Club 1",
@@ -59,19 +77,51 @@ describe("useQuickSearch", () => {
       "Club 3",
     ]);
     expect(result.current.teams).toHaveLength(4);
-    expect(teamsService.getAll).toHaveBeenCalledWith(
-      { search: "asvel", limit: 20, page: 1 },
-      expect.any(AbortSignal),
-    );
-    // Shared with the autocompletes: the same term reuses the same entry.
-    expect(client.getQueryData(playersKeys.search("asvel"))).toHaveLength(6);
-    expect(client.getQueryData(teamsKeys.search("asvel"))).toBeDefined();
+    for (const path of ["/clubs", "/teams", "/players"] as const) {
+      expect(requestsTo(path)).toEqual([
+        [
+          path,
+          expect.objectContaining({
+            params: expect.objectContaining({ search: "asvel" }),
+          }),
+        ],
+      ]);
+    }
   });
 
-  it("sends nothing for a one-character term", () => {
-    const { result } = renderQuickSearch("a");
+  it("sends nothing for a one-character term", async () => {
+    const { result } = renderInOneClient(() => useQuickSearch("a"));
+
+    await new Promise((resolve) =>
+      setTimeout(resolve, SEARCH_DEBOUNCE_MS + 50),
+    );
 
     expect(result.current.enabled).toBe(false);
-    expect(playersService.search).not.toHaveBeenCalled();
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("shows the groups that answered when one fails, and is not in error", async () => {
+    answers["/teams"] = failing;
+    const { result } = renderInOneClient(() => useQuickSearch("asvel"));
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.clubs).toHaveLength(4);
+    expect(result.current.teams).toEqual([]);
+    expect(result.current.isError).toBe(false);
+  });
+
+  it("is in error only once all three searches fail", async () => {
+    answers = { "/clubs": failing, "/teams": failing, "/players": failing };
+    const { result } = renderInOneClient(() => useQuickSearch("asvel"));
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+  });
+
+  it("is loading while any search is still out", async () => {
+    answers["/players"] = () => new Promise(() => {});
+    const { result } = renderInOneClient(() => useQuickSearch("asvel"));
+
+    await waitFor(() => expect(result.current.clubs).toHaveLength(4));
+    expect(result.current.isLoading).toBe(true);
   });
 });
