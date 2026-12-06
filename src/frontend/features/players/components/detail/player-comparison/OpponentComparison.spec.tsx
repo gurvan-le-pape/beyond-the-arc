@@ -1,59 +1,93 @@
 // src/frontend/features/players/components/detail/player-comparison/OpponentComparison.spec.tsx
-import { fireEvent, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { usePlayer } from "@/features/players/api/usePlayers";
+import type { Player } from "@/features/players/types/Player";
+import { request } from "@/shared/api/request";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { playerDetail } from "./comparisonFixtures";
 import { OpponentComparison } from "./OpponentComparison";
 
-vi.mock("@/features/players/api/usePlayers", () => ({ usePlayer: vi.fn() }));
+/**
+ * The opponent's averages come from their detail, which the comparison fetches
+ * through the real `usePlayer`: only the backend, which `request` stands in
+ * for, is faked.
+ */
+
+vi.mock("@/shared/api/request", async (actual) => ({
+  ...(await actual<object>()),
+  request: vi.fn(),
+}));
+
+type Answer = () => Promise<unknown>;
 
 const PLAYER = playerDetail(4, "Ana", 12.5);
-const OPPONENT = playerDetail(9, "Zoe", 18.3);
 
-function playerQuery(state: Partial<ReturnType<typeof usePlayer>>) {
-  vi.mocked(usePlayer).mockReturnValue({
-    data: undefined,
-    isLoading: false,
-    isError: false,
-    refetch: vi.fn(),
-    ...state,
-  } as unknown as ReturnType<typeof usePlayer>);
+/** The opponent as the picker's search returns them: no season stats. */
+const OPPONENT_ROW = {
+  id: 9,
+  name: "Zoe",
+  number: 9,
+} as unknown as Player;
+
+/** What `/players/9` answers. */
+const OPPONENT_DETAIL = playerDetail(9, "Zoe", 18.3);
+
+/** What `/players/9` answers next; a test swaps it out. */
+let answer: Answer;
+
+beforeEach(() => {
+  answer = () => Promise.resolve(OPPONENT_DETAIL);
+  vi.mocked(request).mockImplementation((path) =>
+    path === "/players/9"
+      ? (answer() as never)
+      : Promise.reject(new Error(`unexpected request ${path}`)),
+  );
+});
+
+function renderComparison() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return renderWithIntl(
+    <QueryClientProvider client={client}>
+      <OpponentComparison player={PLAYER} opponent={OPPONENT_ROW} />
+    </QueryClientProvider>,
+  );
 }
 
 describe("OpponentComparison", () => {
-  beforeEach(() => {
-    vi.mocked(usePlayer).mockReset();
-  });
+  it("bars the page's player against the opponent's fetched averages", async () => {
+    renderComparison();
 
-  it("fetches the opponent's detail and bars both players' averages", () => {
-    playerQuery({ data: OPPONENT });
-    renderWithIntl(<OpponentComparison player={PLAYER} opponent={OPPONENT} />);
-
-    expect(usePlayer).toHaveBeenCalledWith(9);
+    expect(await screen.findByText("18.3")).toBeInTheDocument();
+    expect(screen.getByText("12.5")).toBeInTheDocument();
     expect(screen.getByText("#4 Ana")).toBeInTheDocument();
     expect(screen.getByText("#9 Zoe")).toBeInTheDocument();
-    expect(screen.getByText("12.5")).toBeInTheDocument();
-    expect(screen.getByText("18.3")).toBeInTheDocument();
   });
 
-  it("shows a spinner while the opponent loads", () => {
-    playerQuery({ isLoading: true });
-    renderWithIntl(<OpponentComparison player={PLAYER} opponent={OPPONENT} />);
+  it("shows a spinner, not the comparison, while the opponent loads", () => {
+    answer = () => new Promise(() => {});
+    renderComparison();
 
     expect(screen.getByText("Loading...")).toBeInTheDocument();
     expect(screen.queryByText("#9 Zoe")).not.toBeInTheDocument();
   });
 
-  it("offers a retry when the opponent fails to load", () => {
-    const refetch = vi.fn();
-    playerQuery({ isError: true, refetch });
-    renderWithIntl(<OpponentComparison player={PLAYER} opponent={OPPONENT} />);
+  it("offers a retry when the opponent fails to load, and the retry fetches them again", async () => {
+    const user = userEvent.setup();
+    answer = () => Promise.reject(new Error("backend down"));
+    renderComparison();
 
-    fireEvent.click(screen.getByRole("button"));
-    expect(refetch).toHaveBeenCalled();
+    const retry = await screen.findByRole("button");
     expect(screen.queryByText("#9 Zoe")).not.toBeInTheDocument();
+
+    answer = () => Promise.resolve(OPPONENT_DETAIL);
+    await user.click(retry);
+
+    expect(await screen.findByText("18.3")).toBeInTheDocument();
   });
 });
