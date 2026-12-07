@@ -336,6 +336,24 @@ describe("list queries", () => {
       );
     });
 
+    it("leaves national championships out of a league's and a committee's lists", async () => {
+      // A national pool drawing the same league's and committee's clubs.
+      const national = await createPool(client, {
+        level: "national",
+        category: "Seniors",
+        letter: "N",
+      });
+      fixturePools.push(national);
+      expect(national.leagueId).toBe(regional.leagueId);
+
+      const byLeague = await found({ leagueId: regional.leagueId });
+      const byCommittee = await found({ committeeId: national.committeeId });
+
+      expect(byLeague).toContain(regional.championshipId);
+      expect(byLeague).not.toContain(national.championshipId);
+      expect(byCommittee).not.toContain(national.championshipId);
+    });
+
     it("reads the organiser off the championship's teams", async () => {
       const service = new ChampionshipsService(prisma);
 

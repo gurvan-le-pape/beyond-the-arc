@@ -43,7 +43,7 @@ export interface PoolFixture {
 
 /** What a fixture pool's championship and teams are. */
 export interface PoolOptions {
-  level?: "regional" | "departmental";
+  level?: "national" | "regional" | "departmental";
   category?: string;
   gender?: "male" | "female";
   division?: number;
