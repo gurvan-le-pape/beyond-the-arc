@@ -49,6 +49,8 @@ export interface PoolOptions {
   division?: number;
   letter?: string;
   teamCount?: number;
+  /** Where the teams' clubs come from; the committee with the most clubs by default. */
+  committeeId?: number;
 }
 
 let nextTeamNumber = 1;
@@ -72,6 +74,7 @@ export async function createPool(
     division = 1,
     letter = "A",
     teamCount = 2,
+    committeeId: fromCommittee,
   } = options;
 
   const { rows: clubs } = await client.query<{
@@ -81,12 +84,12 @@ export async function createPool(
   }>(
     `SELECT c.id, c.committee_id, m.league_id
        FROM clubs c JOIN committees m ON m.id = c.committee_id
-      WHERE c.committee_id = (
+      WHERE c.committee_id = coalesce($2, (
         SELECT committee_id FROM clubs
          GROUP BY committee_id ORDER BY count(*) DESC, committee_id LIMIT 1
-      )
+      ))
       ORDER BY c.id LIMIT $1`,
-    [teamCount],
+    [teamCount, fromCommittee ?? null],
   );
   const { committee_id: committeeId, league_id: leagueId } = clubs[0];
 
