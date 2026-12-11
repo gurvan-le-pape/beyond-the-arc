@@ -215,7 +215,7 @@ class MatchSimulator:
         last_ft_made = None
         shooter_id = event.player_roles.get("shooter")
         num_free_throws = SHOOTING_FOUL_FREE_THROWS.get(event_type, AND_ONE_FREE_THROWS.get(event_type, 0))
-        if num_free_throws > 0 and shooter_id:
+        if num_free_throws > 0 and shooter_id is not None:
             last_ft_made = self._shoot_free_throws(match, shooter_id, num_free_throws)
 
         return self._next_state_after(match, event_type, last_ft_made, next_state)
