@@ -251,7 +251,9 @@ describe("the matches filter chain", () => {
     ]);
   });
 
-  it("offers the pools of the one championship the division, category and gender name", async () => {
+  // One scenario per test: each walks a few pickers, which on a loaded CI
+  // runner can take several times as long as here, under the 5 s timeout.
+  it("offers the pools of the championship a division picked names", async () => {
     renderPanel("?level=regional&league=1&category=U13&gender=female");
     await waitFor(() =>
       expect(picker("Divisions")).toHaveTextContent("Select a division"),
@@ -261,6 +263,13 @@ describe("the matches filter chain", () => {
     await pick("Divisions", "Division 1");
     expect(url()).toMatchObject({ division: "1" });
     expect(await optionsOf("Pools")).toEqual(["All pools", "Pool A", "Pool B"]);
+  });
+
+  it("offers another championship's pools when the category or the gender changes", async () => {
+    renderPanel(
+      "?level=regional&league=1&division=1&category=U13&gender=female",
+    );
+    await waitFor(() => expect(picker("Pools")).toHaveTextContent("All pools"));
 
     await pick("Categories", "U15");
     expect(await optionsOf("Pools")).toEqual(["All pools", "Pool C"]);
@@ -268,6 +277,13 @@ describe("the matches filter chain", () => {
     await pick("Categories", "U13");
     await pick("Genders", "Men");
     expect(await optionsOf("Pools")).toEqual(["All pools", "Pool A"]);
+  });
+
+  it("offers no pool until the category and the gender are both chosen", async () => {
+    renderPanel(
+      "?level=regional&league=1&division=1&category=U13&gender=female",
+    );
+    await waitFor(() => expect(picker("Pools")).toHaveTextContent("All pools"));
 
     await pick("Genders", "All genders");
     expect(picker("Pools")).toHaveTextContent(
