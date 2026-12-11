@@ -52,9 +52,8 @@ def matches():
     random.seed(11)
     generator = build_generator()
     played = []
-    # Ids from 100: a database id is never 0, and the simulator's own
-    # `if … and shooter_id` would skip the free throws of a player 0.
-    for i in range(1, 101):
+    # The first match's ids start at 0: a falsy id must play like any other.
+    for i in range(100):
         base = i * 100
         result = generator.simulate(roster(base), roster(base + ROSTER_SIZE), STARTS_AT)
         played.append((result.events, base))
