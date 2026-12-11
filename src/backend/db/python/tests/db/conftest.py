@@ -103,3 +103,27 @@ def pool(connect) -> Iterator[Pool]:
         cursor.execute("DELETE FROM teams WHERE id = ANY(%s)", (team_ids,))
         cursor.execute("DELETE FROM championships WHERE id = %s", (championship_id,))
     conn.commit()
+
+
+@pytest.fixture
+def insert_matches(pool):
+    """
+    Inserts `count` committed `scheduled` matches between the pool's first two
+    teams and returns their ids, lowest first. The pool fixture removes them.
+    """
+
+    def insert(conn: psycopg.Connection, starts_at: str, count: int = 1) -> list[int]:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO matches (matchday, starts_at, home_team_id, away_team_id, status)
+                SELECT 1, %s, %s, %s, 'scheduled' FROM generate_series(1, %s)
+                RETURNING id
+                """,
+                (starts_at, pool.team_ids[0], pool.team_ids[1], count),
+            )
+            ids = sorted(row[0] for row in cursor.fetchall())
+        conn.commit()
+        return ids
+
+    return insert

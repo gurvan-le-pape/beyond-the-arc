@@ -12,22 +12,6 @@ DUE = "2000-01-01T12:00:00Z"
 NOT_YET = "2999-01-01T12:00:00Z"
 
 
-def _insert_matches(conn, pool, starts_at: str, count: int) -> list[int]:
-    home, away = pool.team_ids[0], pool.team_ids[1]
-    with conn.cursor() as cursor:
-        cursor.execute(
-            """
-            INSERT INTO matches (matchday, starts_at, home_team_id, away_team_id, status)
-            SELECT 1, %s, %s, %s, 'scheduled' FROM generate_series(1, %s)
-            RETURNING id
-            """,
-            (starts_at, home, away, count),
-        )
-        ids = sorted(row[0] for row in cursor.fetchall())
-    conn.commit()
-    return ids
-
-
 def _claimed_ids(conn) -> list[int]:
     with conn.cursor() as cursor:
         return [match.id for match in match_repository.claim_due_matches(cursor)]
@@ -46,10 +30,10 @@ def _wait_until_blocked(watcher, pid: int) -> None:
     raise AssertionError("the second claim never waited for the first")
 
 
-def test_claims_due_matches_once_and_leaves_later_ones(connect, pool):
+def test_claims_due_matches_once_and_leaves_later_ones(connect, insert_matches):
     conn = connect()
-    due = _insert_matches(conn, pool, DUE, 3)
-    later = _insert_matches(conn, pool, NOT_YET, 1)
+    due = insert_matches(conn, DUE, 3)
+    later = insert_matches(conn, NOT_YET, 1)
 
     first = _claimed_ids(conn)
     conn.commit()
@@ -64,14 +48,14 @@ def test_claims_due_matches_once_and_leaves_later_ones(connect, pool):
         assert [row[0] for row in cursor.fetchall()] == ["generating"] * 3 + ["scheduled"]
 
 
-def test_two_claims_at_once_split_the_due_matches(connect, pool):
+def test_two_claims_at_once_split_the_due_matches(connect, insert_matches):
     """
     The first claim holds its rows uncommitted while the second runs, as two
     workers' transactions overlap: the second must wait, then skip what the
     first took, so every match goes to exactly one of them.
     """
     first_conn, second_conn, watcher = connect(), connect(), connect()
-    due = _insert_matches(first_conn, pool, DUE, 20)
+    due = insert_matches(first_conn, DUE, 20)
 
     first = _claimed_ids(first_conn)  # uncommitted: its row locks are held
     second: list[int] = []
