@@ -1,12 +1,10 @@
 """
-Every write to a match's status names the status it expects.
-
-A match can be handed back to `scheduled` by a restart while a worker is still
-simulating it, so two runs of one match can overlap. The later one must not
-replace the earlier one's result.
+The scheduler's side of a match's status: claimed matches come back earliest
+first, each is dispatched, and a failed run marks only a generating match
+failed. What the status writes themselves do to a row is checked against a
+real database in tests/db.
 """
 
-import re
 from datetime import UTC, datetime
 from unittest.mock import MagicMock
 
@@ -16,52 +14,8 @@ from db.repositories import match_repository
 from db.repositories.match_repository import ScheduledMatch
 
 
-def cursor_updating(rows: int) -> MagicMock:
-    cursor = MagicMock()
-    cursor.rowcount = rows
-    return cursor
-
-
 def match(match_id: int = 7) -> ScheduledMatch:
     return ScheduledMatch(match_id, 1, 2, datetime(2026, 11, 6, tzinfo=UTC), "regional")
-
-
-def test_a_transition_only_applies_from_the_expected_status():
-    cursor = cursor_updating(1)
-
-    assert match_repository.transition_match_status(cursor, 7, "scheduled", "generating")
-
-    sql, params = cursor.execute.call_args.args
-    assert "WHERE id = %s AND status = %s" in sql
-    assert params == ("generating", 7, "scheduled")
-
-
-def test_a_transition_reports_a_match_that_has_moved_on():
-    assert not match_repository.transition_match_status(cursor_updating(0), 7, "generating", "failed")
-
-
-def test_a_result_is_only_saved_on_a_generating_match():
-    cursor = cursor_updating(1)
-
-    match_repository.update_match_result(cursor, 7, 80, 70, False, False, {}, ([], []))
-
-    assert "status = 'generating'" in cursor.execute.call_args.args[0]
-
-
-def test_a_result_saves_the_period_scores_home_then_away():
-    cursor = cursor_updating(1)
-
-    match_repository.update_match_result(cursor, 7, 5, 3, False, False, {}, ([2, 3], [1, 2]))
-
-    sql, params = cursor.execute.call_args.args
-    assert re.search(r"home_period_scores = %s,\s*away_period_scores = %s", sql)
-    assert params[5:] == ([2, 3], [1, 2], 7)
-
-
-def test_saving_a_result_on_a_match_that_has_moved_on_raises():
-    cursor = cursor_updating(0)
-    with pytest.raises(RuntimeError, match="Match 7"):
-        match_repository.update_match_result(cursor, 7, 80, 70, False, False, {}, ([], []))
 
 
 @pytest.fixture
@@ -71,19 +25,6 @@ def scheduler(monkeypatch):
     pool = MagicMock()
     monkeypatch.setattr(module.connection, "get_pool", lambda: pool)
     return module
-
-
-def test_claiming_moves_only_due_scheduled_matches_in_one_statement():
-    cursor = MagicMock()
-    cursor.fetchall.return_value = []
-
-    match_repository.claim_due_matches(cursor)
-
-    cursor.execute.assert_called_once()
-    sql = cursor.execute.call_args.args[0]
-    assert "UPDATE matches m SET status = 'generating'" in sql
-    assert "m.starts_at <= NOW() AND m.status = 'scheduled'" in sql
-    assert "RETURNING" in sql
 
 
 def test_claimed_matches_come_back_earliest_first():
