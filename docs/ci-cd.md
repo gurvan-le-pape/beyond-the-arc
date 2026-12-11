@@ -115,6 +115,14 @@ npx prisma migrate deploy && npm run test:integration
 
 The harness refuses a database whose name does not end in `_test`, so a stray `DATABASE_URL` cannot reach the dev or production data.
 
+The same job then runs the scheduler's database tests, `src/backend/db/python/tests/db`, on that database: the repositories' SQL against the schema the migrations built, on fixtures each test commits and removes. They read `TEST_DATABASE_URL`, refuse a name not ending in `_test`, and are skipped when it is unset, so the `scheduler` job's plain `pytest` run needs no database. Locally, once the database above is migrated:
+
+```bash
+docker run --rm --network host -e TEST_DATABASE_URL=postgres://postgres:test@localhost:55434/beyondthearc_test \
+  -v "$PWD/src/backend/db/python":/app -w /app -e PYTHONDONTWRITEBYTECODE=1 python:3.14-slim \
+  sh -c 'pip install -q -r requirements-dev.txt && python -m pytest tests/db'
+```
+
 
 ### images-check, images
 

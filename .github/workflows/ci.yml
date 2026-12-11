@@ -112,6 +112,25 @@ jobs:
           npx prisma migrate deploy
           npm run test:integration
 
+      # The scheduler's repositories against the same migrated database: the
+      # schema comes from the Prisma migrations, which this job has just applied.
+      - name: Setup Python
+        id: python
+        if: ${{ !cancelled() && steps.postgres.outcome == 'success' }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Scheduler database tests
+        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
+        working-directory: src/backend/db/python
+        env:
+          # tests/db/conftest.py refuses any database whose name does not end in _test.
+          TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/beyondthearc_test
+        run: |
+          pip install -r requirements-dev.txt
+          python -m pytest tests/db
+
       - name: Remove PostgreSQL
         if: always()
         working-directory: .
