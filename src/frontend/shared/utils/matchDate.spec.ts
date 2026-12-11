@@ -2,9 +2,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formatMatchDate,
   formatMatchDay,
   formatMatchDayMonth,
   formatMatchDayTime,
+  formatMatchTime,
 } from "./matchDate";
 
 // 17:00 UTC on Saturday 24 October 2026 is 19:00 in Paris, the day before the
@@ -34,5 +36,31 @@ describe("formatMatchDayMonth", () => {
 describe("formatMatchDay", () => {
   it("leaves the time out", () => {
     expect(formatMatchDay(BEFORE_DST_END, "fr")).not.toContain("19");
+  });
+});
+
+describe("formatMatchDate", () => {
+  // 5 March: day and month differ, so their order shows.
+  const FIFTH_OF_MARCH = "2026-03-05T12:00:00Z";
+
+  it("puts the day first in French and the month first in English", () => {
+    expect(formatMatchDate(FIFTH_OF_MARCH, "fr")).toBe("05/03/2026");
+    expect(formatMatchDate(FIFTH_OF_MARCH, "en")).toBe("03/05/2026");
+  });
+
+  it("gives the date in the competition's zone", () => {
+    // 23:30 UTC on the 5th is already the 6th in Paris.
+    expect(formatMatchDate("2026-03-05T23:30:00Z", "fr")).toBe("06/03/2026");
+  });
+});
+
+describe("formatMatchTime", () => {
+  it("gives the start time in the competition's zone, either side of a clock change", () => {
+    expect(formatMatchTime(BEFORE_DST_END, "fr")).toBe("19:00");
+    expect(formatMatchTime(AFTER_DST_END, "fr")).toBe("18:00");
+  });
+
+  it("uses the locale's clock", () => {
+    expect(formatMatchTime(BEFORE_DST_END, "en")).toMatch(/^07:00\sPM$/);
   });
 });
