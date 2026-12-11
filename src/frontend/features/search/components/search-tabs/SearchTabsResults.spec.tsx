@@ -198,13 +198,28 @@ describe("search result tabs", () => {
   });
 
   it("sends the teams tab's URL filters under the API's names, and lists what it finds", async () => {
-    visit("?club=3&pool=9", <TeamSearchResults />);
+    visit(
+      "?club=3&number=2&category=U13&gender=female&level=regional&committee=1&league=2&division=4&pool=9",
+      <TeamSearchResults />,
+    );
 
     expect(
       await screen.findByRole("link", { name: /Lyon Basket/ }),
     ).toHaveAttribute("href", "/en/teams/7");
     expect(listRequests("/teams")).toEqual([
-      expect.objectContaining({ clubId: 3, poolId: 9, page: 1, limit: 50 }),
+      expect.objectContaining({
+        clubId: 3,
+        number: 2,
+        category: "U13",
+        gender: "female",
+        level: "regional",
+        committeeId: 1,
+        leagueId: 2,
+        division: 4,
+        poolId: 9,
+        page: 1,
+        limit: 50,
+      }),
     ]);
   });
 
