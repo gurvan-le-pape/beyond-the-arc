@@ -13,6 +13,9 @@ from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
 
 RIM = (7.5, 1.575)
 THREE_POINT_RADIUS = 6.75
+# FIBA's restricted area: 4.9 m wide, centred on the rim, 5.8 m from the baseline.
+PAINT_X = (7.5 - 2.45, 7.5 + 2.45)
+PAINT_DEPTH = 5.8
 SHOT_EVENTS = set(MADE_SHOTS) | set(MISSED_SHOTS) | {"blocked_shot"}
 
 
@@ -62,3 +65,64 @@ def test_a_blocked_shot_counts_as_an_attempt_in_its_category():
 
         assert attempts[f"{prefix}_attempted"] == 1, category
         assert sum(attempts.values()) == 1, category
+
+
+# Locations are stored to the centimetre, and rounding can carry a point drawn
+# just inside a line onto it or half a centimetre over it.
+STORED_TO = 0.01
+
+
+def in_paint(location, margin: float) -> bool:
+    """Inside the paint, grown by `margin` on every side (shrunk when negative)."""
+    return (
+        PAINT_X[0] - margin <= location.x <= PAINT_X[1] + margin
+        and location.y <= PAINT_DEPTH + margin
+    )
+
+
+def in_zone(location, category: str) -> bool:
+    """Whether `location` is inside `category`'s zone, to the stored centimetre."""
+    distance = distance_from_rim(location)
+    if category == "three":
+        return distance >= THREE_POINT_RADIUS - STORED_TO
+    if category == "two_int":
+        return in_paint(location, STORED_TO)
+    return distance < THREE_POINT_RADIUS + STORED_TO and not in_paint(location, -STORED_TO)
+
+
+def category_of(event) -> str:
+    """The category a shot event's type says it is."""
+    if event.event_type in MADE_SHOTS:
+        return MADE_SHOTS[event.event_type][0]
+    if event.event_type in MISSED_SHOTS:
+        return MISSED_SHOTS[event.event_type]
+    return event.shot_category  # a blocked shot carries the category of the shot it stopped
+
+
+def test_every_field_goal_attempt_lies_in_the_zone_of_its_category(sample_events):
+    shots = [e for e in sample_events if e.event_type in SHOT_EVENTS]
+    misplaced = [
+        (e.event_type, e.shot_location)
+        for e in shots
+        if not in_zone(e.shot_location, category_of(e))
+    ]
+
+    assert {category_of(e) for e in shots} == {"two_int", "two_ext", "three"}
+    assert misplaced == []
+
+
+def test_an_assist_comes_from_a_teammate_other_than_the_shooter(sample_events):
+    # The fixture's teams are 12 consecutive ids, home first, from a multiple of 100.
+    def team(player_id: int) -> tuple[int, bool]:
+        return player_id // 100, player_id % 100 < ROSTER_SIZE
+
+    assisted = [e for e in sample_events if "assister" in e.player_roles]
+    wrong = [
+        e.player_roles
+        for e in assisted
+        if e.player_roles["assister"] == e.player_roles["shooter"]
+        or team(e.player_roles["assister"]) != team(e.player_roles["shooter"])
+    ]
+
+    assert len(assisted) > 1_000
+    assert wrong == []
