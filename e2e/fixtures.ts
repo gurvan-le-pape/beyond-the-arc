@@ -31,6 +31,9 @@ export const test = base.extend({
       });
     }
     await use(context);
+    // A request still in flight when the test ends would make its
+    // route.fetch throw "Test ended" outside any test, failing the run.
+    await context.unrouteAll({ behavior: "ignoreErrors" });
   },
   page: async ({ page }, use) => {
     const failures: string[] = [];
