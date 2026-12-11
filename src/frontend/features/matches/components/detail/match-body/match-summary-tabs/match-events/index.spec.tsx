@@ -1,9 +1,13 @@
 // src/frontend/features/matches/components/detail/match-body/match-summary-tabs/match-events/index.spec.tsx
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
+import type { MatchEvent } from "@/features/matches/types/MatchEvent";
 import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
+import { eventOf } from "@/features/matches/utils/matchEventFixtures";
+import { EventType } from "@/shared/constants/eventTypes";
+import { Role } from "@/shared/constants/roles";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { MatchEvents } from "./index";
@@ -94,5 +98,103 @@ describe("MatchEvents", () => {
     expect(
       screen.getByText("No events available for this match."),
     ).toBeInTheDocument();
+  });
+
+  describe("a play's sentence", () => {
+    // Events in Q1 at `at` seconds, each player [role, id, team, name].
+    function play(
+      id: number,
+      type: string,
+      at: number,
+      players: [string, number, number, string][],
+    ): MatchEvent {
+      return eventOf({
+        id,
+        type,
+        at,
+        players: players.map(([role, playerId, teamId, name]) => ({
+          role,
+          id: playerId,
+          teamId,
+          name,
+        })),
+      });
+    }
+
+    // The row that says `text`, with `category`'s chip switched on if given.
+    async function rowOf(
+      events: MatchEvent[],
+      text: string,
+      category?: string,
+    ) {
+      renderWithIntl(
+        <MatchEvents
+          events={events}
+          periodScores={[{ period: 1, home: 1, away: 0 }]}
+          homeTeam={team(HOME, "Home Club")}
+          awayTeam={team(AWAY, "Away Club")}
+          matchDate={TIP_OFF}
+        />,
+      );
+      if (category)
+        await userEvent
+          .setup()
+          .click(screen.getByRole("button", { name: new RegExp(category) }));
+      const row = screen
+        .getAllByRole("listitem")
+        .find((item) => item.textContent.includes(text));
+      if (!row) throw new Error(`no row says ${text}`);
+      return row;
+    }
+
+    const links = (row: HTMLElement) =>
+      within(row)
+        .getAllByRole("link")
+        .map((link) => [link.textContent, link.getAttribute("href")]);
+
+    it("counts a foul's free throws made out of attempted", async () => {
+      const row = await rowOf(
+        [
+          play(1, EventType.TWO_POINT_EXT_SHOOTING_FOUL, 60, [
+            [Role.SHOOTER, 6, HOME, "Ana Shooter"],
+            [Role.FOULER, 5, AWAY, "Bea Fouler"],
+          ]),
+          play(2, EventType.FREE_THROW_MADE, 60.001, [
+            [Role.SHOOTER, 6, HOME, "Ana Shooter"],
+          ]),
+          play(3, EventType.FREE_THROW_MISSED, 60.002, [
+            [Role.SHOOTER, 6, HOME, "Ana Shooter"],
+          ]),
+        ],
+        "fouls",
+      );
+
+      expect(row).toHaveTextContent(
+        "Bea Fouler fouls Ana Shooter on the shot. Free throws: 1 of 2.",
+      );
+    });
+
+    it("names everyone a team's simultaneous substitutions bring in and take out, each a link", async () => {
+      const sub = (id: number, exiting: string, entering: string) =>
+        play(id, EventType.SUBSTITUTION, 120, [
+          [Role.EXITING_PLAYER, id * 10, HOME, exiting],
+          [Role.ENTERING_PLAYER, id * 10 + 1, HOME, entering],
+        ]);
+      const row = await rowOf(
+        [sub(1, "Cleo Out", "Dina In"), sub(2, "Eva Out", "Fay In")],
+        "come in",
+        "Substitutions",
+      );
+
+      expect(row).toHaveTextContent(
+        "Dina In and Fay In come in for Cleo Out and Eva Out.",
+      );
+      expect(links(row)).toEqual([
+        ["Dina In", "/en/players/11"],
+        ["Fay In", "/en/players/21"],
+        ["Cleo Out", "/en/players/10"],
+        ["Eva Out", "/en/players/20"],
+      ]);
+    });
   });
 });
