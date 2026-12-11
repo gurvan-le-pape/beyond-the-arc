@@ -34,6 +34,21 @@ THREE_PT_MAX_Y = BASELINE_TO_RIM + THREE_PT_RADIUS  # ~8.325
 # Draws before a mid-range location gives up and keeps the last one.
 SHOT_LOCATION_TRIES = 100
 
+
+def _in_zone(location: ShotLocation, category: str) -> bool:
+    """
+    Whether a shot from `location` is in `category`'s zone. A point on the
+    paint's line is in the paint, and one on the arc is a three, as the shot
+    chart's hot-spot zones count them.
+    """
+    distance = math.hypot(location.x - RIM_X, location.y - BASELINE_TO_RIM)
+    in_paint = PAINT_LEFT <= location.x <= PAINT_RIGHT and location.y <= PAINT_HEIGHT
+    if category == "three":
+        return distance >= THREE_PT_RADIUS
+    if category == "two_int":
+        return in_paint
+    return distance < THREE_PT_RADIUS and not in_paint
+
 # Builds one event from its type and the two fives on court.
 Builder = Callable[[str, list[int], list[int]], Event]
 
@@ -71,37 +86,38 @@ class EventGenerator:
         """
         Generate a (x, y) shot location in meters on a FIBA half-court (15m x 14m),
         inside the zone of a shot category from event_rules ("two_int", "two_ext", "three").
+
+        The location is stored to the centimetre, and rounding can carry a point
+        drawn just inside a line onto it or over it, so a point is kept only if
+        it is still in its zone once rounded; otherwise another is drawn.
         """
+        for _ in range(SHOT_LOCATION_TRIES):
+            x, y = self._draw_shot_point(category)
+            location = ShotLocation(round(x, 2), round(y, 2))
+            if _in_zone(location, category):
+                return location
+        raise RuntimeError(f"no {category} shot location in {SHOT_LOCATION_TRIES} draws")
+
+    def _draw_shot_point(self, category: str) -> tuple[float, float]:
+        """One candidate point for a shot of `category`; two_ext's may fall outside its zone."""
         if category == "two_int":
-            x = random.uniform(PAINT_LEFT, PAINT_RIGHT)
-            y = random.uniform(BASELINE_TO_RIM, PAINT_HEIGHT)
+            return random.uniform(PAINT_LEFT, PAINT_RIGHT), random.uniform(BASELINE_TO_RIM, PAINT_HEIGHT)
 
-        elif category == "two_ext":
-            # Midrange: outside paint but inside three-point arc
-            for _ in range(SHOT_LOCATION_TRIES):
-                # Sample within the bounding box of the three-point arc
-                x = random.uniform(0, COURT_WIDTH)
-                y = random.uniform(BASELINE_TO_RIM, THREE_PT_MAX_Y)
-                dist = math.hypot(x - RIM_X, y - BASELINE_TO_RIM)
-                in_three_pt_arc = dist < THREE_PT_RADIUS
-                in_paint = PAINT_LEFT <= x <= PAINT_RIGHT and y <= PAINT_HEIGHT
-                if in_three_pt_arc and not in_paint:
-                    break
+        if category == "two_ext":
+            # Midrange: a point in the bounding box of the three-point arc,
+            # kept by generate_shot_location only if outside the paint and inside the arc.
+            return random.uniform(0, COURT_WIDTH), random.uniform(BASELINE_TO_RIM, THREE_PT_MAX_Y)
 
-        elif category == "three":
+        if category == "three":
             # Sample angle from 0 to π (left to right, facing the basket from above)
             angle = random.uniform(0, math.pi)
             r = random.uniform(THREE_PT_RADIUS, THREE_PT_RADIUS + THREE_POINT_DEPTH)
             # angle=0 → right sideline, angle=π/2 → top of arc, angle=π → left sideline
             x = RIM_X + r * math.cos(math.pi - angle)
             y = BASELINE_TO_RIM + r * math.sin(angle)
-            x = max(0.0, min(COURT_WIDTH, x))
-            y = max(0.0, y)
+            return max(0.0, min(COURT_WIDTH, x)), max(0.0, y)
 
-        else:
-            raise ValueError(f"unknown shot category: {category!r}")
-
-        return ShotLocation(round(x, 2), round(y, 2))
+        raise ValueError(f"unknown shot category: {category!r}")
 
     def _detail_builders(self) -> dict[str, Builder]:
         """Event type -> the method that builds its details. The groups are disjoint."""
