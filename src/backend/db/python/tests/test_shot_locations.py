@@ -67,27 +67,19 @@ def test_a_blocked_shot_counts_as_an_attempt_in_its_category():
         assert sum(attempts.values()) == 1, category
 
 
-# Locations are stored to the centimetre, and rounding can carry a point drawn
-# just inside a line onto it or half a centimetre over it.
-STORED_TO = 0.01
-
-
-def in_paint(location, margin: float) -> bool:
-    """Inside the paint, grown by `margin` on every side (shrunk when negative)."""
-    return (
-        PAINT_X[0] - margin <= location.x <= PAINT_X[1] + margin
-        and location.y <= PAINT_DEPTH + margin
-    )
+def in_paint(location) -> bool:
+    return PAINT_X[0] <= location.x <= PAINT_X[1] and location.y <= PAINT_DEPTH
 
 
 def in_zone(location, category: str) -> bool:
-    """Whether `location` is inside `category`'s zone, to the stored centimetre."""
+    """Whether `location` is inside `category`'s zone; the paint's line is in
+    the paint, and the arc counts as three, as the shot chart counts them."""
     distance = distance_from_rim(location)
     if category == "three":
-        return distance >= THREE_POINT_RADIUS - STORED_TO
+        return distance >= THREE_POINT_RADIUS
     if category == "two_int":
-        return in_paint(location, STORED_TO)
-    return distance < THREE_POINT_RADIUS + STORED_TO and not in_paint(location, -STORED_TO)
+        return in_paint(location)
+    return distance < THREE_POINT_RADIUS and not in_paint(location)
 
 
 def category_of(event) -> str:
