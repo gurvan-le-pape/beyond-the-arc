@@ -16,6 +16,8 @@ THREE_POINT_RADIUS = 6.75
 # FIBA's restricted area: 4.9 m wide, centred on the rim, 5.8 m from the baseline.
 PAINT_X = (7.5 - 2.45, 7.5 + 2.45)
 PAINT_DEPTH = 5.8
+COURT_WIDTH = 15.0
+CORNER_LINE = 0.9
 SHOT_EVENTS = set(MADE_SHOTS) | set(MISSED_SHOTS) | {"blocked_shot"}
 
 
@@ -71,15 +73,25 @@ def in_paint(location) -> bool:
     return PAINT_X[0] <= location.x <= PAINT_X[1] and location.y <= PAINT_DEPTH
 
 
+def beyond_the_three_point_line(location) -> bool:
+    """
+    FIBA's line: straight, 0.9 m in from each sideline, from the baseline up to
+    where it meets the 6.75 m arc; the arc above that. A point on the arc is a
+    three, as the shot chart counts it.
+    """
+    corner_top = RIM[1] + math.sqrt(THREE_POINT_RADIUS**2 - (RIM[0] - CORNER_LINE) ** 2)
+    if location.y < corner_top:
+        return location.x < CORNER_LINE or location.x > COURT_WIDTH - CORNER_LINE
+    return distance_from_rim(location) >= THREE_POINT_RADIUS
+
+
 def in_zone(location, category: str) -> bool:
-    """Whether `location` is inside `category`'s zone; the paint's line is in
-    the paint, and the arc counts as three, as the shot chart counts them."""
-    distance = distance_from_rim(location)
+    """Whether `location` is inside `category`'s zone; the paint's line is in the paint."""
     if category == "three":
-        return distance >= THREE_POINT_RADIUS
+        return beyond_the_three_point_line(location)
     if category == "two_int":
         return in_paint(location)
-    return distance < THREE_POINT_RADIUS and not in_paint(location)
+    return not beyond_the_three_point_line(location) and not in_paint(location)
 
 
 def category_of(event) -> str:

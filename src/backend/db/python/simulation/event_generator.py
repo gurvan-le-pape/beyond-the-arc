@@ -30,24 +30,37 @@ PAINT_RIGHT = (COURT_WIDTH + PAINT_WIDTH) / 2  # 9.95
 PAINT_HEIGHT = 5.8
 THREE_PT_RADIUS = 6.75
 THREE_PT_MAX_Y = BASELINE_TO_RIM + THREE_PT_RADIUS  # ~8.325
+# Near the baseline the three-point line runs straight, this far in from each
+# sideline, up to the height where it meets the arc.
+CORNER_LINE_FROM_SIDELINE = 0.9
+CORNER_LINE_TOP = BASELINE_TO_RIM + math.sqrt(
+    THREE_PT_RADIUS**2 - (RIM_X - CORNER_LINE_FROM_SIDELINE) ** 2
+)  # ~2.99
 
-# Draws before a mid-range location gives up and keeps the last one.
+# Draws before a shot location gives up and raises.
 SHOT_LOCATION_TRIES = 100
 
 
 def _in_zone(location: ShotLocation, category: str) -> bool:
     """
-    Whether a shot from `location` is in `category`'s zone. A point on the
-    paint's line is in the paint, and one on the arc is a three, as the shot
-    chart's hot-spot zones count them.
+    Whether a shot from `location` is in `category`'s zone, by FIBA's lines
+    as the shot chart's hot-spot zones draw them: below the corner lines' top
+    a three is outside the straight lines, above it outside the arc. A point on
+    the paint's line is in the paint, and one on the arc is a three.
     """
-    distance = math.hypot(location.x - RIM_X, location.y - BASELINE_TO_RIM)
+    if location.y < CORNER_LINE_TOP:
+        beyond_the_line = (
+            location.x < CORNER_LINE_FROM_SIDELINE
+            or location.x > COURT_WIDTH - CORNER_LINE_FROM_SIDELINE
+        )
+    else:
+        beyond_the_line = math.hypot(location.x - RIM_X, location.y - BASELINE_TO_RIM) >= THREE_PT_RADIUS
     in_paint = PAINT_LEFT <= location.x <= PAINT_RIGHT and location.y <= PAINT_HEIGHT
     if category == "three":
-        return distance >= THREE_PT_RADIUS
+        return beyond_the_line
     if category == "two_int":
         return in_paint
-    return distance < THREE_PT_RADIUS and not in_paint
+    return not beyond_the_line and not in_paint
 
 # Builds one event from its type and the two fives on court.
 Builder = Callable[[str, list[int], list[int]], Event]
