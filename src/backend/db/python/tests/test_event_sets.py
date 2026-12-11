@@ -1,38 +1,21 @@
-"""The named event sets in event_rules equal the lists they replaced, and the
-detail builders cover each event type exactly once."""
+"""Every named event set in event_rules holds only known event types, and the
+generator builds the details of each.
+
+What the sets mean in play (who gets the ball after a turnover, a basket or a
+rebound, how many free throws a foul gives) is checked on simulated matches
+in test_possession.py.
+"""
 
 from event_rules import (
     AND_ONES,
-    BALL_HANDLER_TURNOVERS,
     DEFENSIVE_FOULS,
     EVENT_PLAYER_ROLES,
     FIELD_GOALS_MADE,
-    MADE_SHOTS,
     MISSED_SHOTS,
-    OFFENSIVE_FOULS,
     POSSESSION_CHANGES,
-    SHOOTING_FOUL_FREE_THROWS,
     SHOOTING_FOULS,
 )
 from simulation.event_generator import EventGenerator
-
-
-def test_field_goals_made_are_the_made_types_that_are_not_and_ones():
-    assert FIELD_GOALS_MADE == {t for t in MADE_SHOTS if t.startswith("made_")}
-    assert AND_ONES <= set(MADE_SHOTS)
-
-
-def test_possession_changes_are_turnovers_and_defensive_rebounds():
-    assert POSSESSION_CHANGES == {
-        "traveling", "carrying", "double_dribble", "bad_pass", "steal",
-        "shot_clock_violation", "offensive_foul",
-        "defensive_rebound", "charging_foul", "illegal_screen",
-    }
-    assert set(BALL_HANDLER_TURNOVERS) | set(OFFENSIVE_FOULS) < POSSESSION_CHANGES
-
-
-def test_shooting_fouls_send_a_shooter_to_the_line():
-    assert SHOOTING_FOULS == set(SHOOTING_FOUL_FREE_THROWS) | AND_ONES
 
 
 def test_every_named_event_is_a_known_event_type():
