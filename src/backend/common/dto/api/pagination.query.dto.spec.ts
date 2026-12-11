@@ -1,4 +1,5 @@
 // src/backend/common/dto/api/pagination.query.dto.spec.ts
+import { MAX_PAGE_NUMBER } from "@common/utils";
 import { plainToInstance } from "class-transformer";
 import { validate } from "class-validator";
 
@@ -23,6 +24,17 @@ describe("PaginationQueryDto", () => {
   });
 
   describe("page", () => {
+    it(`should pass at the maximum of ${MAX_PAGE_NUMBER} and fail one page past it`, async () => {
+      const pageErrors = async (page: number) =>
+        (await validate(plainToInstance(PaginationQueryDto, { page }))).filter(
+          (e) => e.property === "page",
+        );
+
+      expect(MAX_PAGE_NUMBER).toBe(100_000);
+      expect(await pageErrors(MAX_PAGE_NUMBER)).toHaveLength(0);
+      expect(await pageErrors(MAX_PAGE_NUMBER + 1)).not.toHaveLength(0);
+    });
+
     it("should fail when page is less than 1", async () => {
       for (const page of [0, -1]) {
         const dto = plainToInstance(PaginationQueryDto, { page });

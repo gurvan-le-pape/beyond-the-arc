@@ -10,13 +10,15 @@ import { RouteParamtypes } from "@nestjs/common/enums/route-paramtypes.enum";
 import { ModulesContainer } from "@nestjs/core";
 import { DECORATORS } from "@nestjs/swagger";
 import { Test } from "@nestjs/testing";
-import { getMetadataStorage } from "class-validator";
+import { plainToInstance } from "class-transformer";
+import { getMetadataStorage, validate } from "class-validator";
 
 import { AppModule } from "./app.module";
 import {
   Category,
   CompetitionLevel,
   Gender,
+  MAX_SEARCH_LENGTH,
   METRICS_PATH,
 } from "./common/constants";
 
@@ -415,6 +417,31 @@ describe("API conventions", () => {
     const dead = Object.keys(ENUM_PROPS).filter((prop) => !seen.has(prop));
 
     expect(dead).toEqual([]);
+  });
+
+  it(`every search query property takes ${MAX_SEARCH_LENGTH} characters and rejects one more`, async () => {
+    const searchable = queryDtos.filter(({ cls }) =>
+      validatedProps(cls).includes("search"),
+    );
+    const searchErrors = async (cls: NewableFunction, length: number) =>
+      (
+        await validate(
+          plainToInstance(cls as new () => object, {
+            search: "a".repeat(length),
+          }),
+        )
+      ).filter((error) => error.property === "search");
+
+    const offenders: string[] = [];
+    for (const { name, cls } of searchable) {
+      if ((await searchErrors(cls, MAX_SEARCH_LENGTH)).length > 0)
+        offenders.push(`${name}: rejects ${MAX_SEARCH_LENGTH} characters`);
+      if ((await searchErrors(cls, MAX_SEARCH_LENGTH + 1)).length === 0)
+        offenders.push(`${name}: takes ${MAX_SEARCH_LENGTH + 1} characters`);
+    }
+
+    expect(searchable.length).toBeGreaterThan(0);
+    expect(offenders).toEqual([]);
   });
 
   it("query DTO numeric properties use @IsInt, never @IsNumber", () => {
