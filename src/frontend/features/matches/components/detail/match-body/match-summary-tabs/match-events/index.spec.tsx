@@ -1,5 +1,6 @@
 // src/frontend/features/matches/components/detail/match-body/match-summary-tabs/match-events/index.spec.tsx
 import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
@@ -58,6 +59,25 @@ describe("MatchEvents", () => {
       rows.filter((row) => row.textContent.includes(name)).length;
     expect(named("Home Club")).toBe(3);
     expect(named("Away Club")).toBe(2);
+  });
+
+  it("shows a filtered play with the match's score, not the score of the plays left", async () => {
+    renderWithIntl(
+      <MatchEvents
+        events={EVENTS}
+        periodScores={PERIOD_SCORES}
+        homeTeam={team(HOME, "Home Club")}
+        awayTeam={team(AWAY, "Away Club")}
+        matchDate={TIP_OFF}
+      />,
+    );
+
+    await userEvent.setup().click(screen.getByRole("radio", { name: "Q3" }));
+
+    // Q3's one basket makes it 4–3; counted alone it would read 2–0.
+    const rows = screen.getAllByRole("listitem");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveTextContent("4–3");
   });
 
   it("says there is nothing to show for a match with no events", () => {
