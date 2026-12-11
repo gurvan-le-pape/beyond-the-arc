@@ -17,6 +17,8 @@ from urllib.parse import urlparse
 import psycopg
 import pytest
 
+from db import connection
+
 TEST_DATABASE_SUFFIX = "_test"
 
 
@@ -131,3 +133,35 @@ def insert_matches(pool):
         return ids
 
     return insert
+
+
+# Parents last: each is removed after the rows that reference it.
+SETUP_TABLES = ("matches", "players", "teams", "pools", "championships")
+
+
+@pytest.fixture
+def scheduler_pool(monkeypatch, connect) -> Iterator[None]:
+    """
+    The scheduler's own connection pool, opened on the test database, for code
+    that takes its connections from `connection.get_pool()`. Every row added to
+    the tables a season setup writes is removed afterwards, found by an id above
+    the highest one before the test.
+    """
+    conn = connect()
+    with conn.cursor() as cursor:
+        highest = {}
+        for table in SETUP_TABLES:
+            cursor.execute(f"SELECT coalesce(max(id), 0) FROM {table}")
+            highest[table] = cursor.fetchone()[0]
+    conn.commit()
+    monkeypatch.setenv("DATABASE_URL", _test_database_url())
+    monkeypatch.setattr(connection, "_pool", None)
+    connection.initialize()
+
+    yield
+
+    connection.get_pool().close()
+    with conn.cursor() as cursor:
+        for table in SETUP_TABLES:
+            cursor.execute(f"DELETE FROM {table} WHERE id > %s", (highest[table],))
+    conn.commit()
