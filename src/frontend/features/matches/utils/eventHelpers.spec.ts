@@ -5,7 +5,11 @@ import type { MatchEvent } from "@/features/matches/types/MatchEvent";
 import { EventType } from "@/shared/constants/eventTypes";
 import { Role } from "@/shared/constants/roles";
 
-import { getEventStyle, getTeamIdFromEvent } from "./eventHelpers";
+import {
+  getEventStyle,
+  getTeamIdFromEvent,
+  tokenizeEventDescription,
+} from "./eventHelpers";
 import { eventOf } from "./matchEventFixtures";
 
 const HOME = 1;
@@ -67,5 +71,66 @@ describe("getEventStyle", () => {
     ["alley_oop", 0],
   ])("gives %s %i points", (eventType, points) => {
     expect(getEventStyle(eventType).points).toBe(points);
+  });
+});
+
+describe("tokenizeEventDescription", () => {
+  // An event's players, given as [id, name, role], in API order.
+  function players(...list: [number, string, string][]): MatchEvent["players"] {
+    return eventOf({
+      type: EventType.MADE_LAYUP,
+      players: list.map(([id, name, role]) => ({ id, name, role })),
+    }).players;
+  }
+
+  it("links each player's name to that player, keeping the text between", () => {
+    expect(
+      tokenizeEventDescription(
+        "Léa Roux scores, assisted by Inès Petit.",
+        players(
+          [7, "Léa Roux", Role.SHOOTER],
+          [9, "Inès Petit", Role.ASSISTER],
+        ),
+      ),
+    ).toEqual([
+      { kind: "player", text: "Léa Roux", playerId: 7 },
+      { kind: "text", text: " scores, assisted by " },
+      { kind: "player", text: "Inès Petit", playerId: 9 },
+      { kind: "text", text: "." },
+    ]);
+  });
+
+  it("gives a name to the longer player when another's name begins it", () => {
+    expect(
+      tokenizeEventDescription(
+        "Jean Martin fouls Jean.",
+        players([3, "Jean", Role.VICTIM], [4, "Jean Martin", Role.FOULER]),
+      ),
+    ).toEqual([
+      { kind: "player", text: "Jean Martin", playerId: 4 },
+      { kind: "text", text: " fouls " },
+      { kind: "player", text: "Jean", playerId: 3 },
+      { kind: "text", text: "." },
+    ]);
+  });
+
+  it("links every mention of a player listed in two roles", () => {
+    expect(
+      tokenizeEventDescription(
+        "Léa Roux misses, Léa Roux rebounds.",
+        players([7, "Léa Roux", Role.SHOOTER], [7, "Léa Roux", Role.REBOUNDER]),
+      ),
+    ).toEqual([
+      { kind: "player", text: "Léa Roux", playerId: 7 },
+      { kind: "text", text: " misses, " },
+      { kind: "player", text: "Léa Roux", playerId: 7 },
+      { kind: "text", text: " rebounds." },
+    ]);
+  });
+
+  it("leaves a description with no players as plain text", () => {
+    expect(tokenizeEventDescription("End of the first quarter.", [])).toEqual([
+      { kind: "text", text: "End of the first quarter." },
+    ]);
   });
 });
