@@ -99,8 +99,12 @@ def pool(connect) -> Iterator[Pool]:
     yield Pool(championship_id, pool_id, team_ids)
 
     with conn.cursor() as cursor:
-        cursor.execute("DELETE FROM matches WHERE home_team_id = ANY(%s)", (team_ids,))
-        cursor.execute("DELETE FROM teams WHERE id = ANY(%s)", (team_ids,))
+        # By pool, so the teams a test adds to it go too.
+        cursor.execute(
+            "DELETE FROM matches WHERE home_team_id IN (SELECT id FROM teams WHERE pool_id = %s)",
+            (pool_id,),
+        )
+        cursor.execute("DELETE FROM teams WHERE pool_id = %s", (pool_id,))
         cursor.execute("DELETE FROM championships WHERE id = %s", (championship_id,))
     conn.commit()
 
