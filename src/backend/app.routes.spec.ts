@@ -21,6 +21,7 @@ import { LeaguesService } from "./modules/organizations/leagues/leagues.service"
 import { PlayersService } from "./modules/players/players.service";
 import { StatsService } from "./modules/stats/stats.service";
 import { TeamsService } from "./modules/teams/teams.service";
+import { silencedLoggerParams } from "./test/silenced-logger-params";
 
 /**
  * Every API route, sent over HTTP through the real application with the
@@ -219,7 +220,7 @@ describe("API routes (composed, services mocked)", () => {
       .overrideProvider(PrismaService)
       .useValue({ client: {} })
       .overrideProvider(PARAMS_PROVIDER_TOKEN)
-      .useValue({ pinoHttp: { level: "silent" } });
+      .useValue(silencedLoggerParams());
     for (const [service, mock] of mocks) {
       builder = builder.overrideProvider(service).useValue(mock);
     }

@@ -4,48 +4,15 @@ import type { Server } from "node:http";
 import { METRICS_PATH } from "@common/constants";
 import { configureApp } from "@common/utils";
 import { CACHE_MANAGER } from "@nestjs/cache-manager";
-import type {
-  DynamicModule,
-  INestApplication,
-  ValueProvider,
-} from "@nestjs/common";
+import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import type { Cache } from "cache-manager";
-import { LoggerModule, type Params, PARAMS_PROVIDER_TOKEN } from "nestjs-pino";
+import { PARAMS_PROVIDER_TOKEN } from "nestjs-pino";
 import { PrismaService } from "prisma/prisma.service";
 import request from "supertest";
 
 import { AppModule } from "./app.module";
-
-/**
- * The logger options AppModule registers, with the request logger silenced.
- *
- * Replacing the options outright would also drop what they wire into every
- * request — the response's `x-request-id` among them — so this suite would
- * no longer run the production pipeline it exists to check.
- *
- * @returns AppModule's own `LoggerModule.forRoot` options, at level silent
- */
-function silencedLoggerParams(): Params {
-  const imports = Reflect.getMetadata("imports", AppModule) as unknown[];
-  const logger = imports.find(
-    (m): m is DynamicModule => (m as DynamicModule).module === LoggerModule,
-  );
-  const provider = logger?.providers?.find(
-    (p): p is ValueProvider<Params> =>
-      (p as ValueProvider).provide === PARAMS_PROVIDER_TOKEN,
-  );
-  if (!provider) throw new Error("AppModule registers no LoggerModule.forRoot");
-  const params = provider.useValue;
-  return {
-    ...params,
-    pinoHttp: {
-      ...(params.pinoHttp as object),
-      level: "silent",
-      transport: undefined,
-    },
-  };
-}
+import { silencedLoggerParams } from "./test/silenced-logger-params";
 
 /**
  * The one test tier that composes the application instead of a unit of it.
