@@ -317,5 +317,53 @@ describe("TeamsService", () => {
       expect(result.items[0].pool?.letter).toBe("A");
       expect(result.items[0].pool?.championship.level).toBe("regional");
     });
+
+    it("takes a team's season, category and gender from its championship", async () => {
+      // Every value differs from the other fixtures, so a field read from the
+      // wrong place, or two fields swapped, cannot match by accident.
+      const team = {
+        id: 9,
+        number: 2,
+        clubId: 3,
+        poolId: 4,
+        club: {
+          id: 3,
+          name: "Club C",
+          committee: {
+            id: 5,
+            name: "Committee C",
+            league: { id: 6, name: "League C" },
+          },
+        },
+        pool: {
+          id: 4,
+          letter: "B",
+          championship: {
+            id: 7,
+            seasonYear: "2026-2027",
+            category: "U15",
+            gender: "female",
+            level: "departmental",
+            division: 2,
+          },
+        },
+        players: [],
+      };
+      const fromChampionship = {
+        seasonYear: "2026-2027",
+        category: "U15",
+        gender: "female",
+      };
+      mockPrismaService.client.teams.findMany.mockResolvedValue([team]);
+      mockPrismaService.client.teams.count.mockResolvedValue(1);
+      mockPrismaService.client.teams.findUnique.mockResolvedValue(team);
+      mockPrismaService.client.matches.findMany.mockResolvedValue([]);
+
+      const list = await service.findTeams({});
+      const detail = await service.findTeamById(9);
+
+      expect(list.items[0]).toMatchObject(fromChampionship);
+      expect(detail).toMatchObject(fromChampionship);
+    });
   });
 });
