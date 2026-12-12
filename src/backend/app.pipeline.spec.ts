@@ -4,14 +4,48 @@ import type { Server } from "node:http";
 import { METRICS_PATH } from "@common/constants";
 import { configureApp } from "@common/utils";
 import { CACHE_MANAGER } from "@nestjs/cache-manager";
-import type { INestApplication } from "@nestjs/common";
+import type {
+  DynamicModule,
+  INestApplication,
+  ValueProvider,
+} from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import type { Cache } from "cache-manager";
-import { PARAMS_PROVIDER_TOKEN } from "nestjs-pino";
+import { LoggerModule, type Params, PARAMS_PROVIDER_TOKEN } from "nestjs-pino";
 import { PrismaService } from "prisma/prisma.service";
 import request from "supertest";
 
 import { AppModule } from "./app.module";
+
+/**
+ * The logger options AppModule registers, with the request logger silenced.
+ *
+ * Replacing the options outright would also drop what they wire into every
+ * request — the response's `x-request-id` among them — so this suite would
+ * no longer run the production pipeline it exists to check.
+ *
+ * @returns AppModule's own `LoggerModule.forRoot` options, at level silent
+ */
+function silencedLoggerParams(): Params {
+  const imports = Reflect.getMetadata("imports", AppModule) as unknown[];
+  const logger = imports.find(
+    (m): m is DynamicModule => (m as DynamicModule).module === LoggerModule,
+  );
+  const provider = logger?.providers?.find(
+    (p): p is ValueProvider<Params> =>
+      (p as ValueProvider).provide === PARAMS_PROVIDER_TOKEN,
+  );
+  if (!provider) throw new Error("AppModule registers no LoggerModule.forRoot");
+  const params = provider.useValue;
+  return {
+    ...params,
+    pinoHttp: {
+      ...(params.pinoHttp as object),
+      level: "silent",
+      transport: undefined,
+    },
+  };
+}
 
 /**
  * The one test tier that composes the application instead of a unit of it.
@@ -85,7 +119,7 @@ describe("HTTP pipeline (composed)", () => {
       // LoggerModule and would otherwise print a pretty-printed request and
       // response block for each of the requests this suite makes.
       .overrideProvider(PARAMS_PROVIDER_TOKEN)
-      .useValue({ pinoHttp: { level: "silent" } })
+      .useValue(silencedLoggerParams())
       .compile();
 
     app = moduleRef.createNestApplication({ logger: false });
@@ -248,6 +282,43 @@ describe("HTTP pipeline (composed)", () => {
       expect(res.body.message).toEqual(
         expect.arrayContaining([expect.stringContaining("bogus")]),
       );
+    });
+  });
+
+  describe("request id", () => {
+    const UUID =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+    it("puts a fresh x-request-id on every response, failed ones included", async () => {
+      // A caller quotes this id to find the request in Loki. A failed request
+      // is the one they need it for, and an id set by an interceptor would
+      // miss the exception path and requests that match no route.
+      prisma.client.leagues.findMany.mockResolvedValue([leagueRow]);
+      prisma.client.teams.findUnique.mockResolvedValue(null);
+
+      const responses = [
+        await request(server).get("/api/leagues").expect(200),
+        await request(server).get("/api/teams/abc").expect(400),
+        await request(server).get("/api/teams/999999").expect(404),
+        await request(server).get("/api/no-such-route").expect(404),
+      ];
+      const ids = responses.map((res) => res.headers["x-request-id"]);
+
+      for (const id of ids) expect(id).toMatch(UUID);
+      expect(new Set(ids).size).toBe(ids.length);
+    });
+
+    it("ignores an id the caller sends", async () => {
+      // Taken as is, a caller would choose what goes into every log line of
+      // its request; see mintRequestId.
+      prisma.client.leagues.findMany.mockResolvedValue([leagueRow]);
+
+      const res = await request(server)
+        .get("/api/leagues")
+        .set("x-request-id", "caller-chosen")
+        .expect(200);
+
+      expect(res.headers["x-request-id"]).toMatch(UUID);
     });
   });
 
