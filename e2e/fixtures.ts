@@ -12,8 +12,11 @@ const publicApiUrlSetting = process.env.E2E_PUBLIC_API_URL;
 const apiUrl = process.env.E2E_API_URL;
 
 /**
- * Every test fails on an uncaught exception in the page, and on a 5xx from
- * the frontend or the API, even when the page still renders something.
+ * Every test fails on an uncaught exception in the page, on a 5xx from the
+ * frontend or the API, and on a 4xx from the API, even when the page still
+ * renders something. A 4xx from the API means the page sent something the API
+ * refuses, such as a page size past its cap: a journey that merely passes over
+ * that part of the page would otherwise never notice.
  */
 export const test = base.extend({
   context: async ({ context, baseURL }, use) => {
@@ -39,8 +42,10 @@ export const test = base.extend({
     const failures: string[] = [];
     page.on("pageerror", (error) => failures.push(`uncaught: ${error.message}`));
     page.on("response", (response) => {
-      if (response.status() >= 500) {
-        failures.push(`${response.status()} ${response.url()}`);
+      const status = response.status();
+      const isApi = new URL(response.url()).pathname.startsWith("/api/");
+      if (status >= 500 || (status >= 400 && isApi)) {
+        failures.push(`${status} ${response.url()}`);
       }
     });
     await use(page);
