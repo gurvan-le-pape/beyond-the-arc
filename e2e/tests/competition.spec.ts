@@ -24,6 +24,29 @@ test("home → standings → team → player", async ({ page }) => {
   await expect(page.getByRole("main").locator('a[href*="/matches/"]').first()).toBeVisible();
 });
 
+test("player: compares with a team-mate found by name", async ({ page }) => {
+  await page.goto("/en");
+  await page.getByRole("link", { name: "Full table" }).click();
+  await page.getByRole("main").locator('a[href*="/teams/"]').first().click();
+  await expect(page).toHaveURL(/\/en\/teams\/\d+/);
+
+  // A team-mate shares the player's gender and category, so the search offers
+  // them; by full name, since a surname alone can fill the 20 results. A
+  // roster's shirt-number link is named after its player.
+  const playerLinks = page.getByRole("main").locator('a[href*="/players/"]');
+  await expect(playerLinks).toHaveCount(12);
+  const mate = await playerLinks.nth(1).getAttribute("aria-label");
+  expect(mate).toMatch(/\p{L} \p{L}/u);
+
+  await playerLinks.first().click();
+  await expect(page).toHaveURL(/\/en\/players\/\d+/);
+  await page.getByRole("button", { name: /Player to compare/ }).click();
+  await page.keyboard.type(mate!);
+  await page.getByRole("option", { name: new RegExp(mate!) }).first().click();
+
+  await expect(page.getByRole("button", { name: new RegExp(`Player to compare.*${mate}`) })).toBeVisible();
+});
+
 test("match: box scores and play-by-play", async ({ page }) => {
   await page.goto("/en");
   // A forfeit has no box scores and no play-by-play, and the seed makes some.
