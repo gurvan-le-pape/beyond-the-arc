@@ -55,8 +55,26 @@ describe("HTTP pipeline (composed)", () => {
       teams: { findUnique: jest.fn() },
       // A team's detail reads its box scores beside the team itself.
       matches: { findMany: jest.fn().mockResolvedValue([]) },
+      // Terminus pings Prisma with a Mongo command first and, on the error
+      // PostgreSQL gives it, falls back to `SELECT 1`.
+      $runCommandRaw: jest.fn(),
+      $queryRawUnsafe: jest.fn(),
     },
   };
+
+  /** Makes the database answer Terminus's ping, or refuse it. */
+  function databaseIs(state: "up" | "down") {
+    prisma.client.$runCommandRaw.mockRejectedValue(
+      new Error("Use the mongodb provider"),
+    );
+    if (state === "up") {
+      prisma.client.$queryRawUnsafe.mockResolvedValue([{ "?column?": 1 }]);
+    } else {
+      prisma.client.$queryRawUnsafe.mockRejectedValue(
+        new Error("connection refused"),
+      );
+    }
+  }
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
@@ -230,6 +248,42 @@ describe("HTTP pipeline (composed)", () => {
       expect(res.body.message).toEqual(
         expect.arrayContaining([expect.stringContaining("bogus")]),
       );
+    });
+  });
+
+  describe("readiness probe", () => {
+    it("answers 200 while the database answers its ping", async () => {
+      databaseIs("up");
+
+      const res = await request(server).get("/api/health/ready").expect(200);
+
+      expect(res.body).toEqual({
+        data: expect.objectContaining({
+          status: "ok",
+          details: { database: { status: "up" } },
+        }),
+      });
+      expect(prisma.client.$queryRawUnsafe).toHaveBeenCalledWith("SELECT 1");
+      // A probe answer cached anywhere on the way would hide an outage.
+      expect(res.headers["cache-control"]).toBe(
+        "no-cache, no-store, must-revalidate",
+      );
+    });
+
+    it("answers 503 with the health result, naming the database, once it is down", async () => {
+      // Kubernetes stops routing to the pod on this status, and whoever reads
+      // the body learns which indicator failed — not a generic 500 message.
+      databaseIs("down");
+
+      const res = await request(server).get("/api/health/ready").expect(503);
+
+      expect(res.body).toEqual({
+        data: expect.objectContaining({
+          status: "error",
+          error: { database: { status: "down" } },
+          details: { database: { status: "down" } },
+        }),
+      });
     });
   });
 });
