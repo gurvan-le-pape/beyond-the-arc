@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import type { Championship } from "@/features/competitions/championships/types/Championship";
 import type { RecentPool } from "@/features/competitions/pools/types/RecentPool";
 import type { StandingRow } from "@/features/competitions/standings/types/StandingRow";
+import type { Match } from "@/features/matches/types/Match";
+import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { LatestRound } from "./index";
@@ -49,7 +51,53 @@ const standing = (teamId: number, rank: number) =>
     form: [],
   }) as StandingRow;
 
+function match(id: number, matchday: number, status: MatchStatus): Match {
+  const isPlayed = status === MatchStatus.COMPLETED;
+  return {
+    id,
+    matchday,
+    status,
+    startsAt: "2026-10-17T18:00:00Z",
+    homeTeam: { id: 1, number: 1, club: { id: 10, name: "Home Club" } },
+    awayTeam: { id: 2, number: 1, club: { id: 20, name: "Away Club" } },
+    homeTeamScore: isPlayed ? 80 : null,
+    awayTeamScore: isPlayed ? 70 : null,
+    forfeit: false,
+    overtime: false,
+    periodScores: [],
+  } as unknown as Match;
+}
+
+function shownMatchIds() {
+  return screen
+    .getAllByRole("link", { name: /View match/ })
+    .map((link) => link.getAttribute("href")?.split("/").pop());
+}
+
 describe("LatestRound", () => {
+  it("shows only the matchday's finished matches while the round is simulated", () => {
+    const matches = [
+      match(1, 4, MatchStatus.COMPLETED),
+      match(2, 4, MatchStatus.GENERATING),
+      match(3, 4, MatchStatus.SCHEDULED),
+      match(4, 4, MatchStatus.FAILED),
+      match(5, 4, MatchStatus.COMPLETED),
+      match(6, 3, MatchStatus.COMPLETED),
+      match(7, 5, MatchStatus.SCHEDULED),
+    ];
+
+    renderWithIntl(
+      <LatestRound
+        championship={CHAMPIONSHIP}
+        pool={POOL}
+        matches={matches}
+        standings={[]}
+      />,
+    );
+
+    expect(shownMatchIds()).toEqual(["1", "5"]);
+  });
+
   it("previews the top five of the pool's standings, linking to the full table", () => {
     const standings = [1, 2, 3, 4, 5, 6, 7].map((id) => standing(id, id));
 
