@@ -46,6 +46,28 @@ test("match: box scores and play-by-play", async ({ page }) => {
   await expect(page.getByRole("tabpanel")).not.toBeEmpty();
 });
 
+test("match: the play-by-play ends on the official score", async ({ page }) => {
+  await page.goto("/en");
+  await page
+    .getByRole("main")
+    .locator('a[href*="/matches/"]')
+    .filter({ hasNotText: "Forfeit" })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/en\/matches\/\d+/);
+
+  // The header's score: home, a dash of its own, away.
+  const hero = page.getByRole("main").locator(":has(> span:text-is('–'))").first();
+  const official = ((await hero.innerText()).match(/\d+/g) ?? []).join("–");
+  expect(official).toMatch(/^\d+–\d+$/);
+
+  // The running score after each basket, summed from the plays the API sends;
+  // oldest first by default, so the last one is the score at the buzzer.
+  await page.getByRole("tab", { name: "Play-by-play" }).click();
+  const runningScores = page.getByRole("tabpanel").getByText(/^\d+–\d+$/);
+  await expect(runningScores.last()).toHaveText(official);
+});
+
 test("championships picker → a regional championship", async ({ page }) => {
   await page.goto("/en/championships");
   await page.getByRole("main").getByRole("link", { name: "Corse", exact: true }).first().click();
