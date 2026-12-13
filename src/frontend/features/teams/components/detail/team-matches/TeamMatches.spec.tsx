@@ -85,9 +85,19 @@ describe("TeamMatches", () => {
 
   it("toggles between all matches and the first few", () => {
     renderWithIntl(<TeamMatches teamId={TEAM_ID} matches={SEASON} />);
+    const matchAgainst = (club: string) =>
+      screen.queryByRole("link", {
+        name: `View match Home Club versus ${club}`,
+      });
+    // The oldest played match is the sixth, past the five shown.
+    expect(matchAgainst("Away 2")).toBeInTheDocument();
+    expect(matchAgainst("Away 1")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByText("See all matches (6)"));
-    expect(screen.getByText("See less")).toBeInTheDocument();
+    expect(matchAgainst("Away 1")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("See less"));
+    expect(matchAgainst("Away 1")).not.toBeInTheDocument();
   });
 
   it("hides the upcoming section once the season is over", () => {
