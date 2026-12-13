@@ -70,6 +70,9 @@ describe("dateParam", () => {
   it("accepts a YYYY-MM-DD day and rejects anything else", () => {
     expect(dateParam.parse("2026-10-10")).toBe("2026-10-10");
     expect(dateParam.parse("10/10/2026")).toBeUndefined();
+    // A day with anything around it would reach the API as is.
+    expect(dateParam.parse("x2026-10-10")).toBeUndefined();
+    expect(dateParam.parse("2026-10-10x")).toBeUndefined();
   });
 });
 
