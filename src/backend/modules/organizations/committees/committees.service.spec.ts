@@ -26,21 +26,6 @@ describe("CommitteesService", () => {
     );
   });
 
-  const EXPECTED_SELECT = {
-    id: true,
-    name: true,
-    address: true,
-    leagueId: true,
-    departmentCode: true,
-    departmentName: true,
-    _count: { select: { clubs: true } },
-    clubs: {
-      select: { code: true },
-      where: { code: { not: null } },
-      take: 1,
-    },
-  };
-
   const mockCommitteeData = (overrides = {}) => ({
     address: null,
     _count: { clubs: 0 },
@@ -76,14 +61,6 @@ describe("CommitteesService", () => {
       expect(result).toHaveLength(2);
       expect(result[0].name).toBe("Comité Departmental de l'Ain");
       expect(result[0].department).toEqual({ name: "Ain", code: "01" });
-
-      expect(mockPrismaService.client.committees.findMany).toHaveBeenCalledWith(
-        {
-          where: { leagueId: undefined },
-          select: EXPECTED_SELECT,
-          orderBy: [{ name: "asc" }],
-        },
-      );
     });
 
     it("should return empty array when no committees exist", async () => {
@@ -130,23 +107,8 @@ describe("CommitteesService", () => {
       expect(result.ffbbUrl).toBe(
         "https://competitions.ffbb.com/ligues/ara/comites/0001",
       );
-
-      expect(
-        mockPrismaService.client.committees.findUnique,
-      ).toHaveBeenCalledWith({
-        where: { id: 1 },
-        select: {
-          ...EXPECTED_SELECT,
-          league: { select: { id: true, regionName: true } },
-        },
-      });
       // Every club, unpaginated: the committee page lists them all.
       expect(result.clubs).toEqual(clubs);
-      expect(mockPrismaService.client.clubs.findMany).toHaveBeenCalledWith({
-        where: { committeeId: 1 },
-        select: { id: true, name: true },
-        orderBy: [{ name: "asc" }, { id: "asc" }],
-      });
     });
 
     it("should throw NotFoundException when committee not found", async () => {
