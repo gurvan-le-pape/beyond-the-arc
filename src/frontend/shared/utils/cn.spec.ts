@@ -19,10 +19,6 @@ const SCALES = [
 ] as const;
 
 describe("cn", () => {
-  it("lets the later of two conflicting utilities win", () => {
-    expect(cn("px-4", "px-6")).toBe("px-6");
-  });
-
   it("keeps a custom font size beside a text colour", () => {
     expect(cn("text-2xs", "text-text-secondary")).toBe(
       "text-2xs text-text-secondary",

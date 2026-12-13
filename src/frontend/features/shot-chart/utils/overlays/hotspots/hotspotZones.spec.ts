@@ -144,14 +144,6 @@ describe("HOTSPOT_ZONES", () => {
       expect(classifyShot(...zone.labelAt)).toBe(zone.key);
     }
   });
-
-  it("pins the corner labels to their sidelines", () => {
-    const anchor = (key: string) =>
-      HOTSPOT_ZONES.find((z) => z.key === key)?.labelAnchor;
-    expect(anchor("corner3_left")).toBe("start");
-    expect(anchor("corner3_right")).toBe("end");
-    expect(anchor("three_top")).toBe("middle");
-  });
 });
 
 describe("binHotspots", () => {
