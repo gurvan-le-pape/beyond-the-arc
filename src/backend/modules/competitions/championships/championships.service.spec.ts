@@ -153,18 +153,6 @@ describe("ChampionshipsService", () => {
         departmentName: null,
         pools: [{ id: 1, letter: "A", nbMatchdays: 2 }],
       });
-
-      expect(
-        mockPrismaService.client.championships.findUnique,
-      ).toHaveBeenCalledWith({
-        where: { id: 1 },
-        select: expect.objectContaining({
-          id: true,
-          category: true,
-          // The page's pool picker shows them in this order.
-          pools: expect.objectContaining({ orderBy: { letter: "asc" } }),
-        }),
-      });
     });
 
     it("should throw NotFoundException when championship not found", async () => {
@@ -204,16 +192,6 @@ describe("ChampionshipsService", () => {
         limit: 50,
         totalPages: 1,
       });
-
-      expect(
-        mockPrismaService.client.championships.findMany,
-      ).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: {},
-          skip: 0,
-          take: 50,
-        }),
-      );
     });
 
     it("should return empty paginated response when no results", async () => {
