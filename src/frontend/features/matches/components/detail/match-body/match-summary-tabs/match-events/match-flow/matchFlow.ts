@@ -36,23 +36,14 @@ export function periodEnds(
     .map(([period, seconds]) => ({ period, seconds }));
 }
 
-/** The widest a side's lead got, and the play that took it there. */
-export interface BiggestLead {
-  readonly margin: number;
-  readonly play: Play;
-}
-
 /** The shape of the match, in the figures above the timeline. */
 export interface MatchSummary {
   /** The plays that took the lead from the side that had it. */
   readonly leadChanges: number;
   /** The plays that levelled the score, the 0–0 start not included. */
   readonly ties: number;
-  /** Each side's biggest lead; `null` for a side that never led. */
-  readonly biggestLead: {
-    readonly home: BiggestLead | null;
-    readonly away: BiggestLead | null;
-  };
+  /** Each side's biggest lead, in points; 0 for a side that never led. */
+  readonly biggestLead: { readonly home: number; readonly away: number };
   /**
    * The most points either side scored in a row, the earliest when two
    * streaks tie, whether or not it reaches `RUN_MIN_POINTS`; `null` in a
@@ -70,17 +61,14 @@ export interface MatchSummary {
  * Each side's biggest lead over the match.
  *
  * @param plays - the match's plays, in match order
- * @returns the widest lead per side and the first play to reach it
+ * @returns the widest lead per side, 0 for a side that never led
  */
 function biggestLeads(plays: readonly Play[]): MatchSummary["biggestLead"] {
-  let home: BiggestLead | null = null;
-  let away: BiggestLead | null = null;
-  for (const play of plays) {
-    const margin = play.homeScore - play.awayScore;
-    if (margin > (home?.margin ?? 0)) home = { margin, play };
-    if (-margin > (away?.margin ?? 0)) away = { margin: -margin, play };
-  }
-  return { home, away };
+  const margins = plays.map((play) => play.homeScore - play.awayScore);
+  return {
+    home: Math.max(0, ...margins),
+    away: Math.max(0, ...margins.map((margin) => -margin)),
+  };
 }
 
 /**

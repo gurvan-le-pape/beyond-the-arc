@@ -63,7 +63,7 @@ describe("summarizeMatch", () => {
     expect(summary.ties).toBe(2); // 2–2, 5–5
   });
 
-  it("keeps each side's biggest lead and the play that reached it", () => {
+  it("keeps each side's biggest lead", () => {
     const plays = baskets(
       [HOME, 3],
       [HOME, 2],
@@ -72,12 +72,18 @@ describe("summarizeMatch", () => {
       [AWAY, 3],
     );
     const { biggestLead } = summarizeMatch(plays);
-    expect(biggestLead.home).toEqual({ margin: 5, play: plays[1] });
-    expect(biggestLead.away).toEqual({ margin: 4, play: plays[4] });
+    expect(biggestLead).toEqual({ home: 5, away: 4 });
   });
 
-  it("leaves the biggest lead empty for a side that never led", () => {
-    expect(summarizeMatch(baskets([HOME, 2])).biggestLead.away).toBeNull();
+  it("gives a side that never led a biggest lead of 0", () => {
+    expect(summarizeMatch(baskets([HOME, 2])).biggestLead).toEqual({
+      home: 2,
+      away: 0,
+    });
+    expect(summarizeMatch(baskets([AWAY, 2])).biggestLead).toEqual({
+      home: 0,
+      away: 2,
+    });
   });
 
   it("keeps the earliest of the longest streaks, short of a run or not", () => {
