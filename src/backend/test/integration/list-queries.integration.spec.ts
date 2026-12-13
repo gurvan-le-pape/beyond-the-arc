@@ -301,6 +301,33 @@ describe("list queries", () => {
 
       expect(ids({ items })).toEqual(departmental.clubIds);
     });
+
+    it("lists clubs in alphabetical order", async () => {
+      // Inserted from Z to A, so their ids run against the names.
+      const { rows } = await client.query<{ id: number }>(
+        `INSERT INTO clubs (name, committee_id)
+         SELECT name, $2 FROM unnest($1::text[]) AS name RETURNING id`,
+        [
+          ["Orderfix Zola", "Orderfix Mira", "Orderfix Abel"],
+          regional.committeeId,
+        ],
+      );
+      try {
+        const { items } = await new ClubsService(prisma).findClubsByFilters({
+          search: "Orderfix",
+        });
+
+        expect(items.map((club) => club.name)).toEqual([
+          "Orderfix Abel",
+          "Orderfix Mira",
+          "Orderfix Zola",
+        ]);
+      } finally {
+        await client.query("DELETE FROM clubs WHERE id = ANY($1)", [
+          rows.map((row) => row.id),
+        ]);
+      }
+    });
   });
 
   describe("ChampionshipsService.findChampionships", () => {
