@@ -61,13 +61,9 @@ export function SummaryFigures({ summary, teamNames }: SummaryFiguresProps) {
         label={t("biggestLead")}
         value={
           <>
-            <span className={SIDE_TONE.home.ink}>
-              +{biggestLead.home?.margin ?? 0}
-            </span>
+            <span className={SIDE_TONE.home.ink}>+{biggestLead.home}</span>
             {" / "}
-            <span className={SIDE_TONE.away.ink}>
-              +{biggestLead.away?.margin ?? 0}
-            </span>
+            <span className={SIDE_TONE.away.ink}>+{biggestLead.away}</span>
           </>
         }
         detail={t("homeAway")}
