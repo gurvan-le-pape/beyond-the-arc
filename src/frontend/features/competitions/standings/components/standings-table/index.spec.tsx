@@ -33,6 +33,16 @@ function row(
   };
 }
 
+/** The point-difference cell of a club's row, found by its column header. */
+function pointDifferenceOf(club: string) {
+  const headers = screen.getAllByRole("columnheader");
+  const column = headers.findIndex(
+    (header) => within(header).queryByTitle("Point difference") !== null,
+  );
+  const clubRow = screen.getByRole("row", { name: new RegExp(club) });
+  return within(clubRow).getAllByRole("cell")[column];
+}
+
 describe("StandingsTable", () => {
   it("titles the table Standings and gives each team a row linking to it", () => {
     renderWithIntl(<StandingsTable standings={[row(5, 1), row(6, 2)]} />);
@@ -52,6 +62,22 @@ describe("StandingsTable", () => {
     expect(within(table).getByText("+20")).toBeInTheDocument();
     expect(within(table).getByText("Won")).toBeInTheDocument();
     expect(within(table).getByText("Lost")).toBeInTheDocument();
+  });
+
+  it("signs a negative point difference with a minus and leaves zero bare", () => {
+    renderWithIntl(
+      <StandingsTable
+        standings={[
+          row(5, 1, { pointDifference: 20 }),
+          row(6, 2, { pointDifference: 0 }),
+          row(7, 3, { pointDifference: -12 }),
+        ]}
+      />,
+    );
+
+    expect(pointDifferenceOf("Club 5")).toHaveTextContent(/^\+20$/);
+    expect(pointDifferenceOf("Club 6")).toHaveTextContent(/^0$/);
+    expect(pointDifferenceOf("Club 7")).toHaveTextContent(/^-12$/);
   });
 
   it("shows the record and no form in the summary variant, with its action", () => {
