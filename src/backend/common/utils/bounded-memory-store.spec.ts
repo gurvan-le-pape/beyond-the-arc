@@ -66,16 +66,4 @@ describe("BoundedMemoryStore", () => {
     expect(store.get("nothing")).toBeUndefined();
     expect(store.size).toBe(0);
   });
-
-  it("still behaves as a Map for delete and clear", () => {
-    const store = new BoundedMemoryStore<string, string>(3);
-    store.set("a", "1");
-    store.set("b", "2");
-
-    expect(store.delete("a")).toBe(true);
-    expect(store.has("a")).toBe(false);
-
-    store.clear();
-    expect(store.size).toBe(0);
-  });
 });

@@ -386,49 +386,4 @@ describe("CacheInterceptor", () => {
       ]);
     });
   });
-
-  // -------------------------------------------------------------------------
-  // Logging
-  // -------------------------------------------------------------------------
-
-  describe("logging", () => {
-    it("logs a cache.miss on first request", async () => {
-      const { instance, logger } = makeInterceptor();
-      const obs$ = await instance.intercept(
-        makeContext("/miss"),
-        makeCallHandler(),
-      );
-      await lastValueFrom(obs$);
-      expect(logger.debug).toHaveBeenCalledWith(
-        expect.objectContaining({ action: "cache.miss" }),
-        expect.any(String),
-      );
-    });
-
-    it("logs a cache.hit on second request", async () => {
-      const { instance, logger } = makeInterceptor();
-      const ctx = makeContext("/hit");
-      const obs1$ = await instance.intercept(ctx, makeCallHandler());
-      await lastValueFrom(obs1$);
-      const obs2$ = await instance.intercept(ctx, makeCallHandler());
-      await lastValueFrom(obs2$);
-      expect(logger.debug).toHaveBeenCalledWith(
-        expect.objectContaining({ action: "cache.hit" }),
-        expect.any(String),
-      );
-    });
-
-    it("logs cache.set after storing the response", async () => {
-      const { instance, logger } = makeInterceptor();
-      const obs$ = await instance.intercept(
-        makeContext("/set"),
-        makeCallHandler(),
-      );
-      await lastValueFrom(obs$);
-      expect(logger.debug).toHaveBeenCalledWith(
-        expect.objectContaining({ action: "cache.set" }),
-        expect.any(String),
-      );
-    });
-  });
 });

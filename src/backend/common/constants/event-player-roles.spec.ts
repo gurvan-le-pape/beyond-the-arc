@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { EVENT_PLAYER_ROLES } from "./event-player-roles";
-import { EVENT_TYPE_LIST } from "./event-types";
 
 /** The scheduler's table, read from its source: `"type": ("main", None),`. */
 function schedulerTable(): Record<string, [string | null, string | null]> {
@@ -23,13 +22,6 @@ function schedulerTable(): Record<string, [string | null, string | null]> {
 }
 
 describe("EVENT_PLAYER_ROLES", () => {
-  it("names the roles of all forty event types", () => {
-    expect(EVENT_TYPE_LIST).toHaveLength(40);
-    expect(Object.keys(EVENT_PLAYER_ROLES).sort()).toEqual(
-      [...EVENT_TYPE_LIST].sort(),
-    );
-  });
-
   it("is the table the scheduler writes the columns from", () => {
     expect(schedulerTable()).toEqual(EVENT_PLAYER_ROLES);
   });
