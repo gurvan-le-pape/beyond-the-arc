@@ -17,8 +17,9 @@ const ROUND = "2101-03-07T20:00:00Z";
 
 /**
  * The home page's latest round and a pool's standings form, through real
- * Prisma: which pools played the last completed round and in what order, and
- * each team's last five games, home and away, oldest first.
+ * Prisma: which pools played the last completed round, in what order and on
+ * which matchday, and each team's last five games played, home and away,
+ * oldest first.
  */
 describe("pools", () => {
   let client: Client;
@@ -78,6 +79,19 @@ describe("pools", () => {
       { level: "regional", category: "U18", division: 1, letter: "D" },
       ROUND,
     );
+    // D played matchday 1 the week before; the round is its matchday 2.
+    const [dHome, dAway] = regionalU18First.teamIds;
+    await client.query(
+      "UPDATE matches SET matchday = 2 WHERE home_team_id = $1 AND starts_at = $2",
+      [dHome, ROUND],
+    );
+    const dFirst = await insertScheduledMatch(
+      client,
+      dAway,
+      dHome,
+      "2101-02-28T20:00:00Z",
+    );
+    await completeMatch(client, dFirst, 65, 60);
     // Neither belongs to the round: one played the week before, and the other
     // tips off later but has not been played.
     await poolWithMatch({ letter: "E" }, "2101-02-28T20:00:00Z");
@@ -94,12 +108,12 @@ describe("pools", () => {
     expect(recent[0]).toMatchObject({
       letter: "D",
       championshipId: regionalU18First.championshipId,
-      matchday: 1,
+      matchday: 2,
       playedAt: new Date(ROUND),
     });
   });
 
-  it("gives each team its last five games, home and away, oldest first, with a forfeit marked", async () => {
+  it("gives each of the pool's teams its last five games played, home and away, oldest first, with a forfeit marked", async () => {
     const pool = await createPool(client, { letter: "G", teamCount: 3 });
     pools.push(pool);
     const [a, b, c] = pool.teamIds;
@@ -125,7 +139,11 @@ describe("pools", () => {
       await completeMatch(client, ids[date], homeScore, awayScore, forfeit);
     }
 
+    // Not played yet: it counts for nobody.
+    await insertScheduledMatch(client, a, b, "2099-03-05T18:00:00Z");
+
     const standings = await service.findStandings(pool.poolId);
+    expect(standings.map((row) => row.teamId).sort()).toEqual([a, b, c].sort());
     const formOf = (teamId: number) =>
       standings.find((row) => row.teamId === teamId)?.form;
 
