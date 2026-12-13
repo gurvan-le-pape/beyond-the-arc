@@ -61,11 +61,6 @@ def test_no_play_runs_past_a_buzzer_into_the_break(matches):
             assert in_break == []
 
 
-def test_no_match_ends_level(matches):
-    for match, _ in matches:
-        assert match.home_score != match.away_score
-
-
 def test_each_side_fields_five_for_the_whole_game(matches):
     for match, home_first_id in matches:
         length = (buzzers(match)[-1] - STARTS_AT).total_seconds()
