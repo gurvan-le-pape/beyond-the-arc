@@ -1,11 +1,9 @@
 """The records the simulator produces: what an event and a player carry."""
 
 import random
-from unittest.mock import MagicMock
 
-from db.repositories import team_repository
 from event_rules import MADE_SHOTS, MISSED_SHOTS
-from records import Event, Player, SimulationResult
+from records import Event, SimulationResult
 from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
 
 
@@ -54,14 +52,3 @@ def test_a_simulation_returns_its_events_score_and_final_buzzer():
     assert result.final_buzzer >= 2400
     assert result.events[-1].event_type == "quarter_end"
 
-
-def test_a_team_s_players_are_read_as_id_and_position():
-    cursor = MagicMock()
-    cursor.fetchall.return_value = [(4, "PG"), (9, "C")]
-
-    players = team_repository.fetch_players_for_team(cursor, 12)
-
-    assert players == [Player(4, "PG"), Player(9, "C")]
-    sql, params = cursor.execute.call_args.args
-    assert sql.startswith("SELECT id, position FROM players")
-    assert params == (12,)

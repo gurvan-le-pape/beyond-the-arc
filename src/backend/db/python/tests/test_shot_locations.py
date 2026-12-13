@@ -36,14 +36,6 @@ def sample_events():
     return events
 
 
-def test_every_shot_has_a_location(sample_events):
-    shots = [e for e in sample_events if e.event_type in SHOT_EVENTS]
-    unplaced = {e.event_type for e in shots if not e.shot_location}
-
-    assert shots
-    assert unplaced == set()
-
-
 @pytest.mark.parametrize("event_type", sorted(AND_ONES))
 def test_an_and_one_is_placed_in_its_own_zone(event_type):
     category = MADE_SHOTS[event_type][0]

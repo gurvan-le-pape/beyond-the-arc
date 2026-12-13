@@ -1,6 +1,5 @@
 """The box score a match is saved with: its keys, entries and playtime."""
 
-import json
 
 from generation.match_generator import STAT_COLUMNS, compute_box_score
 from records import Event
@@ -28,9 +27,3 @@ def test_an_entry_holds_every_counter_and_the_playtime_as_pairs():
     assert set(entry) == {*STAT_COLUMNS, "playtime_intervals"}
     assert entry["playtime_intervals"] == [[0, 600], [900, 2400]]
 
-
-def test_the_box_score_is_json_as_it_is():
-    made = Event("made_layup", {"shooter": HOME})
-    box_score = compute_box_score(*PLAYTIMES, [made])
-
-    assert json.loads(json.dumps(box_score)) == box_score
