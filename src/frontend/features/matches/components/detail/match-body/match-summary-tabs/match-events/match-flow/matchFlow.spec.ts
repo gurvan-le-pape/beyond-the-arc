@@ -76,6 +76,23 @@ describe("summarizeMatch", () => {
     expect(biggestLead.away).toEqual({ margin: 4, play: plays[4] });
   });
 
+  it("keeps the first play to reach a biggest lead that comes back", () => {
+    const plays = baskets(
+      [HOME, 3],
+      [HOME, 2], // 5–0
+      [AWAY, 2],
+      [HOME, 2], // 7–2: five again
+      [AWAY, 3],
+      [AWAY, 3],
+      [AWAY, 3], // 7–11
+      [HOME, 2],
+      [AWAY, 2], // 9–13: four again
+    );
+    const { biggestLead } = summarizeMatch(plays);
+    expect(biggestLead.home).toEqual({ margin: 5, play: plays[1] });
+    expect(biggestLead.away).toEqual({ margin: 4, play: plays[6] });
+  });
+
   it("leaves the biggest lead empty for a side that never led", () => {
     expect(summarizeMatch(baskets([HOME, 2])).biggestLead.away).toBeNull();
   });
