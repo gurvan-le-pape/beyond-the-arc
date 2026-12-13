@@ -18,6 +18,21 @@ test("leagues → league → committee → club → team", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Roster" })).toBeVisible();
 });
 
+test("every league's region is drawn on the leagues map", async ({ page }) => {
+  // A region is drawn, and links to its league, only when the league's region
+  // name as the API spells it matches a shape's name: a league listed but not
+  // drawn has a name no shape carries.
+  await page.goto("/en/organizations/leagues");
+  const hrefs = (links: ReturnType<typeof page.locator>) =>
+    links.evaluateAll((as) => as.map((a) => a.getAttribute("href")).sort());
+  const main = page.getByRole("main");
+  const listed = await hrefs(main.locator('ol a[href*="/organizations/leagues/"]'));
+  const drawn = await hrefs(main.locator('svg a[href*="/organizations/leagues/"]'));
+
+  expect(listed.length).toBeGreaterThan(10);
+  expect(drawn).toEqual(listed);
+});
+
 test("map renders", async ({ page }) => {
   await page.goto("/en/map");
   await expect(page.getByRole("heading", { name: "Clubs map" })).toBeVisible();
