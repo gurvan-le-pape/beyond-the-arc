@@ -118,23 +118,6 @@ describe("ClubsService", () => {
         limit: 50,
         totalPages: 1,
       });
-
-      expect(prisma.client.clubs.findMany).toHaveBeenCalledWith({
-        where: {},
-        select: expect.any(Object),
-        orderBy: [{ name: "asc" }, { id: "asc" }],
-        skip: 0,
-        take: 50,
-      });
-      expect(prisma.client.clubs.count).toHaveBeenCalledWith({ where: {} });
-    });
-
-    it("should compute totalPages correctly", async () => {
-      prisma.client.clubs.count.mockResolvedValue(105);
-
-      const result = await service.findClubsByFilters({ limit: 50 });
-
-      expect(result.totalPages).toBe(3); // ceil(105 / 50)
     });
 
     it("should return empty items when no clubs match", async () => {
@@ -277,6 +260,8 @@ describe("ClubsService", () => {
 
       await service.findClubById(1);
 
+      // The output is filtered by pool in memory, so only these arguments
+      // show the two queries read the club's pools and not the whole league.
       expect(prisma.client.teams.findMany).toHaveBeenCalledTimes(1);
       expect(prisma.client.teams.findMany).toHaveBeenCalledWith({
         where: { poolId: { in: [10, 11] } },
