@@ -77,14 +77,22 @@ const THEME_SELECTOR: Record<Theme, string> = {
   [HIGH_CONTRAST]: ".high-contrast",
 };
 
-/** A Radix scale name, such as `indigo`. */
-type Scale = string;
-
+/**
+ * Each tone's Radix scale name, such as `indigo`: one for every theme, or a
+ * default with a scale of its own for high contrast.
+ */
 const tones = JSON.parse(
   readFileSync(join(import.meta.dirname, "..", "styles", "tones.json"), "utf8"),
-) as Record<string, Scale | { default: Scale; [HIGH_CONTRAST]?: Scale }>;
+) as Record<string, string | { default: string; [HIGH_CONTRAST]?: string }>;
 
-function scaleOf(tone: string, theme: Theme): Scale {
+/**
+ * The Radix scale a tone takes in a theme.
+ *
+ * @param tone - a key of tones.json
+ * @param theme - the theme being written
+ * @returns the scale's name, such as `indigo`
+ */
+function scaleOf(tone: string, theme: Theme): string {
   const entry = tones[tone];
   if (typeof entry === "string") return entry;
   return (theme === HIGH_CONTRAST && entry[HIGH_CONTRAST]) || entry.default;
