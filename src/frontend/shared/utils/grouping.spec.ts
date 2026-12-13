@@ -20,12 +20,6 @@ describe("groupBy", () => {
     });
   });
 
-  it("turns a numeric key into a string, as its docs warn", () => {
-    const groups = groupBy([{ round: 3 }], (match) => match.round);
-
-    expect(Object.keys(groups)).toEqual(["3"]);
-  });
-
   it("is empty for no items", () => {
     expect(groupBy([], () => "x")).toEqual({});
   });

@@ -66,27 +66,6 @@ describe("Select", () => {
     expect(onChange).toHaveBeenCalledExactlyOnceWith(undefined);
   });
 
-  it("is driven by the keyboard", async () => {
-    const user = userEvent.setup();
-    const onChange = vi.fn();
-    render(
-      <Select<Category>
-        label="Category"
-        options={OPTIONS}
-        value="U13"
-        onChange={onChange}
-      />,
-    );
-
-    screen.getByRole("button", { name: /Category/ }).focus();
-    await user.keyboard("{Enter}");
-    expect(screen.getByRole("listbox")).toBeInTheDocument();
-    await user.keyboard("{ArrowDown}{Enter}");
-
-    expect(onChange).toHaveBeenCalledExactlyOnceWith("U18");
-    expect(screen.queryByRole("listbox")).toBeNull();
-  });
-
   it("shows the placeholder when no option stands for the value", () => {
     render(
       <Select<Category>

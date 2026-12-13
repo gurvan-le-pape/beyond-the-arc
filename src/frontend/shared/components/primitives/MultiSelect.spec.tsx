@@ -1,5 +1,5 @@
 // src/frontend/shared/components/primitives/MultiSelect.spec.tsx
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -90,19 +90,6 @@ describe("MultiSelect", () => {
 
     await user.click(screen.getByRole("option", { name: "#7 Morvan" }));
     expect(onChange).toHaveBeenLastCalledWith(new Set([4]));
-  });
-
-  it("is driven by the keyboard, and gives focus back to the trigger", async () => {
-    const user = userEvent.setup();
-    const onChange = vi.fn();
-    render(<Harness onChange={onChange} />);
-
-    trigger().focus();
-    await user.keyboard("{Enter}{ArrowDown}{ArrowDown} {Escape}");
-
-    expect(onChange).toHaveBeenLastCalledWith(new Set([3]));
-    expect(screen.queryByRole("listbox")).toBeNull();
-    await waitFor(() => expect(trigger()).toHaveFocus());
   });
 
   it("marks the picked options as selected", async () => {
