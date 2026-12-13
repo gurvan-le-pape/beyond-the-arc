@@ -5,7 +5,6 @@ import type { ClubDetailed } from "@/features/organizations/clubs/types/ClubDeta
 import { OrganizationHeader } from "@/features/organizations/components/detail/OrganizationHeader";
 import { useCountStat } from "@/features/organizations/hooks/useCountStat";
 import { ClubMark } from "@/shared/components/domain/ClubMark";
-import { TextLink } from "@/shared/components/primitives/TextLink";
 import { formatRecord } from "@/shared/utils/formatRecord";
 
 interface ClubHeaderProps {
@@ -37,16 +36,11 @@ export function ClubHeader({ club }: ClubHeaderProps) {
     <OrganizationHeader
       name={club.name}
       mark={<ClubMark clubName={club.name} size="2xl" />}
-      subtitle={[
-        club.city,
-        club.zipCode,
-        // A department name breaks at its hyphens; it moves down whole.
-        <span className="whitespace-nowrap">
-          <TextLink href={`/organizations/committees/${club.committee.id}`}>
-            {club.committee.department.name}
-          </TextLink>
-        </span>,
-      ]}
+      subtitle={[club.city, club.zipCode]}
+      parent={{
+        href: `/organizations/committees/${club.committee.id}`,
+        name: club.committee.department.name,
+      }}
       stats={[
         countStat("teams", club.teams.length),
         countStat("championships", championshipCount),

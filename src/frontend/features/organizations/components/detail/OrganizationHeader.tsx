@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { StatGroup } from "@/shared/components/blocks/StatGroup";
 import { Card } from "@/shared/components/primitives/Card";
+import { TextLink } from "@/shared/components/primitives/TextLink";
 import { Text } from "@/shared/components/typography/Text";
 
 interface OrganizationHeaderStat {
@@ -22,7 +23,12 @@ interface OrganizationHeaderProps {
    * Secondary line under the heading — what the organisation is, where it
    * is — as parts, joined here with a dot. Empty parts are skipped.
    */
-  readonly subtitle?: readonly ReactNode[];
+  readonly subtitle?: readonly (string | null)[];
+  /**
+   * The organisation one level up, ending the subtitle as a link to its page:
+   * a club's committee, a committee's league.
+   */
+  readonly parent?: { readonly href: string; readonly name: string };
   /** A band of figures under the identity, such as its club count. */
   readonly stats?: readonly OrganizationHeaderStat[];
 }
@@ -36,9 +42,16 @@ export function OrganizationHeader({
   name,
   mark,
   subtitle = [],
+  parent,
   stats = [],
 }: OrganizationHeaderProps) {
-  const [firstPart, ...otherParts] = subtitle.filter(Boolean);
+  const parentLink = parent && (
+    // A place name breaks at its hyphens; it moves down whole.
+    <span className="whitespace-nowrap">
+      <TextLink href={parent.href}>{parent.name}</TextLink>
+    </span>
+  );
+  const [firstPart, ...otherParts] = [...subtitle, parentLink].filter(Boolean);
 
   return (
     <Card variant="header" padding="none" className="overflow-hidden">

@@ -7,7 +7,6 @@ import { OrganizationLogo } from "@/features/organizations/components/Organizati
 import { useCountStat } from "@/features/organizations/hooks/useCountStat";
 import { distinctOfficialName } from "@/features/organizations/utils/distinctOfficialName";
 import { normalizeDepartmentCode } from "@/features/organizations/utils/normalizeDepartmentCode";
-import { TextLink } from "@/shared/components/primitives/TextLink";
 import { formatCommitteeName } from "@/shared/utils/organizationNames";
 
 interface CommitteeHeaderProps {
@@ -46,13 +45,11 @@ export function CommitteeHeader({
         t("header.committeeKind"),
         normalizeDepartmentCode(committee.department.code),
         distinctOfficialName(formatCommitteeName(committee.name), placeName),
-        // A region name breaks at its hyphens; it moves down whole.
-        <span className="whitespace-nowrap">
-          <TextLink href={`/organizations/leagues/${committee.league.id}`}>
-            {committee.league.region.name}
-          </TextLink>
-        </span>,
       ]}
+      parent={{
+        href: `/organizations/leagues/${committee.league.id}`,
+        name: committee.league.region.name,
+      }}
       stats={[
         countStat("clubs", committee.clubCount),
         countStat("championships", championshipCount),
