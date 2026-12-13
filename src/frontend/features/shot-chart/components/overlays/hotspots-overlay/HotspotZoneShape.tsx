@@ -41,10 +41,10 @@ export function HotspotZoneShape({
   onMouseLeave,
 }: HotspotZoneShapeProps) {
   const d = zone.rings
-    .map(
-      (ring) =>
-        `M${ring.map(([x, y]) => `${xScale(x)},${yScale(y)}`).join("L")}Z`,
-    )
+    .map((ring) => {
+      const points = ring.map(([x, y]) => `${xScale(x)},${yScale(y)}`);
+      return `M${points.join("L")}Z`;
+    })
     .join("");
   const inset = {
     start: LABEL_SIDELINE_INSET,
