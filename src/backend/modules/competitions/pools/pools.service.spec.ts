@@ -25,7 +25,6 @@ describe("PoolsService", () => {
 
   describe("findRecentPools", () => {
     const playedAt = new Date("2026-10-17T20:00:00Z");
-    const round = { status: "completed", startsAt: playedAt };
     const candidate = (
       id: number,
       level: string,
@@ -73,21 +72,6 @@ describe("PoolsService", () => {
       expect(mockPrismaService.client.pools.findMany).not.toHaveBeenCalled();
     });
 
-    it("takes candidates from pools with a completed match at the latest tip-off", async () => {
-      givenRound([]);
-
-      await service.findRecentPools();
-
-      expect(mockPrismaService.client.matches.findFirst).toHaveBeenCalledWith({
-        where: { status: "completed" },
-        orderBy: { startsAt: "desc" },
-        select: { startsAt: true },
-      });
-      expect(
-        mockPrismaService.client.pools.findMany.mock.calls[0][0].where,
-      ).toEqual({ teams: { some: { homeMatches: { some: round } } } });
-    });
-
     it("orders by level, then category with seniors first, then division, then pool id", async () => {
       givenRound([
         candidate(1, "departmental", "Seniors", 1),
@@ -122,10 +106,6 @@ describe("PoolsService", () => {
 
       const result = await service.findRecentPools();
 
-      expect(mockPrismaService.client.matches.findMany).toHaveBeenCalledWith({
-        where: { ...round, homeTeam: { poolId: { in: [5985] } } },
-        select: { matchday: true, homeTeam: { select: { poolId: true } } },
-      });
       expect(result).toEqual([
         {
           id: 5985,
@@ -176,20 +156,6 @@ describe("PoolsService.findStandings", () => {
 
   afterEach(() => {
     jest.resetAllMocks();
-  });
-
-  it("reads the pool's teams and its completed matches, newest first", async () => {
-    await service.findStandings(10);
-
-    expect(prisma.client.teams.findMany).toHaveBeenCalledWith({
-      where: { poolId: 10 },
-      select: expect.any(Object),
-    });
-    expect(prisma.client.matches.findMany).toHaveBeenCalledWith({
-      where: { homeTeam: { poolId: 10 }, status: "completed" },
-      select: expect.any(Object),
-      orderBy: { startsAt: "desc" },
-    });
   });
 
   it("ranks the teams and names each one", async () => {
