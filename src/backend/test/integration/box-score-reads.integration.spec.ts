@@ -138,10 +138,11 @@ describe("box score reads", () => {
   });
 
   it("sums a player's lines into the season stats on their detail", async () => {
-    const { seasonStats } = await new PlayersService(prisma).findPlayerById(
+    const { id, seasonStats } = await new PlayersService(prisma).findPlayerById(
       starter,
     );
 
+    expect(id).toBe(starter);
     expect(seasonStats).toMatchObject({
       gamesPlayed: 2,
       points: 20,
