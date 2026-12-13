@@ -134,6 +134,22 @@ describe("groupPlays", () => {
     ]);
   });
 
+  it("folds a substitution with substitutions only, even in the same second", () => {
+    const sub = (id: number) =>
+      play(id, EventType.SUBSTITUTION, 2190, [
+        [Role.EXITING_PLAYER, id * 10, AWAY],
+        [Role.ENTERING_PLAYER, id * 10 + 1, AWAY],
+      ]);
+    const badPass = (id: number) =>
+      play(id, EventType.BAD_PASS, 2190, [[Role.SHOOTER, 7, AWAY]]);
+    expect(shape([sub(1), badPass(2), badPass(3), sub(4)])).toEqual([
+      [1, []],
+      [2, []],
+      [3, []],
+      [4, []],
+    ]);
+  });
+
   it("leaves a free throw at another instant on its own", () => {
     expect(
       shape([
