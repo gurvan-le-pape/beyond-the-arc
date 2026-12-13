@@ -16,13 +16,17 @@ interface Page {
   total: number;
 }
 
-/** How many tied rows each list gets: more than one page of two. */
+/** How many tied rows each list gets: more than one page. */
 const TIED = 5;
+
+/** The page size every walk asks for. */
+const PAGE = 2;
 
 /**
  * Every paginated list, walked page by page over rows that tie on its sort
  * key. LIMIT and OFFSET give a stable answer only for a total order, so each
- * list breaks ties by id: page 2 must neither repeat nor skip a row of page 1.
+ * list breaks ties by id: page 2 must neither repeat nor skip a row of page 1,
+ * and no page may hold more rows than were asked for.
  *
  * PostgreSQL returns tied rows in whatever order it reads them. Inserted in id
  * order, a scan of the table or of any index would happen to give id order,
@@ -53,6 +57,7 @@ describe("pagination over tied sort keys", () => {
     let total = Infinity;
     for (let page = 1; ids.length < total; page++) {
       const result = await fetch(page);
+      expect(result.items.length).toBeLessThanOrEqual(PAGE);
       if (result.items.length === 0) break;
       total = result.total;
       ids.push(...result.items.map((item) => item.id));
@@ -97,7 +102,7 @@ describe("pagination over tied sort keys", () => {
       new ClubsService(prisma).findClubsByFilters({
         search: "Pagefix Twin",
         page,
-        limit: 2,
+        limit: PAGE,
       }),
     );
 
@@ -116,7 +121,7 @@ describe("pagination over tied sort keys", () => {
       new TeamsService(prisma).findTeams({
         clubId: clubIds[0],
         page,
-        limit: 2,
+        limit: PAGE,
       }),
     );
 
@@ -136,7 +141,7 @@ describe("pagination over tied sort keys", () => {
       new PlayersService(prisma).findPlayers({
         search: "Pagefix",
         page,
-        limit: 2,
+        limit: PAGE,
       }),
     );
 
@@ -157,7 +162,7 @@ describe("pagination over tied sort keys", () => {
       new MatchesService(prisma).findMatches({
         poolId: pool.poolId,
         page,
-        limit: 2,
+        limit: PAGE,
       }),
     );
 
@@ -178,7 +183,7 @@ describe("pagination over tied sort keys", () => {
         category: Category.U13,
         gender: Gender.FEMALE,
         page,
-        limit: 2,
+        limit: PAGE,
       }),
     );
 

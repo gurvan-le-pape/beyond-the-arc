@@ -354,6 +354,30 @@ describe("list queries", () => {
       expect(byCommittee).not.toContain(national.championshipId);
     });
 
+    it("lists a championship's pools by letter", async () => {
+      // Added after pool A, C before B, so their ids do not follow the letters.
+      const { rows } = await client.query<{ id: number }>(
+        `INSERT INTO pools (championship_id, letter)
+         SELECT $1, letter FROM unnest($2::text[]) AS letter RETURNING id`,
+        [regional.championshipId, ["C", "B"]],
+      );
+      try {
+        const championship = await new ChampionshipsService(
+          prisma,
+        ).findChampionshipById(regional.championshipId);
+
+        expect(championship.pools.map((pool) => pool.letter)).toEqual([
+          "A",
+          "B",
+          "C",
+        ]);
+      } finally {
+        await client.query("DELETE FROM pools WHERE id = ANY($1)", [
+          rows.map((row) => row.id),
+        ]);
+      }
+    });
+
     it("reads the organiser off the championship's teams", async () => {
       const service = new ChampionshipsService(prisma);
 
