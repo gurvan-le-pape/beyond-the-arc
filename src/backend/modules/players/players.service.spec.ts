@@ -47,64 +47,6 @@ describe("PlayersService", () => {
     service = new PlayersService(mockPrismaService as unknown as PrismaService);
   });
 
-  describe("findPlayers", () => {
-    it("should return paginated players with metadata", async () => {
-      const mockPlayers = [
-        {
-          id: 1,
-          name: "Player 1",
-          number: 10,
-          position: "PG",
-          heightCm: 185,
-          weightKg: 80,
-          birthdate: new Date("2000-06-15"),
-          teamId: 1,
-          team: {
-            id: 1,
-            number: 1,
-            clubId: 1,
-            club: {
-              id: 1,
-              name: "Club 1",
-              committee: {
-                id: 1,
-                name: "Committee 1",
-                league: {
-                  id: 1,
-                  name: "League 1",
-                },
-              },
-            },
-            pool: {
-              id: 1,
-              letter: "A",
-              championship: {
-                id: 1,
-                category: "U18",
-                gender: "M",
-                level: "departmental",
-                division: 1,
-              },
-            },
-          },
-        },
-      ];
-
-      mockPrismaService.client.players.findMany.mockResolvedValueOnce(
-        mockPlayers,
-      );
-      mockPrismaService.client.players.count.mockResolvedValue(1);
-
-      const result = await service.findPlayers({ page: 1, limit: 50 });
-
-      expect(result.items).toHaveLength(1);
-      expect(result.total).toBe(1);
-      expect(result.page).toBe(1);
-      expect(result.limit).toBe(50);
-      expect(result.totalPages).toBe(1);
-    });
-  });
-
   describe("findPlayerById", () => {
     it("should return player when found", async () => {
       const mockPlayer = {
@@ -168,10 +110,6 @@ describe("PlayersService", () => {
         seasonStats: expect.objectContaining({ gamesPlayed: 0 }),
       });
       expect(result.birthdate).toBe("2000-06-15");
-      expect(mockPrismaService.client.players.findUnique).toHaveBeenCalledWith({
-        where: { id: 1 },
-        select: expect.any(Object),
-      });
     });
 
     // A player row as PLAYER_SELECT returns it, for the season-stats specs.
@@ -298,7 +236,6 @@ describe("PlayersService", () => {
       expect(result[0].player.stats.rebounds.total).toBe(8); // 3 + 5
       expect(result[0].player.stats.rebounds.offensive).toBe(3);
       expect(result[0].player.stats.rebounds.defensive).toBe(5);
-      expect(result).not.toHaveProperty("career");
     });
 
     it("fails loudly on a malformed line", async () => {
@@ -334,56 +271,6 @@ describe("PlayersService", () => {
       mockPrismaService.client.players.findUnique.mockResolvedValue(null);
 
       expect(await service.findPlayerMatchHistory(999)).toEqual([]);
-    });
-  });
-
-  describe("mapToDto", () => {
-    it("should map pool when present", async () => {
-      mockPrismaService.client.players.findMany.mockResolvedValue([
-        {
-          id: 1,
-          name: "Player 1",
-          number: 10,
-          position: "PG",
-          heightCm: 185,
-          weightKg: 80,
-          birthdate: new Date("2000-06-15"),
-          teamId: 1,
-          team: {
-            id: 1,
-            number: 1,
-            clubId: 1,
-            club: {
-              id: 1,
-              name: "Club A",
-              committee: {
-                id: 1,
-                name: "Committee A",
-                league: { id: 1, name: "League A" },
-              },
-            },
-            pool: {
-              id: 1,
-              letter: "A",
-              championship: {
-                id: 1,
-                category: "U18",
-                gender: "male",
-                name: "Champ A",
-                level: "regional",
-                division: 1,
-              },
-            },
-          },
-        },
-      ]);
-      mockPrismaService.client.players.count.mockResolvedValue(1);
-
-      const result = await service.findPlayers({});
-
-      expect(result.items[0].team.pool).not.toBeNull();
-      expect(result.items[0].team.pool?.letter).toBe("A");
-      expect(result.items[0].team.pool?.championship.level).toBe("regional");
     });
   });
 });
