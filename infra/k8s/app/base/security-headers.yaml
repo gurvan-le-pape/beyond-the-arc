@@ -3,9 +3,6 @@
 # through the Middleware's own options (frameDeny, browserXssFilter, …), whose values
 # differ (browserXssFilter sends "1; mode=block"; the header here is "0"). What each one
 # is for, the CSP above all: docs/infrastructure.md, Network path.
-#
-# The CX23's Nginx (docker/nginx/beyondthearc.conf, its 443 block) sends the same values
-# while it is the rollback host: a change here is made there too, until it is rebuilt.
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:

@@ -5,7 +5,7 @@ host outside the containers and outside the deploy.
 
 | Group | Host | Role in the platform | Connects as |
 |---|---|---|---|
-| `compose` | `bta-prod-compose` (CX23) | the rollback host since the cutover of 2026-11-30, Docker Compose, idle; rebuilt as staging about 2026-12-14 | `root` |
+| `compose` | `bta-prod-compose` (CX23) | production until 2026-11-30, Docker Compose, idle; to be rebuilt as k3s staging | `root` |
 | `k3s` | `bta-prod-k3s` (CX33) | production since 2026-11-30, k3s | `ansible`, with sudo |
 
 On `bta-prod-compose`, a playbook runs with `--check --diff` only, unless the maintainer
@@ -45,7 +45,7 @@ exist yet; every later run connects as `ansible`:
 infra/ansible/ansible.sh ansible-playbook playbooks/k3s.yml --diff -e ansible_user=root
 ```
 
-What each setting of the Compose host is, and why it is there: `docs/compose-host.md`, *Host setup*; the k3s host: `docs/infrastructure.md`, *The CX33*.
+What each setting of the k3s host is, and why it is there: `docs/infrastructure.md`, *The CX33*.
 
 ### The k3s API
 

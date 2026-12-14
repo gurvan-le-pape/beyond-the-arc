@@ -16,7 +16,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  # Never on main: cancelling a deploy could leave the VPS half-deployed.
+  # Never on main: a run cancelled while it pushes leaves a commit with only some of
+  # its images in the registry.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
@@ -388,8 +389,6 @@ jobs:
     environment:
       name: build
       deployment: false
-    outputs:
-      digests: ${{ steps.push.outputs.digests }}
     env:
       IMAGE: ghcr.io/${{ github.repository }}
       SHA: ${{ github.sha }}
@@ -543,69 +542,3 @@ jobs:
             echo "::error::A required job did not succeed."
             exit 1
           }
-
-  # ============================================================================
-  # DEPLOY
-  # ============================================================================
-
-  # Runs only while the repository variable DEPLOY_ENABLED is `true`.
-  #
-  # Credentials go under $RUNNER_TEMP, which the runner empties after the job: its
-  # home directory is a volume that outlives it.
-  deploy:
-    name: Deploy to VPS
-    runs-on: [self-hosted, wsl]
-    needs: [gate, images]
-    # `!cancelled()` replaces the implicit success(), which also looks at the jobs
-    # behind `gate`; the result of `gate` is what decides.
-    if: >-
-      !cancelled() && needs.gate.result == 'success' &&
-      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
-    permissions:
-      contents: read
-    environment:
-      name: production
-      url: https://beyondthearc.app
-    concurrency:
-      group: production
-      cancel-in-progress: false
-    env:
-      SHA: ${{ github.sha }}
-      # Kept with the run: re-running this job redeploys the same images.
-      DIGESTS: ${{ needs.images.outputs.digests }}
-    steps:
-      - name: Deploy over SSH
-        timeout-minutes: 10
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-          VPS_HOST_KEY: ${{ secrets.VPS_HOST_KEY }}
-          DEPLOY_REGISTRY_USER: ${{ secrets.DEPLOY_REGISTRY_USER }}
-          DEPLOY_REGISTRY_TOKEN: ${{ secrets.DEPLOY_REGISTRY_TOKEN }}
-        run: |
-          key="$RUNNER_TEMP/deploy_key"
-          known_hosts="$RUNNER_TEMP/known_hosts"
-          umask 077
-          # OpenSSH rejects CRLF and a missing final newline with the same unhelpful error.
-          printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > "$key"
-          if ! ssh-keygen -y -f "$key" > /dev/null 2>&1; then
-            echo "::error::VPS_SSH_KEY is not a usable private key."
-            exit 1
-          fi
-          # Pinned, never learned with ssh-keyscan: whoever answers gets the registry token.
-          # VPS_HOST_KEY is the key material only ("ssh-ed25519 AAAA…").
-          if [ -z "$DIGESTS" ]; then
-            echo "::error::The images job published no digests."
-            exit 1
-          fi
-          if [ -z "$VPS_HOST_KEY" ] || [ -z "$DEPLOY_REGISTRY_TOKEN" ]; then
-            echo "::error::VPS_HOST_KEY or DEPLOY_REGISTRY_TOKEN is not set."
-            exit 1
-          fi
-          printf '%s %s\n' "$VPS_HOST" "$VPS_HOST_KEY" > "$known_hosts"
-          # The token is the first line of stdin, never an argument: those show in `ps`.
-          printf '%s\n' "$DEPLOY_REGISTRY_TOKEN" |
-            ssh -i "$key" -o IdentitiesOnly=yes -o UserKnownHostsFile="$known_hosts" -o StrictHostKeyChecking=yes \
-              "$VPS_USER@$VPS_HOST" \
-              "bash /opt/beyondthearc/docker/deploy.sh '$SHA' ghcr.io '$DEPLOY_REGISTRY_USER' '$DIGESTS'"

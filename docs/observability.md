@@ -323,7 +323,7 @@ The backend exposes three health endpoints under `/api/health`:
 | ------------------- | ----------------------------------------- | --------------------------------------------- |
 | `GET /health`       | Database, memory heap (300MB), disk (90%) | the pod's readiness probe on k3s, every 10s; the Compose `healthcheck`, every 30s |
 | `GET /health/live`  | None — always returns 200                 | nothing                                       |
-| `GET /health/ready` | Database only                             | the CX23's deploy script, after a deploy        |
+| `GET /health/ready` | Database only                             | nothing                                       |
 
 `/health` returns `200` when all three checks pass and `503` when any fail. `/health/live` and `/health/ready` follow the standard Kubernetes probe split — liveness confirms the process is up, readiness confirms it can handle requests. On k3s the pod's liveness probe is a TCP connect rather than `/health/live`, and readiness is `/health` with all three checks: a database outage takes the backend out of its Service without restarting it (`infra/k8s/app/base/backend.yaml`).
 

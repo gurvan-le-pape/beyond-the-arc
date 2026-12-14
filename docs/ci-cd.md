@@ -16,19 +16,19 @@ A ruleset on `main` refuses direct pushes, force-pushes and deletion: every chan
 
 ## Pipeline structure
 
-`ci.yml` has ten jobs:
+`ci.yml` has nine jobs:
 
 ```
 backend ─────────┬── sonarcloud   (advisory)
 frontend ────────┤
 images-check ────┤                (everything but main)
-images ──────────┼── gate ────── deploy (main only)
+images ──────────┼── gate
 contracts ───────┤
 infra ───────────┤
 scheduler ───────┘
 ```
 
-Jobs run in parallel, as many at once as there are runners. `sonarcloud` needs `backend` and `frontend` for their coverage reports. `gate` lists in `needs:` every job that can stop a merge or a deploy, and `deploy` needs `gate` alone, so `sonarcloud`, which is advisory, cannot hold a release. Advisory steps inside a job (squawk, knip and jscpd) are `continue-on-error`.
+Jobs run in parallel, as many at once as there are runners. `sonarcloud` needs `backend` and `frontend` for their coverage reports. `gate` lists in `needs:` every job that can stop a merge or a release, and leaves out `sonarcloud`, which is advisory. Advisory steps inside a job (squawk, knip and jscpd) are `continue-on-error`.
 
 Actions are pinned by commit SHA, with the version in a comment. Nothing updates them automatically: Dependabot runs on `ubuntu-latest`, which this repository does not use (see [Runners](#runners)), so it has no configuration here. The [update report](#update-report) lists the new versions. Bump the SHA and the comment by hand. `npm-audit` still reports vulnerable npm packages.
 
@@ -94,7 +94,7 @@ Runs `npm run quality:deps` from the repo root: dependency-cruiser (`.dependency
 
 The one job of `audit.yml`. Runs `npm audit --json` against all three lockfiles — the root, `src/backend` and `src/frontend` — without `npm ci`, since `npm audit` resolves against the lockfile and the registry. Writes the counts to the run summary and **fails only on a `critical` advisory**, or when a report cannot be parsed (a network failure must not read as "clean"). High and moderate advisories are common in transitive devDependencies and mostly unreachable here; failing on them would turn the job permanently red.
 
-It cannot gate `deploy`, which is in the other workflow. A blocking audit would let a fresh advisory in a transitive devDependency stop unrelated work; a decorative one gets ignored (`sonarcloud`, also non-gating, once sat red for thirty days). Failing on `critical` only is the middle.
+It cannot hold a release: `gate` is in the other workflow. A blocking audit would let a fresh advisory in a transitive devDependency stop unrelated work; a decorative one gets ignored (`sonarcloud`, also non-gating, once sat red for thirty days). Failing on `critical` only is the middle.
 
 It runs on pull requests and on Mondays at 07:00 UTC, because a newly published advisory needs no push to become true. It is a separate workflow so that the schedule does not start every job of `ci.yml`.
 
@@ -135,7 +135,7 @@ They are the only jobs that run what ships. Every other job has dev dependencies
 A run has exactly one of the two:
 
 - **`images-check`**, everywhere but `main`, has no secret and no write access, and removes its images. It builds the frontend with placeholder URLs. A BuildKit secret is not part of the cache key, so with the same build args `main` would reuse a frontend built by a pull request, whose source maps never reached Sentry.
-- **`images`**, on `main`, runs in the `build` environment, which accepts `main` only, and fails if `SENTRY_AUTH_TOKEN` is not set there. It pushes each image as `:<commit sha>`, once they all started, checks that the digest in the registry is the one that was started, and publishes the four digests as a job output. `deployment: false` keeps it out of the deployments list; the environment's branch restriction still applies.
+- **`images`**, on `main`, runs in the `build` environment, which accepts `main` only, and fails if `SENTRY_AUTH_TOKEN` is not set there. It pushes each image as `:<commit sha>`, once they all started, checks that the digest in the registry is the one that was started, and moves each image's `latest` tag to that digest. `deployment: false` keeps it out of the deployments list; the environment's branch restriction still applies.
 
 The images are `backend` (`prod` target of `docker/backend/Dockerfile`), `backend-migrate` (`migrate` target of the same file, sharing its cached layers), `scheduler` (`docker/scheduler/Dockerfile`) and `frontend` (`prod` target, with `NEXT_PUBLIC_API_URL` and `FRONTEND_URL` as build args and `SENTRY_AUTH_TOKEN` as a BuildKit secret, never a build arg, which would persist in the pushed image config).
 
@@ -181,10 +181,6 @@ Lint output no longer shows baselined violations. `eslint-suppressions.json` is 
 
 Succeeds only if every job in its `needs:` ended in `success`; a failure, a cancellation or a skip fails it. The one exception is the images job the event does not run, which must be skipped: `images` outside `main`, `images-check` on it. It runs with `if: always()`: without it, a failed job would leave `gate` skipped, and GitHub counts a skipped required check as passed. A job absent from its `needs:` blocks nothing.
 
-### deploy
-
-`main` only, after `gate`, while the repository variable `DEPLOY_ENABLED` is `true`: the SSH deploy to the CX23, which ran production until 2026-11-30. `DEPLOY_ENABLED` is `false` since the cutover, so the job is skipped; [`compose-host.md`](./compose-host.md) describes it for as long as the CX23 is the rollback host. Production deploys itself from the registry: see [Deploys](#deploys).
-
 ---
 
 ## Deploys
@@ -206,9 +202,7 @@ One thing a rollback does not undo: **database migrations.** `prisma migrate dep
 
 ## Secrets and variables
 
-The `production` environment holds the SSH deploy's secrets, which reach only the switched-off `deploy` job; they are listed in [`compose-host.md`](./compose-host.md).
-
-Those of the `build` environment, with the same restrictions, reach only the `images` job, which holds no server or cluster credential.
+The `build` environment accepts jobs from `main` only, and its secrets reach only the `images` job, which holds no server or cluster credential.
 
 | `build` secret or variable | Purpose |
 | --- | --- |
@@ -223,7 +217,6 @@ The rest are the repository's (Secrets and variables → Actions). `SONAR_TOKEN`
 
 | Repository variable | Purpose |
 | --- | --- |
-| `DEPLOY_ENABLED` | `deploy` is skipped unless it is `true`; `false` since the cutover |
 | `SONAR_ENABLED` | `sonarcloud` is skipped unless it is `true` |
 | `GHCR_CLEANUP_ENABLED` | `ghcr-cleanup.yml` only reports unless it is `true` |
 
