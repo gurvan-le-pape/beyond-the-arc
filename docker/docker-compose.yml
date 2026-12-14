@@ -22,14 +22,12 @@ services:
         - SENTRY_AUTH_TOKEN=${SENTRY_AUTH_TOKEN}
         - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
         - FRONTEND_URL=${FRONTEND_URL}
-    # Loopback only: nothing off-host uses a published port. Nginx runs on the
-    # host and proxies to localhost, and containers talk over my_network by
-    # service name. Docker's published-port iptables rules sit in front of the
-    # host firewall, so a 0.0.0.0 bind would expose the port whatever the
-    # firewall says.
+    # Loopback only: nothing off-host uses a published port, and containers
+    # talk over my_network by service name. Docker's published-port iptables
+    # rules sit in front of the host firewall, so a 0.0.0.0 bind would expose
+    # the port whatever the firewall says.
     #
-    # Both loopback addresses: the host maps `localhost` to 127.0.0.1 *and*
-    # ::1, and Nginx proxies to `localhost`.
+    # Both loopback addresses: the host maps `localhost` to 127.0.0.1 *and* ::1.
     ports:
       - "127.0.0.1:3000:3000"
       - "[::1]:3000:3000"
@@ -72,8 +70,8 @@ services:
       context: ../
       dockerfile: docker/backend/Dockerfile
     # Loopback only — see the frontend service. /metrics also lives on this
-    # port, outside the /api prefix Nginx proxies, so it must not be reachable
-    # from anywhere but the host.
+    # port, outside the /api prefix, so it must not be reachable from anywhere
+    # but the host.
     ports:
       - "127.0.0.1:4000:4000"
       - "[::1]:4000:4000"
@@ -81,12 +79,8 @@ services:
       - FRONTEND_URL=${FRONTEND_URL}
       - DATABASE_URL=${DATABASE_URL}
       - SENTRY_DSN=${SENTRY_DSN}
-      # Names the build an event came from. IMAGE_TAG is the deploy's commit
-      # SHA, written into the VPS .env by the deploy job, and it is also what
-      # selects the image in docker-compose.prod.yml — so a release always
-      # names an image that exists, and an IMAGE_TAG rollback re-tags with it.
-      # Locally there is no image tag, hence the `dev` fallback.
-      - SENTRY_RELEASE=${IMAGE_TAG:-dev}
+      # Names the build an event came from: every local build is `dev`.
+      - SENTRY_RELEASE=dev
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -150,10 +144,9 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-    # Here rather than in the prod overlay, with the other infrastructure
-    # services: a database that comes back after a reboot is wanted in dev too,
-    # and `backend` waits on `service_healthy`, so a stopped Postgres holds the
-    # whole stack down rather than just its own service.
+    # A database that comes back after a reboot: `backend` waits on
+    # `service_healthy`, so a stopped Postgres holds the whole stack down
+    # rather than just its own service.
     restart: unless-stopped
     networks:
       - my_network
@@ -232,8 +225,7 @@ services:
   grafana:
     logging: *logging
     image: grafana/grafana:13.0.13
-    # Loopback only — see the frontend service. Nginx terminates TLS for
-    # grafana.beyondthearc.app and proxies here.
+    # Loopback only — see the frontend service.
     ports:
       - "127.0.0.1:3001:3000"
       - "[::1]:3001:3000"

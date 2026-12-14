@@ -73,8 +73,8 @@ Production runs on single-node k3s, every component deployed by Argo CD from thi
 │   ├── backend/          # NestJS API
 │   │   └── db/python/    # Data pipeline (scheduler, generators, simulators)
 │   └── frontend/         # Next.js app
-├── docker/               # Dockerfiles, Compose files (dev, prod), deploy.sh,
-│                         # nginx, and config/ shared by both observability stacks
+├── docker/               # Dockerfiles, Compose files (local), and config/ shared
+│                         # by both observability stacks
 ├── scripts/              # ci/ (CI helper scripts), ffbb-import/ (the static-data scraper)
 ├── infra/
 │   ├── k8s/              # everything in the cluster, deployed by Argo CD

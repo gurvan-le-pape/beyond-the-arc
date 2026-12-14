@@ -26,7 +26,7 @@ visitor ─▶ Cloudflare (proxy, TLS, crawler rules, Access for Grafana)
 | Host | What it is |
 |---|---|
 | `bta-prod-k3s` (CX33) | production: k3s, Argo CD, the application, PostgreSQL, observability |
-| `bta-prod-compose` (CX23) | the previous production, on Docker Compose, kept idle as a rollback until about 2026-12-14, then rebuilt as staging (see *Rollback host*) |
+| `bta-prod-compose` (CX23) | the previous production, on Docker Compose, idle; to be rebuilt as staging on k3s |
 | the lab | k3s in Docker (k3d) on the maintainer's machine, the same k3s release capped at 8 GB, where cluster changes are tried first |
 
 What defines each part:
@@ -117,22 +117,6 @@ These backups are encrypted at rest by R2, not with the maintainer's age key, an
 
 CI builds the four images once per `main` commit, scans them with Trivy (`scripts/ci/trivy-scan.sh`), starts them against a migrated PostgreSQL (`scripts/ci/boot-check.sh`), and pushes them to GHCR tagged with the commit's SHA. Image Updater picks the newest within two minutes and Argo CD syncs: the migration, then the rolling update. CI holds no credential to the cluster. Rolling back the application is a revert merged on `main`. Details in [`ci-cd.md`](./ci-cd.md).
 
-The CI job that deployed to the CX23 over SSH still exists and is switched off by the repository variable `DEPLOY_ENABLED=false`.
-
----
-
-## Rollback host
-
-Until it is rebuilt as staging (about 2026-12-14), the CX23 keeps the Compose stack as it stood at the cutover: PostgreSQL, the backend and the frontend running with the data of 2026-11-30 17:31 Paris time; the scheduler and Grafana stopped; the nightly backup timer disabled. No DNS record points at it. Its configuration is `infra/ansible/playbooks/compose.yml`, the Compose files and `docker/nginx/beyondthearc.conf`.
-
-Returning production to it:
-
-1. In `~/.config/bta-terraform/cloudflare.vars.env`, `TF_VAR_origin_ipv4` back to the CX23's address; with a write token, `infra/terraform/tf.sh cloudflare apply` (three records change).
-2. On the CX23, start the scheduler and Grafana (`docker compose … start scheduler grafana`) and `systemctl enable --now bta-db-backup.timer`; `gh variable set DEPLOY_ENABLED --body true`.
-3. On the CX33, scale the scheduler to zero, so two schedulers do not generate the same matches.
-
-The CX23 resumes from its frozen data: whatever the CX33 generated since is lost unless it is copied back the same way (a dump of the CX33 restored on the CX23). The data is simulated, so losing days of matches is acceptable; losing the site is not. Meanwhile, no migration that the CX23's backend could not run on.
-
 ---
 
 ## Local development
@@ -143,7 +127,6 @@ Locally, the stack runs on Docker Compose with a base-plus-override pattern:
 |---|---|
 | `docker-compose.yml` | Base definitions: every service, ports, environment variables, networks, volumes |
 | `docker-compose.dev.yml` | Dev overrides: source-mounted volumes, dev build targets, hot reload |
-| `docker-compose.prod.yml` | The CX23's overrides: registry images, `NODE_ENV=production`, external volume |
 
 ```
 docker compose -f docker/docker-compose.yml -f docker/docker-compose.dev.yml --env-file .env up -d --build
