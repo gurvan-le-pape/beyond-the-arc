@@ -4,8 +4,7 @@ locals {
   # Each deployment environment, the id of its branch policy (imported, never created
   # here) and its variables. Secrets stay out: their values would land in the state.
   environments = {
-    Production = { branch_policy_id = 68199675 }
-    build      = { branch_policy_id = 68248639 }
+    build = { branch_policy_id = 68248639 }
   }
   environment_variables = {
     FRONTEND_URL = "https://beyondthearc.app"
@@ -14,7 +13,6 @@ locals {
     NEXT_PUBLIC_API_URL = "/api"
   }
   repository_variables = {
-    DEPLOY_ENABLED       = "true"
     GHCR_CLEANUP_ENABLED = "true"
     SONAR_ENABLED        = "true"
   }

@@ -5,7 +5,7 @@ needs only its own token:
 
 | Stack | Manages | State key |
 |---|---|---|
-| `github/` | repository, `main` ruleset, repository variables, `Production` and `build` environments and their variables | `github/terraform.tfstate` |
+| `github/` | repository, `main` ruleset, repository variables, the `build` environment and its variables | `github/terraform.tfstate` |
 | `cloudflare/` | `beyondthearc.app` zone and its DNS records, the Grafana Access application and its ACME bypass, with their policies, the `bta-db-backups` R2 bucket with its lock and lifecycle rules | `cloudflare/terraform.tfstate` |
 | `hetzner/` | the two servers (`bta-prod-compose`, `bta-prod-k3s`), their IPv4 primary IPs, the database volume, the two firewalls | `hetzner/terraform.tfstate` |
 
