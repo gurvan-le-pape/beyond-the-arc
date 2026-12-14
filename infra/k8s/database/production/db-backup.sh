@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run by the db-backup CronJob (db-backup.yaml), in the database's own image, so pg_dump
-# is the server's version. The CX23's infra/ansible/roles/postgres_backup, in a pod:
+# is the server's version.
 #
 # Dumps the whole database (pg_dump -Fc, zstd), encrypts the dump to the maintainer's
 # age public key, and uploads it to R2 under daily/; on BACKUP_WEEKLY_ISODAY it is also

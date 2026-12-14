@@ -5,38 +5,18 @@ host outside the containers and outside the deploy.
 
 | Group | Host | Role in the platform | Connects as |
 |---|---|---|---|
-| `compose` | `bta-prod-compose` (CX23) | production until 2026-11-30, Docker Compose, idle; to be rebuilt as k3s staging | `root` |
 | `k3s` | `bta-prod-k3s` (CX33) | production since 2026-11-30, k3s | `ansible`, with sudo |
 
-On `bta-prod-compose`, a playbook runs with `--check --diff` only, unless the maintainer
-has said otherwise for that run.
+The CX23 (`bta-prod-compose`) is in no group: it is idle until it is rebuilt as staging.
 
 ## Playbooks
 
-`playbooks/compose.yml` configures `bta-prod-compose`. The data volume comes first so
-that Docker never starts without it; nothing formats a disk; an fstab entry, a clone or
-a site path the roles did not write stops the run instead of being rewritten.
-
-| Role | What it sets |
-|---|---|
-| `volume` | Data volume (fstab, mount, Docker's `RequiresMountsFor`) |
-| `swap` | Swap and swappiness |
-| `journald` | journald size |
-| `packages` | Packages (Docker's apt repository, wanted and unwanted packages, no snapd), Docker service |
-| `unattended_upgrades` | Unattended security upgrades |
-| `ssh_hardening` | SSH: keys only, checked on `sshd -T` |
-| `deploy_user` | The deploy user, its key, its Nginx sudoers rule |
-| `app` | Deploy clone, `.env` check, `postgres_data` volume |
-| `nginx` | Nginx service, `server_tokens off`, site link |
-| `postgres_backup` | nightly backup to R2 |
-
-`playbooks/k3s.yml` configures `bta-prod-k3s` with the roles that apply to a host
-without Compose: `automation_user` (the `ansible` user, its key, passwordless sudo),
-`journald`, `packages` (base packages only, no Docker), `unattended_upgrades` and
+`playbooks/k3s.yml` configures `bta-prod-k3s`: `automation_user` (the `ansible` user, its key, passwordless sudo),
+`journald`, `packages` (base packages, no snapd), `unattended_upgrades` and
 `ssh_hardening` (`00-hardening.conf`, read before cloud-init's
 `50-cloud-init.conf`), then `k3s`: the release binary checked by sha256, its systemd
 unit and `/etc/rancher/k3s/config.yaml`, on a host with no swap. `playbooks/site.yml`
-runs both.
+runs every playbook.
 
 The first run on a new k3s host connects as root, since the `ansible` user does not
 exist yet; every later run connects as `ansible`:
@@ -83,58 +63,49 @@ The inventory names hosts and nothing else. Each name is a `Host` entry in
 `~/.ssh/config`, which `ansible.sh` mounts read-only:
 
 ```
-Host bta-prod-compose
-  HostName <IPv4 of the CX23>
+Host bta-prod-k3s
+  HostName <IPv4 of the CX33>
   IdentityFile ~/.ssh/hetzner_vps
   IdentitiesOnly yes
 ```
 
-and the same for `bta-prod-k3s`. The addresses are the servers' primary IPv4s (Hetzner
+for each host. The addresses are the servers' primary IPv4s (Hetzner
 console, or `../terraform/tf.sh hetzner state show` on a primary IP). Host keys are
 checked against `~/.ssh/known_hosts`, which the container cannot write: a first
 connection to a host is made with plain `ssh` beforehand.
 
 ## Secrets
 
-Secrets are in `inventory/group_vars/<group>/*.sops.yml`, encrypted with SOPS to the
-maintainer's age key (`.sops.yaml`). The `community.sops` vars plugin decrypts them when
-a playbook loads the inventory, with the private key `ansible.sh` mounts read-only from
-`~/.config/sops/age/keys.txt`. CI has no key: `ansible-lint` and `--syntax-check` never
-decrypt. Edit a file in place, which opens `$EDITOR` on the clear text and re-encrypts
-on save:
+Secrets are in `*.sops.yml` files, encrypted with SOPS to the maintainer's age key
+(`.sops.yaml`); the private key is on the maintainer's machine only
+(`~/.config/sops/age/keys.txt`), which `ansible.sh` mounts read-only. CI has no key:
+`ansible-lint` and `--syntax-check` never decrypt. The `community.sops` vars plugin
+decrypts any `inventory/group_vars/<group>/*.sops.yml` when a playbook loads the
+inventory; no group has one today.
+
+`r2-backups-write.sops.yml` holds an R2 token with Object Read & Write on `bta-db-backups`
+only (`r2_access_key_id`, `r2_secret_access_key`) and the bucket's jurisdiction endpoint
+(`r2_endpoint`, `https://<account id>.eu.r2.cloudflarestorage.com`).
+`../k8s/sealed-secrets-key.sh` uploads the Sealed Secrets key backups with it. Edit it in
+place, which opens `$EDITOR` on the clear text and re-encrypts on save:
 
 ```bash
-infra/ansible/ansible.sh sops edit inventory/group_vars/compose/backup.sops.yml
+infra/ansible/ansible.sh sops edit r2-backups-write.sops.yml
 ```
 
 ## Database backups
 
-`postgres_backup` (on `compose`) installs `/usr/local/sbin/bta-db-backup` and a systemd
-timer running it nightly at 04:00 Paris time: a full `pg_dump -Fc -Z zstd:3` streamed
-into age (public key only) into a file under `/var/tmp`, then uploaded with rclone to
-`r2:bta-db-backups/daily/`, and on Mondays copied to `weekly/`. Retention (7 dailies,
-4 weeklies) is the bucket's lock and lifecycle rules in `../terraform/cloudflare/r2.tf`,
-not the script's. On success it writes `bta_db_backup_last_success_timestamp_seconds`
-for node-exporter; the Grafana rule *Database Backup Missing* fires after 26 hours
-without one.
-
-`backup.sops.yml` holds the host's R2 token: Object Read & Write on `bta-db-backups`
-only (`postgres_backup_r2_access_key_id`, `postgres_backup_r2_secret_access_key`) and
-the bucket's jurisdiction endpoint (`postgres_backup_r2_endpoint`,
-`https://<account id>.eu.r2.cloudflarestorage.com`).
-
-```bash
-# On the host, as root: one run now, then its log.
-systemctl start bta-db-backup.service
-journalctl -u bta-db-backup.service -n 20
-```
+Production's backups are made in its cluster: `docs/infrastructure.md`, *Database and
+backups*, and `../k8s/README.md`.
 
 ### Restore test
 
 A backup that has never been restored is not a backup. `restore-test.sh` restores the
-latest backup into a throwaway PostgreSQL, at the version Compose runs, on the
-maintainer's machine, and prints its row counts next to production's. Run it after any
-change to the backup job, and monthly:
+latest nightly dump into a throwaway PostgreSQL, at the version
+`docker/docker-compose.yml` names, on the maintainer's machine, and prints its row counts
+next to production's, read through `../k8s/k.sh` (the tunnel must be up:
+`../k8s/tunnel.sh up`). Run it after any change to the backup job
+(`../k8s/database/production/db-backup.yaml`), and monthly:
 
 ```bash
 infra/ansible/restore-test.sh          # latest under daily/
