@@ -15,11 +15,6 @@ import {
 }
 
 import {
-  to = hcloud_volume.database
-  id = "105727762"
-}
-
-import {
   to = hcloud_server.k3s
   id = "177696102"
 }
