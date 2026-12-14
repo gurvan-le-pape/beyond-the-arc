@@ -1,5 +1,5 @@
-# Database backups, written nightly by infra/ansible/roles/postgres_backup: one object
-# per night under daily/, Monday's also under weekly/. The k3s cluster's CloudNativePG
+# Database backups, written nightly by the db-backup CronJob
+# (infra/k8s/database/production/): one object per night under daily/, Monday's also under weekly/. The k3s cluster's CloudNativePG
 # writes its own under cnpg/<cluster>/ (infra/k8s/database/), base backups and WAL,
 # and deletes them itself after its retention.
 #
@@ -10,7 +10,8 @@
 # archiving stalls on that WAL until the disk under PostgreSQL fills. Nor a lifecycle
 # rule: the plugin's retention (14 days) deletes.
 #
-# The CX23's token has Object Read & Write on this bucket and nothing else, so it cannot
+# The tokens that write here (the cluster's, and the maintainer's for the Sealed Secrets
+# key backups) have Object Read & Write on this bucket and nothing else, so they cannot
 # change the two rule sets below: a compromised server cannot delete a dump before its
 # lock runs out.
 #

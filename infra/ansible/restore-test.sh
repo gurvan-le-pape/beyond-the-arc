@@ -9,7 +9,8 @@
 # ~/.config/bta-ansible/r2-backups-read.env (RCLONE_CONFIG_R2_* variables, see
 # README.md), and decrypts with the age key in ~/.config/sops/age/keys.txt. The backup
 # is streamed from R2 through age into pg_restore: the decrypted dump never touches the
-# disk. Production is read over SSH (bta-prod-compose, as root), never written.
+# disk. Production is read through its API server (../k8s/k.sh, so the tunnel must be
+# up: ../k8s/tunnel.sh up), in a read-only session, never written.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -50,6 +51,8 @@ echo "== restored in $(($(date +%s) - start)) s"
 echo "== backup"
 docker exec "$container" psql -U postgres -d btadb -x -c "$counts"
 echo "== production now (it has kept running since the dump)"
-ssh -o BatchMode=yes -l root bta-prod-compose \
-  'docker exec -i docker-database-1 sh -c "psql -U \$POSTGRES_USER -d \$POSTGRES_DB -x"' \
-  <<< "$counts"
+kube() { BTA_CLUSTER=production "$here/../k8s/k.sh" "$@"; }
+pod=$(kube kubectl -n bta get pods -l cnpg.io/cluster=database,cnpg.io/instanceRole=primary \
+  -o jsonpath='{.items[0].metadata.name}' < /dev/null)
+kube kubectl -n bta exec -i "$pod" -c postgres -- \
+  env PGOPTIONS='-c default_transaction_read_only=on' psql -U postgres -d btadb -x <<< "$counts"

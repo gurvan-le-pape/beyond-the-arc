@@ -11,9 +11,9 @@
 #   r2:bta-db-backups/sealed-secrets/<cluster>/ under the same name
 # then decrypts the R2 copy and checks it against the export. No clear copy touches a disk.
 #
-# The upload uses the R2 token the database backups write with (Object Read & Write on
-# bta-db-backups only), decrypted from ../ansible/inventory/group_vars/compose/backup.sops.yml
-# for this run. No lifecycle rule covers sealed-secrets/, so the copies are kept.
+# The upload uses an R2 token with Object Read & Write on bta-db-backups only, decrypted
+# from ../ansible/r2-backups-write.sops.yml for this run. No lifecycle rule covers
+# sealed-secrets/, so the copies are kept.
 #
 # Run it after the controller first starts, and after every rotation (the controller
 # renews nothing on its own: keyrenewperiod "0", apps/templates/sealed-secrets.yaml).
@@ -30,13 +30,13 @@ state="${XDG_CONFIG_HOME:-$HOME/.config}/bta-k8s"
 bucket=bta-db-backups
 name="sealed-secrets-key-$cluster-$(date -u +%Y-%m-%dT%H%M%SZ).yaml.age"
 remote="r2:$bucket/sealed-secrets/$cluster/$name"
-sops_file=inventory/group_vars/compose/backup.sops.yml
+sops_file=r2-backups-write.sops.yml
 
 kube() { "$here/k.sh" "$@"; }
 ansible_image() { "$here/../ansible/ansible.sh" "$@"; }
 
-recipient=$(sed -n 's/^postgres_backup_age_recipient: *//p' \
-  "$here/../ansible/roles/postgres_backup/defaults/main.yml")
+# The maintainer's public key, the one every *.sops.yml is encrypted to.
+recipient=$(sed -n 's/^ *age: *//p' "$here/../ansible/.sops.yaml")
 [[ $recipient == age1* ]] || { echo "sealed-secrets-key.sh: no age recipient found" >&2; exit 1; }
 
 # The key Secrets with only what recreating them needs: no uid, resourceVersion or
@@ -69,10 +69,9 @@ mv "$state/$name.new" "$state/$name"
 echo "== $count key(s) of $cluster in $state/$name"
 
 r2() { ansible_image sops -d --extract "[\"$1\"]" "$sops_file" < /dev/null; }
-RCLONE_CONFIG_R2_ACCESS_KEY_ID=$(r2 postgres_backup_r2_access_key_id)
-RCLONE_CONFIG_R2_SECRET_ACCESS_KEY=$(r2 postgres_backup_r2_secret_access_key)
-RCLONE_CONFIG_R2_ENDPOINT=$(r2 postgres_backup_r2_endpoint)
-# As the backup job sets them (../ansible/roles/postgres_backup/templates/backup.env.j2):
+RCLONE_CONFIG_R2_ACCESS_KEY_ID=$(r2 r2_access_key_id)
+RCLONE_CONFIG_R2_SECRET_ACCESS_KEY=$(r2 r2_secret_access_key)
+RCLONE_CONFIG_R2_ENDPOINT=$(r2 r2_endpoint)
 # rclone 1.60 re-reads an upload with HEAD ?versionId=, which R2 answers 501 although the
 # upload succeeded; the decryption check below is what proves the copy.
 export RCLONE_CONFIG_R2_TYPE=s3 RCLONE_CONFIG_R2_PROVIDER=Cloudflare RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true \
