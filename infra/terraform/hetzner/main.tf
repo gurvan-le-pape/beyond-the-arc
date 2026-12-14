@@ -88,18 +88,6 @@ resource "hcloud_server" "compose" {
   }
 }
 
-# Holds the production PostgreSQL data.
-resource "hcloud_volume" "database" {
-  name              = "vol-prod-postgres"
-  size              = 90
-  server_id         = hcloud_server.compose.id
-  delete_protection = true
-
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
 # The k3s production server, empty until Ansible provisions it.
 resource "hcloud_server" "k3s" {
   name               = "bta-prod-k3s"
