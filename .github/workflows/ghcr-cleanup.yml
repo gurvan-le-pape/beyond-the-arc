@@ -1,13 +1,14 @@
 name: GHCR cleanup
 
-# Outside ci.yml's `production` concurrency group: a group keeps one waiting run,
-# so a cleanup queued there could cancel a deploy. Pull requests only report, and
-# so does every other run until the variable GHCR_CLEANUP_ENABLED is `true`.
+# Pull requests only report, and so does every other run until the variable
+# GHCR_CLEANUP_ENABLED is `true`. They run for the overlays too: a pinned digest
+# that is not in the registry fails the report.
 on:
   pull_request:
     paths:
       - .github/workflows/ghcr-cleanup.yml
       - scripts/ci/ghcr_cleanup.py
+      - infra/k8s/app/*/kustomization.yaml
   schedule:
     - cron: "0 4 * * 0"
   workflow_dispatch:

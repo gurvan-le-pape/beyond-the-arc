@@ -194,7 +194,7 @@ CI holds no credential to the cluster and no route to it. From merge to new pods
 
 "Most recently built" is each image's creation time, which `.github/actions/build-images` sets to the commit's timestamp in a second build that adds only a label on top of the cached image: the layers, and their cache, do not depend on the date. So re-running an older commit's pipeline deploys nothing.
 
-**Rolling back** is a revert merged on `main`: a new commit, new images, deployed like any other. GHCR keeps the images of the newest 30 commits of `main`; `ghcr-cleanup.yml` deletes the rest on Sundays, at most 150 versions per package and run, while `GHCR_CLEANUP_ENABLED` is `true`.
+**Rolling back** is a revert merged on `main`: a new commit, new images, deployed like any other. GHCR keeps the images of the newest 30 commits of `main`, and those the overlays in `infra/k8s/app/` pin; `ghcr-cleanup.yml` deletes the rest on Sundays, at most 150 versions per package and run, while `GHCR_CLEANUP_ENABLED` is `true`.
 
 One thing a rollback does not undo: **database migrations.** `prisma migrate deploy` only moves forward. Rolling the code back past a migration runs the old code against the new schema; a migration that drops or renames something the old code reads needs its own revert migration, shipped forward. And since the old pods keep serving while the migration runs, every migration must leave a schema the running code still works with.
 

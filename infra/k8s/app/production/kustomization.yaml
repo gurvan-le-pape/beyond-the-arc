@@ -34,13 +34,13 @@ patches:
             secretKeyRef:
               name: backend-sentry
               key: dsn
-# main at 2fe89b18.
+# main at a9e631b5. ghcr-cleanup.yml keeps these images for as long as they are pinned.
 images:
   - name: ghcr.io/gurvan-le-pape/beyond-the-arc/backend
-    digest: sha256:05e3398bef85d8cecaf30fd430a7151424aeb50df0799e2bee597a7642f4b182
+    digest: sha256:af225c7e45dcb5f758b3c6cf2ef142576acaa2a723fee824f3a1e3fe3d338d8a
   - name: ghcr.io/gurvan-le-pape/beyond-the-arc/backend-migrate
-    digest: sha256:d93020cce2fbd1e12f467355c27956ba6419595eeb488f492573f3676609f9ce
+    digest: sha256:104a97e2db444d4150a0ff4c2914b3ee338ecd795a226cdfdfe75042b1850e6c
   - name: ghcr.io/gurvan-le-pape/beyond-the-arc/frontend
-    digest: sha256:79c0a618dadda829fdb1e43d3d2c869f8d40f1d698e9c92929e6ceacb9ebd6d1
+    digest: sha256:2ebdf5ea0e440f41db391435e351fb436bb77c7bb24b2c5d0832f4d8cf903123
   - name: ghcr.io/gurvan-le-pape/beyond-the-arc/scheduler
-    digest: sha256:25f3c2e279d09a9dd36cbd259627c2a4c377363c5567c01ae0b84a3517507fab
+    digest: sha256:ffaec8348eb56d09d8abe9064d9d2fa71b497c859c280535bf23be115bd738da
