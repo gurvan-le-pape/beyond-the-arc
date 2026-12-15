@@ -14,7 +14,8 @@ these records say why.
 | [0004](0004-terraform-state-and-tokens.md) | Terraform over the existing accounts, state on R2, read-only tokens by default | Accepted | 2026-11-26 |
 | [0005](0005-secrets-sops-and-sealed-secrets.md) | SOPS with age for Ansible, Sealed Secrets in the clusters | Accepted | 2026-11-26 / 2026-11-27 |
 | [0006](0006-no-client-ips.md) | No client IP addresses in the cluster's logs | Accepted | 2026-11-28 |
+| [0007](0007-staging-ahead-of-production.md) | Staging on its own k3s cluster, ahead of production | Accepted | 2026-12-15 |
 
-These records were written on 2026-11-30, after the decisions; each gives the date it was
+Records 0001 to 0006 were written on 2026-11-30, after the decisions; each gives the date it was
 made and the pull requests that carried it out. Their alternatives are compared on their
 merits; one that was not weighed when the decision was made is marked so.
