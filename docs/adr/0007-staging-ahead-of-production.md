@@ -1,7 +1,7 @@
 # 0007. Staging on its own k3s cluster, ahead of production
 
-- Status: Proposed
-- Decided: own cluster and own Argo CD, 2026-12-15; promotion through staging, not yet
+- Status: Accepted
+- Decided: 2026-12-15
 
 ## Context
 
