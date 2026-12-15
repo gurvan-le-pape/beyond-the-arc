@@ -5,8 +5,10 @@ mean unused: the manifests of a kept index are read from the registry and kept.
 Nothing is deleted from a package until all of its kept indexes have been read.
 
 Kept: every tag that is not a commit SHA (`latest`), the newest KEEP commits of
-origin/main that have an image, whatever a kept index points at, and anything
-updated in the last MIN_AGE_DAYS, which covers a push in progress.
+origin/main that have an image, the digests infra/k8s/app/*/kustomization.yaml
+pin, whatever a kept index points at, and anything updated in the last
+MIN_AGE_DAYS, which covers a push in progress. A pinned digest that is not in
+the registry fails the run: a recreated `app` Application would start from it.
 
 Run from a full clone, with GITHUB_TOKEN and GITHUB_REPOSITORY set.
 """
@@ -21,6 +23,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 # The images scripts/ci/images.sh lists.
 PACKAGES = ("backend", "backend-migrate", "scheduler", "frontend")
@@ -29,6 +32,7 @@ MIN_AGE_DAYS = 2
 # Per package and run: GITHUB_TOKEN is limited to 1000 requests an hour.
 MAX_DELETIONS = 150
 SHA = re.compile(r"[0-9a-f]{40}")
+OVERLAYS = Path(__file__).resolve().parents[2] / "infra/k8s/app"
 INDEX_TYPES = (
     "application/vnd.oci.image.index.v1+json, "
     "application/vnd.docker.distribution.manifest.list.v2+json, "
@@ -44,12 +48,29 @@ def request(url, headers, method="GET"):
     return json.loads(body) if body else None
 
 
-def select(versions, commits, children_of, now):
+def pinned_digests(package, overlays=OVERLAYS):
+    """The digests the clusters' overlays pin for a package, which is never none."""
+    pin = re.compile(rf"name: \S+/{re.escape(package)}\n\s+digest: (sha256:[0-9a-f]{{64}})\n")
+    digests = {
+        digest
+        for overlay in overlays.glob("*/kustomization.yaml")
+        for digest in pin.findall(overlay.read_text())
+    }
+    if not digests:
+        raise RuntimeError(f"no overlay under {overlays} pins {package}")
+    return digests
+
+
+def select(versions, commits, pinned, children_of, now):
     """Returns the versions to delete, oldest first.
 
-    `commits` is origin/main, newest first; `children_of` maps a digest to the
-    digests its manifest points at, and raises when it cannot be read.
+    `commits` is origin/main, newest first; `pinned` is the digests the overlays
+    pin; `children_of` maps a digest to the digests its manifest points at, and
+    raises when it cannot be read.
     """
+    missing = pinned - {v["digest"] for v in versions}
+    if missing:
+        raise RuntimeError(f"pinned but not in the registry: {sorted(missing)}")
     tagged = {tag for v in versions for tag in v["tags"]}
     if "latest" not in tagged:
         raise RuntimeError("no `latest` tag: refusing to select anything")
@@ -61,6 +82,7 @@ def select(versions, commits, children_of, now):
         v["digest"]
         for v in versions
         if v["updated"] > cutoff
+        or v["digest"] in pinned
         or any(t in keep_tags or not SHA.fullmatch(t) for t in v["tags"])
     }
     for digest in list(kept):
@@ -105,9 +127,10 @@ def clean(package, commits, owner, repo, token, delete):
         )
         return {m["digest"] for m in manifest.get("manifests", [])}
 
-    doomed = select(versions, commits, children_of, datetime.now(timezone.utc))
+    pinned = pinned_digests(package)
+    doomed = select(versions, commits, pinned, children_of, datetime.now(timezone.utc))
     tagged = sum(bool(v["tags"]) for v in doomed)
-    print(f"{package}: {len(versions)} versions, {len(doomed)} to delete ({tagged} tagged)")
+    print(f"{package}: {len(versions)} versions, {len(doomed)} to delete ({tagged} tagged), {len(pinned)} pinned")
     for v in doomed[:3] + doomed[-3:]:
         print(f"  {v['updated']:%Y-%m-%d} {v['digest'][:19]} {','.join(v['tags'])[:12]}")
     if not delete:
