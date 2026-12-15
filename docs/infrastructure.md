@@ -26,7 +26,7 @@ visitor ─▶ Cloudflare (proxy, TLS, crawler rules, Access for Grafana)
 | Host | What it is |
 |---|---|
 | `bta-prod-k3s` (CX33) | production: k3s, Argo CD, the application, PostgreSQL, observability |
-| `bta-prod-compose` (CX23) | the previous production, on Docker Compose, idle; to be rebuilt as staging on k3s |
+| `bta-staging-k3s` (CX23) | staging, not installed yet ([ADR 0007](./adr/0007-staging-ahead-of-production.md)) |
 | the lab | k3s in Docker (k3d) on the maintainer's machine, the same k3s release capped at 8 GB, where cluster changes are tried first |
 
 What defines each part:

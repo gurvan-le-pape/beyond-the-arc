@@ -12,31 +12,7 @@ locals {
   anywhere = ["0.0.0.0/0", "::/0"]
 }
 
-resource "hcloud_firewall" "compose" {
-  name = "firewall-compose"
-
-  rule {
-    direction  = "in"
-    protocol   = "tcp"
-    port       = "22"
-    source_ips = local.anywhere
-  }
-
-  rule {
-    direction  = "in"
-    protocol   = "tcp"
-    port       = "80"
-    source_ips = local.cloudflare_ranges
-  }
-
-  rule {
-    direction  = "in"
-    protocol   = "tcp"
-    port       = "443"
-    source_ips = local.cloudflare_ranges
-  }
-}
-
+# Both servers run k3s and take the same traffic.
 resource "hcloud_firewall" "k3s" {
   name = "firewall-k3s"
 
@@ -47,8 +23,7 @@ resource "hcloud_firewall" "k3s" {
     source_ips = local.anywhere
   }
 
-  # Traefik, behind Cloudflare like the Compose server's Nginx: from Cloudflare's ranges
-  # only. 6443 (the Kubernetes API) stays closed; it is reached through SSH.
+  # Traefik, behind Cloudflare: from Cloudflare's ranges only. 6443 (the Kubernetes API) stays closed; it is reached through SSH.
   rule {
     direction  = "in"
     protocol   = "tcp"
@@ -64,13 +39,13 @@ resource "hcloud_firewall" "k3s" {
   }
 }
 
-# The production server today, running the Compose stack.
-resource "hcloud_server" "compose" {
-  name               = "bta-prod-compose"
+# The staging server (ADR 0007).
+resource "hcloud_server" "staging" {
+  name               = "bta-staging-k3s"
   server_type        = "cx23"
   location           = "nbg1"
   image              = "ubuntu-24.04"
-  firewall_ids       = [hcloud_firewall.compose.id]
+  firewall_ids       = [hcloud_firewall.k3s.id]
   delete_protection  = true
   rebuild_protection = true
 
@@ -88,7 +63,7 @@ resource "hcloud_server" "compose" {
   }
 }
 
-# The k3s production server, empty until Ansible provisions it.
+# The production server.
 resource "hcloud_server" "k3s" {
   name               = "bta-prod-k3s"
   server_type        = "cx33"
@@ -103,19 +78,29 @@ resource "hcloud_server" "k3s" {
     ignore_changes = [
       image, ssh_keys, user_data,
       keep_disk, shutdown_before_deletion, ignore_remote_firewall_ids,
-      public_net, # see hcloud_server.compose
+      public_net, # see hcloud_server.staging
     ]
   }
+}
+
+moved {
+  from = hcloud_server.compose
+  to   = hcloud_server.staging
+}
+
+moved {
+  from = hcloud_primary_ip.compose_ipv4
+  to   = hcloud_primary_ip.staging_ipv4
 }
 
 # The IPv4 of each server, which the DNS records point at. They outlive their server
 # (auto_delete off) and refuse deletion, so a rebuilt or replaced server can take the
 # same address back. The IPv6 addresses are in no DNS record and stay unmanaged.
-resource "hcloud_primary_ip" "compose_ipv4" {
+resource "hcloud_primary_ip" "staging_ipv4" {
   name              = "primary_ip-125478068"
   type              = "ipv4"
   assignee_type     = "server"
-  assignee_id       = hcloud_server.compose.id
+  assignee_id       = hcloud_server.staging.id
   auto_delete       = false
   delete_protection = true
 

@@ -1,16 +1,11 @@
 # Everything in this stack exists already: Terraform adopts it, never creates it.
 import {
-  to = hcloud_firewall.compose
-  id = "10809843"
-}
-
-import {
   to = hcloud_firewall.k3s
   id = "12166174"
 }
 
 import {
-  to = hcloud_server.compose
+  to = hcloud_server.staging
   id = "126081500"
 }
 
@@ -20,7 +15,7 @@ import {
 }
 
 import {
-  to = hcloud_primary_ip.compose_ipv4
+  to = hcloud_primary_ip.staging_ipv4
   id = "125478068"
 }
 
