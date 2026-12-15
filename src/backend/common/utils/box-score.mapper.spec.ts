@@ -127,7 +127,10 @@ describe("the stored field names", () => {
   // the fields the mapper accepts, by the tests above.
   it("are the counters the scheduler writes", () => {
     const source = readFileSync(
-      join(__dirname, "../../db/python/generation/match_generator.py"),
+      join(
+        __dirname,
+        "../../../../apps/scheduler/generation/match_generator.py",
+      ),
       "utf8",
     );
     const block = /STAT_COLUMNS = \(([\s\S]*?)\)/.exec(source);

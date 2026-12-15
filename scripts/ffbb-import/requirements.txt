@@ -1,6 +1,6 @@
 # Dependencies for the FFBB scraper and the migration builder, fully pinned
 # with transitive dependencies included — same rule and same reason as
-# src/backend/db/python/requirements.txt.
+# apps/scheduler/requirements.txt.
 #
 # `make venv` builds the environment this file describes.
 #

@@ -37,7 +37,7 @@ function periodEndSeconds(period: number): number {
  * on a buzzer belongs to the period it closes, with 0 s left, and the tip-off
  * at 0 s to the first quarter, with all of it left. These lengths must match
  * `QUARTER_LENGTH` and `OVERTIME_LENGTH` in the simulator
- * (`db/python/simulation/match_simulator.py`).
+ * (`apps/scheduler/simulation/match_simulator.py`).
  *
  * @param occurredAt - when the event happened
  * @param startsAt - the match's tip-off

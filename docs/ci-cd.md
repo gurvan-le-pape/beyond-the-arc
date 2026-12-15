@@ -60,7 +60,7 @@ Mutation testing (`npm run mutate -- --mutate <files>`, Stryker) is deliberately
 
 ### scheduler
 
-The scheduler's pytest suite, on Python 3.14 (the version of the scheduler image's base) with `requirements-dev.txt`. It includes property tests (`tests/test_properties.py`, Hypothesis): every pair of a pool meets twice, once at each home, and on any simulation seed the score is the sum of the players' points, no stat line contradicts itself and five players a side are on court from tip-off to the final buzzer. Hypothesis draws new inputs on every run and keeps no example database. A failure prints the `@reproduce_failure` line that replays it, and is a defect, never a flake to rerun. Then ruff (`src/backend/db/python/ruff.toml`: pyflakes, complexity, import order, pyupgrade, bugbear and pycodestyle warnings), which fails the job on any finding. It runs even when a test fails.
+The scheduler's pytest suite, on Python 3.14 (the version of the scheduler image's base) with `requirements-dev.txt`. It includes property tests (`tests/test_properties.py`, Hypothesis): every pair of a pool meets twice, once at each home, and on any simulation seed the score is the sum of the players' points, no stat line contradicts itself and five players a side are on court from tip-off to the final buzzer. Hypothesis draws new inputs on every run and keeps no example database. A failure prints the `@reproduce_failure` line that replays it, and is a defect, never a flake to rerun. Then ruff (`apps/scheduler/ruff.toml`: pyflakes, complexity, import order, pyupgrade, bugbear and pycodestyle warnings), which fails the job on any finding. It runs even when a test fails.
 
 ### contracts
 
@@ -115,11 +115,11 @@ npx prisma migrate deploy && npm run test:integration
 
 The harness refuses a database whose name does not end in `_test`, so a stray `DATABASE_URL` cannot reach the dev or production data.
 
-The same job then runs the scheduler's database tests, `src/backend/db/python/tests/db`, on that database: the repositories' SQL against the schema the migrations built, on fixtures each test commits and removes. They read `TEST_DATABASE_URL`, refuse a name not ending in `_test`, and are skipped when it is unset, so the `scheduler` job's plain `pytest` run needs no database. Locally, once the database above is migrated:
+The same job then runs the scheduler's database tests, `apps/scheduler/tests/db`, on that database: the repositories' SQL against the schema the migrations built, on fixtures each test commits and removes. They read `TEST_DATABASE_URL`, refuse a name not ending in `_test`, and are skipped when it is unset, so the `scheduler` job's plain `pytest` run needs no database. Locally, once the database above is migrated:
 
 ```bash
 docker run --rm --network host -e TEST_DATABASE_URL=postgres://postgres:test@localhost:55434/beyondthearc_test \
-  -v "$PWD/src/backend/db/python":/app -w /app -e PYTHONDONTWRITEBYTECODE=1 python:3.14-slim \
+  -v "$PWD/apps/scheduler":/app -w /app -e PYTHONDONTWRITEBYTECODE=1 python:3.14-slim \
   sh -c 'pip install -q -r requirements-dev.txt && python -m pytest tests/db'
 ```
 

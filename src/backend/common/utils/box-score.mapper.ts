@@ -32,7 +32,7 @@ export interface BoxScoreLine {
 
 /**
  * The counters of a stored line, by the name the scheduler writes
- * (STAT_COLUMNS in db/python/generation/match_generator.py).
+ * (STAT_COLUMNS in apps/scheduler/generation/match_generator.py).
  */
 const COUNTERS = [
   "points",

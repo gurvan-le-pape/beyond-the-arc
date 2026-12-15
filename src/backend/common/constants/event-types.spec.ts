@@ -7,7 +7,7 @@ import { MADE_SHOT_TYPES } from "./event-types";
 /** The keys of the scheduler's `MADE_SHOTS`, read from its source. */
 function schedulerMadeShots(): string[] {
   const source = readFileSync(
-    join(__dirname, "../../db/python/event_rules.py"),
+    join(__dirname, "../../../../apps/scheduler/event_rules.py"),
     "utf8",
   );
   const block = source.slice(source.indexOf("MADE_SHOTS = {"));
