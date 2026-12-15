@@ -4,11 +4,11 @@
 #   infra/k8s/k.sh kubectl get nodes
 #   BTA_CLUSTER=production infra/k8s/k.sh kubectl get nodes
 #
-# BTA_CLUSTER picks the cluster, lab (the default) or production, by the kubeconfig the
-# tools read: ~/.config/bta-k8s/kubeconfig for the lab, which k3d writes, and
-# production.kubeconfig beside it, which `tunnel.sh kubeconfig` writes. Production's API
-# is reached through the SSH tunnel tunnel.sh opens. BTA_CLUSTER is passed into the
-# container, where bootstrap.sh reads it.
+# BTA_CLUSTER picks the cluster, lab (the default), staging or production, by the
+# kubeconfig the tools read: ~/.config/bta-k8s/kubeconfig for the lab, which k3d writes,
+# and <cluster>.kubeconfig beside it for the two servers, which `tunnel.sh kubeconfig`
+# writes. A server's API is reached through the SSH tunnel tunnel.sh opens. BTA_CLUSTER is
+# passed into the container, where bootstrap.sh reads it.
 #
 # The image is built from Dockerfile on first use and tagged by the hash of that file, so
 # a version change rebuilds it. The container runs as the calling user on the host
@@ -38,13 +38,14 @@ mkdir -p "$state" "$cache"
 cluster="${BTA_CLUSTER:-lab}"
 case "$cluster" in
   lab) kubeconfig="$state/kubeconfig" ;;
-  production)
-    kubeconfig="$state/production.kubeconfig"
+  staging | production)
+    kubeconfig="$state/$cluster.kubeconfig"
     [ "$1" != k3d ] || { echo "k.sh: k3d manages the lab only" >&2; exit 2; }
-    [ -f "$kubeconfig" ] || { echo "k.sh: no $kubeconfig; run infra/k8s/tunnel.sh kubeconfig" >&2; exit 2; }
-    "$here/tunnel.sh" check > /dev/null 2>&1 || { echo "k.sh: production's tunnel is down; run infra/k8s/tunnel.sh up" >&2; exit 2; }
+    [ -f "$kubeconfig" ] || { echo "k.sh: no $kubeconfig; run BTA_CLUSTER=$cluster infra/k8s/tunnel.sh kubeconfig" >&2; exit 2; }
+    BTA_CLUSTER="$cluster" "$here/tunnel.sh" check > /dev/null 2>&1 ||
+      { echo "k.sh: $cluster's tunnel is down; run BTA_CLUSTER=$cluster infra/k8s/tunnel.sh up" >&2; exit 2; }
     ;;
-  *) echo "k.sh: BTA_CLUSTER is lab or production, not $cluster" >&2; exit 2 ;;
+  *) echo "k.sh: BTA_CLUSTER is lab, staging or production, not $cluster" >&2; exit 2 ;;
 esac
 
 flags=(--rm -i -u "$(id -u):$(id -g)" --network host -e HOME=/tmp -e BTA_CLUSTER="$cluster"
