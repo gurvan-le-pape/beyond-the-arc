@@ -1,0 +1,89 @@
+const fs = require("node:fs");
+const path = require("node:path");
+
+// Derived from the barrels that actually exist on disk, not a hand-kept list:
+// the rule is `fixable`, so a stale entry would make `eslint --fix` rewrite a
+// working import into one that cannot resolve.
+//
+// Scanning the tree rather than reading the root `barrelsby.json` is
+// deliberate: the backend dev container mounts only `apps/backend`, so the
+// repo root is out of reach there. Disk is also the better authority for this
+// rule: it enforces "import through the barrel that exists", and it cannot
+// disagree with itself.
+const BACKEND_ROOT = path.join(__dirname, "..");
+
+/**
+ * Every directory below `root` that holds an `index.ts`, as an aliased path.
+ * The aliased root itself is skipped: treating `@common` as a barrel would
+ * rewrite every `@common/x/y` import to `"@common"`.
+ */
+function barrelDirsUnder(root, alias) {
+  const found = [];
+
+  const walk = (absolute, relative) => {
+    let entries;
+    try {
+      entries = fs.readdirSync(absolute, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    if (relative && entries.some((e) => e.isFile() && e.name === "index.ts")) {
+      found.push(`${alias}/${relative}`);
+    }
+    for (const entry of entries) {
+      if (entry.isDirectory() && entry.name !== "node_modules") {
+        walk(
+          path.join(absolute, entry.name),
+          relative ? `${relative}/${entry.name}` : entry.name,
+        );
+      }
+    }
+  };
+
+  walk(path.join(BACKEND_ROOT, root), "");
+  return found;
+}
+
+// `common` is the one aliased root with barrels (`@common`, tsconfig.json's
+// `paths`).
+const BARREL_DIRS = barrelDirsUnder("common", "@common");
+
+module.exports = {
+  meta: {
+    type: "suggestion",
+    fixable: "code",
+    docs: {
+      description:
+        "Enforce imports from barrel index instead of direct file paths",
+    },
+    messages: {
+      useBarrelImport:
+        'Import from barrel index instead. Use "{{ barrelPath }}" instead of "{{ foundPath }}"',
+    },
+  },
+  create(context) {
+    return {
+      ImportDeclaration(node) {
+        const importPath = node.source.value.replace(/\/index$/, "");
+
+        const matchingBarrel = BARREL_DIRS.find((barrel) =>
+          importPath.startsWith(barrel + "/"),
+        );
+
+        if (!matchingBarrel) return;
+
+        context.report({
+          node: node.source,
+          messageId: "useBarrelImport",
+          data: {
+            barrelPath: matchingBarrel,
+            foundPath: importPath,
+          },
+          fix(fixer) {
+            return fixer.replaceText(node.source, `"${matchingBarrel}"`);
+          },
+        });
+      },
+    };
+  },
+};

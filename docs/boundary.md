@@ -18,7 +18,7 @@ Everything below is a coupling that **no type and no check carries**. A change o
 
 The simulator writes every event at `starts_at + game seconds`, with no stoppages. Elapsed time therefore *is* the game clock, and two readers rely on it.
 
-The backend derives each event's `period` (1–4, then 5, 6, … for overtime) and `secondsLeft`, the time left in it, in `matchClock` (`src/backend/modules/matches/match-period.ts`). The frontend knows no period length: it shows `secondsLeft` as the clock, and the match-events chart places each period's buzzer at an event's elapsed time plus its `secondsLeft` (`periodEnds` in `src/frontend/features/matches/components/detail/match-body/match-summary-tabs/match-events/match-flow/matchFlow.ts`).
+The backend derives each event's `period` (1–4, then 5, 6, … for overtime) and `secondsLeft`, the time left in it, in `matchClock` (`apps/backend/modules/matches/match-period.ts`). The frontend knows no period length: it shows `secondsLeft` as the clock, and the match-events chart places each period's buzzer at an event's elapsed time plus its `secondsLeft` (`periodEnds` in `apps/frontend/features/matches/components/detail/match-body/match-summary-tabs/match-events/match-flow/matchFlow.ts`).
 
 The period lengths are mirrored, not shared: `QUARTER_LENGTH` and `OVERTIME_LENGTH` in `apps/scheduler/simulation/match_simulator.py`, and `QUARTER_SECONDS` and `OVERTIME_SECONDS` in `match-period.ts`. Each copy is pinned by its own tests — `apps/scheduler/tests/test_quarters.py` asserts the buzzers, `match-period.spec.ts` the period boundaries and the clock at them — but nothing compares the two.
 
@@ -26,7 +26,7 @@ The period lengths are mirrored, not shared: `QUARTER_LENGTH` and `OVERTIME_LENG
 
 ## 2. The response envelope
 
-`TransformInterceptor` (`src/backend/common/interceptors/transform.interceptor.ts`) wraps every successful response in `{ data }`, and paginated results nest `items` inside `data`. The frontend unwraps `data` in one place — `request` in `src/frontend/shared/api/request.ts`, which every request from the server or the browser goes through — and the generated types describe the unwrapped payload.
+`TransformInterceptor` (`apps/backend/common/interceptors/transform.interceptor.ts`) wraps every successful response in `{ data }`, and paginated results nest `items` inside `data`. The frontend unwraps `data` in one place — `request` in `apps/frontend/shared/api/request.ts`, which every request from the server or the browser goes through — and the generated types describe the unwrapped payload.
 
 **Breaks when:** the envelope changes shape. Every fetch fails at runtime with no type error.
 
@@ -36,9 +36,9 @@ Event types, roles, positions, genders, categories and competition levels each e
 
 | place | file |
 | --- | --- |
-| database | CHECK constraints in `src/backend/prisma/migrations/` — the source of truth: event types, genders and levels in `0_init`, categories and positions in `20261016120000_check_category_and_position`; roles have none |
-| backend | `src/backend/common/constants/` |
-| frontend | `src/frontend/shared/constants/` (the kebab-case files) |
+| database | CHECK constraints in `apps/backend/prisma/migrations/` — the source of truth: event types, genders and levels in `0_init`, categories and positions in `20261016120000_check_category_and_position`; roles have none |
+| backend | `apps/backend/common/constants/` |
+| frontend | `apps/frontend/shared/constants/` (the kebab-case files) |
 | scheduler | `apps/scheduler/event_rules.py` and `simulation/tuning.py` |
 
 The generated API types carry the backend's values as string unions, but the frontend constants are not typed against them. The competition time zone follows the same posture (§4).
@@ -55,8 +55,8 @@ That identifier is named once per language, and the three are **deliberately not
 
 | language | constant | file |
 | --- | --- | --- |
-| backend (TS) | `COMPETITION_TIME_ZONE` | `src/backend/common/constants/competition-time-zone.ts` |
-| frontend (TS) | `COMPETITION_TIME_ZONE` | `src/frontend/shared/utils/matchDate.ts` |
+| backend (TS) | `COMPETITION_TIME_ZONE` | `apps/backend/common/constants/competition-time-zone.ts` |
+| frontend (TS) | `COMPETITION_TIME_ZONE` | `apps/frontend/shared/utils/matchDate.ts` |
 | scheduler (Python) | `PARIS` | `apps/scheduler/utils/schedule_utils.py` |
 
 No cross-language mechanism exists in this repo and none was invented for one string. An environment variable would turn a compile-time constant into a runtime input, so a typo becomes a production bug instead of a build failure; a code generator is new build machinery for a value that has never changed. It is the posture §3 takes for the enum lists.
@@ -73,8 +73,8 @@ How stale a page can be is the combination of:
 
 | layer | setting | file |
 | --- | --- | --- |
-| backend | `CACHE_TTL`, applied by the cache interceptor | `src/backend/common/constants/cache-ttls.ts` |
-| frontend server | `ServerRevalidate` on `request` | `src/frontend/shared/api/request.ts` |
+| backend | `CACHE_TTL`, applied by the cache interceptor | `apps/backend/common/constants/cache-ttls.ts` |
+| frontend server | `ServerRevalidate` on `request` | `apps/frontend/shared/api/request.ts` |
 | frontend client | `staleTime` / `gcTime` per query | the table in [`frontend.md`](./frontend.md) |
 
 **Breaks when:** one layer changes alone. A shorter client `staleTime` does nothing if the backend serves a cached response for longer.

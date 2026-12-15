@@ -1,14 +1,13 @@
 # Every image builds with the repo root as context, and the Dockerfiles copy only from
-# src/backend, src/frontend and apps/scheduler: everything else stays out. So does what
+# apps/backend, apps/frontend and apps/scheduler: everything else stays out. So does what
 # a clean checkout lacks, so that a local build sees the files CI's does.
 *
-!src/backend
-!src/frontend
+!apps/backend
+!apps/frontend
 !apps/scheduler
 **/node_modules
 **/dist
 **/.next
 **/coverage
 **/__pycache__
-src/backend/prisma/generated
-src/backend/db/sql
+apps/backend/prisma/generated

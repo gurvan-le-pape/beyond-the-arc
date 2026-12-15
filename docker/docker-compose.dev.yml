@@ -6,7 +6,7 @@ services:
       - NODE_ENV=development
       - HOST=0.0.0.0
     volumes:
-      - ../src/frontend:/app
+      - ../apps/frontend:/app
       - /app/node_modules
 
   backend:
@@ -15,7 +15,7 @@ services:
     environment:
       - NODE_ENV=development
     volumes:
-      - ../src/backend:/app
+      - ../apps/backend:/app
       # Three specs read the scheduler's source by a path relative to the repo root,
       # which from /app is /.
       - ../apps/scheduler:/apps/scheduler:ro

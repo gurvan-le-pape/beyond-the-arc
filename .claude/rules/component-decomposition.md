@@ -1,14 +1,14 @@
 ---
 description: Two component layers — hand-rolled shared primitives and feature components — and when to promote between them.
 paths:
-  - "src/frontend/**/*.tsx"
+  - "apps/frontend/**/*.tsx"
 ---
 
 # Component decomposition
 
 > Source tags: `[manifest]` = this repo's `package.json` / `package-lock.json` · `[upstream]` = official docs for the exact locked version · `[principle]` = general engineering practice · `[project]` = a project convention stated directly by the maintainer.
 
-**Applies to:** `src/frontend`.
+**Applies to:** `apps/frontend`.
 
 ## Two layers, one rule each
 

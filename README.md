@@ -8,9 +8,9 @@ The competition structure is real: clubs, leagues and committees scraped from th
 
 | Part      | Technology                                                                            | Code                         |
 | --------- | ------------------------------------------------------------------------------------- | ---------------------------- |
-| Frontend  | Next.js 16 (App Router), TanStack Query, MapLibre                                     | `src/frontend`               |
-| Backend   | NestJS 11, read-only public REST API                                                  | `src/backend`                |
-| Database  | PostgreSQL through Prisma 7                                                           | `src/backend/prisma`         |
+| Frontend  | Next.js 16 (App Router), TanStack Query, MapLibre                                     | `apps/frontend`              |
+| Backend   | NestJS 11, read-only public REST API                                                  | `apps/backend`               |
+| Database  | PostgreSQL through Prisma 7                                                           | `apps/backend/prisma`        |
 | Scheduler | Python, generates match results, stats and shot charts                                | `apps/scheduler`             |
 | Ops       | k3s, Argo CD, Terraform, Ansible, Docker Compose, GitHub Actions, Prometheus, Grafana | `infra`, `docker`, `.github` |
 
@@ -59,8 +59,8 @@ Clubs, leagues and the map are there as soon as the migrations finish. Matches t
 Lint and typecheck run outside Docker, from inside each project, after `npm ci`:
 
 ```bash
-cd src/backend && npm ci && npm run lint && npm run typecheck
-cd src/frontend && npm ci && npm run lint && npm run typecheck
+cd apps/backend && npm ci && npm run lint && npm run typecheck
+cd apps/frontend && npm ci && npm run lint && npm run typecheck
 ```
 
 The backend's `npm run test` and `npm run build` start with `prisma generate`; once the containers have run, run those two inside the backend container:

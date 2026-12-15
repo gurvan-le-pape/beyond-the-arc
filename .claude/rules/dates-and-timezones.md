@@ -1,10 +1,10 @@
 ---
 description: date-fns / date-fns-tz — store UTC, convert at the edges, never trust the ambient zone.
 paths:
-  - "src/frontend/**/*.ts"
-  - "src/frontend/**/*.tsx"
-  - "src/frontend/**/*.mts"
-  - "src/backend/**/*.ts"
+  - "apps/frontend/**/*.ts"
+  - "apps/frontend/**/*.tsx"
+  - "apps/frontend/**/*.mts"
+  - "apps/backend/**/*.ts"
 ---
 
 # Dates and time zones
@@ -17,8 +17,8 @@ The fact that *both* applications carry the same time-zone library is the signal
 
 ## Declare what you import
 
-- `src/frontend` declares both `date-fns` and `date-fns-tz`. `src/backend` declares **only** `date-fns-tz` and gets `date-fns@4.1.0` transitively. `[manifest]`
-- If backend code imports `date-fns` directly, add it to `src/backend/package.json`. Relying on a transitive resolution means a future `date-fns-tz` release can remove it from under you. `[manifest]`+`[principle]`
+- `apps/frontend` declares both `date-fns` and `date-fns-tz`. `apps/backend` declares **only** `date-fns-tz` and gets `date-fns@4.1.0` transitively. `[manifest]`
+- If backend code imports `date-fns` directly, add it to `apps/backend/package.json`. Relying on a transitive resolution means a future `date-fns-tz` release can remove it from under you. `[manifest]`+`[principle]`
 
 ## Store UTC, convert at the edges
 

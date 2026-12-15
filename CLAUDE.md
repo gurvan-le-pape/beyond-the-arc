@@ -10,9 +10,9 @@ The API is read-only and fully public — no auth.
 
 ## Commands
 
-Locally, the **services** run in Docker Compose — dev servers, database, scheduler, migrations — and `make` targets wrap `docker compose` (see `Makefile`). Production does not: it runs the same images on k3s. The **static checks do not**: after an `npm ci` in the project, lint, format, typecheck, `check:messages` and both builds run bare-metal. That is what CI does — the check jobs run `npm ci` in `src/backend`, `src/frontend` or the repo root, on a runner with no compose stack.
+Locally, the **services** run in Docker Compose — dev servers, database, scheduler, migrations — and `make` targets wrap `docker compose` (see `Makefile`). Production does not: it runs the same images on k3s. The **static checks do not**: after an `npm ci` in the project, lint, format, typecheck, `check:messages` and both builds run bare-metal. That is what CI does — the check jobs run `npm ci` in `apps/backend`, `apps/frontend` or the repo root, on a runner with no compose stack.
 
-Run them from inside the owning project, not the repo root: ESLint walks up from the cwd for its flat config, so from the root it exits **2** — a configuration error, not a lint failure — and Prettier reads its ignore files from the cwd only, so each project's format scripts name the root's `.gitignore` and `.prettierignore` with `--ignore-path`. The one local exception is the backend's `npm run test` and `npm run build`: both begin with `prisma generate`, which fails `EACCES` on a machine that has run the containers, since `src/backend/prisma/generated/` is then owned by root. Run those two in the container.
+Run them from inside the owning project, not the repo root: ESLint walks up from the cwd for its flat config, so from the root it exits **2** — a configuration error, not a lint failure — and Prettier reads its ignore files from the cwd only, so each project's format scripts name the root's `.gitignore` and `.prettierignore` with `--ignore-path`. The one local exception is the backend's `npm run test` and `npm run build`: both begin with `prisma generate`, which fails `EACCES` on a machine that has run the containers, since `apps/backend/prisma/generated/` is then owned by root. Run those two in the container.
 
 ```bash
 make up-dev              # start all services in dev mode (rebuilds)
@@ -24,7 +24,7 @@ make refresh-static-data # re-scrape FFBB and regenerate the static-data migrati
 make e2e                 # end-to-end journeys (e2e/) against the running dev stack
 ```
 
-Backend (`src/backend`):
+Backend (`apps/backend`):
 ```bash
 npm run test                        # prisma generate && jest
 npx jest path/to/file.spec.ts       # run a single test file
@@ -35,7 +35,7 @@ npm run lint:fix                    # eslint --fix + prettier --write
 npm run build                       # prisma generate && nest build
 ```
 
-Frontend (`src/frontend`):
+Frontend (`apps/frontend`):
 ```bash
 npm run lint
 npm run lint:fix                    # same two steps as the backend's
@@ -56,7 +56,7 @@ Root-level `npm run quality` prints the knip and jscpd reports (`quality:knip`, 
 
 `no-unnecessary-condition`, `max-lines-per-function`, `max-params`, `max-depth` and `sonarjs/no-nested-conditional` are `error` in both ESLint configs, and so is `sonarjs/cognitive-complexity`; the backend also keeps cyclomatic `complexity`. The violations that predate them are counted per file and rule in each project's `eslint-suppressions.json`. A new violation fails lint, in a file listed there or not. Fixing a listed one makes lint exit **2** until `npm run lint:prune` lowers the count and the file is committed; here that exit code is not a broken config. Never add to the baseline to get a change through. `noUncheckedIndexedAccess` is off, so `no-unnecessary-condition` calls a guard on a value read from an array unnecessary: keep a guard that is real and give it an inline disable saying why.
 
-Root-level `npm run barrels` (or `make barrels`) regenerates the backend's barrel `index.ts` files under `common/` via barrelsby — needed after adding a file there. It chains `barrels:lint` (`eslint --fix` over those barrels) because barrelsby writes its own `@file` banner and drops the `// src/backend/...` path comment. Regeneration is one-shot: barrelsby 2.8.1 ships no watch mode. The frontend has no barrels.
+Root-level `npm run barrels` (or `make barrels`) regenerates the backend's barrel `index.ts` files under `common/` via barrelsby — needed after adding a file there. It chains `barrels:lint` (`eslint --fix` over those barrels) because barrelsby writes its own `@file` banner and drops the `// apps/backend/...` path comment. Regeneration is one-shot: barrelsby 2.8.1 ships no watch mode. The frontend has no barrels.
 
 ## Rule files
 
@@ -72,35 +72,35 @@ A conflict between 2 and 3 is a signal, not noise: either this file is stale or 
 
 ## Repository-specific conventions
 
-These are enforced by custom ESLint rules in `src/backend/eslint-rules/` and `src/frontend/eslint-rules/`, so violations fail lint/CI, not just style review:
+These are enforced by custom ESLint rules in `apps/backend/eslint-rules/` and `apps/frontend/eslint-rules/`, so violations fail lint/CI, not just style review:
 
-- **File path header comment**: every `.ts`/`.tsx` file must start with a comment giving its own path relative to `src/backend` or `src/frontend`, e.g. `// src/backend/modules/teams/teams.service.ts`. Autofixable via `lint:fix`.
+- **File path header comment**: every `.ts`/`.tsx` file must start with a comment giving its own path relative to `apps/backend` or `apps/frontend`, e.g. `// apps/backend/modules/teams/teams.service.ts`. Autofixable via `lint:fix`.
 - **Backend barrel imports required**: import from the barrel (`@common/dto`) rather than a direct file path. Autofixable. The rule covers the barrels under `common/`, read from disk; a module's own DTOs have no barrel and are imported by file.
 - **Frontend imports name the defining file** (`@/shared/components/primitives/Grid`), or a composite folder's path (`.../detail/match-card`). There are no frontend barrels: `enforce-component-folder-structure` rejects an `index.ts`, and `no-cross-composite-import` keeps a composite's internals private.
-- **Frontend component organization** (structure of `features/*` — composite folders with `index.tsx` roots, hooks/types placement, depth cap, naming): defined in `docs/frontend-conventions.md`, enforced by the structure rules in `src/frontend/eslint-rules/`.
+- **Frontend component organization** (structure of `features/*` — composite folders with `index.tsx` roots, hooks/types placement, depth cap, naming): defined in `docs/frontend-conventions.md`, enforced by the structure rules in `apps/frontend/eslint-rules/`.
 
 ## Backend architecture
 
 How the backend is built: `docs/architecture.md` and `docs/api.md`. The rules:
 
-- Feature modules live under `src/backend/modules/<feature>/`, each with its controller, service, module and `dto/`; `competitions/` and `organizations/` are folders grouping modules, not modules. Each URL prefix has one controller: a route under another resource (`/pools/:id/matches`, `/teams/:id/shots`) lives in that resource's controller and calls the owning module's exported service.
-- **Migrations** (`docs/data-model.md`): change `src/backend/prisma/schema.prisma`, then `npx prisma migrate dev --name <change>`; CHECK constraints and partial indexes are hand-written in migration SQL, since PSL cannot express them. Never edit an applied migration: `migrate deploy` silently ignores the edit everywhere it already ran, and the `contracts` CI job refuses it (`make refresh-static-data` is the one sanctioned exception). A migration runs while the site stays up, so it leaves a schema the running backend still works with, and a backfill over a large table runs in batches after the deploy. A migration file is not atomic: one that must be all-or-nothing says `BEGIN`/`COMMIT` itself.
+- Feature modules live under `apps/backend/modules/<feature>/`, each with its controller, service, module and `dto/`; `competitions/` and `organizations/` are folders grouping modules, not modules. Each URL prefix has one controller: a route under another resource (`/pools/:id/matches`, `/teams/:id/shots`) lives in that resource's controller and calls the owning module's exported service.
+- **Migrations** (`docs/data-model.md`): change `apps/backend/prisma/schema.prisma`, then `npx prisma migrate dev --name <change>`; CHECK constraints and partial indexes are hand-written in migration SQL, since PSL cannot express them. Never edit an applied migration: `migrate deploy` silently ignores the edit everywhere it already ran, and the `contracts` CI job refuses it (`make refresh-static-data` is the one sanctioned exception). A migration runs while the site stays up, so it leaves a schema the running backend still works with, and a backfill over a large table runs in batches after the deploy. A migration file is not atomic: one that must be all-or-nothing says `BEGIN`/`COMMIT` itself.
 - A match's box score is a JSONB column the database only knows is an object: read it through `parseBoxScore` (`common/utils/box-score.mapper.ts`), never by hand.
 - Every successful response is `{ data }` and nothing else (`TransformInterceptor`); paginated endpoints carry their pagination numbers inside `data`. Errors go through `AllExceptionsFilter`, which also reports to Sentry.
 - **API conventions** (enforced by `app.conventions.spec.ts` and `app.swagger.spec.ts`; new-endpoint checklist in `docs/api.md`): every `@Query()` binds a validated DTO class (no primitives, no inline pipes); paginated DTOs extend `PaginationQueryDto` (max limit 100, defaults via `resolvePagination`); a controller passes its query DTO to the service as is, with no parallel filter type; enum params use `@IsEnum` against `common/constants`; integers use `@IsInt`; name search is always the `search` param; list endpoints return `[]` on empty, only by-id endpoints 404; response DTOs use real nested classes (never `type: Object`) and `@ApiProperty({ nullable: true })` for nullable-but-present fields.
-- **OpenAPI contract**: after any DTO change, regenerate `docs/openapi.json` (`npm run build && node dist/scripts/generate-openapi.js` in `src/backend`) and the frontend's `shared/types/api.generated.ts` (`npm run typegen`), and commit both. The `contracts` CI job fails when either is stale, and the deploy depends on it.
+- **OpenAPI contract**: after any DTO change, regenerate `docs/openapi.json` (`npm run build && node dist/scripts/generate-openapi.js` in `apps/backend`) and the frontend's `shared/types/api.generated.ts` (`npm run typegen`), and commit both. The `contracts` CI job fails when either is stale, and the deploy depends on it.
 - **Startup is checked only by booting the images**: lint, tests and `nest build` never start the app. `images-check` (pull requests) and `images` (`main`) start the production images against a migrated PostgreSQL; run `scripts/ci/boot-check.sh` from the repo root for a change that could affect startup.
 
 ## Frontend architecture
 
 How the frontend is built: `docs/frontend.md`. The rules:
 
-- Pages live under `src/frontend/app/[locale]/(chrome)/(public)/` (the site pages `about`, `architecture`, `docs`, `product` beside it in `(chrome)/`, the map in `(fullscreen)/map`); feature logic under `src/frontend/features/<feature>/`, shared UI under `src/frontend/shared/`.
+- Pages live under `apps/frontend/app/[locale]/(chrome)/(public)/` (the site pages `about`, `architecture`, `docs`, `product` beside it in `(chrome)/`, the map in `(fullscreen)/map`); feature logic under `apps/frontend/features/<feature>/`, shared UI under `apps/frontend/shared/`.
 - **Interactive shared primitives wrap react-aria-components.** React Aria owns behaviour, focus and ARIA; the wrapper owns the look and a narrow prop API, takes React Aria's names (its components imported as `Aria*`), and takes its copy as props, never through a translation hook. Where React Aria ships a primitive, wrap it rather than hand-rolling one. This overrides `component-decomposition.md`'s "hand-rolled, not shadcn/ui". Two traps: a `"use client"` primitive turns every helper it exports into a client reference, so variant functions a server component calls live in a plain `*Styles.ts` (`buttonStyles.ts`, `dropdownStyles.ts`); and popovers portal to `<body>`, which sits under a native `<dialog>`'s top layer, so an overlay that can hold a popup is React Aria's `Modal` (as `BottomSheet` is), never a `<dialog>`.
 - **One service module per feature**: `api/x.service.ts` declares each backend endpoint once, over `request` (`shared/api/request.ts`), and both server components and TanStack Query functions call it; a query function passes TanStack's `signal`.
 - **Query Options pattern** for client data fetching, beside the service in `api/`: a key factory (`xKeys.ts`), a query options factory (`xQueries.ts`, the single source of query key, fn and cache config) and thin hooks (`useX.ts`, camelCase, enforced by `enforce-file-naming.js`) that components import.
 - Cache `staleTime`/`gcTime` follow the categories in `docs/frontend.md`: match a new query to an existing category rather than picking values.
-- **`"sideEffects": ["*.css"]`** in `src/frontend/package.json` asserts that nothing but a stylesheet does work at import time. A new module that does — a polyfill, a registration, anything imported as a bare `import "./x"` — goes into that array, or the bundler drops it.
+- **`"sideEffects": ["*.css"]`** in `apps/frontend/package.json` asserts that nothing but a stylesheet does work at import time. A new module that does — a polyfill, a registration, anything imported as a bare `import "./x"` — goes into that array, or the bundler drops it.
 
 ## Looking up library documentation
 

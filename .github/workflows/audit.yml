@@ -46,7 +46,7 @@ jobs:
 
           criticals=0
 
-          for dir in . src/backend src/frontend; do
+          for dir in . apps/backend apps/frontend; do
             # `npm audit` exits non-zero whenever it finds anything, so its
             # status says nothing useful here. The counts are the signal.
             report=$(cd "$dir" && npm audit --json 2>/dev/null || true)

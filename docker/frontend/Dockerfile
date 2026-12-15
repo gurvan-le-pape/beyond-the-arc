@@ -2,11 +2,11 @@ FROM node:24-alpine AS base
 WORKDIR /app
 # See docs/boundary.md, "The competition time zone".
 ENV TZ=UTC
-COPY src/frontend/package*.json ./
+COPY apps/frontend/package*.json ./
 RUN npm ci --prefer-offline --no-audit --progress=false
 
 FROM base AS dev
-COPY src/frontend ./
+COPY apps/frontend ./
 EXPOSE 3000
 CMD ["npm", "run", "dev"]
 
@@ -15,7 +15,7 @@ ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 ARG FRONTEND_URL
 ENV FRONTEND_URL=${FRONTEND_URL}
-COPY src/frontend ./
+COPY apps/frontend ./
 # SENTRY_AUTH_TOKEN is exposed to the build command only, via a BuildKit secret
 # mount. It must never be an ARG/ENV: those persist in the image config pushed
 # to the registry, where anyone who can pull the image can read them.

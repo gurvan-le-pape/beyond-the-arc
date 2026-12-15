@@ -76,7 +76,7 @@ Builds the backend, regenerates `docs/openapi.json`, regenerates the frontend's 
 
 #### Migration immutability
 
-On pull requests, fails when the pull request modifies or deletes a file under `src/backend/prisma/migrations/` (additions are unrestricted), because `prisma migrate deploy` would silently ignore the edit everywhere it already ran ([`data-model.md`](./data-model.md)). A title containing `[refresh-static-data]` lets the sanctioned `make refresh-static-data` rewrite through, with a warning that the description must carry the catch-up SQL — see [`data-pipeline.md`](./data-pipeline.md). Elsewhere the step is skipped, not the job, because `gate` does not accept a skipped job.
+On pull requests, fails when the pull request modifies or deletes a file under `apps/backend/prisma/migrations/` (additions are unrestricted), because `prisma migrate deploy` would silently ignore the edit everywhere it already ran ([`data-model.md`](./data-model.md)). A title containing `[refresh-static-data]` lets the sanctioned `make refresh-static-data` rewrite through, with a warning that the description must carry the catch-up SQL — see [`data-pipeline.md`](./data-pipeline.md). Elsewhere the step is skipped, not the job, because `gate` does not accept a skipped job.
 
 #### Squawk
 
@@ -92,7 +92,7 @@ Runs `npm run quality:deps` from the repo root: dependency-cruiser (`.dependency
 
 ### npm-audit
 
-The one job of `audit.yml`. Runs `npm audit --json` against all three lockfiles — the root, `src/backend` and `src/frontend` — without `npm ci`, since `npm audit` resolves against the lockfile and the registry. Writes the counts to the run summary and **fails only on a `critical` advisory**, or when a report cannot be parsed (a network failure must not read as "clean"). High and moderate advisories are common in transitive devDependencies and mostly unreachable here; failing on them would turn the job permanently red.
+The one job of `audit.yml`. Runs `npm audit --json` against all three lockfiles — the root, `apps/backend` and `apps/frontend` — without `npm ci`, since `npm audit` resolves against the lockfile and the registry. Writes the counts to the run summary and **fails only on a `critical` advisory**, or when a report cannot be parsed (a network failure must not read as "clean"). High and moderate advisories are common in transitive devDependencies and mostly unreachable here; failing on them would turn the job permanently red.
 
 It cannot hold a release: `gate` is in the other workflow. A blocking audit would let a fresh advisory in a transitive devDependency stop unrelated work; a decorative one gets ignored (`sonarcloud`, also non-gating, once sat red for thirty days). Failing on `critical` only is the middle.
 
@@ -100,7 +100,7 @@ It runs on pull requests and on Mondays at 07:00 UTC, because a newly published 
 
 ### Backend integration tests
 
-The last steps of `backend` run the suites under `src/backend/test/integration` against a `postgres:18.7` container, the version production runs, started in the runner's network namespace (see [Runners](#runners)). `prisma migrate deploy` builds the schema from the migrations, so the CHECK constraints and indexes under test are the ones production runs. The unit run excludes these suites and needs no database.
+The last steps of `backend` run the suites under `apps/backend/test/integration` against a `postgres:18.7` container, the version production runs, started in the runner's network namespace (see [Runners](#runners)). `prisma migrate deploy` builds the schema from the migrations, so the CHECK constraints and indexes under test are the ones production runs. The unit run excludes these suites and needs no database.
 
 `match-constraints` and `team-constraints` drive the CHECK constraints and keys with SQL, each test in a transaction it rolls back. `list-queries` runs the list services through real Prisma, and `box-score-reads` the services that read box scores, on fixtures they commit and remove. `it.failing` marks known bugs: such a test fails the suite once the behaviour is fixed, so it has to become a plain `it`.
 
@@ -108,7 +108,7 @@ To run them locally, against a throwaway database:
 
 ```bash
 docker run -d --rm --name integ-pg -e POSTGRES_PASSWORD=test -e POSTGRES_DB=beyondthearc_test -p 55434:5432 postgres:18.7
-cd src/backend
+cd apps/backend
 export DATABASE_URL=postgres://postgres:test@localhost:55434/beyondthearc_test
 npx prisma migrate deploy && npm run test:integration
 ```
@@ -175,7 +175,7 @@ Lint output no longer shows baselined violations. `eslint-suppressions.json` is 
 
 `SonarSource/sonarqube-scan-action` with full git history (`fetch-depth: 0`) and both coverage artifacts, from `backend` and `frontend`. Configuration lives in `sonar-project.properties`; the project is `gurvan-le-pape_beyond-the-arc`. It runs while the repository variable `SONAR_ENABLED` is `true`, is `continue-on-error`, and is absent from `gate`'s `needs:` — a failed quality gate reports without blocking a release.
 
-**The frontend is measured.** `frontend` runs Vitest with `--coverage` and keeps `src/frontend/coverage/lcov.info`, whose paths start at the repository root (`src/frontend/app/…`) because that is where Sonar resolves them. Its harness renders components and hooks, so a pull request's new frontend lines are measured against Sonar's `new_coverage >= 80` like the backend's. The condition is advisory: `gate`, the required check, does not include Sonar's verdict, and tests are written to protect a rule, not to reach it (`docs/frontend-conventions.md`, *Tests*). Sonar's frontend coverage scope matches what Vitest measures — `app/`, `features/`, `lib/`, `shared/` — by excluding the root-level bootstrap and config files and the test support (`testing/`, `*Fixtures.ts`); `sonar-project.properties` gives the reasoning inline.
+**The frontend is measured.** `frontend` runs Vitest with `--coverage` and keeps `apps/frontend/coverage/lcov.info`, whose paths start at the repository root (`apps/frontend/app/…`) because that is where Sonar resolves them. Its harness renders components and hooks, so a pull request's new frontend lines are measured against Sonar's `new_coverage >= 80` like the backend's. The condition is advisory: `gate`, the required check, does not include Sonar's verdict, and tests are written to protect a rule, not to reach it (`docs/frontend-conventions.md`, *Tests*). Sonar's frontend coverage scope matches what Vitest measures — `app/`, `features/`, `lib/`, `shared/` — by excluding the root-level bootstrap and config files and the test support (`testing/`, `*Fixtures.ts`); `sonar-project.properties` gives the reasoning inline.
 
 ### gate
 

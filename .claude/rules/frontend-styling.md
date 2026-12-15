@@ -1,17 +1,17 @@
 ---
 description: Tailwind v3 (not v4), clsx / tailwind-merge / cva, and theming.
 paths:
-  - "src/frontend/**/*.tsx"
-  - "src/frontend/styles/**"
-  - "src/frontend/tailwind.config.js"
-  - "src/frontend/postcss.config.js"
+  - "apps/frontend/**/*.tsx"
+  - "apps/frontend/styles/**"
+  - "apps/frontend/tailwind.config.js"
+  - "apps/frontend/postcss.config.js"
 ---
 
 # Frontend — styling
 
 > Source tags: `[manifest]` = this repo's `package.json` / `package-lock.json` · `[upstream]` = official docs for the exact locked version · `[principle]` = general engineering practice.
 
-**Applies to:** `src/frontend`. **Locked:** `tailwindcss@3.4.19`, `postcss@8.5.14`, `autoprefixer@10.5.0`, `clsx@2.1.1`, `tailwind-merge@3.6.0`, `class-variance-authority@0.7.1`, `next-themes@0.4.6`, `lucide-react@0.563.0`. `[manifest]`
+**Applies to:** `apps/frontend`. **Locked:** `tailwindcss@3.4.19`, `postcss@8.5.14`, `autoprefixer@10.5.0`, `clsx@2.1.1`, `tailwind-merge@3.6.0`, `class-variance-authority@0.7.1`, `next-themes@0.4.6`, `lucide-react@0.563.0`. `[manifest]`
 
 ## This is Tailwind v3, not v4
 

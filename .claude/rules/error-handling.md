@@ -1,9 +1,9 @@
 ---
 description: Backend throws Nest HTTP exceptions with log-only messages; the frontend never renders them and supplies its own translated copy.
 paths:
-  - "src/backend/**/*.ts"
-  - "src/frontend/**/*.ts"
-  - "src/frontend/**/*.tsx"
+  - "apps/backend/**/*.ts"
+  - "apps/frontend/**/*.ts"
+  - "apps/frontend/**/*.tsx"
 ---
 
 # Error handling

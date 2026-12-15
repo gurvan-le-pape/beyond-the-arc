@@ -1,15 +1,15 @@
 ---
 description: MapLibre via react-map-gl, and d3 for maths with React owning the DOM.
 paths:
-  - "src/frontend/**/*.tsx"
-  - "src/frontend/**/*.ts"
+  - "apps/frontend/**/*.tsx"
+  - "apps/frontend/**/*.ts"
 ---
 
 # Frontend — maps and data visualisation
 
 > Source tags: `[manifest]` = this repo's `package.json` / `package-lock.json` · `[upstream]` = official docs for the exact locked version · `[principle]` = general engineering practice.
 
-**Applies to:** `src/frontend`. **Locked:** `maplibre-gl@5.24.0`, `react-map-gl@8.1.1`, `@turf/centroid@7.3.5`, `d3@7.9.0` (+ `@types/d3@7.4.3`), `react-zoom-pan-pinch@4.0.3`, `html-to-image@1.11.13`. `[manifest]`
+**Applies to:** `apps/frontend`. **Locked:** `maplibre-gl@5.24.0`, `react-map-gl@8.1.1`, `@turf/centroid@7.3.5`, `d3@7.9.0` (+ `@types/d3@7.4.3`), `react-zoom-pan-pinch@4.0.3`, `html-to-image@1.11.13`. `[manifest]`
 
 > Map style URL, tile provider, and what the visualisations depict are deliberately out of scope here. This file governs library usage, not cartography or the data domain.
 

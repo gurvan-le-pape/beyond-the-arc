@@ -14,7 +14,7 @@ const FEATURE_LAYERS = [
   ["search", "site"],
 ];
 
-const FEATURES = "^src/frontend/features/";
+const FEATURES = "^apps/frontend/features/";
 const anyOf = (features) => `${FEATURES}(${features.join("|")})/`;
 
 // One rule per layer: its features may not import a feature on the same
@@ -52,7 +52,7 @@ module.exports = {
       name: "shared-not-to-features",
       comment: "shared/ sits below every feature and imports none of them.",
       severity: "error",
-      from: { path: "^src/frontend/shared/" },
+      from: { path: "^apps/frontend/shared/" },
       to: { path: FEATURES },
     },
     {
@@ -66,16 +66,16 @@ module.exports = {
       comment:
         "Utilities sit below the UI; a util importing a component inverts that.",
       severity: "error",
-      from: { path: "^src/frontend/shared/utils" },
-      to: { path: "^src/frontend/shared/components" },
+      from: { path: "^apps/frontend/shared/utils" },
+      to: { path: "^apps/frontend/shared/components" },
     },
     {
       name: "common-not-to-modules",
       comment:
         "common/ is shared by every feature module and depends on none of them.",
       severity: "error",
-      from: { path: "^src/backend/common" },
-      to: { path: "^src/backend/modules" },
+      from: { path: "^apps/backend/common" },
+      to: { path: "^apps/backend/modules" },
     },
   ],
   options: {

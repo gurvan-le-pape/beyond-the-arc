@@ -2,7 +2,7 @@
 Fixtures for the tests that run the repositories against a real PostgreSQL.
 
 They run only when TEST_DATABASE_URL names a database migrated by the
-backend's Prisma migrations (`npx prisma migrate deploy` in src/backend), and
+backend's Prisma migrations (`npx prisma migrate deploy` in apps/backend), and
 refuse one whose name does not end in `_test`: the fixtures commit rows and
 delete them, so a stray URL must not reach the dev or production data. In CI
 they run at the end of the backend job, on the database its integration tests

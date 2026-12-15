@@ -70,10 +70,9 @@ Production runs on single-node k3s, every component deployed by Argo CD from thi
 ```
 .
 ├── apps/
-│   └── scheduler/        # Data pipeline (scheduler, generators, simulators)
-├── src/
 │   ├── backend/          # NestJS API
-│   └── frontend/         # Next.js app
+│   ├── frontend/         # Next.js app
+│   └── scheduler/        # Data pipeline (scheduler, generators, simulators)
 ├── docker/               # Dockerfiles, Compose files (local), and config/ shared
 │                         # by both observability stacks
 ├── scripts/              # ci/ (CI helper scripts), ffbb-import/ (the static-data scraper)
@@ -115,7 +114,7 @@ The API is documented via Swagger (`@nestjs/swagger`), available at `/api/docs` 
 
 ### Request lifecycle
 
-A `GET /api/players/42` passes through these steps in this order. Every piece lives in `src/backend/common/`, and all but the cache are global, wired in `configureApp` (`common/utils/app-bootstrap.util.ts`) and `app.module.ts`.
+A `GET /api/players/42` passes through these steps in this order. Every piece lives in `apps/backend/common/`, and all but the cache are global, wired in `configureApp` (`common/utils/app-bootstrap.util.ts`) and `app.module.ts`.
 
 ```
 request

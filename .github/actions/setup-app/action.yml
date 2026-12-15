@@ -3,7 +3,7 @@ description: Set up Node.js with npm cache and install dependencies for a given 
 
 inputs:
   working-directory:
-    description: App directory to install dependencies in (e.g. src/backend or src/frontend)
+    description: App directory to install dependencies in (e.g. apps/backend or apps/frontend)
     required: true
 
 runs:

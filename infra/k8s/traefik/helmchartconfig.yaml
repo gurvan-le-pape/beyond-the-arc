@@ -10,7 +10,7 @@
 #   which tells load-test requests (infra/k8s/load/) apart from visitors'.
 # - No client address in that log: ClientAddr, ClientHost, ClientPort and ClientUsername
 #   are dropped. The log goes to Loki, kept 31 days, and the application keeps visitors'
-#   addresses out of Loki on purpose (src/backend/common/utils/request-log.util.ts), so
+#   addresses out of Loki on purpose (apps/backend/common/utils/request-log.util.ts), so
 #   this log does too. They would not be the visitor's anyway: ServiceLB rewrites the
 #   source, so Traefik sees an address inside the cluster (10.42.0.1), and behind it a
 #   Cloudflare edge. Cloudflare's dashboard has visitors' addresses when an incident

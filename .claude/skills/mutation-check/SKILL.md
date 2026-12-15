@@ -17,7 +17,7 @@ A few files at a time. Measured: one component ~15 s, seven files ~90 s.
 
 ## 2. Run it
 
-From `src/frontend`, where `node_modules` holds the dev dependencies (in a worktree, `npm ci` there first):
+From `apps/frontend`, where `node_modules` holds the dev dependencies (in a worktree, `npm ci` there first):
 
 ```bash
 npm run mutate -- --mutate "features/x/useY.ts,features/x/components/Z.tsx"

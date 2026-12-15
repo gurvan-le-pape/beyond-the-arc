@@ -1,10 +1,10 @@
 ---
 description: Doc comments — TSDoc, not JSDoc; which tags exist, and what does not check them.
 paths:
-  - "src/frontend/**/*.ts"
-  - "src/frontend/**/*.tsx"
-  - "src/frontend/**/*.mts"
-  - "src/backend/**/*.ts"
+  - "apps/frontend/**/*.ts"
+  - "apps/frontend/**/*.tsx"
+  - "apps/frontend/**/*.mts"
+  - "apps/backend/**/*.ts"
 ---
 
 # Documentation comments

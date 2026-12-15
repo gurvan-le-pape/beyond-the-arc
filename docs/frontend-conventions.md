@@ -1,14 +1,14 @@
 # Frontend component conventions
 
-> Organization rules for feature code under `src/frontend/features/` — where components, hooks, types, and utils live, how composite components are structured, and how the rules are enforced.
+> Organization rules for feature code under `apps/frontend/features/` — where components, hooks, types, and utils live, how composite components are structured, and how the rules are enforced.
 
 ---
 
 ## Overview
 
-Every feature follows the same top-level layout: `components/`, and — only when they have content — `api/`, `constants/`, `hooks/`, `types/`, `utils/`. `competitions/`, `organizations/` and `site/` group sub-features, each with that layout. This document defines the rules *inside* that layout. Most are mechanically enforced by custom ESLint rules in `src/frontend/eslint-rules/` (see [Enforcement](#enforcement)), so violations fail lint/CI rather than style review; [Comments](#comments) is the one section with no rule behind it.
+Every feature follows the same top-level layout: `components/`, and — only when they have content — `api/`, `constants/`, `hooks/`, `types/`, `utils/`. `competitions/`, `organizations/` and `site/` group sub-features, each with that layout. This document defines the rules *inside* that layout. Most are mechanically enforced by custom ESLint rules in `apps/frontend/eslint-rules/` (see [Enforcement](#enforcement)), so violations fail lint/CI rather than style review; [Comments](#comments) is the one section with no rule behind it.
 
-`shared/components/` has its own settled category-folder layout (`primitives/`, `blocks/`, `table/`, …) and is not covered here — except by [Comments](#comments), which applies to all of `src/frontend`.
+`shared/components/` has its own settled category-folder layout (`primitives/`, `blocks/`, `table/`, …) and is not covered here — except by [Comments](#comments), which applies to all of `apps/frontend`.
 
 ---
 
@@ -212,7 +212,7 @@ readonly tickYs: number[];
 
 ## Comments
 
-> Scope: unlike the rest of this document, this section governs **all of `src/frontend`** — `app/`, `features/` and `shared/` alike.
+> Scope: unlike the rest of this document, this section governs **all of `apps/frontend`** — `app/`, `features/` and `shared/` alike.
 
 **A comment must say something the reader cannot get from the line beneath it.** That is the whole test, and it is applied to the *pair* — the comment together with what it sits above — never to the comment alone. Judging comments by reading a list of them is what lets a restatement pass.
 
@@ -331,7 +331,7 @@ Spec files are excluded from Sonar coverage sources. So is test data shared betw
 
 ## Enforcement
 
-Custom ESLint rules in `src/frontend/eslint-rules/`, wired in `eslint.config.mjs` at **error** severity. Each has a `RuleTester` spec beside it (`<rule>.spec.ts`), and they share their path and naming helpers through `utils.js`:
+Custom ESLint rules in `apps/frontend/eslint-rules/`, wired in `eslint.config.mjs` at **error** severity. Each has a `RuleTester` spec beside it (`<rule>.spec.ts`), and they share their path and naming helpers through `utils.js`:
 
 | Rule | Enforces |
 | --- | --- |

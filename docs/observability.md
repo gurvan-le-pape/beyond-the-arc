@@ -102,7 +102,7 @@ There is no `traceId` and no `userId`: the correlation id is `req.id` and the AP
 
 A filter that logged a line of its own would record every failure twice, and counting `error` lines would count each 5xx twice — the more so because pino-http, finding no `res.err`, logs an error it invents (`failed with status code 500`) in place of the real one. Terminus's own `Health Check has failed!` line is switched off (`TerminusModule.forRoot({ logger: false })`) for the same reason.
 
-**Joining a frontend failure to the backend line that caused it.** A server-side fetch failure is logged once, by `handleServerError` (`src/frontend/shared/utils`), and that line carries the backend's id — `[Server fetch failed x-request-id=…]`. The id goes in the message rather than only on the error object because the frontend logger writes it with `console.error`: an own property of the error prints in the block `util.inspect` writes after the stack, which Promtail ships as its own unattached line. So the pair is:
+**Joining a frontend failure to the backend line that caused it.** A server-side fetch failure is logged once, by `handleServerError` (`apps/frontend/shared/utils`), and that line carries the backend's id — `[Server fetch failed x-request-id=…]`. The id goes in the message rather than only on the error object because the frontend logger writes it with `console.error`: an own property of the error prints in the block `util.inspect` writes after the stack, which Promtail ships as its own unattached line. So the pair is:
 
 ```
 {service="frontend"} |= "<id>"

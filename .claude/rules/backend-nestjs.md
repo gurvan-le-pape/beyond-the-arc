@@ -1,15 +1,15 @@
 ---
 description: NestJS 11 on Express 5 — routing changes, framework changes, structure, validation.
 paths:
-  - "src/backend/**/*.ts"
-  - "src/backend/nest-cli.json"
+  - "apps/backend/**/*.ts"
+  - "apps/backend/nest-cli.json"
 ---
 
 # Backend — NestJS and Express
 
 > Source tags: `[manifest]` = this repo's `package.json` / `package-lock.json` · `[upstream]` = official docs for the exact locked version · `[principle]` = general engineering practice.
 
-**Applies to:** `src/backend`. **Locked:** `@nestjs/core@11.1.11`, `@nestjs/common@11.1.11`, `@nestjs/platform-express@11.1.11`, `express@5.2.1`, `rxjs@7.8.2`, `class-validator@0.14.3`, `class-transformer@0.5.1`, `@nestjs/cache-manager@3.1.0` + `cache-manager@7.2.8`, `@nestjs/terminus@11.0.0`. `[manifest]`
+**Applies to:** `apps/backend`. **Locked:** `@nestjs/core@11.1.11`, `@nestjs/common@11.1.11`, `@nestjs/platform-express@11.1.11`, `express@5.2.1`, `rxjs@7.8.2`, `class-validator@0.14.3`, `class-transformer@0.5.1`, `@nestjs/cache-manager@3.1.0` + `cache-manager@7.2.8`, `@nestjs/terminus@11.0.0`. `[manifest]`
 
 Nest 11 runs on **Express 5**. That is the source of most behaviour changes below, and Express 4 examples — which is nearly all Express material — will mislead you. `[manifest]`+`[upstream]`
 
