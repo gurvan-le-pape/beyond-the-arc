@@ -6,9 +6,9 @@
 
 ## Overview
 
-CI/CD is GitHub Actions: `.github/workflows/ci.yml`, plus `audit.yml` for the dependency audit, `image-scan.yml` for the deployed images, `renovate.yml` for the [update report](#update-report) and `ghcr-cleanup.yml` for old ones. Every job runs on self-hosted runners (see [Runners](#runners)). `ci.yml` runs on every pull request and every push to `main`, and can be started by hand (`workflow_dispatch`). On `main` it builds the production images, starts them, pushes them to the GitHub Container Registry (GHCR), and deploys them to the VPS over SSH.
+CI/CD is GitHub Actions: `.github/workflows/ci.yml`, plus `audit.yml` for the dependency audit, `image-scan.yml` for the deployed images, `renovate.yml` for the [update report](#update-report) and `ghcr-cleanup.yml` for old ones. Every job runs on self-hosted runners (see [Runners](#runners)). `ci.yml` runs on every pull request and every push to `main`, and can be started by hand (`workflow_dispatch`). On `main` it builds the production images, starts them, and pushes them to the GitHub Container Registry (GHCR), from where each cluster's Argo CD Image Updater deploys them.
 
-There is no staging environment (see [`architecture.md`](./architecture.md#known-limitations)): a push to `main` that passes CI goes straight to production.
+A push to `main` that passes CI goes straight to production. Staging receives it at the same time, not before (see [`architecture.md`](./architecture.md#known-limitations)).
 
 A ruleset on `main` refuses direct pushes, force-pushes and deletion: every change arrives through a pull request. It also requires one check, [`gate`](#gate), from the GitHub Actions app, to pass on the pull request's latest commit, which does not have to be up to date with `main`. The ruleset names it by job `name:`: renaming `gate` blocks every merge until the ruleset is updated, and any other job can be renamed as long as `gate` still needs it.
 

@@ -169,7 +169,7 @@ The scheduler's Dockerfile creates a dedicated `appuser` and sets `PYTHONPATH` s
 
 ## Known limitations
 
-**Cluster changes are tried on the lab, not on a copy of production.** The lab runs the same k3s release and the same manifests, but not the same data volume or traffic; there is no staging environment (see [`architecture.md`](./architecture.md#known-limitations)). The CX23 becomes staging in phase 7.
+**Cluster changes are tried on the lab, not on a copy of production.** The lab runs the same k3s release and the same manifests, but not the same data volume or traffic. Staging is a real server, but follows `main` at the same time as production, with two leagues and no observability (see [`architecture.md`](./architecture.md#known-limitations)).
 
 **Host configuration is applied by hand.** The Ansible playbooks reproduce each host and `--check --diff` reports drift, but nothing runs them on a schedule or in CI, which holds no server access.
 

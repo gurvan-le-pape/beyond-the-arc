@@ -122,4 +122,4 @@ Static data (the competition structure, scraped from FFBB) is seeded by the `1_s
 
 ## Known limitations
 
-No staging (a CI-passing merge to `main` reaches production within minutes), simulated match data, one node: intentional, listed in `docs/architecture.md` (*Known limitations*) and argued in `docs/adr/`.
+Staging does not hold production back (a CI-passing merge to `main` reaches both within minutes), simulated match data, one node: intentional, listed in `docs/architecture.md` (*Known limitations*) and argued in `docs/adr/`.
