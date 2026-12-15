@@ -62,7 +62,7 @@
       },
       "oneServer": {
         "title": "One server",
-        "description": "Everything runs on a single VPS, with no replica and no staging: a merge to main that passes CI goes straight to production."
+        "description": "Production runs on a single VPS, with no replica. A merge to main that passes CI goes straight to it: staging gets the change at the same time, not before."
       }
     }
   },

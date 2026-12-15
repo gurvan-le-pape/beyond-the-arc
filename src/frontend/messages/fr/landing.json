@@ -62,7 +62,7 @@
       },
       "oneServer": {
         "title": "Un seul serveur",
-        "description": "Tout tourne sur un seul VPS, sans réplique ni préproduction : une fusion sur main qui passe la CI part directement en production."
+        "description": "La production tourne sur un seul VPS, sans réplique. Une fusion sur main qui passe la CI y part directement : la préproduction reçoit le changement en même temps, pas avant."
       }
     }
   },
