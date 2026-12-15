@@ -1,6 +1,6 @@
-# The issuers on bta-staging-k3s (the CX23). They answer DNS-01 once the
-# cloudflare-api-token Secret exists, sealed to this cluster's key (README, Certificates).
+# The issuers on bta-staging-k3s (the CX23): the base, and the Cloudflare token sealed to this cluster's key.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../base
+  - cloudflare-api-token.sealed.yaml
