@@ -14,6 +14,7 @@ A team is created in its pool, so every team has one.
 
 import logging
 import math
+import os
 import random
 from string import ascii_uppercase
 
@@ -46,10 +47,10 @@ Entry = tuple[int, int]
 
 
 def setup_season() -> None:
-    """Set up every league not yet set up for SEASON_YEAR, one transaction each."""
+    """Set up each selected league not yet set up for SEASON_YEAR, one transaction each."""
     logger.info("Starting season setup.")
     with connection.get_pool().connection() as conn, conn.cursor() as cursor:
-        league_ids = team_repository.fetch_league_ids(cursor)
+        league_ids = _selected_leagues(team_repository.fetch_league_ids(cursor))
 
     for league_id in league_ids:
         with connection.get_pool().connection() as conn, conn.cursor() as cursor:
@@ -60,6 +61,26 @@ def setup_season() -> None:
         setup_league(league_id)
 
     logger.info("Season setup complete.")
+
+
+def _selected_leagues(league_ids: list[int]) -> list[int]:
+    """
+    The leagues that get a season: those SEASON_LEAGUE_IDS lists ("5,2"), or all of them
+    when it is not set. Anything else in it raises, an empty value included: falling back
+    to every league would fill the disk of a host sized for two.
+    """
+    setting = os.environ.get("SEASON_LEAGUE_IDS")
+    if setting is None:
+        return league_ids
+    try:
+        selected = {int(value) for value in setting.split(",")}
+    except ValueError:
+        raise ValueError(f"SEASON_LEAGUE_IDS must be league ids separated by commas, got {setting!r}") from None
+    unknown = sorted(selected.difference(league_ids))
+    if unknown:
+        raise ValueError(f"SEASON_LEAGUE_IDS names leagues that do not exist: {unknown}")
+    logger.info("Season limited to leagues %s.", sorted(selected))
+    return sorted(selected)
 
 
 def setup_league(league_id: int) -> None:

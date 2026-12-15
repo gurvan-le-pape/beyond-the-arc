@@ -116,6 +116,8 @@ Every write names the status it expects, so a match that has moved on is left al
 
 `setup_season()` (`generation/season_generator.py`) runs once per season and builds the entire competition structure from scratch. It is **idempotent**: each league is set up in one transaction, and a league that already has teams in this season's championships is skipped, so an interrupted run resumes at the first league it had not committed.
 
+`SEASON_LEAGUE_IDS` limits it to some leagues, as ids separated by commas (`5,2`); unset, every league gets a season. The other leagues keep their committees and clubs, without teams or matches. An empty value, a value that is not a number or an unknown id stops the scheduler at startup. It only chooses which leagues are set up: a league that already has its season keeps it, and its matches are still played.
+
 For each league, then each gender and category:
 
 ### 1. Entries
