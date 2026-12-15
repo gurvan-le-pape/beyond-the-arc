@@ -10,3 +10,15 @@ k3s_sha256: 265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575eddbda
 k3s_config:
   node-name: "{{ inventory_hostname }}"
   write-kubeconfig-mode: "0600"
+  # Image garbage collection. Every merge brings four images tagged with its SHA, and
+  # kubelet's defaults (85/80) collect only once the disk is nearly full: on 2026-12-09
+  # production held 496 images for 45 containers, 43 GB of its 75. The percentages are of
+  # the whole disk, the database included: collection starts above 70 and stops at 60.
+  # The minimum age keeps an image pulled for a rollout in flight.
+  #
+  # An argument kubelet does not know stops k3s from starting, and --check does not see
+  # it: try a new one on the lab's k3s image first.
+  kubelet-arg:
+    - image-gc-high-threshold=70
+    - image-gc-low-threshold=60
+    - minimum-image-ttl-duration=30m
