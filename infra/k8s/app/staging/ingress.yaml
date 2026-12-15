@@ -1,0 +1,39 @@
+# staging.beyondthearc.app through k3s's Traefik, routed as production's: /api to the
+# backend, everything else to the frontend, with the security headers
+# (../base/security-headers.yaml) on every response.
+#
+# Cloudflare proxies the name, so its certificate is one Cloudflare trusts (SSL mode Full
+# (strict)): Let's Encrypt's production CA, by DNS-01, renewed by cert-manager.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app
+  labels:
+    app.kubernetes.io/part-of: beyond-the-arc
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-production
+    traefik.ingress.kubernetes.io/router.middlewares: bta-security-headers@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - staging.beyondthearc.app
+      secretName: staging-tls
+  rules:
+    - host: staging.beyondthearc.app
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  name: http
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  name: http
