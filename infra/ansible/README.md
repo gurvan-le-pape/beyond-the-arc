@@ -5,27 +5,34 @@ host outside the containers and outside the deploy.
 
 | Group | Host | Role in the platform | Connects as |
 |---|---|---|---|
-| `k3s` | `bta-prod-k3s` (CX33) | production since 2026-11-30, k3s | `ansible`, with sudo |
-
-The CX23 (`bta-staging-k3s`) is in no group: it is not installed yet.
+| `k3s` | `bta-prod-k3s` (CX33) | production | `ansible`, with sudo |
+| `k3s` | `bta-staging-k3s` (CX23) | staging ([ADR 0007](../../docs/adr/0007-staging-ahead-of-production.md)) | `ansible`, with sudo |
 
 ## Playbooks
 
-`playbooks/k3s.yml` configures `bta-prod-k3s`: `automation_user` (the `ansible` user, its key, passwordless sudo),
+`playbooks/k3s.yml` configures both hosts the same way: `automation_user` (the `ansible` user, its key, passwordless sudo),
 `journald`, `packages` (base packages, no snapd), `unattended_upgrades` and
 `ssh_hardening` (`00-hardening.conf`, read before cloud-init's
 `50-cloud-init.conf`), then `k3s`: the release binary checked by sha256, its systemd
 unit and `/etc/rancher/k3s/config.yaml`, on a host with no swap. `playbooks/site.yml`
 runs every playbook.
 
+Without `--limit`, a run changes both hosts, and a changed k3s setting restarts k3s on
+each. Name the host, staging first:
+
+```bash
+infra/ansible/ansible.sh ansible-playbook playbooks/k3s.yml --diff --check --limit bta-staging-k3s
+infra/ansible/ansible.sh ansible-playbook playbooks/k3s.yml --diff --limit bta-staging-k3s
+```
+
 The first run on a new k3s host connects as root, since the `ansible` user does not
 exist yet; every later run connects as `ansible`:
 
 ```bash
-infra/ansible/ansible.sh ansible-playbook playbooks/k3s.yml --diff -e ansible_user=root
+infra/ansible/ansible.sh ansible-playbook playbooks/k3s.yml --diff --limit <host> -e ansible_user=root
 ```
 
-What each setting of the k3s host is, and why it is there: `docs/infrastructure.md`, *The CX33*.
+What each setting of a k3s host is, and why it is there: `docs/infrastructure.md`, *The CX33*.
 
 ### The k3s API
 
