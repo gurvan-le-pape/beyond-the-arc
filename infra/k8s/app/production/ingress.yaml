@@ -1,11 +1,7 @@
 # The application through k3s's Traefik: /api to the backend, everything else to the
 # frontend, with the security headers (../base/security-headers.yaml) on every response,
-# routed as the CX23's Nginx routed it. Three names, each proxied by Cloudflare (Terraform):
-#
-# - beyondthearc.app and www.beyondthearc.app, the site's own, served alike (no redirect
-#   between the two).
-# - rehearsal.beyondthearc.app, the name the CX33 was tested under before the cutover of
-#   2026-11-30; it goes when the CX23 is rebuilt.
+# for beyondthearc.app and www.beyondthearc.app, both proxied by Cloudflare (Terraform) and
+# served alike (no redirect between the two).
 #
 # Cloudflare's SSL mode is Full (strict): the certificates must be ones Cloudflare trusts,
 # so the issuer is Let's Encrypt's production CA, by DNS-01, renewed by cert-manager before
@@ -26,9 +22,6 @@ spec:
         - beyondthearc.app
         - www.beyondthearc.app
       secretName: beyondthearc-tls
-    - hosts:
-        - rehearsal.beyondthearc.app
-      secretName: rehearsal-tls
   rules:
     - host: beyondthearc.app
       http:
@@ -48,23 +41,6 @@ spec:
                 port:
                   name: http
     - host: www.beyondthearc.app
-      http:
-        paths:
-          - path: /api
-            pathType: Prefix
-            backend:
-              service:
-                name: backend
-                port:
-                  name: http
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: frontend
-                port:
-                  name: http
-    - host: rehearsal.beyondthearc.app
       http:
         paths:
           - path: /api

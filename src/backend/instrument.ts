@@ -12,7 +12,7 @@ Sentry.init({
   // explicitly, and default to development: the prod image hardcodes
   // NODE_ENV=production, so an absent value can only be a local run.
   // SENTRY_ENVIRONMENT comes first: it names a deployment that runs the
-  // production image but is not production (the k3s lab, the rehearsal host).
+  // production image but is not production (the k3s lab, staging).
   environment:
     process.env.SENTRY_ENVIRONMENT ?? process.env.NODE_ENV ?? "development",
 

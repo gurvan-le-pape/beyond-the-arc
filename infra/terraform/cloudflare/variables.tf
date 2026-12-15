@@ -8,12 +8,6 @@ variable "origin_ipv4" {
   sensitive   = true
 }
 
-variable "rehearsal_origin_ipv4" {
-  description = "Public IPv4 of the k3s server (bta-prod-k3s), behind the rehearsal record."
-  type        = string
-  sensitive   = true
-}
-
 variable "staging_origin_ipv4" {
   description = "Public IPv4 of the staging server (bta-staging-k3s), behind the staging record."
   type        = string

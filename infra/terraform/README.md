@@ -6,7 +6,7 @@ needs only its own token:
 | Stack | Manages | State key |
 |---|---|---|
 | `github/` | repository, `main` ruleset, repository variables, the `build` environment and its variables | `github/terraform.tfstate` |
-| `cloudflare/` | `beyondthearc.app` zone and its DNS records, the Grafana Access application and its ACME bypass, with their policies, the `bta-db-backups` R2 bucket with its lock and lifecycle rules | `cloudflare/terraform.tfstate` |
+| `cloudflare/` | `beyondthearc.app` zone and its DNS records, the Access applications of Grafana and staging, with their policies, the `bta-db-backups` R2 bucket with its lock and lifecycle rules | `cloudflare/terraform.tfstate` |
 | `hetzner/` | the two servers (`bta-prod-k3s`, `bta-staging-k3s`), their IPv4 primary IPs, the firewall they share | `hetzner/terraform.tfstate` |
 
 Terraform imports what exists. Nothing here creates a server, a volume, a bucket or a
@@ -41,9 +41,8 @@ Credentials live in `~/.config/bta-terraform/` (mode 600, outside the repository
   on R2 (Workers R2 Storage Read).
   `hetzner.env`: `HCLOUD_TOKEN`, a Read token of the one Hetzner project.
 - `<stack>.vars.env`: `TF_VAR_*` values that must not be in a public repository
-  (`cloudflare.vars.env`: `TF_VAR_origin_ipv4`, `TF_VAR_rehearsal_origin_ipv4` (the k3s
-  server's, `ssh -G bta-prod-k3s`), `TF_VAR_staging_origin_ipv4` (`ssh -G
-  bta-staging-k3s`), `TF_VAR_grafana_allowed_emails` as a JSON list). Their variables are `sensitive`, so a plan prints `(sensitive value)`
+  (`cloudflare.vars.env`: `TF_VAR_origin_ipv4` (`ssh -G bta-prod-k3s`),
+  `TF_VAR_staging_origin_ipv4` (`ssh -G bta-staging-k3s`), `TF_VAR_grafana_allowed_emails` as a JSON list). Their variables are `sensitive`, so a plan prints `(sensitive value)`
   instead of them; the state still holds them in clear.
 
 Anything else a plan prints, mask before pasting it anywhere.
