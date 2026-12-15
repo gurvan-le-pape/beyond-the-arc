@@ -26,7 +26,7 @@ visitor ─▶ Cloudflare (proxy, TLS, crawler rules, Access for Grafana)
 | Host | What it is |
 |---|---|
 | `bta-prod-k3s` (CX33) | production: k3s, Argo CD, the application, PostgreSQL, observability |
-| `bta-staging-k3s` (CX23) | staging, not installed yet ([ADR 0007](./adr/0007-staging-ahead-of-production.md)) |
+| `bta-staging-k3s` (CX23) | staging: the application with two leagues, under its own Argo CD, without observability or backups ([ADR 0007](./adr/0007-staging-ahead-of-production.md)) |
 | the lab | k3s in Docker (k3d) on the maintainer's machine, the same k3s release capped at 8 GB, where cluster changes are tried first |
 
 What defines each part:
@@ -63,6 +63,8 @@ The external origins are the OpenStreetMap tile server the clubs map draws from 
 **Certificates.** cert-manager issues them from Let's Encrypt by DNS-01: it writes an `_acme-challenge` TXT record through Cloudflare's API, so issuance needs no inbound port and works behind the proxy. One certificate covers the apex and `www`, another Grafana; cert-manager renews both. The Cloudflare token it uses can edit DNS records on this zone only, is sealed per cluster, and **expires on 2027-02-25**: replace and reseal it before then, or renewals stop (`infra/k8s/README.md`, *Certificates*).
 
 **Grafana sits behind Cloudflare Access.** A Zero Trust application (`Grafana`, team `tiny-tree-2362`, Free plan, in `infra/terraform/cloudflare`) covers `grafana.beyondthearc.app`: a visitor proves an allowed e-mail address with a one-time PIN, then still logs in to Grafana. A second application, `Grafana ACME`, bypasses Access on `/.well-known/acme-challenge/` for the CX23's Certbot, which answers HTTP-01 challenges; cert-manager does not need it, and it goes when the CX23 is rebuilt.
+
+**So does staging.** `staging.beyondthearc.app` is a proxied record pointing at the CX23, behind an Access application of its own (`Staging`) with the same allowed addresses. Its certificate is issued by DNS-01, so no path is left open.
 
 ---
 

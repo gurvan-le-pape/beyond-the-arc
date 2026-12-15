@@ -14,8 +14,14 @@ variable "rehearsal_origin_ipv4" {
   sensitive   = true
 }
 
+variable "staging_origin_ipv4" {
+  description = "Public IPv4 of the staging server (bta-staging-k3s), behind the staging record."
+  type        = string
+  sensitive   = true
+}
+
 variable "grafana_allowed_emails" {
-  description = "E-mail addresses allowed through Cloudflare Access to Grafana."
+  description = "E-mail addresses allowed through Cloudflare Access to Grafana and staging."
   type        = list(string)
   sensitive   = true
 }
