@@ -5,7 +5,7 @@
 # CI through scripts/ci/lint-infra.sh.
 #
 # What is validated is what reaches the cluster: the plain manifests as they are, the apps
-# chart as helm template renders it, the application as its lab overlay builds it, and
+# chart as helm template renders it, each cluster's overlays as Kustomize builds them, and
 # each upstream chart an Application installs, rendered at its pinned version with the
 # values this repository gives it.
 # Kubernetes' own kinds are checked against yannh/kubernetes-json-schema, custom resources
@@ -23,15 +23,17 @@ crds=https://raw.githubusercontent.com/datreeio/CRDs-catalog/d330ce2bbe064d75a1f
 rendered=$(mktemp -d)
 trap 'rm -rf "$rendered"' EXIT
 helm template apps apps > "$rendered/apps.yaml"
+helm template apps apps -f apps/values-staging.yaml > "$rendered/apps-staging.yaml"
 helm template apps apps -f apps/values-production.yaml > "$rendered/apps-production.yaml"
-kubectl kustomize app/lab > "$rendered/app-lab.yaml"
-kubectl kustomize app/production > "$rendered/app-production.yaml"
+for cluster in lab staging production; do
+  for part in app issuers database; do
+    kubectl kustomize "$part/$cluster" > "$rendered/$part-$cluster.yaml"
+  done
+done
 # observability/ reads production's files under docker/config/, as Argo CD lets it
-# (argocd/values.yaml, kustomize.buildOptions).
+# (argocd/values.yaml, kustomize.buildOptions). Staging runs none.
 for cluster in lab production; do
   kubectl kustomize --load-restrictor LoadRestrictionsNone "observability/$cluster" > "$rendered/observability-$cluster.yaml"
-  kubectl kustomize "issuers/$cluster" > "$rendered/issuers-$cluster.yaml"
-  kubectl kustomize "database/$cluster" > "$rendered/database-$cluster.yaml"
 done
 
 # An upstream chart, at the version apps/values.yaml pins for its Application, with the

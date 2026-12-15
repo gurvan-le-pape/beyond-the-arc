@@ -1,0 +1,39 @@
+# The application on bta-staging-k3s (the CX23). Argo CD Image Updater keeps it on main's
+# newest images (../../apps/templates/image-updater.yaml); the digests below are only where
+# a recreated app Application starts from, until the updater's next pass.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: bta
+resources:
+  - ../base
+  - ingress.yaml
+# A changed value renames the ConfigMap (a hash suffix), which rolls the pods that use it.
+configMapGenerator:
+  - name: app
+    literals:
+      - FRONTEND_URL=https://staging.beyondthearc.app
+      # The servers' Sentry environment; the frontend's errors otherwise file as
+      # production (its DSN falls back to the committed one).
+      - SENTRY_ENVIRONMENT=staging
+# Bourgogne-Franche-Comté and Corse: a full season does not fit this host's disk. The
+# digests below must be images whose scheduler reads the setting (375e634d or later).
+patches:
+  - target:
+      kind: Deployment
+      name: scheduler
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: SEASON_LEAGUE_IDS
+          value: "2,5"
+# main at a9e631b5.
+images:
+  - name: ghcr.io/gurvan-le-pape/beyond-the-arc/backend
+    digest: sha256:af225c7e45dcb5f758b3c6cf2ef142576acaa2a723fee824f3a1e3fe3d338d8a
+  - name: ghcr.io/gurvan-le-pape/beyond-the-arc/backend-migrate
+    digest: sha256:104a97e2db444d4150a0ff4c2914b3ee338ecd795a226cdfdfe75042b1850e6c
+  - name: ghcr.io/gurvan-le-pape/beyond-the-arc/frontend
+    digest: sha256:2ebdf5ea0e440f41db391435e351fb436bb77c7bb24b2c5d0832f4d8cf903123
+  - name: ghcr.io/gurvan-le-pape/beyond-the-arc/scheduler
+    digest: sha256:ffaec8348eb56d09d8abe9064d9d2fa71b497c859c280535bf23be115bd738da

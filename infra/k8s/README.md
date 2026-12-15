@@ -20,13 +20,13 @@ Traefik, ServiceLB, local-path storage and metrics-server, and its SQLite datast
 | `tunnel.sh` | production's or staging's API through SSH, and its kubeconfig |
 | `bootstrap.sh` | installs Argo CD and hands it the root Application |
 | `root.yaml` | the root Application, which renders `apps/` |
-| `apps/` | the app of apps: a chart with one Application per component; `values-production.yaml` is what production runs |
+| `apps/` | the app of apps: a chart with one Application per component; `values-production.yaml` and `values-staging.yaml` are what those two run |
 | `argocd/values.yaml` | the argo-cd chart's values, for the install and for every sync after it |
 | `database/` | the application's PostgreSQL, a CloudNativePG `Cluster` (`base/`), and production's backups to R2 (`production/`) |
 | `restore.sh` | restores the latest production backup into it |
 | `restore-test-cnpg.sh` | restores production's CloudNativePG backups into a temporary Cluster, to a restore point, and compares it with production |
 | `sealed-secrets-key.sh` | backs up the Sealed Secrets controller's keys, encrypted, here and on R2 |
-| `app/` | the application: a Kustomize base and the lab overlay |
+| `app/` | the application: a Kustomize base and one overlay per cluster |
 | `issuers/` | the certificate issuers, and per cluster the Cloudflare token they use, sealed |
 | `observability/` | Grafana, Loki, the blackbox exporter, Alloy and the scrape targets: a base and one overlay per cluster |
 | `apps/values/` | the values of a chart Application, read by it and by `validate.sh` |
@@ -89,7 +89,9 @@ infra/k8s/tunnel.sh down
 
 `bta-staging-k3s`, the CX23, is reached the same way with `BTA_CLUSTER=staging`, in front
 of `tunnel.sh` as well, which otherwise means production. Its tunnel is on
-127.0.0.1:16444, so both can be up at once.
+127.0.0.1:16444, so both can be up at once. It runs the application without
+observability, backups or ARC (`apps/values-staging.yaml`), with the seasons of two
+leagues (`app/staging/`), at `staging.beyondthearc.app`.
 
 `k.sh` reads `~/.config/bta-k8s/<cluster>.kubeconfig` (contexts named `bta-prod` and
 `bta-staging`), refuses `k3d`, and stops if the tunnel is down. `bootstrap.sh` hands root

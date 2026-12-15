@@ -3,10 +3,10 @@
 # keeps itself and everything else from Git. Runs in the k.sh image, from infra/k8s:
 #   infra/k8s/k.sh ./bootstrap.sh              # the lab, following main
 #   infra/k8s/k.sh ./bootstrap.sh my-branch    # the lab, following a pushed branch
-#   BTA_CLUSTER=production infra/k8s/k.sh ./bootstrap.sh
+#   BTA_CLUSTER=production infra/k8s/k.sh ./bootstrap.sh    # or staging
 #
-# The cluster is k.sh's BTA_CLUSTER. On production, root renders the apps chart with
-# apps/values-production.yaml on top of its defaults; on the lab, with the defaults
+# The cluster is k.sh's BTA_CLUSTER. On production and staging, root renders the apps chart
+# with apps/values-<cluster>.yaml on top of its defaults; on the lab, with the defaults
 # alone.
 #
 # Argo CD is installed from the chart rendered by helm template and applied server-side,
@@ -20,8 +20,8 @@ cd "$(dirname "$0")"
 revision="${1:-main}"
 case "${BTA_CLUSTER:-lab}" in
   lab) value_files='[]' ;;
-  production) value_files='["values-production.yaml"]' ;;
-  *) echo "bootstrap.sh: BTA_CLUSTER is lab or production" >&2; exit 2 ;;
+  staging | production) value_files="[\"values-$BTA_CLUSTER.yaml\"]" ;;
+  *) echo "bootstrap.sh: BTA_CLUSTER is lab, staging or production" >&2; exit 2 ;;
 esac
 chart_version=$(sed -n '/^argocd:/,/^[^ ]/s/^  chartVersion: *//p' apps/values.yaml)
 [ -n "$chart_version" ] || { echo "bootstrap.sh: no argocd.chartVersion in apps/values.yaml" >&2; exit 1; }

@@ -1,0 +1,10 @@
+# Staging, bta-staging-k3s (the CX23): what it runs on top of values.yaml's defaults.
+cluster: staging
+
+components:
+  # 4 GB of memory holds the application, not the monitoring stack beside it.
+  kubePrometheusStack: false
+  observability: false
+  # Nothing in its database needs keeping (../database/staging).
+  barmanCloud: false
+  arc: false

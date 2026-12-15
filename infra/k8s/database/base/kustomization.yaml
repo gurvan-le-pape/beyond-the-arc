@@ -1,4 +1,4 @@
-# The PostgreSQL Cluster both clusters run; each overlay (../lab, ../production) adds what
+# The PostgreSQL Cluster every cluster runs; each overlay (../lab, ../staging, ../production) adds what
 # is its own.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization

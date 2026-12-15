@@ -1,11 +1,11 @@
-# The cluster this chart renders for, lab or production: it names the cluster's own
+# The cluster this chart renders for, lab, staging or production: it names the cluster's own
 # overlay where one component differs between them (app/<cluster>).
 cluster: lab
 
 # The components this cluster runs, one per Application (argocd always runs). These
-# defaults are the lab's, which runs everything; values-production.yaml switches off
-# what production does not run yet. root.yaml reads that file on production only
-# (bootstrap.sh, BTA_CLUSTER).
+# defaults are the lab's, which runs everything; values-staging.yaml and
+# values-production.yaml switch off what those clusters do not run. root.yaml reads the
+# cluster's own file (bootstrap.sh, BTA_CLUSTER).
 components:
   traefik: true
   sealedSecrets: true
