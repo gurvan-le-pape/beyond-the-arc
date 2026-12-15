@@ -1,6 +1,7 @@
 ---
-# The k3s host (CX33): the base, then k3s itself, which refuses a host with swap on.
-- name: Configure the k3s host
+# The k3s hosts, production and staging: the base, then k3s itself, which refuses a host
+# with swap on. --limit picks one.
+- name: Configure the k3s hosts
   hosts: k3s
   roles:
     - automation_user
