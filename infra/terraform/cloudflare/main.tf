@@ -48,6 +48,19 @@ resource "cloudflare_dns_record" "rehearsal" {
   ttl     = 1
 }
 
+# Staging (ADR 0007), proxied like the site. The record waits for the Access application,
+# so the name never answers without it.
+resource "cloudflare_dns_record" "staging" {
+  zone_id = cloudflare_zone.this.id
+  name    = "staging.beyondthearc.app"
+  type    = "A"
+  content = var.staging_origin_ipv4
+  proxied = true
+  ttl     = 1
+
+  depends_on = [cloudflare_zero_trust_access_application.staging]
+}
+
 resource "cloudflare_dns_record" "google_site_verification" {
   zone_id = cloudflare_zone.this.id
   name    = "beyondthearc.app"
@@ -113,6 +126,28 @@ resource "cloudflare_zero_trust_access_application" "grafana_acme" {
 
   # Deleting it puts Let's Encrypt behind the login: Grafana's certificate stops renewing
   # and expires.
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+# Staging is reachable only through Access, for the same addresses as Grafana. Its
+# certificate is renewed by DNS-01, so no path needs to stay open.
+resource "cloudflare_zero_trust_access_application" "staging" {
+  account_id                 = local.account_id
+  name                       = "Staging"
+  type                       = "self_hosted"
+  domain                     = "staging.beyondthearc.app"
+  destinations               = [{ type = "public", uri = "staging.beyondthearc.app" }]
+  session_duration           = "24h"
+  app_launcher_visible       = true
+  auto_redirect_to_identity  = false
+  enable_binding_cookie      = false
+  http_only_cookie_attribute = false
+  options_preflight_bypass   = false
+  policies                   = [{ id = cloudflare_zero_trust_access_policy.grafana_users.id, precedence = 1 }]
+
+  # Deleting it leaves staging open to anyone who finds its address.
   lifecycle {
     prevent_destroy = true
   }
