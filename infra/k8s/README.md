@@ -357,7 +357,7 @@ hand.
 Production has the same two issuers and the same token, sealed to its own key in
 `issuers/production/` (the command above with `BTA_CLUSTER=production` and that path),
 plus a use for the second one: `letsencrypt-production` (`issuers/base/`), the CA
-browsers and Cloudflare's Full (strict) mode trust, for the rehearsal host and then the
+browsers and Cloudflare's Full (strict) mode trust, for the
 real names. Its rate limits are real, so a new name or setting is tried on staging first.
 The token's expiry, 2027-02-25, is then production's too: replace it and reseal both
 before that date. Staging has a token of its own, `bta-staging-cert-manager`, sealed in

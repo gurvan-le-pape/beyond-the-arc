@@ -44,7 +44,7 @@ What defines each part:
 
 ## Network path
 
-**Cloudflare.** `beyondthearc.app`, `www.beyondthearc.app` and `grafana.beyondthearc.app` are proxied records (orange cloud) pointing at the CX33. `rehearsal.beyondthearc.app`, the name the CX33 was tested under before the cutover, points there too, with its certificate and Ingress rule; all three go with the CX23's rebuild. The zone's SSL/TLS mode is **Full (strict)**: Cloudflare terminates the visitor's TLS, then opens a second TLS connection to the origin and verifies its certificate, so an expired or wrongly named origin certificate takes the site down. The crawler rules and the managed challenge on `/en/players/…` and `/en/matches/…` live in the zone.
+**Cloudflare.** `beyondthearc.app`, `www.beyondthearc.app` and `grafana.beyondthearc.app` are proxied records (orange cloud) pointing at the CX33. The zone's SSL/TLS mode is **Full (strict)**: Cloudflare terminates the visitor's TLS, then opens a second TLS connection to the origin and verifies its certificate, so an expired or wrongly named origin certificate takes the site down. The crawler rules and the managed challenge on `/en/players/…` and `/en/matches/…` live in the zone.
 
 **The firewall.** `firewall-k3s` (`infra/terraform/hetzner/main.tf`) opens TCP 22 to everyone, and 80 and 443 to Cloudflare's published ranges only, so a request sent straight to the server's address times out instead of skipping Cloudflare's rules and the Access gate. The Kubernetes API (6443) is not open: it is reached through an SSH tunnel (`infra/k8s/tunnel.sh`). The ranges are a list in that file, as they stood on 2026-11-18: if Cloudflare adds one, traffic through it is refused until the list is updated.
 
@@ -62,7 +62,7 @@ The external origins are the OpenStreetMap tile server the clubs map draws from 
 
 **Certificates.** cert-manager issues them from Let's Encrypt by DNS-01: it writes an `_acme-challenge` TXT record through Cloudflare's API, so issuance needs no inbound port and works behind the proxy. One certificate covers the apex and `www`, another Grafana; cert-manager renews both. The Cloudflare token it uses can edit DNS records on this zone only, is sealed per cluster, and **expires on 2027-02-25**: replace and reseal it before then, or renewals stop (`infra/k8s/README.md`, *Certificates*).
 
-**Grafana sits behind Cloudflare Access.** A Zero Trust application (`Grafana`, team `tiny-tree-2362`, Free plan, in `infra/terraform/cloudflare`) covers `grafana.beyondthearc.app`: a visitor proves an allowed e-mail address with a one-time PIN, then still logs in to Grafana. A second application, `Grafana ACME`, bypasses Access on `/.well-known/acme-challenge/` for the CX23's Certbot, which answers HTTP-01 challenges; cert-manager does not need it, and it goes when the CX23 is rebuilt.
+**Grafana sits behind Cloudflare Access.** A Zero Trust application (`Grafana`, team `tiny-tree-2362`, Free plan, in `infra/terraform/cloudflare`) covers `grafana.beyondthearc.app`: a visitor proves an allowed e-mail address with a one-time PIN, then still logs in to Grafana.
 
 **So does staging.** `staging.beyondthearc.app` is a proxied record pointing at the CX23, behind an Access application of its own (`Staging`) with the same allowed addresses. Its certificate is issued by DNS-01, so no path is left open.
 

@@ -9,7 +9,7 @@ import { sentryOptions } from "./sentry.options";
 // host that runs the image, so the browser's environment cannot come from a
 // build variable the way the server's does (SENTRY_ENVIRONMENT): a production
 // build is `production` on these names and takes the hostname anywhere else
-// (lab.beyondthearc.app, rehearsal.beyondthearc.app, localhost).
+// (lab.beyondthearc.app, staging.beyondthearc.app, localhost).
 const productionHosts = new Set(["beyondthearc.app", "www.beyondthearc.app"]);
 
 function sentryEnvironment(): string {
