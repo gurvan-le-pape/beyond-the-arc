@@ -11,7 +11,7 @@
 #
 # The credentials are an R2 token with Object Read & Write on this bucket only
 # (r2-cnpg.sealed.yaml): it must read, to restore and to apply the retention. The backups
-# are encrypted at rest by R2 and not by age as the CX23's dumps are, since Barman cannot.
+# are encrypted at rest by R2 and not by age as the nightly dumps are (db-backup.yaml), since Barman cannot.
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
 metadata:

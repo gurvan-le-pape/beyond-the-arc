@@ -554,7 +554,7 @@ groups:
         # until it can: archiving that stays broken ends with a full disk and a
         # stopped database, and every point in time after the failure is missing
         # from the backups. Ten minutes rides out one failed upload retried.
-        # No series is a host without WAL archiving (the CX23), so it is not an
+        # No series is a host without WAL archiving (Compose), so it is not an
         # alert; a k3s host losing these metrics loses the plugin's too, which
         # Database Backup Missing catches.
         noDataState: OK

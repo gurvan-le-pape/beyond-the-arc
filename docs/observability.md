@@ -19,9 +19,9 @@ The observability stack, one row per concern:
 
 ### Where it runs
 
-Production is single-node k3s (`docs/infrastructure.md`): Prometheus comes from kube-prometheus-stack, and Grafana, Loki, Alloy and the blackbox exporter are the `observability` Application, all in the `monitoring` namespace (`infra/k8s/observability/`). Locally, and on the CX23 while it is the rollback host, the same tools run as Compose services. Both read the same files under `docker/config/` (Grafana's provisioning, the alert rules, the dashboards, Loki's configuration and the blackbox modules), so a rule or a dashboard is changed once. Where the two differ:
+Production is single-node k3s (`docs/infrastructure.md`): Prometheus comes from kube-prometheus-stack, and Grafana, Loki, Alloy and the blackbox exporter are the `observability` Application, all in the `monitoring` namespace (`infra/k8s/observability/`). Locally, the same tools run as Compose services. Staging runs none of them. Both read the same files under `docker/config/` (Grafana's provisioning, the alert rules, the dashboards, Loki's configuration and the blackbox modules), so a rule or a dashboard is changed once. Where the two differ:
 
-| | k3s (production) | Compose (local, CX23) |
+| | k3s (production) | Compose (local) |
 | --- | --- | --- |
 | Log shipping | Alloy reads every pod's logs through the Kubernetes API | Promtail tails containers through the Docker socket |
 | `service` label | the pod's `app.kubernetes.io/name` | the Compose service |
@@ -179,7 +179,7 @@ Prometheus scrapes every 15 seconds and retains data for 15 days (`--storage.tsd
 
 The backend exposes metrics at `GET /metrics` using `@willsoto/nestjs-prometheus` with `prom-client`. Default metrics are enabled — these cover Node.js process memory, CPU usage, event loop lag, and active handles. Custom counters and histograms are registered in `AppModule` and populated by `HttpMetricsInterceptor`, tracking request rates, error rates, and latency by route and status code.
 
-The route sits outside the `/api` global prefix and is not routed by Traefik (or the CX23's Nginx), so it is reachable from inside the cluster or the Docker network only — externally `/metrics` falls through to the frontend's locale routing (307) and `/api/metrics` is a 404. That is required, not incidental: a public metrics endpoint on an app with no authentication is a free description of its internals.
+The route sits outside the `/api` global prefix and is not routed by Traefik, so it is reachable from inside the cluster or the Docker network only — externally `/metrics` falls through to the frontend's locale routing (307) and `/api/metrics` is a 404. That is required, not incidental: a public metrics endpoint on an app with no authentication is a free description of its internals.
 
 ### Host metrics — node-exporter
 
@@ -237,7 +237,7 @@ Promtail runs as a Docker Compose service and ships all container logs to Loki. 
 
 Loki stores and indexes the log stream. It is configured for single-node operation — no replication, in-memory ring, `tsdb` index (schema `v13`, via `tsdb_shipper`) with filesystem chunk storage. Log retention is 31 days (`retention_period: 744h`) and is enforced: the compactor runs with `retention_enabled: true`. Configuration is mounted from `docker/config/loki.yml`.
 
-Loki runs as user `10001:10001` as required by the official Grafana image and has a 0.5 CPU / 512MB RAM resource limit to prevent the observability stack from crowding out application services on the constrained CX23.
+Loki runs as user `10001:10001` as required by the official Grafana image and has a 0.5 CPU / 512MB RAM resource limit under Compose, to keep the observability stack from crowding out the application.
 
 ---
 
@@ -301,7 +301,7 @@ Grafana Alerting fires email notifications via Gmail SMTP when thresholds are cr
 | CPU Saturated   | host CPU busy > 80%, averaged over cores — the Host CPU Usage panel's expression | 30m  |
 | Endpoint Unreachable | `probe_success < 1` — any probed target stops answering               | 2m   |
 | Database Backup Missing | a backup is overdue in R2: the nightly dump after 26 h (the `db-backup` CronJob's `kube_cronjob_status_last_successful_time`), the k3s cluster's weekly CloudNativePG base backup after 170 h (`barman_cloud_cloudnative_pg_io_last_available_backup_timestamp`); or neither metric exists | 5m   |
-| WAL Archiving Failing | PostgreSQL's newest WAL archiving attempt failed (`cnpg_pg_stat_archiver_last_failed_time` newer than `…_last_archived_time`); no series, as on the CX23, is not an alert | 10m  |
+| WAL Archiving Failing | PostgreSQL's newest WAL archiving attempt failed (`cnpg_pg_stat_archiver_last_failed_time` newer than `…_last_archived_time`); no series, as under Compose, is not an alert | 10m  |
 
 **`Backend 5xx Rate` measures an absolute rate, and is now named for it.** `0.01` is 0.01 5xx responses per second — roughly one every 100 seconds, or about three in five minutes — and nothing divides by the total request rate. It was called *High Error Rate* and annotated "exceeded 1%" until 2026-08-16, promising a ratio that no part of the rule computed. The rule was kept and the label fixed, rather than the reverse, because at this deployment's volume a percentage is the wrong instrument rather than the right one worded badly:
 
@@ -311,7 +311,7 @@ Grafana Alerting fires email notifications via Gmail SMTP when thresholds are cr
 
 What it catches is "5xx responses are being served at all, steadily". The trade-off accepted is that absolute thresholds do not scale with traffic: if sustained volume ever clears ~1 req/s, this wants revisiting as a ratio with a minimum-volume guard, which needs a second query, a `$A / $B` expression and a floor.
 
-The rules are provisioned from `docker/config/grafana/provisioning/alerting/rules.yml`. **Grafana reads that file only at startup.** `docker compose up -d` recreates a container only when its *configuration* changes, and the provisioning directory is a bind mount whose file contents are not part of that hash — so under Compose an alerting change reaches the host and does nothing until Grafana restarts. Datasources (`provisioning/datasources/`) are read the same way. The CX23's deploy script restarted Grafana when, and only when, a deploy changed anything under `provisioning/alerting/` or `provisioning/datasources/`; a restart resets the `for:` clocks, which run 2–10 minutes, so it is not done unconditionally.
+The rules are provisioned from `docker/config/grafana/provisioning/alerting/rules.yml`. **Grafana reads that file only at startup.** `docker compose up -d` recreates a container only when its *configuration* changes, and the provisioning directory is a bind mount whose file contents are not part of that hash — so under Compose an alerting change does nothing until Grafana restarts. Datasources (`provisioning/datasources/`) are read the same way. A restart resets the `for:` clocks, which run 2–10 minutes.
 
 Production's cluster reads the same files (`infra/k8s/observability/base/`, see `infra/k8s/README.md`): its ConfigMaps are built from `docker/config/grafana/provisioning/`, `loki.yml` and `blackbox.yml`. The ConfigMap's name carries a hash of its contents, so a changed file renames it and Argo CD's next sync restarts Grafana, for that change only.
 
@@ -336,7 +336,7 @@ The backend exposes three health endpoints under `/api/health`:
 - **It does not restart anything.** Measured, not assumed: a container held unhealthy for 20 s under `restart: unless-stopped` reported `RestartCount 0` and an unchanged `StartedAt`. Docker's restart policy fires on process *exit*, not on health status — auto-restart on unhealthy needs Swarm mode or an autoheal sidecar, and neither is deployed here.
 - **It notifies nobody.** Prometheus scrapes `/metrics`, not Docker's health status, so an unhealthy container produces no series, no `up` change and no alert.
 
-What it does buy: the three indicators execute on a schedule rather than only during the deploy's post-deploy check, and their verdict shows in `docker compose ps` — so `Up 2 minutes (unhealthy)` is visible to anyone looking at the box. Turning that verdict into a *notification* is the `blackbox-http` probe's job: it requests the same routes over HTTP, so a failure becomes `probe_success 0` and fires *Endpoint Unreachable*. The healthcheck and the probe overlap deliberately — the healthcheck is what `docker compose ps` reads, the probe is what alerts.
+What it does buy: the three indicators execute on a schedule and their verdict shows in `docker compose ps` — so `Up 2 minutes (unhealthy)` is visible at a glance. Turning that verdict into a *notification* is the `blackbox-http` probe's job: it requests the same routes over HTTP, so a failure becomes `probe_success 0` and fires *Endpoint Unreachable*. The healthcheck and the probe overlap deliberately — the healthcheck is what `docker compose ps` reads, the probe is what alerts.
 
 Verified end to end: stopping the database moves the backend to `unhealthy` after ~92 s (three 30 s retries) with the probe log showing `0 0 1 1 1`, and restarting it recovers to `healthy` in ~32 s. Note the probe uses `--spider`, so it records *that* a check failed, not which indicator — read the endpoint directly to find out.
 
@@ -346,7 +346,7 @@ Verified end to end: stopping the database moves the backend to `unhealthy` afte
 
 **No distributed tracing.** There is no OpenTelemetry or Tempo integration. For a single-node, single-process backend this is an acceptable omission, but it means there is no unified view of a request crossing the frontend SSR layer and the backend API — only the two log streams and the `x-request-id` that joins them, one query each way.
 
-**The correlation id stops at the API boundary.** It is minted per *backend* request, so the document request the browser made has no id of its own and one page render fans out into several unrelated ids. An id generated at the edge and passed both upstream and back to the client would close this, which would also give a user something quotable when an SSR render fails — the error boundary never sees the backend's id, since a production build replaces a server-thrown error with a generic message plus a `digest` before the client receives it. The edge is now Traefik, which has no built-in request id like Nginx's `$request_id`: it would take a Traefik plugin, or the frontend minting the id for its own fetches.
+**The correlation id stops at the API boundary.** It is minted per *backend* request, so the document request the browser made has no id of its own and one page render fans out into several unrelated ids. An id generated at the edge and passed both upstream and back to the client would close this, which would also give a user something quotable when an SSR render fails — the error boundary never sees the backend's id, since a production build replaces a server-thrown error with a generic message plus a `digest` before the client receives it. The edge is Traefik, which has no built-in request id: it would take a Traefik plugin, or the frontend minting the id for its own fetches.
 
 **Availability now covers the frontend, the backend and the database; the scheduler, Loki, Promtail and Grafana are still unwatched.** `up` covers only what instruments itself (`backend`, `node`, `prometheus`, and the exporter jobs), which is why the healthchecks alone never closed this: a Docker health status is not a metric and nothing read it. The `blackbox-http`/`blackbox-tcp` probes are what closed it, for the three services a user notices first — verified by stopping the frontend container, which took `probe_success` to 0 while every `up` series stayed at 1. The scheduler exposes no metrics or health endpoint to probe, so it stays unwatched; Grafana's `:3001/metrics` is the obvious next target.
 

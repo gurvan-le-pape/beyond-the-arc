@@ -213,7 +213,7 @@ On production the Cluster archives its WAL continuously and takes a base backup 
 Monday at 03:00 UTC, uncompressed since R2 refuses barman-cloud's compressed multipart
 uploads (`database/production/object-store.yaml`), through the Barman Cloud Plugin, to the `bta-db-backups` bucket under
 `cnpg/production/` (`database/production/`). Any point in the last 14 days can be
-restored; the plugin deletes what is older. Unlike the CX23's dumps, nothing under
+restored; the plugin deletes what is older. Unlike the nightly dumps below, nothing under
 `cnpg/` is locked in R2: Barman rewrites `backup.info` during a base backup, and may write a
 WAL key twice, and a lock refuses both (`../terraform/cloudflare/r2.tf`).
 
@@ -221,8 +221,8 @@ The R2 token is `r2-cnpg`, sealed to production's key (`r2-cnpg.sealed.yaml`). I
 the bucket, which restoring and the retention both need, so these backups are encrypted at
 rest by R2 only, not by age.
 
-Beside them, the `db-backup` CronJob (`database/production/db-backup.yaml`) makes the
-nightly dump the CX23 made: `pg_dump` at 04:30 Paris time, in the database's own image,
+Beside them, the `db-backup` CronJob (`database/production/db-backup.yaml`) makes a
+nightly dump: `pg_dump` at 04:30 Paris time, in the database's own image,
 encrypted to the maintainer's age public key, uploaded under `daily/` (and `weekly/` on
 Mondays), where the bucket's lock keeps it 7 or 28 days whatever a token does. It is the
 copy that survives a deleted `cnpg/` prefix or a broken operator, and the one `restore.sh`
@@ -300,7 +300,7 @@ request every 0.2 s, failed none of about 1,700 requests (2 of 475 without that 
 A deploy no longer has the seconds of 502 that recreating the compose containers gives.
 
 The Ingress (`app/lab/ingress.yaml`) serves `lab.beyondthearc.app` through k3s's
-Traefik, routed as production's Nginx routes it: `/api`, the API and its Swagger UI, to
+Traefik, routed as production's: `/api`, the API and its Swagger UI, to
 the backend; everything else to the frontend. The frontend's bundle calls the relative
 `/api`, so the browser's requests go to the lab as well. No public DNS record points at
 the lab; a client resolves the name to it:
@@ -313,8 +313,8 @@ infra/k8s/k.sh kubectl -n bta logs deploy/scheduler -f
 For a browser, `127.0.0.1 lab.beyondthearc.app` in the hosts file (on WSL, Windows'
 `C:\Windows\System32\drivers\etc\hosts`), then `https://lab.beyondthearc.app:8443/en`,
 past the warning for the staging certificate. As in production, plain HTTP is redirected
-to HTTPS (`traefik/helmchartconfig.yaml`) and every response carries the security headers
-Nginx sets, CSP and HSTS among them (the `security-headers` Middleware,
+to HTTPS (`traefik/helmchartconfig.yaml`) and every response carries the security
+headers, CSP and HSTS among them (the `security-headers` Middleware,
 `app/base/security-headers.yaml`).
 
 ## Certificates
@@ -365,7 +365,7 @@ before that date. Staging has a token of its own, `bta-staging-cert-manager`, se
 
 ## Observability
 
-The monitoring stack on Kubernetes, beside its Compose form (local, and the CX23):
+The monitoring stack on Kubernetes, beside its local Compose form:
 
 | Compose | k3s (production, lab) |
 |---|---|

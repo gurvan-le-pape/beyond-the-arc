@@ -1,8 +1,6 @@
-# Grafana's alert e-mail on production's cluster: the Gmail address and app password the
-# CX23's Grafana sends with (GMAIL_ADDRESS, GMAIL_APP_PASSWORD in its .env). The plain
-# values are on the maintainer's machine only, in
-# ~/.config/bta-k8s/grafana-smtp-production.env (mode 600), copied from the CX23's .env
-# without being displayed. Sealed to bta-prod-k3s's key, as the grafana-smtp Secret in
+# Grafana's alert e-mail on production's cluster: the Gmail address and app password it
+# sends with. The plain values are on the maintainer's machine only, in
+# ~/.config/bta-k8s/grafana-smtp-production.env (mode 600). Sealed to bta-prod-k3s's key, as the grafana-smtp Secret in
 # monitoring, again like this:
 #   BTA_CLUSTER=production ./k.sh sh -c 'kubectl create secret generic grafana-smtp
 #     --namespace monitoring --from-env-file=/dev/stdin --dry-run=client -o json |

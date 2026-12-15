@@ -3,7 +3,7 @@
 # reaching Grafana's own login. The certificate is Let's Encrypt's production CA by
 # DNS-01, which needs no path open through Access.
 #
-# Only the two headers Grafana does not send itself, as on the CX23: it already sends
+# Only the two headers Grafana does not send itself: it already sends
 # X-Content-Type-Options and X-Frame-Options, and a second copy would duplicate them.
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
