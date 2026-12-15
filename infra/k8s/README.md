@@ -17,7 +17,7 @@ Traefik, ServiceLB, local-path storage and metrics-server, and its SQLite datast
 | `k.sh` | runs one of those tools in that image |
 | `validate.sh` | validates the manifests with kubeconform |
 | `lab/cluster.yaml` | the lab cluster, as k3d's configuration |
-| `tunnel.sh` | production's API through SSH, and its kubeconfig |
+| `tunnel.sh` | production's or staging's API through SSH, and its kubeconfig |
 | `bootstrap.sh` | installs Argo CD and hands it the root Application |
 | `root.yaml` | the root Application, which renders `apps/` |
 | `apps/` | the app of apps: a chart with one Application per component; `values-production.yaml` is what production runs |
@@ -87,8 +87,12 @@ BTA_CLUSTER=production infra/k8s/k.sh ./bootstrap.sh
 infra/k8s/tunnel.sh down
 ```
 
-`k.sh` reads `~/.config/bta-k8s/production.kubeconfig` for it (contexts named
-`bta-prod`), refuses `k3d`, and stops if the tunnel is down. `bootstrap.sh` hands root
+`bta-staging-k3s`, the CX23, is reached the same way with `BTA_CLUSTER=staging`, in front
+of `tunnel.sh` as well, which otherwise means production. Its tunnel is on
+127.0.0.1:16444, so both can be up at once.
+
+`k.sh` reads `~/.config/bta-k8s/<cluster>.kubeconfig` (contexts named `bta-prod` and
+`bta-staging`), refuses `k3d`, and stops if the tunnel is down. `bootstrap.sh` hands root
 `apps/values-production.yaml`, which switches off what production does not run: the ARC
 runners, until CI builds images without the Docker socket.
 
