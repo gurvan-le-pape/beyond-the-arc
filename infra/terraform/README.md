@@ -7,7 +7,7 @@ needs only its own token:
 |---|---|---|
 | `github/` | repository, `main` ruleset, repository variables, the `build` environment and its variables | `github/terraform.tfstate` |
 | `cloudflare/` | `beyondthearc.app` zone and its DNS records, the Grafana Access application and its ACME bypass, with their policies, the `bta-db-backups` R2 bucket with its lock and lifecycle rules | `cloudflare/terraform.tfstate` |
-| `hetzner/` | the two servers (`bta-prod-compose`, `bta-prod-k3s`), their IPv4 primary IPs, the two firewalls | `hetzner/terraform.tfstate` |
+| `hetzner/` | the two servers (`bta-prod-k3s`, `bta-staging-k3s`), their IPv4 primary IPs, the firewall they share | `hetzner/terraform.tfstate` |
 
 Terraform imports what exists. Nothing here creates a server, a volume, a bucket or a
 repository, and every imported resource that holds data carries `prevent_destroy`. The

@@ -7,7 +7,7 @@ host outside the containers and outside the deploy.
 |---|---|---|---|
 | `k3s` | `bta-prod-k3s` (CX33) | production since 2026-11-30, k3s | `ansible`, with sudo |
 
-The CX23 (`bta-prod-compose`) is in no group: it is idle until it is rebuilt as staging.
+The CX23 (`bta-staging-k3s`) is in no group: it is not installed yet.
 
 ## Playbooks
 
