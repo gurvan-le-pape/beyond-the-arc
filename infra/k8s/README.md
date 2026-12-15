@@ -360,7 +360,8 @@ plus a use for the second one: `letsencrypt-production` (`issuers/base/`), the C
 browsers and Cloudflare's Full (strict) mode trust, for the rehearsal host and then the
 real names. Its rate limits are real, so a new name or setting is tried on staging first.
 The token's expiry, 2027-02-25, is then production's too: replace it and reseal both
-before that date.
+before that date. Staging has a token of its own, `bta-staging-cert-manager`, sealed in
+`issuers/staging/`, with the same expiry.
 
 ## Observability
 

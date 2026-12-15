@@ -1,0 +1,18 @@
+# The Cloudflare API token cert-manager answers DNS-01 challenges with on staging's
+# cluster: its own token (bta-staging-cert-manager, DNS edit on the beyondthearc.app zone
+# only, expires 2027-02-25), sealed to bta-staging-k3s's key, so only the controller there
+# can decrypt it, and only as the cloudflare-api-token Secret in cert-manager (strict
+# scope). Sealed again as the README says (Certificates), with BTA_CLUSTER=staging.
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: cloudflare-api-token
+  namespace: cert-manager
+spec:
+  encryptedData:
+    api-token: AgDQ4sQ2okh781UZ3BP7W82qbcrIn1WobB3JrmeL2FiBIf3CYFWt+5eHb6yqihYAhSeQUaeq3KXCMPo8KDEXhl0Rgmd/BgUSwMdLisdtWoTZiqv2VRazxPgyxa7NTqJfR8XM/wUclcVgSgSIse0Ao8D2OiDidCEVallCW84gELMAujHerzYbGB6vl+oQvTJbLbbj/KEf0h74ZS9E0u6hcCwd/PNj3mW9tk0eDF2DHhoKO/SDwpCdJUHk+1KQsQZ0LoWNRSyCT94ZQSg3GHw6R5VTtVATwRnZolqjgylBHfdAVknJDrbeF5p0JGhlTSNHa3mh4TdZ5ALLknjqzvPHQcdaf5zmb1KqCn7ejhYTcLTAwOOXAzmjx0v60p4aORhMz36CB4x9ujfe5B6VMYCSiXE+pf6zlohCOgCwyrOLKDN+4Ezmyrg/S1I9URFuYqRn4NEeSEmDTalvP6OPjoXL1GmyU4BdS+IVR3BDkOCugR2R0O9suD4pB9VbSkz0nkfBBD6M+jQB9R8JM51bc33j3OD9F+MZCrtT7Q4L7ArG+AKQExn4GTg88X7y8LG2ExXIXJGDecBOIVas/Lzzx/P5XyyfyVsXmyIRwjiQIPUa9biYHoBOVIhHC5SDab9lNTlOROPi2XoPziQH4JXd7+SSJ9Fa41d1deR9+wjWp0Q4m1p08jW5bNophlqpN0WVkDvDwF9RfmmCQTztid09GxNTHhQ+HSX/C/CJriODYmb96nd3tvDinpH7o4vKvaVY+AYVgTZlyXeuRg==
+  template:
+    metadata:
+      name: cloudflare-api-token
+      namespace: cert-manager
