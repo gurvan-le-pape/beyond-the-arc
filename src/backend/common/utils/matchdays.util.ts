@@ -3,7 +3,7 @@
 /**
  * Counts a pool's matchdays from its number of teams. The scheduler plays
  * every pool as a double round robin (`build_round_robin_schedule` in
- * `db/python/utils/schedule_utils.py`): each team meets every other once at
+ * `apps/scheduler/utils/schedule_utils.py`): each team meets every other once at
  * home and once away, and with an odd number of teams one team sits out each
  * round. `tests/test_schedule.py` holds the generator to the same numbers, so
  * a change to the schedule format fails there.

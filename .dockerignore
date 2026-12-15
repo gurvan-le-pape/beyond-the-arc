@@ -1,9 +1,10 @@
 # Every image builds with the repo root as context, and the Dockerfiles copy only from
-# src/backend and src/frontend: everything else stays out. So does what a clean checkout
-# lacks, so that a local build sees the files CI's does.
+# src/backend, src/frontend and apps/scheduler: everything else stays out. So does what
+# a clean checkout lacks, so that a local build sees the files CI's does.
 *
 !src/backend
 !src/frontend
+!apps/scheduler
 **/node_modules
 **/dist
 **/.next

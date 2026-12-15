@@ -44,9 +44,9 @@ npm run build
 npm run mutate -- --mutate "a.ts,b.tsx"   # Stryker on named files; by hand, never in CI — .claude/skills/mutation-check
 ```
 
-Scheduler (`src/backend/db/python`) — pytest, in the image the scheduler runs on. `tests/season_sample.py` simulates a seeded sample of matches with no database and prints per-team, per-game averages, since the simulator's behaviour is only observable in aggregate. `tests/season_sample.txt` commits that report and `test_season_sample` fails when the output differs: a change meant to alter the simulator runs `python -m tests.season_sample --write` and commits the file, so the PR diff shows how every average moved; a refactor leaves it untouched:
+Scheduler (`apps/scheduler`) — pytest, in the image the scheduler runs on. `tests/season_sample.py` simulates a seeded sample of matches with no database and prints per-team, per-game averages, since the simulator's behaviour is only observable in aggregate. `tests/season_sample.txt` commits that report and `test_season_sample` fails when the output differs: a change meant to alter the simulator runs `python -m tests.season_sample --write` and commits the file, so the PR diff shows how every average moved; a refactor leaves it untouched:
 ```bash
-docker run --rm -v "$PWD/src/backend/db/python":/app -w /app -e PYTHONDONTWRITEBYTECODE=1 python:3.14-slim \
+docker run --rm -v "$PWD/apps/scheduler":/app -w /app -e PYTHONDONTWRITEBYTECODE=1 python:3.14-slim \
   sh -c 'pip install -q -r requirements-dev.txt && python -m pytest && python -m tests.season_sample'
 ```
 
@@ -118,7 +118,7 @@ Don't look up this repo's own conventions — the import rules, the one-service-
 
 ## Data pipeline
 
-Static data (the competition structure, scraped from FFBB) is seeded by the `1_seed_static_data` migration and changes only through `make refresh-static-data`. Dynamic data (matches, stats, shot charts) comes from the Python scheduler in `src/backend/db/python`. Both: `docs/data-pipeline.md`.
+Static data (the competition structure, scraped from FFBB) is seeded by the `1_seed_static_data` migration and changes only through `make refresh-static-data`. Dynamic data (matches, stats, shot charts) comes from the Python scheduler in `apps/scheduler`. Both: `docs/data-pipeline.md`.
 
 ## Known limitations
 

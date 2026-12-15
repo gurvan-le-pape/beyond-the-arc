@@ -7,7 +7,7 @@ import { EVENT_PLAYER_ROLES } from "./event-player-roles";
 /** The scheduler's table, read from its source: `"type": ("main", None),`. */
 function schedulerTable(): Record<string, [string | null, string | null]> {
   const source = readFileSync(
-    join(__dirname, "../../db/python/event_rules.py"),
+    join(__dirname, "../../../../apps/scheduler/event_rules.py"),
     "utf8",
   );
   const block = source.slice(source.indexOf("EVENT_PLAYER_ROLES = {"));

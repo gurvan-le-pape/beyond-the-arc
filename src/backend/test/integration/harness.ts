@@ -158,7 +158,7 @@ export async function insertScheduledMatch(
 
 /**
  * Records a result with the statement the scheduler runs
- * (`db/python/db/repositories/match_repository.py`).
+ * (`apps/scheduler/db/repositories/match_repository.py`).
  *
  * @param client - the connection to write on
  * @param matchId - the match

@@ -20,7 +20,7 @@ The simulator writes every event at `starts_at + game seconds`, with no stoppage
 
 The backend derives each event's `period` (1–4, then 5, 6, … for overtime) and `secondsLeft`, the time left in it, in `matchClock` (`src/backend/modules/matches/match-period.ts`). The frontend knows no period length: it shows `secondsLeft` as the clock, and the match-events chart places each period's buzzer at an event's elapsed time plus its `secondsLeft` (`periodEnds` in `src/frontend/features/matches/components/detail/match-body/match-summary-tabs/match-events/match-flow/matchFlow.ts`).
 
-The period lengths are mirrored, not shared: `QUARTER_LENGTH` and `OVERTIME_LENGTH` in `src/backend/db/python/simulation/match_simulator.py`, and `QUARTER_SECONDS` and `OVERTIME_SECONDS` in `match-period.ts`. Each copy is pinned by its own tests — `src/backend/db/python/tests/test_quarters.py` asserts the buzzers, `match-period.spec.ts` the period boundaries and the clock at them — but nothing compares the two.
+The period lengths are mirrored, not shared: `QUARTER_LENGTH` and `OVERTIME_LENGTH` in `apps/scheduler/simulation/match_simulator.py`, and `QUARTER_SECONDS` and `OVERTIME_SECONDS` in `match-period.ts`. Each copy is pinned by its own tests — `apps/scheduler/tests/test_quarters.py` asserts the buzzers, `match-period.spec.ts` the period boundaries and the clock at them — but nothing compares the two.
 
 **Breaks when:** the simulator changes a period's length, or starts modelling stoppages (timeouts, breaks between quarters). At that point the period must be stored by the simulator rather than derived.
 
@@ -39,7 +39,7 @@ Event types, roles, positions, genders, categories and competition levels each e
 | database | CHECK constraints in `src/backend/prisma/migrations/` — the source of truth: event types, genders and levels in `0_init`, categories and positions in `20261016120000_check_category_and_position`; roles have none |
 | backend | `src/backend/common/constants/` |
 | frontend | `src/frontend/shared/constants/` (the kebab-case files) |
-| scheduler | `src/backend/db/python/event_rules.py` and `simulation/tuning.py` |
+| scheduler | `apps/scheduler/event_rules.py` and `simulation/tuning.py` |
 
 The generated API types carry the backend's values as string unions, but the frontend constants are not typed against them. The competition time zone follows the same posture (§4).
 
@@ -57,7 +57,7 @@ That identifier is named once per language, and the three are **deliberately not
 | --- | --- | --- |
 | backend (TS) | `COMPETITION_TIME_ZONE` | `src/backend/common/constants/competition-time-zone.ts` |
 | frontend (TS) | `COMPETITION_TIME_ZONE` | `src/frontend/shared/utils/matchDate.ts` |
-| scheduler (Python) | `PARIS` | `src/backend/db/python/utils/schedule_utils.py` |
+| scheduler (Python) | `PARIS` | `apps/scheduler/utils/schedule_utils.py` |
 
 No cross-language mechanism exists in this repo and none was invented for one string. An environment variable would turn a compile-time constant into a runtime input, so a typo becomes a production bug instead of a build failure; a code generator is new build machinery for a value that has never changed. It is the posture §3 takes for the enum lists.
 

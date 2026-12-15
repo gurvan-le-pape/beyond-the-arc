@@ -54,7 +54,7 @@ export type EventType = (typeof EventType)[keyof typeof EventType];
 /**
  * The event types that score from the field: the made shots and the
  * and-ones. The same set as `MADE_SHOTS` in the scheduler's
- * `db/python/event_rules.py`, which its spec reads.
+ * `apps/scheduler/event_rules.py`, which its spec reads.
  */
 export const MADE_SHOT_TYPES: ReadonlySet<EventType> = new Set<EventType>([
   EventType.MADE_LAYUP,

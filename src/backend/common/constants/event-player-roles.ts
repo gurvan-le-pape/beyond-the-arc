@@ -9,7 +9,7 @@ import { Role } from "./roles";
  * the one who took it, so a blocked shot's is the blocked shooter.
  *
  * The scheduler writes the columns from the same table, `EVENT_PLAYER_ROLES` in
- * `db/python/event_rules.py`, and a spec holds the two equal.
+ * `apps/scheduler/event_rules.py`, and a spec holds the two equal.
  */
 export const EVENT_PLAYER_ROLES = {
   [EventType.TIP_OFF]: [Role.WINNER, null],
