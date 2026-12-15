@@ -1,13 +1,13 @@
 {
   "directory": [
-    "src/backend/common/constants",
-    "src/backend/common/decorators",
-    "src/backend/common/dto",
-    "src/backend/common/filters",
-    "src/backend/common/guards",
-    "src/backend/common/interceptors",
-    "src/backend/common/pipes",
-    "src/backend/common/utils"
+    "apps/backend/common/constants",
+    "apps/backend/common/decorators",
+    "apps/backend/common/dto",
+    "apps/backend/common/filters",
+    "apps/backend/common/guards",
+    "apps/backend/common/interceptors",
+    "apps/backend/common/pipes",
+    "apps/backend/common/utils"
   ],
   "delete": true,
   "location": "top",

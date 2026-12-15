@@ -30,7 +30,7 @@ from gym_positions import club_position, coordinates, geocode_gyms
 from shared import CLUB_GEOCODE_CACHE, ban_geocode, read_jsonl
 
 HERE = Path(__file__).parent
-TARGET_MIGRATION = HERE / "../../src/backend/prisma/migrations/1_seed_static_data/migration.sql"
+TARGET_MIGRATION = HERE / "../../apps/backend/prisma/migrations/1_seed_static_data/migration.sql"
 
 # FFBB's own league code -> our regions.code (differs only for PCA, which
 # FFBB brands "Ligue du Sud" / code SUD)

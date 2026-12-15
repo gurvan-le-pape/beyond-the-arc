@@ -1,16 +1,16 @@
 ---
 description: Prisma 7 — generated client, driver adapter, migrations, and query patterns.
 paths:
-  - "src/backend/prisma/**"
-  - "src/backend/prisma.config.ts"
-  - "src/backend/**/*.ts"
+  - "apps/backend/prisma/**"
+  - "apps/backend/prisma.config.ts"
+  - "apps/backend/**/*.ts"
 ---
 
 # Backend — Prisma
 
 > Source tags: `[manifest]` = this repo's `package.json` / `package-lock.json` · `[upstream]` = official docs for the exact locked version · `[principle]` = general engineering practice.
 
-**Applies to:** `src/backend`. **Locked:** `@prisma/client@7.8.0`, `prisma@7.8.0`, `@prisma/adapter-pg@7.8.0`, `pg@8.16.3`. `[manifest]`
+**Applies to:** `apps/backend`. **Locked:** `@prisma/client@7.8.0`, `prisma@7.8.0`, `@prisma/adapter-pg@7.8.0`, `pg@8.16.3`. `[manifest]`
 
 The database is PostgreSQL, inferred from `@prisma/adapter-pg` + `pg`. `[manifest]`
 
@@ -96,5 +96,5 @@ The database is PostgreSQL, inferred from `@prisma/adapter-pg` + `pg`. `[manifes
 ## Module format
 
 - **Prisma 7.8.0 does not require ESM.** None of `prisma`, `@prisma/client`, `@prisma/adapter-pg` or `@prisma/config` declares `"type": "module"`; each exposes a `require` entry point, and the generated client is emitted with extensionless relative specifiers. CommonJS is a supported configuration here, not migration debt. `[manifest]`+`[upstream]`
-- `src/backend` is CommonJS: no `"type"` field, so `module: "nodenext"` in `tsconfig.base.json` emits CommonJS, and a `nest build` + `tsc-alias` build path with ts-jest for tests. **Do not open a CJS → ESM migration on Prisma's account** — there is no defect behind it, and a module-format change hits Nest, `tsc-alias`, ts-jest and Prisma at once, each failing differently. `[manifest]`+`[principle]`
+- `apps/backend` is CommonJS: no `"type"` field, so `module: "nodenext"` in `tsconfig.base.json` emits CommonJS, and a `nest build` + `tsc-alias` build path with ts-jest for tests. **Do not open a CJS → ESM migration on Prisma's account** — there is no defect behind it, and a module-format change hits Nest, `tsc-alias`, ts-jest and Prisma at once, each failing differently. `[manifest]`+`[principle]`
 - **`moduleResolution` is `nodenext`**, not the deprecated `node`/node10 algorithm, so the type-checker resolves packages through the same `require` conditions the runtime uses. It stays inside CommonJS; the generated client's extensionless specifiers are fine there and would only break under ESM. See `typescript.md`. `[manifest]`+`[upstream]`

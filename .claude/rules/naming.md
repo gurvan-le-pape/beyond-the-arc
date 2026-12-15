@@ -1,10 +1,10 @@
 ---
 description: File, directory, and identifier naming across both applications.
 paths:
-  - "src/frontend/**/*.ts"
-  - "src/frontend/**/*.tsx"
-  - "src/frontend/**/*.mts"
-  - "src/backend/**/*.ts"
+  - "apps/frontend/**/*.ts"
+  - "apps/frontend/**/*.tsx"
+  - "apps/frontend/**/*.mts"
+  - "apps/backend/**/*.ts"
 ---
 
 # Naming
@@ -44,7 +44,7 @@ features/widgets/
 ```
 
 ```
-src/backend/modules/widgets/
+apps/backend/modules/widgets/
   widget.module.ts
   widget.controller.ts
   widget.service.ts
@@ -52,7 +52,7 @@ src/backend/modules/widgets/
   dto/create-widget.dto.ts
 ```
 
-**Inside `features/`, these conventions are machine-enforced**, not habit, by **two** rules: `src/frontend/eslint-rules/enforce-file-naming.js` reports on `api/`, `hooks/`, `constants/`, `utils/`, and `types/`, and `enforce-component-folder-structure.js` governs `components/`. Within that scope the lint rules are the authority — if this file and a rule disagree there, the rule wins and this file is stale. `[project]`
+**Inside `features/`, these conventions are machine-enforced**, not habit, by **two** rules: `apps/frontend/eslint-rules/enforce-file-naming.js` reports on `api/`, `hooks/`, `constants/`, `utils/`, and `types/`, and `enforce-component-folder-structure.js` governs `components/`. Within that scope the lint rules are the authority — if this file and a rule disagree there, the rule wins and this file is stale. `[project]`
 
 **Everywhere else the same conventions are held by convention alone**, and everywhere else is most of the tree: all of `shared/`, all of `app/`, the entire backend, and any file inside `features/` that is not in one of the six directories those two rules name. **Do not read a clean lint run as evidence that a name is right** — over most of the codebase the rules were never asked. `[project]`+`[principle]`
 
@@ -78,7 +78,7 @@ src/backend/modules/widgets/
 
 ## Domain vocabulary
 
-- **Feature and module directory names are part of this vocabulary and are owned here**, not by `feature-colocation.md`, which is normative about the *shape* of the tree and explicitly disclaims the names. A feature carries one name across `src/frontend/features/<name>/`, `src/backend/modules/<name>/` and its message namespace. `[project]`
+- **Feature and module directory names are part of this vocabulary and are owned here**, not by `feature-colocation.md`, which is normative about the *shape* of the tree and explicitly disclaims the names. A feature carries one name across `apps/frontend/features/<name>/`, `apps/backend/modules/<name>/` and its message namespace. `[project]`
 - One concept, one word, everywhere: database column, Prisma model, DTO, OpenAPI schema, generated type, React prop, message key. When the backend calls it a `Resource` and the frontend calls it a `Thing`, every conversation about it costs a translation step. `[principle]`
 - If a name has to change, change it end to end in one pass rather than leaving a half-migrated vocabulary behind. `[principle]`
 - Names that carry a unit or a currency say so: `durationMs`, `sizeBytes`, `priceCents`. A bare number is an invitation to a factor-of-1000 bug. `[principle]`

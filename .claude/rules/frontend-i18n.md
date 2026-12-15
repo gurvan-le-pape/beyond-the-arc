@@ -1,20 +1,20 @@
 ---
 description: next-intl 4 — everything user-facing goes through a message catalogue.
 paths:
-  - "src/frontend/messages/**"
-  - "src/frontend/scripts/**"
-  - "src/frontend/**/*.ts"
-  - "src/frontend/**/*.tsx"
-  - "src/frontend/**/*.mts"
+  - "apps/frontend/messages/**"
+  - "apps/frontend/scripts/**"
+  - "apps/frontend/**/*.ts"
+  - "apps/frontend/**/*.tsx"
+  - "apps/frontend/**/*.mts"
 ---
 
 # Frontend — internationalisation
 
 > Source tags: `[manifest]` = this repo's `package.json` / `package-lock.json` · `[upstream]` = official docs for the exact locked version · `[principle]` = general engineering practice.
 
-**Applies to:** `src/frontend`. **Locked:** `next-intl@4.12.0`. There is also a `check:messages` script: `node scripts/check-message-parity.mts`. `[manifest]`
+**Applies to:** `apps/frontend`. **Locked:** `next-intl@4.12.0`. There is also a `check:messages` script: `node scripts/check-message-parity.mts`. `[manifest]`
 
-Two locales ship: **`en`** and **`fr`**, as sibling directories under `src/frontend/messages/`, each holding namespaced catalogue files (`common.json` and friends). Both are first-class — neither is "the translation of" the other, and both are updated in the same change. `npm run check:messages` enforces identical key sets across them. `[project]`
+Two locales ship: **`en`** and **`fr`**, as sibling directories under `apps/frontend/messages/`, each holding namespaced catalogue files (`common.json` and friends). Both are first-class — neither is "the translation of" the other, and both are updated in the same change. `npm run check:messages` enforces identical key sets across them. `[project]`
 
 ## Everything user-facing goes through next-intl
 

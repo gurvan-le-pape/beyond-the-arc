@@ -1,19 +1,19 @@
 ---
 description: TypeScript 6.0 — changed defaults, removed options, and how to write types here.
 paths:
-  - "src/frontend/tsconfig*.json"
-  - "src/backend/tsconfig*.json"
-  - "src/frontend/**/*.ts"
-  - "src/frontend/**/*.tsx"
-  - "src/frontend/**/*.mts"
-  - "src/backend/**/*.ts"
+  - "apps/frontend/tsconfig*.json"
+  - "apps/backend/tsconfig*.json"
+  - "apps/frontend/**/*.ts"
+  - "apps/frontend/**/*.tsx"
+  - "apps/frontend/**/*.mts"
+  - "apps/backend/**/*.ts"
 ---
 
 # TypeScript
 
 > Source tags: `[manifest]` = this repo's `package.json` / `package-lock.json` · `[upstream]` = official docs for the exact locked version · `[principle]` = general engineering practice.
 
-**Applies to:** `src/frontend` and `src/backend`, both locked to `typescript@6.0.3`. `[manifest]`
+**Applies to:** `apps/frontend` and `apps/backend`, both locked to `typescript@6.0.3`. `[manifest]`
 
 TypeScript 6.0 is a transition release toward the 7.0 native rewrite. It **changed several defaults and removed options that 5.x accepted**. Most surprises in this repo will come from that, not from the language itself.
 
@@ -36,7 +36,7 @@ TypeScript 6.0 is a transition release toward the 7.0 native rewrite. It **chang
 - **`types` is the one that bites.** It no longer auto-loads every package under `@types`. If you see `Cannot find name 'process'`, `Cannot find name 'describe'`, or `Cannot find module 'fs'`, the fix is to name them explicitly, not to add a dependency: `[upstream]`
 
   ```jsonc
-  // src/backend/tsconfig.json
+  // apps/backend/tsconfig.json
   { "compilerOptions": { "types": ["node", "jest"] } }
   ```
 
@@ -85,7 +85,7 @@ TypeScript 6.0 is a transition release toward the 7.0 native rewrite. It **chang
 
 ## `.mts` scripts run directly by Node
 
-`src/frontend` runs `node scripts/check-message-parity.mts` with no build step, and its `lint` glob covers `.mts`. `[manifest]`
+`apps/frontend` runs `node scripts/check-message-parity.mts` with no build step, and its `lint` glob covers `.mts`. `[manifest]`
 
 Node 24 strips types natively (stable since 24.12.0; disable with `--no-strip-types`), which imposes hard limits on any file executed that way: `[upstream]`
 

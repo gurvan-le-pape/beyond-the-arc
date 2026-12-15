@@ -2,8 +2,8 @@
 description: The frontend/backend contract — docs/openapi.json, generated types, and how to change the API.
 paths:
   - "docs/openapi.json"
-  - "src/frontend/shared/types/**"
-  - "src/backend/**/dto/**"
+  - "apps/frontend/shared/types/**"
+  - "apps/backend/**/dto/**"
 ---
 
 # The frontend/backend API contract
@@ -20,11 +20,11 @@ paths:
 - The backend declares `@nestjs/swagger@11.2.5`, which is the tool that produces an OpenAPI document from controller and DTO decorators. `[manifest]`
 - Direction of truth: **backend decorators → `docs/openapi.json` → `shared/types/api.generated.ts` → frontend code.** Never edit downstream of where a change belongs. `[manifest]`+`[principle]`
 
-The document is emitted by a committed script, `src/backend/scripts/generate-openapi.ts`, run from the build output — not by a running server and never by hand. After any DTO or endpoint change, regenerate **both** sides and commit the result: `[project]`
+The document is emitted by a committed script, `apps/backend/scripts/generate-openapi.ts`, run from the build output — not by a running server and never by hand. After any DTO or endpoint change, regenerate **both** sides and commit the result: `[project]`
 
 ```bash
-cd src/backend && npm run build && node dist/scripts/generate-openapi.js
-cd src/frontend && npm run typegen
+cd apps/backend && npm run build && node dist/scripts/generate-openapi.js
+cd apps/frontend && npm run typegen
 ```
 
 CI enforces this. A dedicated job re-runs both and fails if `docs/openapi.json` or `api.generated.ts` differs from what was committed, so a stale snapshot blocks the pipeline — this is not optional cleanup. `[project]`
@@ -33,7 +33,7 @@ CI enforces this. A dedicated job re-runs both and fails if `docs/openapi.json` 
 
 - Change the backend DTOs and controller decorators first. `[principle]`
 - Regenerate `docs/openapi.json` by whatever the project's actual mechanism is. `[principle]`
-- From `src/frontend`, run `npm run typegen`. `[manifest]`
+- From `apps/frontend`, run `npm run typegen`. `[manifest]`
 - Fix the resulting frontend type errors. A contract change that produces **no** frontend type errors and **no** generated-file diff means the regeneration step did not run. `[principle]`
 - Commit the regenerated `api.generated.ts` alongside the backend change wherever possible. A generated file that lags its source is worse than no generated file — it type-checks confidently against an API that no longer exists. `[principle]`
 

@@ -1,9 +1,9 @@
 ---
 description: Features are the unit of change on both sides; cross-feature access goes through the barrel only.
 paths:
-  - "src/frontend/**/*.ts"
-  - "src/frontend/**/*.tsx"
-  - "src/backend/**/*.ts"
+  - "apps/frontend/**/*.ts"
+  - "apps/frontend/**/*.tsx"
+  - "apps/backend/**/*.ts"
 ---
 
 # Feature colocation
@@ -15,7 +15,7 @@ paths:
 **Frontend — feature-first, thin routes:** `[project]`
 
 ```
-src/frontend/
+apps/frontend/
   app/[locale]/widgets/page.tsx     ← routing only
   features/
     widgets/
@@ -30,7 +30,7 @@ src/frontend/
 **Backend — module per feature under `modules/`:** `[project]`
 
 ```
-src/backend/
+apps/backend/
   modules/
     widgets/
       widget.module.ts

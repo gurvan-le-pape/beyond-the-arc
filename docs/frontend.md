@@ -482,7 +482,7 @@ The chart itself (`ShotChart`, `components/shot-chart/index.tsx`) is a client co
 
 ## Bundle side effects
 
-`src/frontend/package.json` declares `"sideEffects": ["*.css"]`. It is the assertion that no module in this application does work at import time except the stylesheets, and it is what lets webpack drop the exports of a module a route does not use.
+`apps/frontend/package.json` declares `"sideEffects": ["*.css"]`. It is the assertion that no module in this application does work at import time except the stylesheets, and it is what lets webpack drop the exports of a module a route does not use.
 
 Without it, webpack falls back to analysing each module's source and treats any top-level call it cannot prove pure as a side effect — `cva(...)`, `createContext(...)`, a module-scope `new` — which describes most of the design system. Without the field, those modules would be kept in every bundle that imported them, used or not.
 
@@ -492,7 +492,7 @@ The maintenance rule this creates: **a module that genuinely runs work when impo
 
 ## Supported browsers
 
-`browserslist` in `src/frontend/package.json` is the support floor: Chrome and Edge 109 (the last release on Windows 7 and 8.1), Firefox 115 (its extended-support release for older systems), Safari and iOS Safari 15. Next compiles to it, and lint checks against it.
+`browserslist` in `apps/frontend/package.json` is the support floor: Chrome and Edge 109 (the last release on Windows 7 and 8.1), Firefox 115 (its extended-support release for older systems), Safari and iOS Safari 15. Next compiles to it, and lint checks against it.
 
 **TypeScript does not check browser APIs.** The ES2021 target blocks newer _language_ APIs — `Object.groupBy` fails typecheck — but the `dom` lib declares every API current browsers have, whatever the target. `AbortSignal.any` passed typecheck and broke every client-side query on Safari before 17.4.
 

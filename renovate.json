@@ -31,12 +31,12 @@
   "packageRules": [
     {
       "description": "One PR per project for what is not a major version",
-      "matchFileNames": ["src/backend/package.json"],
+      "matchFileNames": ["apps/backend/package.json"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "npm backend"
     },
     {
-      "matchFileNames": ["src/frontend/package.json"],
+      "matchFileNames": ["apps/frontend/package.json"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "npm frontend"
     },

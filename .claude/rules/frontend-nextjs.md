@@ -1,14 +1,14 @@
 ---
 description: Next.js 15 and React 19 — async request APIs, opt-in caching, server/client boundary.
 paths:
-  - "src/frontend/**"
+  - "apps/frontend/**"
 ---
 
 # Frontend — Next.js and React
 
 > Source tags: `[manifest]` = this repo's `package.json` / `package-lock.json` · `[upstream]` = official docs for the exact locked version · `[principle]` = general engineering practice.
 
-**Applies to:** `src/frontend`. **Locked:** `next@15.5.18`, `react@19.2.7`, `react-dom@19.2.7`, `@sentry/nextjs@10.53.1`. Scripts: `dev`, `build`, `start`, `typecheck`. `[manifest]`
+**Applies to:** `apps/frontend`. **Locked:** `next@15.5.18`, `react@19.2.7`, `react-dom@19.2.7`, `@sentry/nextjs@10.53.1`. Scripts: `dev`, `build`, `start`, `typecheck`. `[manifest]`
 
 > Scope: the **App Router**. The caching and async-API rules below do not apply in the same form under the Pages Router.
 
@@ -83,4 +83,4 @@ This layout is in place: `instrumentation.ts`, `instrumentation-client.ts`, `sen
 
 ## Before opening a PR
 
-From `src/frontend`: `npm run typecheck`, `npm run lint`, `npm run format:check`. `npm run test` (`vitest run`) — see `testing.md`. `[manifest]`
+From `apps/frontend`: `npm run typecheck`, `npm run lint`, `npm run format:check`. `npm run test` (`vitest run`) — see `testing.md`. `[manifest]`

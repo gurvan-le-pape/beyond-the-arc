@@ -17,8 +17,8 @@ dist/
 *.tsbuildinfo
 # Test coverage reports (`--coverage`, Jest and Vitest alike)
 coverage/
-# Mutation testing (`npm run mutate` in src/frontend): reports and sandboxes
-src/frontend/reports/
+# Mutation testing (`npm run mutate` in apps/frontend): reports and sandboxes
+apps/frontend/reports/
 .stryker-tmp/
 
 # OS files
@@ -29,13 +29,10 @@ Thumbs.db
 *.log
 npm-debug.log*
 
-# Database dumps
-src/backend/db/sql/db_dump.sql
-
 # Prisma generated client
-src/backend/prisma/generated/
+apps/backend/prisma/generated/
 
-src/frontend/next-env.d.ts
+apps/frontend/next-env.d.ts
 
 # Python cache
 **/__pycache__/

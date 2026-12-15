@@ -1,14 +1,14 @@
 ---
 description: TanStack Query v5 and native fetch — which fetching mechanism to use where.
 paths:
-  - "src/frontend/**"
+  - "apps/frontend/**"
 ---
 
 # Frontend — data fetching
 
 > Source tags: `[manifest]` = this repo's `package.json` / `package-lock.json` · `[upstream]` = official docs for the exact locked version · `[principle]` = general engineering practice.
 
-**Applies to:** `src/frontend`. **Locked:** `@tanstack/react-query@5.100.10`, `@tanstack/react-query-devtools@5.100.10`. No HTTP client library is installed — requests go through the platform `fetch`. `[manifest]`
+**Applies to:** `apps/frontend`. **Locked:** `@tanstack/react-query@5.100.10`, `@tanstack/react-query-devtools@5.100.10`. No HTTP client library is installed — requests go through the platform `fetch`. `[manifest]`
 
 ## Three ways to fetch — pick deliberately
 

@@ -35,7 +35,7 @@ Interactive documentation is available at `/api/docs` (Swagger UI), served by `@
 
 **404 policy**: only by-id lookups return `404`. List endpoints return `200` with an empty array (or an empty `items` page) when nothing matches — a filter that matches nothing is not an error.
 
-These conventions are mechanically enforced by `src/backend/app.conventions.spec.ts` (query DTO rules) and `src/backend/app.swagger.spec.ts` (schema fidelity) — both run in CI.
+These conventions are mechanically enforced by `apps/backend/app.conventions.spec.ts` (query DTO rules) and `apps/backend/app.swagger.spec.ts` (schema fidelity) — both run in CI.
 
 ---
 
@@ -133,13 +133,13 @@ Endpoints that return a single resource by ID (e.g. `GET /clubs/:id`, `GET /matc
 
 The OpenAPI document is load-bearing, not just documentation:
 
-- `docs/openapi.json` is the committed snapshot, produced by `src/backend/scripts/generate-openapi.ts` from the nest build (so `@nestjs/swagger` CLI-plugin metadata is included). Regenerate with:
+- `docs/openapi.json` is the committed snapshot, produced by `apps/backend/scripts/generate-openapi.ts` from the nest build (so `@nestjs/swagger` CLI-plugin metadata is included). Regenerate with:
 
   ```bash
-  cd src/backend && npm run build && node dist/scripts/generate-openapi.js
+  cd apps/backend && npm run build && node dist/scripts/generate-openapi.js
   ```
 
-- The frontend generates `shared/types/api.generated.ts` from that snapshot via `openapi-typescript` (`npm run typegen` in `src/frontend`). Feature types alias the generated schemas — see `features/organizations/committees/types/Committee.ts` for the pattern:
+- The frontend generates `shared/types/api.generated.ts` from that snapshot via `openapi-typescript` (`npm run typegen` in `apps/frontend`). Feature types alias the generated schemas — see `features/organizations/committees/types/Committee.ts` for the pattern:
 
   ```ts
   export type Committee = components["schemas"]["CommitteeResponseDto"];
@@ -161,7 +161,7 @@ Response DTO rules that keep the generated types truthful:
 4. Paginated: the `orderBy` ends with `{ id: "asc" }`.
 5. Barrel imports for `@common/*` (`@common/dto`) and the file-path header comment — both lint-enforced. A feature's own DTOs are imported by file, `./dto/x.dto`.
 6. Pick the cache TTL tier that matches the data (see Caching above).
-7. Regenerate `docs/openapi.json` and run `npm run typegen` in `src/frontend`; commit both (CI fails otherwise).
+7. Regenerate `docs/openapi.json` and run `npm run typegen` in `apps/frontend`; commit both (CI fails otherwise).
 8. `app.conventions.spec.ts` and `app.swagger.spec.ts` pick the new route up automatically — if they fail, the message names the offending property.
 
 ---

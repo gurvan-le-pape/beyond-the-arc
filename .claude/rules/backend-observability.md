@@ -1,14 +1,14 @@
 ---
 description: Logging, metrics, health checks, and error reporting — four signals, four tools.
 paths:
-  - "src/backend/**/*.ts"
+  - "apps/backend/**/*.ts"
 ---
 
 # Backend — logging, metrics, health, errors
 
 > Source tags: `[manifest]` = this repo's `package.json` / `package-lock.json` · `[upstream]` = official docs for the exact locked version · `[principle]` = general engineering practice.
 
-**Applies to:** `src/backend`. **Locked:** `pino@10.3.1`, `nestjs-pino@4.6.1`, `pino-pretty@13.1.3` (dev), `prom-client@15.1.3`, `@willsoto/nestjs-prometheus@6.1.0`, `@nestjs/terminus@11.0.0`, `@sentry/nestjs@10.47.0`. `[manifest]`
+**Applies to:** `apps/backend`. **Locked:** `pino@10.3.1`, `nestjs-pino@4.6.1`, `pino-pretty@13.1.3` (dev), `prom-client@15.1.3`, `@willsoto/nestjs-prometheus@6.1.0`, `@nestjs/terminus@11.0.0`, `@sentry/nestjs@10.47.0`. `[manifest]`
 
 Four distinct signals, four tools. Do not use one to do another's job. `[manifest]`+`[principle]`
 

@@ -1,0 +1,104 @@
+// apps/frontend/features/matches/api/matches.service.ts
+import { request, ServerRevalidate } from "@/shared/api/request";
+import type { PaginatedResponse } from "@/shared/types/Pagination";
+import type { ShotEvent } from "@/shared/types/ShotEvent";
+
+import type { Match } from "../types/Match";
+import type { MatchDetail } from "../types/MatchDetail";
+import type { MatchFilters } from "../types/MatchFilters";
+import type { MatchPlayerStatsResponse } from "../types/MatchPlayerStats";
+
+/** Everything here is written by the match scheduler. */
+const revalidate = ServerRevalidate.LIVE;
+
+/**
+ * The matches endpoints, callable from a server component or from a query
+ * function alike.
+ *
+ * Server components call a method bare; query functions pass TanStack's
+ * `signal` so a superseded request is aborted. Failures throw an `ApiError` —
+ * see `request`.
+ *
+ * @example
+ * const match = await matchesService.getById(12345);
+ */
+export const matchesService = {
+  /**
+   * One page of matches matching the filters.
+   *
+   * @param filters - filter and pagination criteria
+   * @param signal - TanStack Query's `queryFn` signal
+   * @returns the page, with its pagination
+   */
+  getAll(
+    filters?: MatchFilters,
+    signal?: AbortSignal,
+  ): Promise<PaginatedResponse<Match>> {
+    return request("/matches", { params: filters, revalidate, signal });
+  },
+
+  /**
+   * One match, with its teams, venue and score by period.
+   *
+   * @param id - the match's id
+   * @param signal - TanStack Query's `queryFn` signal
+   * @returns the match — a 404 throws an `ApiError`
+   */
+  getById(id: number, signal?: AbortSignal): Promise<MatchDetail> {
+    return request(`/matches/${id}`, { revalidate, signal });
+  },
+
+  /**
+   * Every match of a pool, unpaginated.
+   *
+   * Uses `/pools/:id/matches`, which returns a bare array. The paginated
+   * `/matches?poolId=` returns `{ items, total, … }`, which does not match this
+   * signature.
+   *
+   * @param poolId - the pool whose fixtures to fetch
+   * @param signal - TanStack Query's `queryFn` signal
+   * @returns every match in the pool — the caller slices for display
+   */
+  getByPoolId(poolId: number, signal?: AbortSignal): Promise<Match[]> {
+    return request(`/pools/${poolId}/matches`, { revalidate, signal });
+  },
+
+  /**
+   * Every shot a team took this season, for its shot chart.
+   *
+   * @param teamId - the team whose shots to fetch
+   * @param signal - TanStack Query's `queryFn` signal
+   * @returns the team's shots: location and event type
+   */
+  getShotsByTeamId(teamId: number, signal?: AbortSignal): Promise<ShotEvent[]> {
+    return request(`/teams/${teamId}/shots`, { revalidate, signal });
+  },
+
+  /**
+   * Every shot a player took this season, for their shot chart.
+   *
+   * @param playerId - the player whose shots to fetch
+   * @param signal - TanStack Query's `queryFn` signal
+   * @returns the player's shots: location and event type
+   */
+  getShotsByPlayerId(
+    playerId: number,
+    signal?: AbortSignal,
+  ): Promise<ShotEvent[]> {
+    return request(`/players/${playerId}/shots`, { revalidate, signal });
+  },
+
+  /**
+   * Both teams' per-player box-score lines for one match.
+   *
+   * @param matchId - the match whose box score to fetch
+   * @param signal - TanStack Query's `queryFn` signal
+   * @returns the box score — a 404 throws an `ApiError`
+   */
+  getPlayerStatsByMatchId(
+    matchId: number,
+    signal?: AbortSignal,
+  ): Promise<MatchPlayerStatsResponse> {
+    return request(`/matches/${matchId}/player-stats`, { revalidate, signal });
+  },
+};

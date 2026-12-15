@@ -36,7 +36,7 @@ def test_each_matchday_falls_in_its_own_week():
 
 def test_matchday_count_follows_from_the_team_count():
     # The API reports a pool's matchdays from its team count alone
-    # (countMatchdays in src/backend/common/utils/matchdays.util.ts): 2 × (n − 1)
+    # (countMatchdays in apps/backend/common/utils/matchdays.util.ts): 2 × (n − 1)
     # for an even n, 2 × n for an odd one, 0 below two teams.
     for team_count in range(0, 21):
         rounds = build_round_robin_schedule(list(range(1, team_count + 1)))

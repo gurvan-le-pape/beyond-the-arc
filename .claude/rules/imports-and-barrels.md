@@ -2,10 +2,10 @@
 description: Barrel files are generated output, and exactly one tool may own import order.
 paths:
   - "barrelsby.json"
-  - "src/frontend/**/*.ts"
-  - "src/frontend/**/*.tsx"
-  - "src/frontend/**/*.mts"
-  - "src/backend/**/*.ts"
+  - "apps/frontend/**/*.ts"
+  - "apps/frontend/**/*.tsx"
+  - "apps/frontend/**/*.mts"
+  - "apps/backend/**/*.ts"
 ---
 
 # Imports and barrel files
@@ -16,8 +16,8 @@ paths:
 
 - `index.ts` barrel files are produced by `barrelsby@2.8.1` from `./barrelsby.json`, via the root script `npm run barrels`. **Regeneration is one-shot: barrelsby 2.8.1 ships no watch mode.** `[manifest]`+`[upstream]`
 - **Never hand-edit a generated `index.ts`.** Change the source tree or `barrelsby.json` and regenerate. A hand edit is erased by the next run, silently. `[principle]`
-- `npm run barrels` chains into `barrels:lint`, which runs `npx eslint --fix '**/index.ts'` from `src/frontend` — so generated frontend barrels are auto-fixed to satisfy the frontend's lint rules. `[manifest]`
-- `barrels:lint` then runs the same `eslint --fix '**/index.ts'` from `src/backend`, so both applications' generated barrels are lint-fixed in one pass. `[manifest]`
+- `npm run barrels` chains into `barrels:lint`, which runs `npx eslint --fix '**/index.ts'` from `apps/frontend` — so generated frontend barrels are auto-fixed to satisfy the frontend's lint rules. `[manifest]`
+- `barrels:lint` then runs the same `eslint --fix '**/index.ts'` from `apps/backend`, so both applications' generated barrels are lint-fixed in one pass. `[manifest]`
 - Regeneration must be idempotent: after `npm run barrels`, `git status` should be clean unless the source tree actually changed. A persistent diff means `barrelsby.json` and the tree disagree — fix the config, don't commit the churn. `[principle]`
 
 > `barrelsby.json` is what decides where barrels appear and what they contain — read it rather than assuming. The options that determine output shape are `location` (`top` / `below` / `all` / `replace` / `branch`), `structure` (`flat` / `filesystem`), `name` (defaults to `index.ts`), `delete`, `include`/`exclude`, `exportDefault`, and `local`. `[upstream]`
@@ -37,7 +37,7 @@ paths:
   import { Thing } from './thing';
   ```
 - Barrels also defeat tree-shaking when they front modules with side effects, because importing one name pulls the whole barrel's module graph. Keep barrel-fronted directories free of top-level side effects. `[principle]`
-- **That is necessary but not sufficient:** without a `"sideEffects"` field a bundler must assume every module may have them and keeps the whole graph anyway. `src/frontend` declares `"sideEffects": ["*.css"]`; `src/backend` declares none, which costs nothing since it is not bundled. Whether to declare the field is a manifest decision, not a code-layout one. `[manifest]`+`[principle]`
+- **That is necessary but not sufficient:** without a `"sideEffects"` field a bundler must assume every module may have them and keeps the whole graph anyway. `apps/frontend` declares `"sideEffects": ["*.css"]`; `apps/backend` declares none, which costs nothing since it is not bundled. Whether to declare the field is a manifest decision, not a code-layout one. `[manifest]`+`[principle]`
 
 ## Exactly one tool may own import order
 

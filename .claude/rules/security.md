@@ -1,9 +1,9 @@
 ---
 description: An unauthenticated, unthrottled, public-internet API — what that forbids and what must be escalated.
 paths:
-  - "src/backend/**/*.ts"
-  - "src/frontend/**/*.ts"
-  - "src/frontend/**/*.tsx"
+  - "apps/backend/**/*.ts"
+  - "apps/frontend/**/*.ts"
+  - "apps/frontend/**/*.tsx"
 ---
 
 # Security

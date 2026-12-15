@@ -2,12 +2,12 @@ FROM node:24-alpine AS base
 WORKDIR /app
 # See docs/boundary.md, "The competition time zone".
 ENV TZ=UTC
-COPY src/backend/package*.json ./
-COPY src/backend/prisma ./prisma
+COPY apps/backend/package*.json ./
+COPY apps/backend/prisma ./prisma
 RUN npm ci --prefer-offline --no-audit --progress=false && npx prisma generate
 
 FROM base AS dev
-COPY src/backend ./
+COPY apps/backend ./
 EXPOSE 4000
 CMD ["npm", "run", "start:dev"]
 
@@ -15,7 +15,7 @@ CMD ["npm", "run", "start:dev"]
 # and prisma/migrations (copied with the prisma directory). Run by compose
 # before backend/scheduler start.
 FROM base AS migrate
-COPY src/backend/prisma.config.ts ./
+COPY apps/backend/prisma.config.ts ./
 # Holds DATABASE_URL and is one of only two writers to the database, so it
 # runs unprivileged like the prod stage. migrate deploy only reads the image
 # and writes to Postgres.
@@ -23,7 +23,7 @@ USER node
 CMD ["npx", "prisma", "migrate", "deploy"]
 
 FROM base AS build
-COPY src/backend ./
+COPY apps/backend ./
 RUN npm run build
 
 # Runtime image: compiled dist + production dependencies only. No Nest CLI,
@@ -34,7 +34,7 @@ WORKDIR /app
 # See docs/boundary.md, "The competition time zone".
 ENV TZ=UTC
 ENV NODE_ENV=production
-COPY src/backend/package*.json ./
+COPY apps/backend/package*.json ./
 # Prisma 7's @prisma/client declares the full CLI toolchain (prisma, Studio,
 # typescript, an embedded dev database) as production dependencies. None of it
 # is used at runtime: the compiled client requires only @prisma/client/runtime/*

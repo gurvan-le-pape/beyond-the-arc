@@ -11,7 +11,7 @@ Turn `jsdoc/require-jsdoc` warnings into doc comments that are worth reading. Ev
 
 ## 1. List the gaps
 
-From `src/frontend`, scoped to what the user named (default: ask for a scope rather than taking all 200+):
+From `apps/frontend`, scoped to what the user named (default: ask for a scope rather than taking all 200+):
 
 ```bash
 npx eslint '<scope-glob>' --format json 2>/dev/null | python3 -c "
@@ -19,7 +19,7 @@ import json,sys
 for f in json.load(sys.stdin):
     for m in f['messages']:
         if m.get('ruleId')=='jsdoc/require-jsdoc':
-            print(f\"{f['filePath'].split('src/frontend/')[1]}:{m['line']}\")
+            print(f\"{f['filePath'].split('apps/frontend/')[1]}:{m['line']}\")
 "
 ```
 
