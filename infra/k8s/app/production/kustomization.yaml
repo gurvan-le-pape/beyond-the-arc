@@ -19,8 +19,7 @@ configMapGenerator:
     literals:
       - FRONTEND_URL=https://beyondthearc.app
       - SENTRY_ENVIRONMENT=production
-# The backend reports to Sentry here, as it does on the CX23: its DSN, sealed to this
-# cluster's key (backend-sentry.sealed.yaml).
+# The backend reports to Sentry here: its DSN, sealed to this cluster's key (backend-sentry.sealed.yaml).
 patches:
   - target:
       kind: Deployment

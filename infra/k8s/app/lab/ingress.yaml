@@ -1,4 +1,4 @@
-# lab.beyondthearc.app through k3s's Traefik, routed as production's Nginx routes it: /api
+# lab.beyondthearc.app through k3s's Traefik, routed as production's: /api
 # to the backend, which serves its routes and Swagger under that prefix, everything else
 # to the frontend. The certificate is cert-manager's, from the issuer the annotation
 # names, kept in the lab-tls Secret and renewed before it expires. Every response carries
