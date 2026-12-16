@@ -378,7 +378,8 @@ The monitoring stack on Kubernetes, beside its local Compose form:
 
 The files are shared, not copied: `observability/base/kustomization.yaml` builds its
 ConfigMaps from `docker/config/`, so an alert rule or the dashboard changes once for both,
-and the nine rules evaluate here exactly as under Compose. That needs Kustomize to read
+and the rules evaluate here exactly as under Compose, except the three that read
+kube-state-metrics, which Compose does not run. That needs Kustomize to read
 outside its directory, which Argo CD allows (`argocd/values.yaml`,
 `kustomize.buildOptions`) and `validate.sh` passes. The names the Compose files use are
 kept: the backend's scrape job is `backend` (a `ServiceMonitor` takes the Service's name),

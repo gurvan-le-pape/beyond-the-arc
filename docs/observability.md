@@ -123,7 +123,7 @@ So the filter adds one field to the first kind:
 
 The set it marks is deliberately conservative — `TypeError`, `RangeError`, `ReferenceError`, in `PROGRAMMER_ERROR_TYPES`. Application-level error classes are operational and are not in it.
 
-**This is a query-time filter, not an alert.** No alert rule routes on it: all nine rules in `provisioning/alerting/rules.yml` query Prometheus, and none queries Loki. It is also **not a Loki label** — Promtail attaches no pipeline stage, so nothing promotes it. It does not need to be one, and this is the general point made under "Log format" above: `| json` parses the line and filters on any field it finds, label or not. Labels select streams; fields filter within them.
+**This is a query-time filter, not an alert.** No alert rule routes on it: every rule in `provisioning/alerting/rules.yml` queries Prometheus, and none queries Loki. It is also **not a Loki label** — Promtail attaches no pipeline stage, so nothing promotes it. It does not need to be one, and this is the general point made under "Log format" above: `| json` parses the line and filters on any field it finds, label or not. Labels select streams; fields filter within them.
 
 Verified against a Loki instance rather than assumed. Three lines pushed to one `{service="backend"}` stream — a `TypeError` line carrying the flag, a Prisma-timeout 5xx without it, and a 404 — then queried:
 
@@ -302,6 +302,11 @@ Grafana Alerting fires email notifications via Gmail SMTP when thresholds are cr
 | Endpoint Unreachable | `probe_success < 1` — any probed target stops answering               | 2m   |
 | Database Backup Missing | a backup is overdue in R2: the nightly dump after 26 h (the `db-backup` CronJob's `kube_cronjob_status_last_successful_time`), the k3s cluster's weekly CloudNativePG base backup after 170 h (`barman_cloud_cloudnative_pg_io_last_available_backup_timestamp`); or neither metric exists | 5m   |
 | WAL Archiving Failing | PostgreSQL's newest WAL archiving attempt failed (`cnpg_pg_stat_archiver_last_failed_time` newer than `…_last_archived_time`); no series, as under Compose, is not an alert | 10m  |
+| Pod Restarting  | a container restarted more than 3 times in an hour (`kube_pod_container_status_restarts_total`) | none |
+| Container OOM Killed | a container restarted in the last hour, and its last exit was an OOM kill (`kube_pod_container_status_last_terminated_reason`) | none |
+| Workload Unavailable | a Deployment, StatefulSet or DaemonSet is missing a ready pod, including a rollout whose new pod never becomes ready while the old one serves | 10m  |
+
+The last three read kube-state-metrics, which only the clusters run: under Compose they have no series, and stay quiet. They cover every namespace. The database pod belongs to no Deployment or StatefulSet (CloudNativePG runs it directly), so *Workload Unavailable* does not see it; *Endpoint Unreachable* probes it, and the two container rules count its restarts. A Job's pod that is OOM-killed without restarting is not counted either: for the nightly dump, *Database Backup Missing* reports the result.
 
 **`Backend 5xx Rate` measures an absolute rate, and is now named for it.** `0.01` is 0.01 5xx responses per second — roughly one every 100 seconds, or about three in five minutes — and nothing divides by the total request rate. It was called *High Error Rate* and annotated "exceeded 1%" until 2026-08-16, promising a ratio that no part of the rule computed. The rule was kept and the label fixed, rather than the reverse, because at this deployment's volume a percentage is the wrong instrument rather than the right one worded badly:
 
@@ -311,7 +316,7 @@ Grafana Alerting fires email notifications via Gmail SMTP when thresholds are cr
 
 What it catches is "5xx responses are being served at all, steadily". The trade-off accepted is that absolute thresholds do not scale with traffic: if sustained volume ever clears ~1 req/s, this wants revisiting as a ratio with a minimum-volume guard, which needs a second query, a `$A / $B` expression and a floor.
 
-The rules are provisioned from `docker/config/grafana/provisioning/alerting/rules.yml`. **Grafana reads that file only at startup.** `docker compose up -d` recreates a container only when its *configuration* changes, and the provisioning directory is a bind mount whose file contents are not part of that hash — so under Compose an alerting change does nothing until Grafana restarts. Datasources (`provisioning/datasources/`) are read the same way. A restart resets the `for:` clocks, which run 2–10 minutes.
+The rules are provisioned from `docker/config/grafana/provisioning/alerting/rules.yml`. **Grafana reads that file only at startup.** `docker compose up -d` recreates a container only when its *configuration* changes, and the provisioning directory is a bind mount whose file contents are not part of that hash — so under Compose an alerting change does nothing until Grafana restarts. Datasources (`provisioning/datasources/`) are read the same way. A restart resets the `for:` clocks, which run up to 30 minutes.
 
 Production's cluster reads the same files (`infra/k8s/observability/base/`, see `infra/k8s/README.md`): its ConfigMaps are built from `docker/config/grafana/provisioning/`, `loki.yml` and `blackbox.yml`. The ConfigMap's name carries a hash of its contents, so a changed file renames it and Argo CD's next sync restarts Grafana, for that change only.
 
@@ -350,6 +355,6 @@ Verified end to end: stopping the database moves the backend to `unhealthy` afte
 
 **Availability now covers the frontend, the backend and the database; the scheduler, Loki, Promtail and Grafana are still unwatched.** `up` covers only what instruments itself (`backend`, `node`, `prometheus`, and the exporter jobs), which is why the healthchecks alone never closed this: a Docker health status is not a metric and nothing read it. The `blackbox-http`/`blackbox-tcp` probes are what closed it, for the three services a user notices first — verified by stopping the frontend container, which took `probe_success` to 0 while every `up` series stayed at 1. The scheduler exposes no metrics or health endpoint to probe, so it stays unwatched; Grafana's `:3001/metrics` is the obvious next target.
 
-**No alerting on scheduler failures.** The Python scheduler logs to stdout (captured by Loki) but there are no Grafana alert rules targeting scheduler log output. A failed match or a crashed scheduler would not trigger a notification — it would only be visible by inspecting Loki logs or the database directly.
+**No alerting on scheduler failures.** The Python scheduler logs to stdout (captured by Loki) but there are no Grafana alert rules targeting scheduler log output. On the clusters, *Pod Restarting* and *Workload Unavailable* report a scheduler that keeps crashing or never starts. A failed match, or a scheduler that runs without generating anything, triggers no notification — it is only visible by inspecting Loki logs or the database directly.
 
 **The disk alert has no off-host heartbeat.** Grafana stores its alert state on the disk it watches. When that disk filled in September 2026, the Disk Full rule fired and Grafana then stopped writing at 100%.

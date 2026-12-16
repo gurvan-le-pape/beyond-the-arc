@@ -565,3 +565,192 @@ groups:
         isPaused: false
         notification_settings:
           receiver: email-admin
+      - uid: podrestarting
+        title: Pod Restarting
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: PBFA97CFB590B2093
+            model:
+              editorMode: code
+              # Restarts of each container in the last hour, from kube-state-metrics.
+              # `changes` counts them exactly; `increase` extrapolates to fractions.
+              expr: |-
+                sum by (namespace, pod, container) (changes(kube_pod_container_status_restarts_total[1h]))
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: C
+            queryType: expression
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 3
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        # More than three in an hour: a reboot of the host, or one crash, restarts a
+        # container once and stays quiet, while a crash loop passes it within minutes
+        # (the kubelet waits 10 s, 20 s, 40 s, 80 s between its first restarts). The
+        # alert clears once the hour holds three or fewer.
+        # No series is a host without kube-state-metrics (Compose).
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.pod }}: {{ $labels.container }} restarted {{ $values.A.Value }} times in an hour"
+        isPaused: false
+        notification_settings:
+          receiver: email-admin
+      - uid: podoomkilled
+        title: Container OOM Killed
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: PBFA97CFB590B2093
+            model:
+              editorMode: code
+              # Restarts in the last hour of each container whose last one was an OOM kill,
+              # 0 for every other container. kube-state-metrics only has the reason series
+              # for a container that has been terminated, hence the `or`: without it a
+              # healthy cluster returns nothing, and the rule reads NoData instead of OK.
+              # Kubernetes kills the whole container when any process in it passes the
+              # memory limit, so a killed child process counts too.
+              expr: |-
+                sum by (namespace, pod, container) (changes(kube_pod_container_status_restarts_total[1h]))
+                * on (namespace, pod, container)
+                max by (namespace, pod, container) (kube_pod_container_status_last_terminated_reason{reason="OOMKilled"})
+                or on (namespace, pod, container)
+                0 * sum by (namespace, pod, container) (kube_pod_container_status_restarts_total)
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: C
+            queryType: expression
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        # One kill is enough: the limit is too low or the process leaks, and either
+        # comes back. Clears an hour after the last restart.
+        # No series is a host without kube-state-metrics (Compose).
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.pod }}: {{ $labels.container }} was killed for exceeding its memory limit"
+        isPaused: false
+        notification_settings:
+          receiver: email-admin
+      - uid: workloadunavailable
+        title: Workload Unavailable
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: PBFA97CFB590B2093
+            model:
+              editorMode: code
+              # Pods each Deployment, StatefulSet and DaemonSet is missing. A rollout whose
+              # new pod never becomes ready counts one for as long as the old pod keeps
+              # serving, which is when no other rule sees it. label_replace names the three
+              # kinds alike, for the summary.
+              expr: |-
+                label_replace(sum by (namespace, deployment) (kube_deployment_status_replicas_unavailable), "workload", "$1", "deployment", "(.*)")
+                or
+                label_replace(sum by (namespace, statefulset) (kube_statefulset_replicas - kube_statefulset_status_replicas_available), "workload", "$1", "statefulset", "(.*)")
+                or
+                label_replace(sum by (namespace, daemonset) (kube_daemonset_status_number_unavailable), "workload", "$1", "daemonset", "(.*)")
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: C
+            queryType: expression
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        # Ten minutes rides out a deploy and a reboot of the host.
+        # No series is a host without kube-state-metrics (Compose).
+        noDataState: OK
+        execErrState: Error
+        for: 10m
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.workload }} has had a pod that is not ready for 10 minutes"
+        isPaused: false
+        notification_settings:
+          receiver: email-admin
