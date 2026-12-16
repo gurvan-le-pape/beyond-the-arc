@@ -32,9 +32,9 @@ spec:
         runAsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
-      # Compose's wait on a healthy backend. Pods start together on a new cluster, and a
+      # Waits for a backend that can serve. Pods start together on a new cluster, and a
       # server render before the backend answers is an error card the ISR cache can keep.
-      # The trade-off is compose's too: a backend that never gets healthy keeps the
+      # The trade-off: a backend that never gets ready keeps the
       # frontend from starting. During a rolling update the old backend still serves.
       initContainers:
         - name: wait-for-backend
@@ -42,7 +42,7 @@ spec:
           command:
             - sh
             - -c
-            - until wget -q --spider http://backend:4000/api/health; do sleep 2; done
+            - until wget -q --spider http://backend:4000/api/health/ready; do sleep 2; done
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

@@ -50,10 +50,12 @@ spec:
                 secretKeyRef:
                   name: database-app
                   key: uri
-          # /api/health pings the database and checks the heap and the disk, and answers
-          # 503 when one fails: that takes the pod out of the Service. Liveness only asks
-          # whether the process listens, so a database outage does not restart a backend
-          # that would be fine once the database is back.
+          # /api/health/ready only pings the database, and answers 503 when it fails: that
+          # takes the pod out of the Service. /api/health also checks the heap and the disk,
+          # which a backend can be short of and still serve; with one replica, failing on
+          # them would take the whole API down, so they are left to the blackbox probe and
+          # its alert. Liveness only asks whether the process listens, so a database outage
+          # does not restart a backend that would be fine once the database is back.
           startupProbe:
             tcpSocket:
               port: http
@@ -61,7 +63,7 @@ spec:
             failureThreshold: 30
           readinessProbe:
             httpGet:
-              path: /api/health
+              path: /api/health/ready
               port: http
             periodSeconds: 10
             timeoutSeconds: 5
