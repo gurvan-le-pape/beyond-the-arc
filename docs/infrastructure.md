@@ -101,7 +101,7 @@ The full inventory, with every chart's pinned version, is `infra/k8s/README.md`.
 
 **Secrets** are committed sealed to each cluster's Sealed Secrets key ([ADR 0005](./adr/0005-secrets-sops-and-sealed-secrets.md)). The controller's key never renews on its own, and its backup, age-encrypted, is on the maintainer's machine and on R2 (`infra/k8s/sealed-secrets-key.sh`).
 
-**Observability** is described in [`observability.md`](./observability.md). In short: Prometheus keeps 15 days, Loki 31 days, Alloy ships every pod's logs, and Grafana evaluates the nine alert rules of `docker/config/grafana/provisioning/alerting/rules.yml` (the files under `docker/config/` are shared with the Compose stack) and e-mails them through Gmail.
+**Observability** is described in [`observability.md`](./observability.md). In short: Prometheus keeps 15 days, Loki 31 days, Alloy ships every pod's logs, and Grafana evaluates the alert rules of `docker/config/grafana/provisioning/alerting/rules.yml` (the files under `docker/config/` are shared with the Compose stack) and e-mails them through Gmail.
 
 ---
 
