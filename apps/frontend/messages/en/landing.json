@@ -9,7 +9,7 @@
     },
     "stack": {
       "title": "How it's built",
-      "body": "A Next.js frontend, rendered on the server, reads a public, read-only REST API written with NestJS and Prisma over PostgreSQL. The scheduler is a Python service. It all runs in Docker Compose on a single server, deployed by GitHub Actions on every merge, with errors reported to Sentry and logs and metrics in Grafana.",
+      "body": "A Next.js frontend, rendered on the server, reads a public, read-only REST API written with NestJS and Prisma over PostgreSQL. The scheduler is a Python service. It all runs on Kubernetes (k3s) on a single server, where Argo CD deploys every merge that passes CI, with errors reported to Sentry and logs and metrics in Grafana.",
       "more": "The <link>architecture page</link> has the diagram and the full stack."
     }
   },
@@ -35,9 +35,11 @@
       "openapiDesc": "Schema from the DTOs, frontend types from the schema"
     },
     "devops": {
-      "composeDesc": "Every service, in development and in production",
-      "edgeDesc": "TLS and bot challenges at the edge, Nginx as the proxy",
-      "cicdDesc": "Lint, types, Jest, Vitest and pytest on every pull request; main deploys",
+      "k3sDesc": "Production, on a single node",
+      "argocdDesc": "Keeps the cluster in step with the repository",
+      "edgeDesc": "TLS and bot challenges at the edge, Traefik as the ingress",
+      "cicdDesc": "Lint, types, Jest, Vitest and pytest on every pull request; images built, tested and published from main",
+      "composeDesc": "Every service, for local development",
       "sentryDesc": "Errors from the browser and the server",
       "grafanaDesc": "Logs from Loki, metrics from Prometheus"
     },

@@ -43,7 +43,7 @@ export function SystemArchitecture() {
           <ArchitectureDiagramNode
             icon={Shield}
             title={t("diagram.proxy")}
-            subtitle="Cloudflare + Nginx"
+            subtitle="Cloudflare + Traefik"
             tone="category"
           />
           <ArchitectureArrow />
