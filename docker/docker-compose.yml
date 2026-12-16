@@ -1,8 +1,13 @@
+# The local development stack: every service, with the frontend and the backend as dev
+# servers over the checkout's source. Production runs on k3s (infra/k8s).
+#
+# Compose names the project, and so the volumes that hold the database, after this
+# file's directory: moving it starts an empty stack.
+
 # Every service's stdout/stderr, capped. Docker's default `json-file` driver
 # keeps one file per container with no size limit, under
-# /var/lib/docker/containers — on the root disk, not on the volume that holds
-# /var/lib/docker/volumes. A file only goes away with its container, so a
-# service the deploy never recreates (Loki, Prometheus, Grafana…) grows for as
+# /var/lib/docker/containers. A file only goes away with its container, so a
+# service that is rarely recreated (Loki, Prometheus, Grafana…) grows for as
 # long as it runs. `local` rotates and compresses; 5 × 20 MB per service.
 # Nothing reads these files directly: Promtail tails through the Docker API,
 # which `local` supports, and Loki holds the 31-day history.
@@ -18,10 +23,7 @@ services:
     build:
       context: ../
       dockerfile: docker/frontend/Dockerfile
-      args:
-        - SENTRY_AUTH_TOKEN=${SENTRY_AUTH_TOKEN}
-        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
-        - FRONTEND_URL=${FRONTEND_URL}
+      target: dev
     # Loopback only: nothing off-host uses a published port, and containers
     # talk over my_network by service name. Docker's published-port iptables
     # rules sit in front of the host firewall, so a 0.0.0.0 bind would expose
@@ -40,17 +42,20 @@ services:
       backend:
         condition: service_healthy
     environment:
+      - NODE_ENV=development
+      - HOST=0.0.0.0
       - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
       - INTERNAL_API_URL=${INTERNAL_API_URL}
       - FRONTEND_URL=${FRONTEND_URL}
+    volumes:
+      - ../apps/frontend:/app
+      - /app/node_modules
     # Requests a page, not the port: the failure this catches is "listening,
     # but every render 500s", which a TCP probe cannot see. `/` redirects to
     # `/en`, and wget follows it, so this runs a real render.
     #
-    # `127.0.0.1`, never `localhost`: the Dockerfile sets `HOSTNAME=0.0.0.0`,
-    # so Next's standalone server binds IPv4 only, while Alpine maps
-    # `localhost` to ::1 as well, where BusyBox wget gets ECONNREFUSED.
-    # (`next dev` binds both, so dev does not show it.)
+    # `127.0.0.1` rather than `localhost`, which Alpine also maps to ::1: the
+    # probe does not depend on the server binding IPv6.
     #
     # The render calls the backend, so a backend outage marks the frontend
     # unhealthy too, on purpose: the page is broken then. Nothing acts on the
@@ -69,6 +74,7 @@ services:
     build:
       context: ../
       dockerfile: docker/backend/Dockerfile
+      target: dev
     # Loopback only — see the frontend service. /metrics also lives on this
     # port, outside the /api prefix, so it must not be reachable from anywhere
     # but the host.
@@ -76,11 +82,19 @@ services:
       - "127.0.0.1:4000:4000"
       - "[::1]:4000:4000"
     environment:
+      - NODE_ENV=development
       - FRONTEND_URL=${FRONTEND_URL}
       - DATABASE_URL=${DATABASE_URL}
       - SENTRY_DSN=${SENTRY_DSN}
       # Names the build an event came from: every local build is `dev`.
       - SENTRY_RELEASE=dev
+    volumes:
+      - ../apps/backend:/app
+      # Three specs read the scheduler's source by a path relative to the repo root,
+      # which from /app is /.
+      - ../apps/scheduler:/apps/scheduler:ro
+      - /app/node_modules
+      - /app/dist
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -133,7 +147,7 @@ services:
       POSTGRES_DB: ${DATABASE_NAME}
     # Loopback only — see the frontend service. `make psql` and every other
     # database target go through `docker compose exec`, so nothing here depends
-    # on the published port; it stays published for a host-side psql over SSH.
+    # on the published port; it stays published for a host-side database client.
     ports:
       - "127.0.0.1:5432:5432"
       - "[::1]:5432:5432"

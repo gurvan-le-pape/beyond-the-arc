@@ -123,18 +123,15 @@ CI builds the four images once per `main` commit, scans them with Trivy (`script
 
 ## Local development
 
-Locally, the stack runs on Docker Compose with a base-plus-override pattern:
-
-| File | Purpose |
-|---|---|
-| `docker-compose.yml` | Base definitions: every service, ports, environment variables, networks, volumes |
-| `docker-compose.dev.yml` | Dev overrides: source-mounted volumes, dev build targets, hot reload |
+Locally, the stack runs on Docker Compose, from one file that serves development only: `docker/docker-compose.yml`. The frontend and the backend run their Dockerfile's `dev` target over the checkout's source, mounted, so they reload on a change.
 
 ```
-docker compose -f docker/docker-compose.yml -f docker/docker-compose.dev.yml --env-file .env up -d --build
+docker compose -f docker/docker-compose.yml --env-file .env up -d --build
 ```
 
-The `Makefile` wraps these (`make up-dev`, `make down`, `make logs-dev`) and a few database helpers (`make psql`, `make match-progress`, `make reset-failed-matches`). Every published port is bound to loopback (`127.0.0.1:` and `[::1]:`), so the database and Prometheus are never reachable from the network. All services share one bridge network and reach each other by service name: the frontend's `INTERNAL_API_URL` is `http://backend:4000/api`.
+Compose names the project `docker` after the file's directory, and the volumes after the project (`docker_postgres_data`): moving the file starts an empty stack.
+
+The `Makefile` wraps it (`make up-dev`, `make down`, `make logs-dev`) and a few database helpers (`make psql`, `make match-progress`, `make reset-failed-matches`). Every published port is bound to loopback (`127.0.0.1:` and `[::1]:`), so the database and Prometheus are never reachable from the network. All services share one bridge network and reach each other by service name: the frontend's `INTERNAL_API_URL` is `http://backend:4000/api`.
 
 The services are the application's (`frontend`, `backend`, `migrate`, `scheduler`, `database`) and the observability stack's (`prometheus`, `loki`, `promtail`, `grafana`, `node-exporter`, `cadvisor`, `blackbox-exporter`). Every third-party image names an exact version (`postgres:18.7`, `grafana/grafana:13.0.13`…), never `latest`; CI's integration tests and boot check use the same `postgres:18.7`.
 
