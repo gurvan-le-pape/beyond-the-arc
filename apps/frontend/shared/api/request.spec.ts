@@ -13,24 +13,23 @@ function hangingFetch() {
 }
 
 describe("request", () => {
-  const { any, timeout } = AbortSignal;
+  const { any } = AbortSignal;
   let request: Awaited<ReturnType<typeof loadRequest>>;
 
   beforeEach(async () => {
-    // Safari before 17.4 has neither; request must not depend on them.
+    // Safari before 17.4 lacks it; request must not depend on it.
     Reflect.deleteProperty(AbortSignal, "any");
-    Reflect.deleteProperty(AbortSignal, "timeout");
     request = await loadRequest("server");
   });
 
   afterEach(() => {
-    Object.assign(AbortSignal, { any, timeout });
+    Object.assign(AbortSignal, { any });
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     vi.useRealTimers();
   });
 
-  it("works without AbortSignal.any or AbortSignal.timeout", async () => {
+  it("works without AbortSignal.any", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => Response.json({ data: { id: 7 } })),

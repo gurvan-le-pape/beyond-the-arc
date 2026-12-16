@@ -492,13 +492,13 @@ The maintenance rule this creates: **a module that genuinely runs work when impo
 
 ## Supported browsers
 
-`browserslist` in `apps/frontend/package.json` is the support floor: Chrome and Edge 109 (the last release on Windows 7 and 8.1), Firefox 115 (its extended-support release for older systems), Safari and iOS Safari 15. Next compiles to it, and lint checks against it.
+`browserslist` in `apps/frontend/package.json` is the support floor: Chrome and Edge 111, Safari and iOS Safari 16.4, Firefox 115. The first three are the oldest versions Next.js 16 supports; Firefox 115 is above its minimum (111), and is the extended-support release for Windows 7 and 8.1, where Chrome and Edge stop at 109. Next compiles to this floor, and lint checks against it. Do not lower it below what the installed Next.js supports.
 
 **TypeScript does not check browser APIs.** The ES2021 target blocks newer _language_ APIs — `Object.groupBy` fails typecheck — but the `dom` lib declares every API current browsers have, whatever the target. `AbortSignal.any` passed typecheck and broke every client-side query on Safari before 17.4.
 
-Lint covers it in two layers. `compat/compat` (eslint-plugin-compat) flags web APIs the floor lacks, from MDN and caniuse data. That data has gaps — it does not know `AbortSignal.any` or `AbortSignal.timeout` — so `no-restricted-properties` names those explicitly in `eslint.config.mjs`. When compat misses an API that bites, it goes on that list.
+Lint covers it in two layers. `compat/compat` (eslint-plugin-compat) flags web APIs the floor lacks, from MDN and caniuse data. That data has gaps — it does not know `AbortSignal.any` — so `no-restricted-properties` names it explicitly in `eslint.config.mjs`. When compat misses an API that bites, it goes on that list.
 
-Spec files are exempt: they run in Node, and `shared/api/request.spec.ts` deletes the two `AbortSignal` statics to prove `request()` works without them.
+Spec files are exempt: they run in Node, and `shared/api/request.spec.ts` deletes `AbortSignal.any` to prove `request()` works without it.
 
 ---
 

@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "browserslist": [
-    "chrome >= 109",
-    "edge >= 109",
+    "chrome >= 111",
+    "edge >= 111",
     "firefox >= 115",
-    "safari >= 15",
-    "ios_saf >= 15"
+    "safari >= 16.4",
+    "ios_saf >= 16.4"
   ],
   "sideEffects": [
     "*.css"
