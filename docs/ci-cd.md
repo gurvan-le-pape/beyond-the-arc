@@ -102,7 +102,7 @@ It runs on pull requests and on Mondays at 07:00 UTC, because a newly published 
 
 The last steps of `backend` run the suites under `apps/backend/test/integration` against a `postgres:18.7` container, the version production runs, started in the runner's network namespace (see [Runners](#runners)). `prisma migrate deploy` builds the schema from the migrations, so the CHECK constraints and indexes under test are the ones production runs. The unit run excludes these suites and needs no database.
 
-`match-constraints` and `team-constraints` drive the CHECK constraints and keys with SQL, each test in a transaction it rolls back. `list-queries` runs the list services through real Prisma, and `box-score-reads` the services that read box scores, on fixtures they commit and remove. `it.failing` marks known bugs: such a test fails the suite once the behaviour is fixed, so it has to become a plain `it`.
+`match-constraints` and `team-constraints` drive the CHECK constraints and keys with SQL, each test in a transaction it rolls back. The other suites run the services through real Prisma, on fixtures they commit and remove: lists and their filters, name search, pagination order, and the reads of matches, box scores, shot charts, pools and committees. Each suite's header says what it covers. `it.failing` marks known bugs: such a test fails the suite once the behaviour is fixed, so it has to become a plain `it`.
 
 To run them locally, against a throwaway database:
 
@@ -188,7 +188,7 @@ Succeeds only if every job in its `needs:` ended in `success`; a failure, a canc
 CI's part ends when `images` pushes a commit's four images to GHCR, tagged with its SHA, after scanning and starting them. Production pulls from there ([ADR 0002](./adr/0002-gitops-deploys.md)):
 
 1. **Argo CD Image Updater** checks GHCR every two minutes, picks the most recently built of `main`'s commit tags (40 hex characters), and writes the four images into the `app` Application.
-2. **Argo CD syncs it**: the `migrate` Job first, as a PreSync hook (a failed migration stops the sync with the running pods untouched), then a rolling update of the backend, frontend and scheduler, each new pod ready before the old one stops.
+2. **Argo CD syncs it**: the `migrate` Job first, as a PreSync hook (a failed migration stops the sync with the running pods untouched), then a rolling update of the backend and the frontend, each new pod ready before the old one stops. The scheduler is recreated instead: its old pod stops before the new one starts, so two never run side by side.
 
 CI holds no credential to the cluster and no route to it. From merge to new pods: the CI run, then up to two minutes, then the migration and the rollout; the cutover's merge, on 2026-11-30, was running about four minutes after it was merged. `argocd app get app` shows the commit deployed, and the backend reports it to Sentry as its release. Details in `infra/k8s/README.md`, *Application*.
 
@@ -238,7 +238,7 @@ Four containers, `wsl-1` to `wsl-4`, on the developer's machine, selected with `
 
 ## Known limitations
 
-**The database image is not pushed to the registry.** It is the official `postgres` image, pulled from Docker Hub by the base Compose file, so it needs no build step here. The other four — frontend, backend, migrate and scheduler — are all published and pinned.
+**The database image is not pushed to the registry.** It is the official `postgres` image, pulled from Docker Hub by the Compose file, so it needs no build step here. The other four — frontend, backend, migrate and scheduler — are all published and pinned.
 
 **Readiness, not automatic rollback.** A new pod that never becomes ready stops its rolling update, and the old pods keep serving, so a broken image does not take the site down. But nothing reverts it: the Application stays degraded until a fix or a revert is merged, and CI's run is green regardless, since it ended at the push.
 

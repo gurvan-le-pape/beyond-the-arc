@@ -7,7 +7,7 @@ import { SITE_URL } from "@/shared/constants/siteUrl";
  * Crawlers asked to stay off the whole site: AI-training collectors and
  * commercial SEO crawlers. Neither sends visitors, and every page they fetch
  * is a server render plus several API calls on a detail page the ISR cache
- * almost never holds — GPTBot alone was 63 % of the requests reaching Nginx.
+ * almost never holds — GPTBot alone was 63 % of the requests reaching the server.
  *
  * `robots.txt` only asks. The enforcement is Cloudflare's AI Crawl Control
  * (Block Crawler), which blocks GPTBot, Amazonbot, Meta-ExternalAgent,

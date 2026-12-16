@@ -177,7 +177,7 @@ Prometheus scrapes every 15 seconds and retains data for 15 days (`--storage.tsd
 
 ### Backend metrics
 
-The backend exposes metrics at `GET /metrics` using `@willsoto/nestjs-prometheus` with `prom-client`. Default metrics are enabled — these cover Node.js process memory, CPU usage, event loop lag, and active handles. Custom counters and histograms are registered in `AppModule` and populated by `HttpMetricsInterceptor`, tracking request rates, error rates, and latency by route and status code.
+The backend exposes metrics at `GET /metrics` using `@willsoto/nestjs-prometheus` with `prom-client`. Default metrics are enabled — these cover Node.js process memory, CPU usage, event loop lag, and active handles. One custom metric, the `http_request_duration_seconds` histogram, is registered in `AppModule` and populated by `HttpMetricsInterceptor`: it gives latency by method, route and status code, and its `_count` series gives request and error rates.
 
 The route sits outside the `/api` global prefix and is not routed by Traefik, so it is reachable from inside the cluster or the Docker network only — externally `/metrics` falls through to the frontend's locale routing (307) and `/api/metrics` is a 404. That is required, not incidental: a public metrics endpoint on an app with no authentication is a free description of its internals.
 
@@ -199,7 +199,7 @@ Its defaults are trimmed for a two-core host: housekeeping every 15 s instead of
 
 | job             | target                                              | notes                                         |
 | --------------- | --------------------------------------------------- | --------------------------------------------- |
-| `backend`       | `backend:4000/metrics`                              | the application's own counters and histograms  |
+| `backend`       | `backend:4000/metrics`                              | Node.js metrics and the request histogram      |
 | `node`          | `node-exporter:9100`                                | host CPU, memory, disk, network                |
 | `cadvisor`      | `cadvisor:8080`                                     | per-container CPU, memory, OOM kills           |
 | `prometheus`    | `localhost:9090`                                    | Prometheus scraping itself                     |
