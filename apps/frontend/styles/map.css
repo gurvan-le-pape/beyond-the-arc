@@ -29,3 +29,12 @@
 .maplibregl-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip {
   border-left-color: rgb(var(--color-surface-subtle));
 }
+
+/* MapLibre draws the credit black on translucent white in every theme. */
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background-color: rgb(var(--color-surface-subtle));
+}
+
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib a {
+  color: rgb(var(--color-text-body));
+}
