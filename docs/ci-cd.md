@@ -28,7 +28,7 @@ infra ───────────┤
 scheduler ───────┘
 ```
 
-Jobs run in parallel, as many at once as there are runners. `sonarcloud` needs `backend` and `frontend` for their coverage reports. `gate` lists in `needs:` every job that can stop a merge or a release, and leaves out `sonarcloud`, which is advisory. Advisory steps inside a job (squawk, knip and jscpd) are `continue-on-error`.
+Jobs run in parallel, as many at once as there are runners, except `images`: on `main` it waits for `backend`, `frontend`, `contracts`, `infra` and `scheduler`, since pushing an image deploys it. `sonarcloud` needs `backend` and `frontend` for their coverage reports. `gate` lists in `needs:` every job that can stop a merge or a release, and leaves out `sonarcloud`, which is advisory. Advisory steps inside a job (squawk, knip and jscpd) are `continue-on-error`.
 
 Actions are pinned by commit SHA, with the version in a comment. Nothing updates them automatically: Dependabot runs on `ubuntu-latest`, which this repository does not use (see [Runners](#runners)), so it has no configuration here. The [update report](#update-report) lists the new versions. Bump the SHA and the comment by hand. `npm-audit` still reports vulnerable npm packages.
 
@@ -135,7 +135,7 @@ They are the only jobs that run what ships. Every other job has dev dependencies
 A run has exactly one of the two:
 
 - **`images-check`**, everywhere but `main`, has no secret and no write access, and removes its images. It builds the frontend with placeholder URLs. A BuildKit secret is not part of the cache key, so with the same build args `main` would reuse a frontend built by a pull request, whose source maps never reached Sentry.
-- **`images`**, on `main`, runs in the `build` environment, which accepts `main` only, and fails if `SENTRY_AUTH_TOKEN` is not set there. It pushes each image as `:<commit sha>`, once they all started, checks that the digest in the registry is the one that was started, and moves each image's `latest` tag to that digest. `deployment: false` keeps it out of the deployments list; the environment's branch restriction still applies.
+- **`images`**, on `main`, runs in the `build` environment, which accepts `main` only, and fails if `SENTRY_AUTH_TOKEN` is not set there. It starts once the other required jobs have passed, and is skipped, which fails `gate`, if one has not: nothing is published, production keeps its version, and re-running the failed jobs publishes the images if they pass. It pushes each image as `:<commit sha>`, once they all started, checks that the digest in the registry is the one that was started, and moves each image's `latest` tag to that digest. `deployment: false` keeps it out of the deployments list; the environment's branch restriction still applies.
 
 The images are `backend` (`prod` target of `docker/backend/Dockerfile`), `backend-migrate` (`migrate` target of the same file, sharing its cached layers), `scheduler` (`docker/scheduler/Dockerfile`) and `frontend` (`prod` target, with `NEXT_PUBLIC_API_URL` and `FRONTEND_URL` as build args and `SENTRY_AUTH_TOKEN` as a BuildKit secret, never a build arg, which would persist in the pushed image config).
 
