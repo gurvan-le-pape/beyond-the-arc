@@ -11,7 +11,7 @@
 # removes them afterwards.
 #
 # With E2E=1 it also runs the end-to-end journeys in e2e/: the database gets one league's
-# season (tests.e2e_seed in the scheduler image) before the backend starts, so no cache
+# season (scripts.e2e_seed in the scheduler image) before the backend starts, so no cache
 # holds an empty answer, and Playwright runs on the same network once both answer.
 # NEXT_PUBLIC_API_URL must then name the API URL the frontend image was built with.
 # With E2E_RESULTS set to a directory, a failed run's Playwright output (traces, error
@@ -94,7 +94,7 @@ docker run --rm --network "$network" -e DATABASE_URL="$database_url" "$prefix/sc
 
 if [ "$e2e" = 1 ]; then
   docker run --rm --network "$network" -e DATABASE_URL="$database_url" "$prefix/scheduler:$tag" \
-    python -m tests.e2e_seed
+    python -m scripts.e2e_seed
 fi
 
 docker run -d --name "$app" --network "$network" \
