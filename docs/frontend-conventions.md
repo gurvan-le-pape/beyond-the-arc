@@ -144,7 +144,7 @@ Pages (`app/`) sit above every layer and compose sections from any feature. When
 
 Hooks that return JSX (e.g. table column factories) are `.tsx` but still follow `useX` naming and the placement rules above.
 
-**Named exports only.** A module under `features/` or `shared/` exports `function X` by name and is imported as `{ X }` — never `export default`. One symbol then has one name at every import site, and the barrels (`export *`, which carries no default) publish everything a module exports. `app/` is the exception: Next requires a default export from a page, layout or route boundary. Enforced by a `no-restricted-syntax` selector in `eslint.config.mjs`.
+**Named exports only.** A module under `features/` or `shared/` exports `function X` by name and is imported as `{ X }` — never `export default`. One symbol then has one name at every import site. `app/` is the exception: Next requires a default export from a page, layout or route boundary. Enforced by a `no-restricted-syntax` selector in `eslint.config.mjs`.
 
 ## File layout
 
