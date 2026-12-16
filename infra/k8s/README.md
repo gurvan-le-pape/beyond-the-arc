@@ -259,7 +259,7 @@ Compose's ordering, kept: the migration runs to completion before Argo CD applie
 anything else in a sync, so the backend and the scheduler never run on an older schema,
 and a failed migration stops the sync with the running pods untouched. It runs on every
 sync and has nothing to do when the schema is current. The frontend's init container
-waits for the backend's `/api/health`, which is compose's wait on a healthy backend.
+waits for the backend's `/api/health/ready`, where Compose waits on a healthy backend.
 
 The images are the ones CI built, started and pushed for a commit of `main`, tagged with
 its SHA. They are public on GHCR, so the cluster pulls them with no credential. Argo CD
