@@ -325,15 +325,15 @@ jobs:
             exit 1
           }
 
-      # The backend's common/ barrels; barrels:lint runs the backend's eslint over them.
+      # The backend's common/ barrels.
       - name: Barrels drift
         if: ${{ !cancelled() && steps.backend.outcome == 'success' }}
         run: |
-          npm run barrels
+          (cd apps/backend && npm run barrels)
           # `git add -A` first: `git diff` alone does not see an untracked barrel.
           git add -A
           git diff --cached --exit-code || {
-            echo "::error::Generated barrels are stale. Run 'make barrels' (or 'npm run barrels') and commit the result."
+            echo "::error::Generated barrels are stale. Run 'make barrels' (or 'npm run barrels' in apps/backend) and commit the result."
             exit 1
           }
 

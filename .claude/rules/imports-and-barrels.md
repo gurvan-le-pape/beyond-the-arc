@@ -1,7 +1,7 @@
 ---
 description: Barrel files are generated output, and exactly one tool may own import order.
 paths:
-  - "barrelsby.json"
+  - "apps/backend/barrelsby.json"
   - "apps/frontend/**/*.ts"
   - "apps/frontend/**/*.tsx"
   - "apps/frontend/**/*.mts"

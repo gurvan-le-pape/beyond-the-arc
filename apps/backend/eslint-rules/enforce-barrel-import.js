@@ -5,11 +5,9 @@ const path = require("node:path");
 // the rule is `fixable`, so a stale entry would make `eslint --fix` rewrite a
 // working import into one that cannot resolve.
 //
-// Scanning the tree rather than reading the root `barrelsby.json` is
-// deliberate: the backend dev container mounts only `apps/backend`, so the
-// repo root is out of reach there. Disk is also the better authority for this
-// rule: it enforces "import through the barrel that exists", and it cannot
-// disagree with itself.
+// Scanning the tree rather than reading `barrelsby.json` is deliberate: the rule
+// enforces "import through the barrel that exists", and disk cannot disagree with
+// itself.
 const BACKEND_ROOT = path.join(__dirname, "..");
 
 /**

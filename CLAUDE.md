@@ -56,7 +56,7 @@ Root-level `npm run quality` prints the knip and jscpd reports (`quality:knip`, 
 
 `no-unnecessary-condition`, `max-lines-per-function`, `max-params`, `max-depth` and `sonarjs/no-nested-conditional` are `error` in both ESLint configs, and so is `sonarjs/cognitive-complexity`; the backend also keeps cyclomatic `complexity`. The violations that predate them are counted per file and rule in each project's `eslint-suppressions.json`. A new violation fails lint, in a file listed there or not. Fixing a listed one makes lint exit **2** until `npm run lint:prune` lowers the count and the file is committed; here that exit code is not a broken config. Never add to the baseline to get a change through. `noUncheckedIndexedAccess` is off, so `no-unnecessary-condition` calls a guard on a value read from an array unnecessary: keep a guard that is real and give it an inline disable saying why.
 
-Root-level `npm run barrels` (or `make barrels`) regenerates the backend's barrel `index.ts` files under `common/` via barrelsby — needed after adding a file there. It chains `barrels:lint` (`eslint --fix` over those barrels) because barrelsby writes its own `@file` banner and drops the `// apps/backend/...` path comment. Regeneration is one-shot: barrelsby 2.8.1 ships no watch mode. The frontend has no barrels.
+In `apps/backend`, `npm run barrels` (or `make barrels` from the root) regenerates the barrel `index.ts` files under `common/` via barrelsby — needed after adding a file there. It then runs `eslint --fix` over those barrels, because barrelsby writes its own `@file` banner and drops the `// apps/backend/...` path comment. Regeneration is one-shot: barrelsby 2.8.1 ships no watch mode. The frontend has no barrels.
 
 ## Rule files
 
