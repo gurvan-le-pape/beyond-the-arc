@@ -229,7 +229,7 @@ export interface paths {
         };
         /**
          * Get a pool's standings
-         * @description Retrieves one row per team of a pool, sorted by points and point difference. An unknown pool returns an empty list. Results are cached for 5 minutes.
+         * @description Retrieves one row per team of a pool, sorted by points and point difference. An unknown pool returns an empty list. Results are cached for 1 minute.
          */
         get: operations["PoolsController_getStandings"];
         put?: never;
