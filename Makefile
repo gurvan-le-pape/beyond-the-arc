@@ -1,19 +1,18 @@
 -include .env
 
 COMPOSE := docker compose --env-file .env -f docker/docker-compose.yml
-DEV := $(COMPOSE) -f docker/docker-compose.dev.yml
 PSQL := $(COMPOSE) exec database psql -U $(DATABASE_USER) -d $(DATABASE_NAME)
 
 .PHONY: build up-dev down clean logs-dev ps psql dev-frontend dev-backend barrels \
 	refresh-static-data venv logs-scheduler reset-failed-matches season-progress match-progress e2e
 
-# Build Docker images from scratch
+# Build the dev stack's images from scratch
 build:
 	$(COMPOSE) build --no-cache
 
-# Start Docker containers in dev mode (with rebuild)
+# Start the dev stack (with rebuild)
 up-dev:
-	$(DEV) up -d --build
+	$(COMPOSE) up -d --build
 
 # Run the end-to-end journeys (e2e/) against the stack on localhost:3000, in the
 # Playwright image boot-check.sh pins: this machine's own browsers lack system
@@ -39,9 +38,9 @@ down:
 clean:
 	$(COMPOSE) down -v
 
-# Follow the logs in dev mode
+# Follow the dev stack's logs
 logs-dev:
-	$(DEV) logs -f
+	$(COMPOSE) logs -f
 
 ps:
 	$(COMPOSE) ps
