@@ -12,7 +12,7 @@ paths:
 
 ## Three ways to fetch — pick deliberately
 
-- **Server Component `fetch`** for data needed to render the page. Remember Next.js 15 does not cache `fetch` by default. See `frontend-nextjs.md`. `[upstream]`
+- **Server Component `fetch`** for data needed to render the page. Remember Next.js does not cache `fetch` by default. See `frontend-nextjs.md`. `[upstream]`
 - **TanStack Query over `fetch`** for client-side data: anything refetched, polled, paginated, invalidated after a mutation, or dependent on client state. `[manifest]`+`[principle]`
 - **Route Handlers** only when the browser must not talk to the backend directly (secrets, CORS, response shaping). `[principle]`
 

@@ -25,11 +25,11 @@ paths:
   | `types/` | **PascalCase** `.ts` | `Widget.ts` |
 
 - **Hooks are `useX.ts`, never `use-x.ts`.** The lint rule names this case explicitly. camelCase also keeps the file-matches-export rule above intact — `useWidgetFilters.ts` exports `useWidgetFilters`, where a kebab file name would not. `[project]`+`[principle]`
-- `index.ts` barrels and `*.spec.ts` are exempt; a spec is judged by the name of the file it tests. `components/` is out of *this* rule's scope, but not unenforced: `enforce-component-folder-structure.js` (tier 1, `error`) governs it. `component-decomposition.md` covers how components are split, not what their files are called. `[project]`
+- A spec is judged by the name of the file it tests. `components/` is out of *this* rule's scope, but not unenforced: `enforce-component-folder-structure.js` (tier 1, `error`) governs it. `component-decomposition.md` covers how components are split, not what their files are called. `[project]`
 - Backend files carry the NestJS role suffix: `widget.controller.ts`, `widget.service.ts`, `widget.module.ts`, `dto/create-widget.dto.ts`. `[project]`
 - Tests are `*.spec.ts`, colocated with the code they test. See `testing.md`. `[manifest]`
-- Barrels are always `index.ts` — that is `barrelsby`'s default and the name the root `barrels:lint` script globs for. Do not rename them. `[upstream]`+`[manifest]`
-- Generated files announce themselves. A reader should not have to open one to learn they must not edit it — but *where* the announcement lives depends on whether the name is already load-bearing. `shared/types/api.generated.ts` says it in the filename; the 90 generated barrels say it in a banner comment, because their name is fixed at `index.ts` by the line above and by `barrelsby`. Name first where the name is free, banner where it is not. `[manifest]`+`[principle]`
+- Barrels exist only in `apps/backend`, under `common/`, and are always `index.ts` — that is `barrelsby`'s default and the name the backend's `barrels` script globs for. Do not rename them. `[upstream]`+`[manifest]`
+- Generated files announce themselves. A reader should not have to open one to learn they must not edit it — but *where* the announcement lives depends on whether the name is already load-bearing. `shared/types/api.generated.ts` says it in the filename; the backend's generated barrels say it in a banner comment, because their name is fixed at `index.ts` by the line above and by `barrelsby`. Name first where the name is free, banner where it is not. `[manifest]`+`[principle]`
 - One primary export per file, named after the file. A file whose name predicts nothing about its contents is a file nobody can find. `[principle]`
 
 ```
@@ -40,7 +40,6 @@ features/widgets/
   utils/formatWidgetName.ts     → export function formatWidgetName
   constants/widgetLimits.ts
   types/Widget.ts               → export type Widget
-  index.ts
 ```
 
 ```

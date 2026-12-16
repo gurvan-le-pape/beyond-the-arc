@@ -1,5 +1,5 @@
 ---
-description: Barrel files are generated output, and exactly one tool may own import order.
+description: The backend's barrel files are generated output, the frontend has none, and exactly one tool may own import order.
 paths:
   - "apps/backend/barrelsby.json"
   - "apps/frontend/**/*.ts"
@@ -14,10 +14,10 @@ paths:
 
 ## Barrels are generated output
 
-- `index.ts` barrel files are produced by `barrelsby@2.8.1` from `./barrelsby.json`, via the root script `npm run barrels`. **Regeneration is one-shot: barrelsby 2.8.1 ships no watch mode.** `[manifest]`+`[upstream]`
+- **Only `apps/backend` has barrels**: one `index.ts` in each directory that `apps/backend/barrelsby.json` lists, all under `common/`. `barrelsby@2.8.1` writes them, via `npm run barrels` in `apps/backend`. **Regeneration is one-shot: barrelsby 2.8.1 ships no watch mode.** `[manifest]`+`[upstream]`
+- **`apps/frontend` has no barrels, and none may be added.** Import a name from the file that defines it. `[project]`
 - **Never hand-edit a generated `index.ts`.** Change the source tree or `barrelsby.json` and regenerate. A hand edit is erased by the next run, silently. `[principle]`
-- `npm run barrels` chains into `barrels:lint`, which runs `npx eslint --fix '**/index.ts'` from `apps/frontend` — so generated frontend barrels are auto-fixed to satisfy the frontend's lint rules. `[manifest]`
-- `barrels:lint` then runs the same `eslint --fix '**/index.ts'` from `apps/backend`, so both applications' generated barrels are lint-fixed in one pass. `[manifest]`
+- After generating, `npm run barrels` runs `eslint --fix 'common/*/index.ts'`, so the barrels satisfy the backend's lint rules. `[manifest]`
 - Regeneration must be idempotent: after `npm run barrels`, `git status` should be clean unless the source tree actually changed. A persistent diff means `barrelsby.json` and the tree disagree — fix the config, don't commit the churn. `[principle]`
 
 > `barrelsby.json` is what decides where barrels appear and what they contain — read it rather than assuming. The options that determine output shape are `location` (`top` / `below` / `all` / `replace` / `branch`), `structure` (`flat` / `filesystem`), `name` (defaults to `index.ts`), `delete`, `include`/`exclude`, `exportDefault`, and `local`. `[upstream]`
@@ -37,38 +37,21 @@ paths:
   import { Thing } from './thing';
   ```
 - Barrels also defeat tree-shaking when they front modules with side effects, because importing one name pulls the whole barrel's module graph. Keep barrel-fronted directories free of top-level side effects. `[principle]`
-- **That is necessary but not sufficient:** without a `"sideEffects"` field a bundler must assume every module may have them and keeps the whole graph anyway. `apps/frontend` declares `"sideEffects": ["*.css"]`; `apps/backend` declares none, which costs nothing since it is not bundled. Whether to declare the field is a manifest decision, not a code-layout one. `[manifest]`+`[principle]`
+- **That is necessary but not sufficient:** without a `"sideEffects"` field a bundler must assume every module may have them and keeps the whole graph anyway. `apps/backend`, which holds the only barrels, declares none, and that costs nothing since it is not bundled. `apps/frontend` declares `"sideEffects": ["*.css"]`, which serves its direct imports. Whether to declare the field is a manifest decision, not a code-layout one. `[manifest]`+`[principle]`
 
 ## Exactly one tool may own import order
 
-This repo currently installs **three** mechanisms that reorder imports:
+- **`eslint-plugin-simple-import-sort@12.1.1` owns it, in both applications.** `simple-import-sort/imports` and `simple-import-sort/exports` are `error`, so `lint` rejects any other order and `eslint --fix` writes the right one. `[manifest]`+`[project]`
+- **Do not add a second sorter**: not `organize-imports-cli`, not `prettier-plugin-organize-imports`. Both run TypeScript's `organizeImports`, which orders imports by its own rules, so the two fight over the same lines. The plugin's own documentation says to disable ESLint import-ordering rules when it is active. `[upstream]`
+- Symptom of a conflict: `npm run lint:fix` succeeds, then `npm run lint` fails on import order, or a file changes back and forth between two tools. An editor that runs `organizeImports` on save is such a tool. `[principle]`
 
-| mechanism | where | what it does |
-|---|---|---|
-| `organize-imports-cli@1.0.2` | both applications, in `lint:fix` | runs TypeScript's `organizeImports` over the files |
-| `eslint-plugin-simple-import-sort@12.1.1` | both applications, devDependency | ESLint rules that sort imports/exports |
-| `prettier-plugin-organize-imports@4.3.0` | **root** project only | Prettier plugin that runs `organizeImports` on format |
+## Unused imports are reported, not removed
 
-`[manifest]`
-
-- Upstream is explicit: when `prettier-plugin-organize-imports` is active you must **disable any ESLint import-ordering rules**, because the two fight over the same lines. `[upstream]`
-- The plugin also **overrides Prettier's `babel`, `babel-ts`, `typescript`, and `vue` parsers**, so only one plugin exporting those parsers can win — the last one loaded. `[upstream]`
-- Therefore: **do not add `prettier-plugin-organize-imports` to either application's Prettier config.** It lives in the root project, where it resolves `typescript@5.9.3`, while both applications type-check under `6.0.3` — it would organise imports under one compiler's semantics and check them under another's. `[manifest]`+`[upstream]`
-- Inside the applications, pick one owner and make the other inert:
-  - If **`simple-import-sort`** owns ordering, its rules must be enabled in the flat config and `lint:fix` must run `eslint --fix` **after** anything else that touches imports (which the current `lint:fix` scripts already do — `organize-imports-cli` runs first, then `eslint --fix`). `[manifest]`+`[principle]`
-  - If **`organize-imports-cli`** owns ordering, `simple-import-sort`'s sort rules must be off, or `lint:fix` will produce a different result than `lint` accepts. `[upstream]`+`[principle]`
-- Symptom that the conflict is live: `npm run lint:fix` succeeds, then `npm run lint` immediately fails on import order, or the two commands ping-pong the same file. `[principle]`
-- Escape hatches, if you need them: `organizeImports` skips any file containing `// organize-imports-ignore`, and `organizeImportsSkipDestructiveCodeActions: true` stops it removing unused imports. `[upstream]`
-
-**`simple-import-sort` is the owner here.** Both applications enable `simple-import-sort/imports` and `simple-import-sort/exports` at `error`, so `lint` rejects any other order; and `lint:fix` runs `organize-imports-cli` first and `eslint --fix` second, so ESLint gets the last word. `prettier-plugin-organize-imports` is inert — it is a root devDependency and the root `.prettierrc.json` declares no `plugins` key, so Prettier never loads it. Adding a `plugins` entry to any Prettier config activates the conflict described above. `[project]`
-
-## Unused imports are removed automatically
-
-- `organizeImports` **deletes unused imports** — that is a code transformation, not formatting. Expect `lint:fix` to remove imports you added but haven't wired up yet. `[upstream]`
-- In the frontend, an unused-looking `React` import will be stripped unless `tsconfig.json` sets `"jsx": "react"`. With Next.js's automatic JSX runtime that import is unnecessary anyway — don't add it back. `[upstream]`+`[manifest]`
+- `simple-import-sort` only sorts. `@typescript-eslint/no-unused-vars` reports an unused import and has no autofix for it, so `lint:fix` leaves it in place: delete it by hand. `[upstream]`
+- Next.js's automatic JSX runtime needs no `React` import in a file that only uses JSX. `[upstream]`
 
 ## Import hygiene
 
-- Import from the narrowest correct path. Reaching through a barrel to get one symbol from deep inside another feature couples you to that feature's internal layout. `[principle]`
+- In `apps/backend`, import `common/` through its barrels (`@common/dto`), which lint enforces, and a module's own DTOs by file. In `apps/frontend`, import the defining file, or a composite component by its folder path. `[project]`
 - Do not create a barrel just to shorten an import. Barrels are a public-surface tool: one per module boundary, fronting what the boundary genuinely exports. `[principle]`
 - Generated files are consumed, never re-exported through a hand-written wrapper that adds nothing — it doubles the surface you have to keep in sync. `[principle]`
