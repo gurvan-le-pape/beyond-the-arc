@@ -307,8 +307,11 @@ Grafana Alerting fires email notifications via Gmail SMTP when thresholds are cr
 | Workload Unavailable | a Deployment, StatefulSet or DaemonSet is missing a ready pod, including a rollout whose new pod never becomes ready while the old one serves | 10m  |
 | Matches Overdue | a match that started over an hour ago has no result (`cnpg_bta_matches_overdue`) | 5m  |
 | Matches Failed  | a match failed to generate (`cnpg_bta_matches_failed`); nothing retries it, so the alert stays until it is dealt with | none |
+| Deployment Stuck | an Argo CD Application is not both in sync and healthy (`argocd_app_info`): a deploy that cannot apply, a failed migration among them, leaves the old version serving | 15m  |
 
 *Pod Restarting*, *Container OOM Killed* and *Workload Unavailable* read kube-state-metrics, which only the clusters run: under Compose they have no series, and stay quiet. They cover every namespace. The database pod belongs to no Deployment or StatefulSet (CloudNativePG runs it directly), so *Workload Unavailable* does not see it; *Endpoint Unreachable* probes it, and the two container rules count its restarts. A Job's pod that is OOM-killed without restarting is not counted either: for the nightly dump, *Database Backup Missing* reports the result.
+
+*Deployment Stuck* reads Argo CD's application controller, which a `PodMonitor` scrapes (`infra/k8s/observability/base/prometheus.yaml`). Staging runs no Prometheus, so nothing reports a deploy stuck there. A commit whose images never reached the registry is not a stuck deploy either: Argo CD is never given it, and CI's failure on `main` is the only sign.
 
 *Matches Overdue* and *Matches Failed* see the scheduler's work rather than its pod. CloudNativePG's metrics exporter counts both in the database (`infra/k8s/database/base/match-queries.yaml`), as a role that may read only `matches.status` and `matches.starts_at`. The database is scraped on production only, so the two rules have no series elsewhere and stay quiet. They would also stay quiet if the query itself failed, for instance without that grant: `cnpg_errors_total{errorUserQueries!=""}` names the error.
 
