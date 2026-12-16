@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * The journeys run against the production images that scripts/ci/boot-check.sh
- * starts, over a database that tests.e2e_seed filled with one league's season.
+ * starts, over a database that scripts.e2e_seed filled with one league's season.
  *
  * No retries: a test that fails once is a defect, of the app or of the test,
  * to find and fix, never to run again until it passes.

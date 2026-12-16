@@ -7,7 +7,7 @@ poll. The end-to-end journeys need one league with championships, teams,
 players and played matches, which Corse (two committees, 15 clubs) gives in
 seconds. Run in the scheduler image:
 
-    python -m tests.e2e_seed
+    python -m scripts.e2e_seed
 """
 
 import logging
