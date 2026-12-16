@@ -5,3 +5,4 @@ kind: Kustomization
 namespace: bta
 resources:
   - cluster.yaml
+  - match-queries.yaml

@@ -17,6 +17,14 @@ spec:
     initdb:
       database: btadb
       owner: bta
+  # CloudNativePG's own queries, which it would otherwise add to this list itself and
+  # leave Argo CD seeing a difference, then this repository's.
+  monitoring:
+    customQueriesConfigMap:
+      - name: cnpg-default-monitoring
+        key: queries
+      - name: match-queries
+        key: queries
   # Production's database is 9.7 GB (2026-11-27) and about 20 GB at the end of the
   # season. local-path does not enforce the size; it is the claim the CX33's disk
   # (80 GB) has to hold.

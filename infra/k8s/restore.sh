@@ -56,6 +56,10 @@ backup sh -c "rclone cat 'r2:$bucket/$prefix/$latest' | age -d -i \"\$SOPS_AGE_K
     --no-owner --no-privileges --exit-on-error
 echo "== restored in $(($(date +%s) - start)) s"
 
+# --no-privileges leaves out the metrics exporter's grant, which the migration
+# 20261216140000_unfinished_matches_index made.
+psql -qc 'grant select (status, starts_at) on matches to cnpg_metrics_exporter' < /dev/null
+
 start=$(date +%s)
 psql -qc 'analyze' < /dev/null
 echo "== analyzed in $(($(date +%s) - start)) s"
