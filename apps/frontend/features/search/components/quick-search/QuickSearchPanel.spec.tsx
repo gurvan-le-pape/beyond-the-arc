@@ -108,14 +108,15 @@ describe("QuickSearchPanel", () => {
   });
 
   it("says it is searching while a search is out, then that nothing matched", async () => {
+    // Made before the search: "Searching…" can show before the request is sent.
     let answerPlayers: (rows: unknown) => void = () => {};
+    const playersAnswer = new Promise((resolve) => {
+      answerPlayers = resolve;
+    });
     answers = {
       "/clubs": empty,
       "/teams": empty,
-      "/players": () =>
-        new Promise((resolve) => {
-          answerPlayers = resolve;
-        }),
+      "/players": () => playersAnswer,
     };
     await search("zz");
 
