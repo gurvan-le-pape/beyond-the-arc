@@ -1,0 +1,72 @@
+# Tells healthchecks.io every five minutes that production is up and can raise its own
+# alerts. Grafana runs on the server it watches, so it cannot report that server's death:
+# when these pings stop, healthchecks.io e-mails the maintainer. The check there has a
+# 5-minute period and a 10-minute grace time, which rides out a deploy or a reboot.
+#
+# It pings only if a visitor's path works (a page and the API with its database, through
+# Cloudflare) and Grafana answers. The ping URL is a secret, heartbeat.sealed.yaml: whoever
+# has it can fake a healthy signal.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: heartbeat
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 120
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      # No retry: the next run is five minutes away.
+      backoffLimit: 0
+      activeDeadlineSeconds: 180
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: heartbeat
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 100 # curl_user, which the image names but not by number
+            runAsGroup: 101
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: heartbeat
+              image: curlimages/curl:8.17.0@sha256:935d9100e9ba842cdb060de42472c7ca90cfe9a7c96e4dacb55e79e560b3ff40
+              command:
+                - sh
+                - -euc
+                - |
+                  # Exactly 200: curl -f alone takes a redirect for a success.
+                  get() {
+                    code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 --retry 2 "$1") && [ "$code" = 200 ]
+                  }
+                  for url in "$SITE_URL/en" "$SITE_URL/api/health/ready" http://grafana:3000/api/health; do
+                    get "$url" || { echo "no heartbeat: $url answered $code" >&2; exit 1; }
+                  done
+                  get "$PING_URL"
+                  echo "heartbeat sent"
+              env:
+                - name: SITE_URL
+                  value: https://beyondthearc.app
+                - name: PING_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: heartbeat
+                      key: url
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  memory: 64Mi
