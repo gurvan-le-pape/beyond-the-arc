@@ -51,6 +51,23 @@ spec:
       static:
         - database-rw.bta.svc:5432
 ---
+# Argo CD's application controller: each Application's sync and health status, which the
+# alert rule Deployment Stuck reads. From here, not the argo-cd chart's own ServiceMonitor:
+# staging installs the same Argo CD and has no Prometheus to define one for.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: argocd
+spec:
+  namespaceSelector:
+    matchNames: [argocd]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: argocd-application-controller
+  podMetricsEndpoints:
+    - port: metrics
+      interval: 15s
+---
 # Production's datasource file points Grafana at http://prometheus:9090. The operator
 # names its Service after the release (kps-prometheus); this one gives the same pods the
 # name the file uses.

@@ -872,3 +872,67 @@ groups:
         isPaused: false
         notification_settings:
           receiver: email-admin
+      - uid: deploymentstuck
+        title: Deployment Stuck
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: PBFA97CFB590B2093
+            model:
+              editorMode: code
+              # 1 for each Argo CD Application that is not both in sync and healthy, else 0.
+              # The statuses are labels, so a sync that fails and retries moves between
+              # series; counting per application keeps one series, and the `for` below running.
+              expr: |-
+                1 - max by (name) (
+                  argocd_app_info{sync_status="Synced", health_status="Healthy"}
+                  or on (name)
+                  0 * argocd_app_info
+                )
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: C
+            queryType: expression
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        # A deploy that cannot apply, a failed migration among them, leaves the old
+        # version running: the site is up, and only this rule sees it. Fifteen minutes
+        # rides out a normal deploy, its migration included.
+        # No series is a host without Argo CD (Compose).
+        noDataState: OK
+        execErrState: Error
+        for: 15m
+        annotations:
+          summary: "Argo CD application {{ $labels.name }} has not been in sync and healthy for 15 minutes"
+        isPaused: false
+        notification_settings:
+          receiver: email-admin
