@@ -6,7 +6,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
-import { Map as MapGL } from "react-map-gl/maplibre";
+import { AttributionControl, Map as MapGL } from "react-map-gl/maplibre";
 
 import type { Committee } from "@/features/organizations/committees/types/Committee";
 import type { League } from "@/features/organizations/leagues/types/League";
@@ -106,10 +106,22 @@ export function MapLibreClubsMap({
         // string "Map"; `locale` patches that table, so the region is named for
         // what it shows and is named in the reader's language.
         locale={{ "Map.Title": t("map.mapAriaLabel") }}
+        attributionControl={false}
         interactiveLayerIds={showClubs ? ["clubs-point", "clusters"] : []}
         onClick={onMapClick}
         style={{ width: "100%", height: "100%" }}
       >
+        {/*
+         * The credit OpenStreetMap's licence asks for. Bottom left, because the
+         * side panel covers MapLibre's default corner; never compact, because
+         * that form folds away as soon as the map is dragged.
+         */}
+        <AttributionControl
+          position="bottom-left"
+          compact={false}
+          customAttribution={`<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">${t("map.attribution")}</a>`}
+        />
+
         <ZoomLayers
           zoom={viewState.zoom}
           data={data}

@@ -34,6 +34,7 @@
     "searchPlaceholder": "Search for a club, a city...",
     "searchLabel": "Search clubs",
     "closeMenu": "Close menu",
-    "mapAriaLabel": "Map of basketball clubs in France"
+    "mapAriaLabel": "Map of basketball clubs in France",
+    "attribution": "© OpenStreetMap contributors"
   }
 }
