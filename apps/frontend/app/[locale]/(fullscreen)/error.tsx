@@ -11,6 +11,6 @@ import type { ErrorPageProps } from "@/shared/types/PageProps";
  * Same scope caveat as the `(chrome)` boundary: a server render that throws
  * before any HTML is flushed still produces the `global-error` page.
  */
-export default function FullscreenError({ error, reset }: ErrorPageProps) {
-  return <RouteErrorBoundary error={error} retry={reset} />;
+export default function FullscreenError({ error, retry }: ErrorPageProps) {
+  return <RouteErrorBoundary error={error} retry={retry} />;
 }

@@ -9,13 +9,11 @@ import { CommitteeHeader } from "@/features/organizations/committees/components/
 import { OrganizationInfo } from "@/features/organizations/components/detail/OrganizationInfo";
 import { SearchableLinkList } from "@/features/organizations/components/detail/SearchableLinkList";
 import { OrganizationBreadcrumb } from "@/features/organizations/components/OrganizationBreadcrumb";
-import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
 import { CompetitionLevel } from "@/shared/constants/competitionLevels";
 import type { LocalePageProps } from "@/shared/types/PageProps";
 import { handleServerError } from "@/shared/utils/handleServerError";
 import { parseRouteId } from "@/shared/utils/parseRouteId";
-import { withServerErrorMetadata } from "@/shared/utils/withServerErrorMetadata";
 
 /**
  * Pre-build list for committee detail: always empty. Returning `[]` opts the
@@ -30,7 +28,8 @@ export function generateStaticParams() {
 export const dynamicParams = true;
 export const revalidate = 3600;
 
-async function buildMetadata({
+/** Title and description from the committee itself; a failed fetch throws, as in the page. */
+export async function generateMetadata({
   params,
 }: LocalePageProps<{ committeeId: string }>): Promise<Metadata> {
   const routeParams = await params;
@@ -52,7 +51,8 @@ async function buildMetadata({
   };
 }
 
-async function CommitteePage({
+/** The committee page. A failed fetch throws, so that Next keeps the last good copy. */
+export default async function CommitteePage({
   params,
 }: LocalePageProps<{ committeeId: string }>) {
   const routeParams = await params;
@@ -96,7 +96,3 @@ async function CommitteePage({
     </PageLayout>
   );
 }
-
-export default withServerErrorState(CommitteePage);
-
-export const generateMetadata = withServerErrorMetadata(buildMetadata);

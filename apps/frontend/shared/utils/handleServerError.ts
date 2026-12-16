@@ -11,8 +11,8 @@ import { logger } from "./logger";
  *
  * A 404 is an expected outcome on a detail route — it is handled by rendering
  * the not-found boundary, so it is not an error-level event. Anything else
- * propagates to the page's `withServerErrorState`, which renders the error
- * card, and is logged here once on the way past rather than at every layer it
+ * propagates, to `withServerErrorState` on a dynamic page and to Next on an ISR
+ * one, and is logged here once on the way past rather than at every layer it
  * crosses.
  *
  * @param error - whatever the server-side fetch rejected with

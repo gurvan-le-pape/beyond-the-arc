@@ -3,14 +3,15 @@ import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 
 /**
- * Wraps a page's `generateMetadata` so a failed fetch inside it falls back to
+ * Wraps a dynamic page's `generateMetadata` so a failed fetch inside it falls back to
  * the root layout's metadata instead of throwing out of the render.
  *
- * Detail pages fetch in `generateMetadata`, since a page has no
- * title until it knows what it is showing. That function runs separately from
+ * A page about one record fetches in `generateMetadata`, since it has no title
+ * until it knows what it is showing. That function runs separately from
  * the page component, so `withServerErrorState` cannot catch it, and a throw
  * there produces the same empty 500 document the page wrapper exists to
- * prevent. The two are used together or the guard has a hole.
+ * prevent. The two are used together or the guard has a hole, and
+ * neither on an ISR page, for the reason `withServerErrorState` gives.
  *
  * Returning `{}` is the whole fallback: `app/layout.tsx` declares
  * `title.default` ("Beyond The Arc") and a description, so the document is

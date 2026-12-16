@@ -6,8 +6,14 @@ import type { ReactNode } from "react";
 import { ServerErrorState } from "./ServerErrorState";
 
 /**
- * Wraps a page's default export so a failed server-side fetch renders
+ * Wraps a dynamic page's default export so a failed server-side fetch renders
  * `ServerErrorState` instead of throwing out of the render.
+ *
+ * **Never on an ISR page** (one that exports `revalidate`). Next would cache
+ * the card like any other page, in place of the good copy, and serve it after
+ * the backend is back. An ISR page lets the error out: Next then keeps the
+ * last good copy and tries again within 30 s, and caches nothing for a page it has no
+ * copy of. `withServerErrorState.spec.ts` checks it.
  *
  * **Why a wrapper and not an `error.tsx`.** A throw during the server render of
  * the shell reaches no `error.tsx`: those boundaries are React class components
