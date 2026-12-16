@@ -1,7 +1,8 @@
 # Prometheus scrapes the database's metrics: the instance manager's exporter on the
-# metrics port, with CloudNativePG's default queries (pg_stat_archiver among them) and the
-# Barman Cloud Plugin's backup timestamps. The alert rules Database Backup Missing and WAL
-# Archiving Failing read them (docker/config/grafana/provisioning/alerting/rules.yml).
+# metrics port, with CloudNativePG's default queries (pg_stat_archiver among them), the
+# match counts of ../base/match-queries.yaml and the Barman Cloud Plugin's backup
+# timestamps. The alert rules Database Backup Missing, WAL Archiving Failing, Matches
+# Overdue and Matches Failed read them (docker/config/grafana/provisioning/alerting/rules.yml).
 # Written here, not by the Cluster's monitoring.enablePodMonitor, which CloudNativePG 1.30
 # deprecates. Production only: the lab archives nothing, so its archiver metrics would
 # only say so.

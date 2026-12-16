@@ -1,0 +1,34 @@
+# Matches the scheduler has not produced, for the alert rules Matches Overdue and
+# Matches Failed (docker/config/grafana/provisioning/alerting/rules.yml). CloudNativePG's
+# exporter runs it on the instance and serves cnpg_bta_matches_overdue and
+# cnpg_bta_matches_failed. `generating` counts as overdue too: a worker that died leaves
+# its match there until the scheduler restarts.
+#
+# It runs as cnpg_metrics_exporter, which may read these two columns only: the migration
+# 20261216140000_unfinished_matches_index grants them, and restore.sh again after a
+# restore. Both counts read idx_matches_status_starts_at, never the table.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: match-queries
+  labels:
+    cnpg.io/reload: "" # a change reaches the exporter without a restart
+data:
+  queries: |
+    bta_matches:
+      query: |
+        SELECT
+          (SELECT pg_catalog.count(*) FROM public.matches
+            WHERE status IN ('scheduled', 'generating')
+              AND starts_at < pg_catalog.now() - interval '1 hour') AS overdue,
+          (SELECT pg_catalog.count(*) FROM public.matches
+            WHERE status = 'failed') AS failed
+      target_databases: [btadb]
+      cache_seconds: 60
+      metrics:
+        - overdue:
+            usage: GAUGE
+            description: Matches whose start is over an hour ago, still without a result
+        - failed:
+            usage: GAUGE
+            description: Matches whose generation failed

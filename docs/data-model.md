@@ -131,7 +131,7 @@ Beyond the primary keys and unique constraints:
 
 - `idx_match_events_match_id` — on `match_events(match_id)`: a match's events, on every match page.
 - `idx_match_events_player_id_shots` — a partial index on `match_events(player_id)` `WHERE shot_x IS NOT NULL`: a player's or a team's shots, for the shot charts. Only shots carry a location, so it covers a fraction of the table.
-- `idx_matches_status_starts_at` — a partial index on `matches(status, starts_at)` `WHERE status = 'scheduled'`: the scheduler's polling query. Because it only indexes scheduled matches, it shrinks as matches complete.
+- `idx_matches_status_starts_at` — a partial index on `matches(status, starts_at)` `WHERE status <> 'completed'`: the scheduler's polling query, and the monitoring's counts of late and failed matches. It shrinks as matches complete.
 - `idx_matches_home_team_id` / `idx_matches_away_team_id` — a team's matches (`WHERE home_team_id = X OR away_team_id = X`), on every team page, and a pool's matches through its teams.
 - `idx_matches_starts_at` — on `matches(starts_at)`: the global match list (`ORDER BY starts_at DESC`, paginated) and date-range filters.
 - `idx_clubs_committee_id` — on `clubs(committee_id)`: committee- and league-scoped filters; clubs, teams, players and matches queries all join through it.

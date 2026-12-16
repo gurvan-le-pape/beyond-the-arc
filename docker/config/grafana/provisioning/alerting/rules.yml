@@ -754,3 +754,121 @@ groups:
         isPaused: false
         notification_settings:
           receiver: email-admin
+      - uid: matchesoverdue
+        title: Matches Overdue
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: PBFA97CFB590B2093
+            model:
+              editorMode: code
+              # Matches that started over an hour ago and have no result, counted in the
+              # database by CloudNativePG's exporter
+              # (infra/k8s/database/base/match-queries.yaml). The scheduler claims a match
+              # within a minute of its start, and a slot of 4,300 took under ten minutes on
+              # the lab.
+              expr: |-
+                cnpg_bta_matches_overdue
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: C
+            queryType: expression
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        # The hour is in the query: a scheduler that hangs, lost its workers or is not
+        # running at all reads the same here, whatever its pod says.
+        # No series is a host without this exporter (Compose).
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: "{{ $values.A.Value }} matches started over an hour ago and have no result: the scheduler is not producing them"
+        isPaused: false
+        notification_settings:
+          receiver: email-admin
+      - uid: matchesfailed
+        title: Matches Failed
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: PBFA97CFB590B2093
+            model:
+              editorMode: code
+              # Matches the scheduler gave up on, from the same query.
+              expr: |-
+                cnpg_bta_matches_failed
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: C
+            queryType: expression
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        # One is enough: nothing retries a failed match, so it stays without a result
+        # until someone looks, and the alert stays with it.
+        # No series is a host without this exporter (Compose).
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations:
+          summary: "{{ $values.A.Value }} matches failed to generate and will not be retried"
+        isPaused: false
+        notification_settings:
+          receiver: email-admin
