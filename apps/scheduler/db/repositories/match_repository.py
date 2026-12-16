@@ -46,6 +46,10 @@ def claim_due_matches(cursor: psycopg.Cursor) -> list[ScheduledMatch]:
 
     One statement, so the read and the claim cannot be separated: a match is
     returned only if this statement moved it out of `scheduled`.
+
+    The subquery makes a poll with nothing due one index lookup. PostgreSQL
+    overestimates the matches due, so without it every poll reads the whole
+    table.
     """
     cursor.execute(
         """
@@ -55,6 +59,7 @@ def claim_due_matches(cursor: psycopg.Cursor) -> list[ScheduledMatch]:
         JOIN championships c ON c.id = p.championship_id
         WHERE t.id = m.home_team_id
           AND m.starts_at <= NOW() AND m.status = 'scheduled'
+          AND (SELECT min(starts_at) FROM matches WHERE status = 'scheduled') <= NOW()
         RETURNING m.id, m.home_team_id, m.away_team_id, m.starts_at, c.level;
         """
     )
