@@ -1,6 +1,7 @@
 // apps/frontend/features/site/architecture/components/tech-stacks/index.tsx
 import {
   Activity,
+  Boxes,
   Bug,
   CalendarClock,
   Code2,
@@ -8,6 +9,7 @@ import {
   Database,
   FileCode2,
   GitBranch,
+  GitCompareArrows,
   Globe,
   Languages,
   Layers,
@@ -27,11 +29,11 @@ import { TechStackItem } from "./TechStackItem";
 /**
  * The three stack columns, in display order.
  *
- * Product names (`Next.js 15`, `Prisma 7`) are deliberately untranslated — they
+ * Product names (`Next.js 16`, `Prisma 7`) are deliberately untranslated — they
  * are proper nouns, not copy, so they live here rather than in the catalogue.
  * The versions are the ones the manifests and images lock; bump them here when
  * a major lands, since nothing checks this against `package.json` or the
- * compose file.
+ * cluster's manifests.
  */
 const TECH_STACKS = [
   {
@@ -40,7 +42,7 @@ const TECH_STACKS = [
     tone: "primary",
     items: [
       {
-        name: "Next.js 15",
+        name: "Next.js 16",
         icon: Layers,
         descriptionKey: "architecture.frontend.nextjsDesc",
       },
@@ -104,12 +106,17 @@ const TECH_STACKS = [
     tone: "category",
     items: [
       {
-        name: "Docker Compose",
-        icon: Container,
-        descriptionKey: "architecture.devops.composeDesc",
+        name: "Kubernetes (k3s)",
+        icon: Boxes,
+        descriptionKey: "architecture.devops.k3sDesc",
       },
       {
-        name: "Cloudflare & Nginx",
+        name: "Argo CD",
+        icon: GitCompareArrows,
+        descriptionKey: "architecture.devops.argocdDesc",
+      },
+      {
+        name: "Cloudflare & Traefik",
         icon: Shield,
         descriptionKey: "architecture.devops.edgeDesc",
       },
@@ -117,6 +124,11 @@ const TECH_STACKS = [
         name: "GitHub Actions",
         icon: GitBranch,
         descriptionKey: "architecture.devops.cicdDesc",
+      },
+      {
+        name: "Docker Compose",
+        icon: Container,
+        descriptionKey: "architecture.devops.composeDesc",
       },
       {
         name: "Sentry",
