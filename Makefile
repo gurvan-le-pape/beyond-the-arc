@@ -59,7 +59,7 @@ dev-backend:
 
 # Generate the backend's barrel files (common/*/index.ts)
 barrels:
-	npm run barrels
+	cd apps/backend && npm run barrels
 
 # Refresh static reference data (leagues, committees, clubs, coordinates) from FFBB's
 # public site and regenerate prisma/migrations/1_seed_static_data/migration.sql.

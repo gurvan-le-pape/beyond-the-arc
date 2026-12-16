@@ -1,0 +1,22 @@
+{
+  "directory": [
+    "common/constants",
+    "common/decorators",
+    "common/dto",
+    "common/filters",
+    "common/guards",
+    "common/interceptors",
+    "common/pipes",
+    "common/utils"
+  ],
+  "delete": true,
+  "location": "top",
+  "structure": "flat",
+  "name": "index.ts",
+  "exclude": [
+    ".*\\.spec\\.tsx?$",
+    ".*\\.test\\.tsx?$",
+    ".*Fixtures\\.ts$",
+    ".*\\.d\\.ts$"
+  ]
+}
