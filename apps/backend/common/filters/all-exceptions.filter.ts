@@ -225,8 +225,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
    *   {@link PROGRAMMER_ERROR_TYPES}).
    *
    * `programmerError` is read at **query time**, not by an alert. Nothing
-   * routes on it: every Grafana rule queries Prometheus, and Promtail attaches
-   * no pipeline stage, so it is not a Loki label. It does not need to be one —
+   * routes on it: every Grafana rule queries Prometheus, and the log shipper
+   * does not promote it, so it is not a Loki label. It does not need to be one —
    * `| json` parses the line and filters on any field, label or not:
    *
    *   {service="backend"} | json | programmerError="true"

@@ -11,8 +11,9 @@ import { logger } from "./logger";
  *
  * A 404 is an expected outcome on a detail route — it is handled by rendering
  * the not-found boundary, so it is not an error-level event. Anything else
- * propagates to the segment's `error.tsx`, and is logged here once on the way
- * past rather than at every layer it crosses.
+ * propagates to the page's `withServerErrorState`, which renders the error
+ * card, and is logged here once on the way past rather than at every layer it
+ * crosses.
  *
  * @param error - whatever the server-side fetch rejected with
  * @returns never — a 404 throws into the not-found boundary, anything else rethrows
@@ -29,7 +30,7 @@ export function handleServerError(error: unknown): never {
  *
  * `logger.error` writes the console line with `console.error`, so an own property of the error
  * would only appear in the trailing block `util.inspect` prints after the
- * stack — and Promtail ships each of those as its own log line, unattached to
+ * stack — and the log shipper sends each of those as its own line, unattached to
  * anything searchable. Putting it in the first line is what makes
  * `{service="frontend"} |= "<id>"` and `{service="backend"} | json | req_id="<id>"`
  * name the same request.

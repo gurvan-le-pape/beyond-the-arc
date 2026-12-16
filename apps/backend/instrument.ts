@@ -7,9 +7,9 @@ Sentry.init({
   // @sentry/core defaults `environment` to the literal string "production"
   // (constants.js: DEFAULT_ENVIRONMENT). Leaving it unset therefore does not
   // mean "untagged" — it means every `make up-dev` error is filed into the
-  // production project indistinguishably from a real one, because the dev
-  // compose file inherits SENTRY_DSN from the base service definition. Set it
-  // explicitly, and default to development: the prod image hardcodes
+  // production project indistinguishably from a real one, because the
+  // Compose file passes SENTRY_DSN to the backend. Set it explicitly, and
+  // default to development: the prod image hardcodes
   // NODE_ENV=production, so an absent value can only be a local run.
   // SENTRY_ENVIRONMENT comes first: it names a deployment that runs the
   // production image but is not production (the k3s lab, staging).

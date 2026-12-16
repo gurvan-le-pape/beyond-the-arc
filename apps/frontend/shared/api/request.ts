@@ -6,11 +6,12 @@ const isServer = typeof window === "undefined";
 
 /**
  * Where the backend is, from wherever this runs. A server render reaches it
- * over the Docker network; the browser goes through its public URL.
+ * over the internal network; the browser goes through its public URL.
  * `INTERNAL_API_URL` is not `NEXT_PUBLIC_`, so the browser bundle never sees it.
  *
- * Neither has a default: the compose file sets both from `.env`, and a
- * hard-coded URL here would only hide a deployment that forgot to.
+ * Neither has a default: the deployment sets `INTERNAL_API_URL` (the cluster's
+ * frontend manifest, or Compose from `.env`), and a hard-coded URL here would
+ * only hide one that forgot to.
  * `NEXT_PUBLIC_API_URL` is inlined into the browser bundle at build time.
  */
 const BASE_URL = isServer

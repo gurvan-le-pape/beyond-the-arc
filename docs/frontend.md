@@ -80,7 +80,7 @@ A server component calls the method bare; a query function passes TanStack's `si
 
 `request` handles what differs between the two runtimes:
 
-- **Base URL.** On the server it is `INTERNAL_API_URL`, which the compose file sets to `http://backend:4000/api` — the Docker service name — so SSR requests reach the backend container over the internal network without going through the ingress or the public domain. In the browser it is `NEXT_PUBLIC_API_URL`, the relative `/api`: the page's own host, whose proxy routes it to the backend, so the same build works on any host. `INTERNAL_API_URL` is not `NEXT_PUBLIC_`, so it never reaches the browser bundle.
+- **Base URL.** On the server it is `INTERNAL_API_URL`, `http://backend:4000/api` in production (`infra/k8s/app/base/frontend.yaml`) and under Compose — `backend` is the name of the Kubernetes Service and of the Compose one — so SSR requests reach the backend over the internal network without going through the ingress or the public domain. In the browser it is `NEXT_PUBLIC_API_URL`, the relative `/api`: the page's own host, whose proxy routes it to the backend, so the same build works on any host. `INTERNAL_API_URL` is not `NEXT_PUBLIC_`, so it never reaches the browser bundle.
 - **Caching.** The `revalidate` option sets how long the response lives in Next's Data Cache, defaulting to one hour — see [Cache timing policy](#cache-timing-policy). The browser ignores it; there, freshness is the query's `staleTime`.
 - **Failures.** A non-2xx response throws an `ApiError` built by `toApiError` from the response's status, the backend's error envelope and its `x-request-id`. In the browser, a request that got no response at all throws an `ApiError` with `statusCode: 0`. On the server such a failure is rethrown untouched, because Next signals its own render control flow by throwing out of `fetch`.
 
@@ -516,7 +516,7 @@ Inside the page, each fetch ends in `.catch(handleServerError)`. An `ApiError` w
 
 **A client render error: `error.tsx`**
 
-Errors thrown while rendering on the client are caught by the nearest route boundary: `(chrome)/(public)/error.tsx` for the data pages, `(chrome)/error.tsx` for the site pages and home, `(fullscreen)/error.tsx` for the map. Each renders inside its group's layout, so the chrome stays, and shows a translated error card with a retry button (Next's `reset` prop). The error is captured to Sentry in a `useEffect`.
+Errors thrown while rendering on the client are caught by the nearest route boundary: `(chrome)/error.tsx` for the data pages, the site pages and home, `(fullscreen)/error.tsx` for the map. Each renders inside its group's layout, so the chrome stays, and shows a translated error card with a retry button (Next's `reset` prop). The error is captured to Sentry in a `useEffect`.
 
 **An error in the root layout: `global-error.tsx`**
 
