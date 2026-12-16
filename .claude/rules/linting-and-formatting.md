@@ -13,7 +13,7 @@ paths:
 
 > Source tags: `[manifest]` = this repo's `package.json` / `package-lock.json` · `[upstream]` = official docs for the exact locked version · `[principle]` = general engineering practice.
 
-**Locked:** `eslint@9.39.4` (frontend) / `9.39.2` (backend), `prettier@3.7.4` (all three projects, pinned). `[manifest]`
+**Locked:** `eslint@9.39.4` (frontend) / `9.39.2` (backend), `prettier@3.7.4` (both applications, pinned; the root has none). `[manifest]`
 
 > This file states what the ESLint and Prettier configs **must satisfy**, not what they currently contain. Where a config disagrees, the config is what changes.
 
@@ -21,7 +21,7 @@ paths:
 
 - ESLint 9 uses **flat config**. The file is `eslint.config.js`, `.mjs`, or `.cjs` (TypeScript variants also supported). `.eslintrc*` is not used. `[upstream]`
 - Config lookup starts at the **current working directory** and walks **upward**. This is the opposite of Prettier. `[upstream]`
-- Consequence for this repo: `npm run lint` in `apps/frontend` resolves the config from `apps/frontend` upward, and the root `barrels:lint` script `cd`s into `apps/frontend` first precisely so that the frontend's config applies. Running `eslint` from the repo root would resolve a different config — or none. **Always lint from inside the application directory.** `[manifest]`+`[upstream]`
+- Consequence for this repo: `npm run lint` in `apps/frontend` resolves the config from `apps/frontend` upward, and `npm run lint` in `apps/backend` from `apps/backend` upward. Running `eslint` from the repo root would resolve a different config — or none. **Always lint from inside the application directory.** `[manifest]`+`[upstream]`
 - Author configs with `defineConfig()` and `globalIgnores()` from `eslint/config`: `[upstream]`
 
   ```js
@@ -48,13 +48,13 @@ paths:
 
 | project | `lint` | `lint:fix` |
 |---|---|---|
-| `apps/frontend` | `eslint '**/*.{ts,mts,tsx}'` | `organize-imports-cli './**/*.ts' './**/*.tsx' && eslint '**/*.{ts,mts,tsx}' --fix` |
-| `apps/backend` | `eslint '**/*.ts'` | `organize-imports-cli './**/*.ts' && eslint '**/*.{ts,tsx}' --fix` |
+| `apps/frontend` | `eslint '**/*.{ts,mts,tsx}'` | `eslint '**/*.{ts,mts,tsx}' --fix && npm run format` |
+| `apps/backend` | `eslint '**/*.ts'` | `eslint '**/*.{ts,tsx}' --fix && npm run format` |
 
 `[manifest]`
 
-- The two are **not symmetric**: the frontend's `lint` covers `.mts` but its `lint:fix` does not pass `.mts` to `organize-imports-cli`; the backend's `lint:fix` covers `.tsx` although its `lint` does not. Treat the `lint` globs as authoritative and be aware that `lint:fix` may not touch every file `lint` checks. `[manifest]`
-- `organize-imports-cli` runs **before** `eslint --fix` in both. See `imports-and-barrels.md` — only one of these may own import order. `[manifest]`
+- The backend's `lint:fix` covers `.tsx` although its `lint` does not. Treat the `lint` globs as authoritative. `[manifest]`
+- Both format after fixing, so Prettier has the last word on layout, and ESLint on import order. See `imports-and-barrels.md`. `[manifest]`
 
 ## Installed plugins
 
@@ -85,7 +85,7 @@ Both applications: `@typescript-eslint/eslint-plugin` + `parser` (`8.59.3`), `es
 
 - Prettier resolves its config **upward from the file being formatted**, not from the cwd. A config in `apps/frontend` beats one at the repo root for frontend files. Again: opposite of ESLint. `[upstream]`
 - Prettier 3 has **no automatic plugin discovery**. Every plugin must be listed in the `plugins` array (or passed via `--plugin`). A plugin that is merely installed does nothing. `[upstream]`
-- Do **not** add `prettier-plugin-organize-imports` to an application's `plugins` array — it belongs to the root project and resolves a different TypeScript. See `imports-and-barrels.md`. `[manifest]`+`[upstream]`
+- Do **not** add `prettier-plugin-organize-imports`: it would fight `simple-import-sort` over import order. See `imports-and-barrels.md`. `[upstream]`
 - Never set `parser` at the top level of a Prettier config; it belongs only inside `overrides`, so automatic parser inference keeps working for every other file type. `[upstream]`
 - Config file precedence is `package.json` `"prettier"` key → `.prettierrc` → `.prettierrc.json`/`.yml`/`.yaml`/`.json5` → `.js`/`.ts` → `.mjs`/`.mts` → `.cjs`/`.cts` → `.prettierrc.toml`. Keep exactly one per project. `[upstream]`
 - Both applications expose `format` (`prettier --write .`) and `format:check` (`prettier --check .`). Use `--check` in CI; it is non-mutating and exits non-zero on drift. `[manifest]`+`[principle]`

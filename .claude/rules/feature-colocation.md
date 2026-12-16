@@ -1,5 +1,5 @@
 ---
-description: Features are the unit of change on both sides; cross-feature access goes through the barrel only.
+description: Features are the unit of change on both sides; a feature imports only from lower layers, by file.
 paths:
   - "apps/frontend/**/*.ts"
   - "apps/frontend/**/*.tsx"
@@ -21,8 +21,7 @@ apps/frontend/
     widgets/
       components/
       hooks/
-      types.ts
-      index.ts                      ← the public surface
+      types/
   shared/
     types/api.generated.ts
 ```
@@ -42,25 +41,24 @@ apps/backend/
 ```
 
 - **The feature is the unit of change.** Adding a field should touch one feature directory on each side plus the contract — not fifteen files scattered across `components/`, `hooks/`, `types/`, and `services/`. If a routine change fans out across the tree, the boundary is in the wrong place. `[principle]`
-- Conversely, **deleting a feature should be deleting a directory** and its entry in the parent barrel. Anything left behind after that is something that was filed by kind rather than by feature. (Message namespaces are a separate question — see "Keeping the two sides aligned"; a namespace may outlive the feature it was named after.) `[principle]`
+- Conversely, **deleting a feature should be deleting a directory** and its entry in `FEATURE_LAYERS`. Anything left behind after that is something that was filed by kind rather than by feature. (Message namespaces are a separate question — see "Keeping the two sides aligned"; a namespace may outlive the feature it was named after.) `[principle]`
 
 > Directory names above are illustrative. What is normative is the **shape**: one directory per feature, shared code promoted out of it, no sideways imports between features. Confirm the actual names before relying on a literal path.
 
-## Cross-feature access: through a barrel
+## Cross-feature access: by file, downward only
 
-- **A feature may import another feature only through a generated barrel**, never by a path that names an individual file. `[project]`
-- **The barrel is per *kind*, not per feature.** `@/features/things/components`, `@/features/things/api`, `@/features/things/types` — there is no feature-root `index.ts`, and the barrel-import lint rule autofixes toward the kind-level path. `[project]`
+- **Import a name from the file that defines it**, inside a feature and across features alike. The frontend has no barrels. A composite component is imported by its folder path. `[project]`
 
   ```ts
-  // Wrong — names a file, so the barrel is not the surface at all
-  import { ThingRow } from '@/features/things/components/ThingRow';
-
-  // Right — the kind-level barrel
+  // Wrong — there is no barrel to resolve this
   import { ThingRow } from '@/features/things/components';
+
+  // Right — the defining file
+  import { ThingRow } from '@/features/things/components/ThingRow';
   ```
-- **Be exact about what this buys.** A kind-level barrel makes the *file* private. It does not make the feature private: every kind is published, so any feature can reach any other feature's components. The cross-feature boundary is therefore held by review, not by the module graph — a sideways import is a design question to answer, even though nothing will stop you writing it. Do not read a passing lint run as the boundary being enforced. `[project]`+`[principle]`
-- **Inside** a feature, import siblings by direct path, never through the feature's own barrel — that is the import cycle described in `imports-and-barrels.md`. `[principle]`
-- The barrel is generated. If the boundary is wrong, change the source layout or `barrelsby.json`; do not hand-edit the barrel to hide something. And a module that must never cross into another environment needs a mechanism that **fails** — a barrel that merely omits it is a naming convention, not a boundary. See `imports-and-barrels.md`. `[manifest]`+`[principle]`
+- **A feature imports only from features on a lower layer.** The layers are `FEATURE_LAYERS` in `.dependency-cruiser.cjs`, and `npm run quality:deps` fails on an import to the same layer or a higher one. `[project]`
+- **Be exact about what is enforced.** The layers fix the *direction* between features, and a composite folder's internals are private by lint. Any other file of a lower feature can be imported: whether it should be is a question for review. `[project]`+`[principle]`
+- A module that must never cross into another environment needs a mechanism that **fails**; a naming convention is not a boundary. `[principle]`
 - A circular dependency between two features means the boundary is wrong. Extract the shared piece rather than reaching for a lazy import. `[principle]`
 
 ## What belongs in `shared/`
@@ -75,12 +73,12 @@ apps/backend/
 
 - `app/[locale]/…` files handle params, metadata, `setRequestLocale`, `generateStaticParams`, and composing feature components. Business logic and complex JSX belong in the feature. See `frontend-nextjs.md` and `frontend-i18n.md`. `[project]`+`[upstream]`
 - A route file that grows past composition is a feature component that has not been extracted yet. `[principle]`
-- Remember that `params` and `searchParams` are Promises in Next.js 15 — the route file is where they get awaited, so the feature component receives plain values. `[upstream]`
+- Remember that `params` and `searchParams` are Promises — the route file is where they get awaited, so the feature component receives plain values. `[upstream]`
 
 ## Backend module boundaries
 
 - **A module imports another module, not another module's service.** Nest's DI container is what makes the boundary real; importing a provider class directly defeats it. See `backend-nestjs.md`. `[principle]`
-- A module exports only what other modules genuinely need. Exporting a service "in case" is the backend version of a wide barrel. `[principle]`
+- A module exports only what other modules genuinely need. Exporting a service "in case" widens the module's surface for nothing. `[principle]`
 - `common/` follows the same rules as `shared/`: cross-cutting, feature-agnostic, and it never imports from `modules/`. `[project]`+`[principle]`
 - Specs are colocated with the code they test (`*.spec.ts`), which is why the build strips compiled specs out of `dist`. See `testing.md`. `[manifest]`
 - A feature's DTOs live with the feature. They are part of its public contract, so they are also what `@nestjs/swagger` reads to produce the OpenAPI document. See `api-contract.md`. `[manifest]`+`[principle]`

@@ -27,7 +27,7 @@ Two locales ship: **`en`** and **`fr`**, as sibling directories under `apps/fron
 The pieces, and which file each belongs in: `[upstream]`
 
 - **`routing.ts`** — `defineRouting({ locales, defaultLocale })`. Single source of truth for the locale set. `[upstream]`
-- **Middleware** — `createMiddleware(routing)`, handling prefix-based (`/en/about`) or domain-based routing. *(Upstream notes this file is named `proxy.ts` from Next.js 16 onward; on `next@15.5.18` it is `middleware.ts`.)* `[upstream]`+`[manifest]`
+- **`proxy.ts`** — `createMiddleware(routing)` from `next-intl/middleware`, handling prefix-based (`/en/about`) or domain-based routing. The file is `proxy.ts` on Next.js 16; only next-intl's function keeps the word *middleware*. `[upstream]`+`[manifest]`
 - **`i18n/request.ts`** — `getRequestConfig`, which receives `requestLocale`, validates it with `hasLocale()` against the configured locales, and falls back to `defaultLocale`. `[upstream]`
 - **`createNavigation`** — locale-aware wrappers for `Link`, `redirect`, `usePathname`, `useRouter`, `getPathname`. Import navigation from here, **never** from `next/link` or `next/navigation` directly, or you will drop the locale prefix. `[upstream]`+`[principle]`
 - **`NextIntlClientProvider`** — wraps the subtree that needs client-side translations. `[upstream]`
@@ -59,7 +59,7 @@ export default async function LocaleLayout(props: {
 }
 ```
 
-Note the `await` on `params` — Next.js 15 made it a Promise. See `frontend-nextjs.md`. `[upstream]`
+Note the `await` on `params` — it is a Promise. See `frontend-nextjs.md`. `[upstream]`
 
 ## Which API to use where
 
@@ -79,4 +79,3 @@ Note the `await` on `params` — Next.js 15 made it a Promise. See `frontend-nex
 ## `scripts/check-message-parity.mts`
 
 - It is a `.mts` file run directly by `node`, with no build step, so it is subject to Node's native type-stripping limits: no enums, no runtime namespaces, no parameter properties, no decorators, mandatory `import type`, mandatory file extensions in import specifiers, and **no `tsconfig.json` is consulted** — path aliases will not resolve there. See `typescript.md`. `[upstream]`+`[manifest]`
-- The frontend's `lint` glob covers `.mts`, but its `lint:fix` glob does not pass `.mts` to `organize-imports-cli`. Expect to fix import order in that file by hand. `[manifest]`
