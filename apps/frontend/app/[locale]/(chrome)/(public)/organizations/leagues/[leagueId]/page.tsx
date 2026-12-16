@@ -10,13 +10,11 @@ import { SearchableLinkList } from "@/features/organizations/components/detail/S
 import { OrganizationBreadcrumb } from "@/features/organizations/components/OrganizationBreadcrumb";
 import { leaguesService } from "@/features/organizations/leagues/api/leagues.service";
 import { LeagueHeader } from "@/features/organizations/leagues/components/detail/LeagueHeader";
-import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
 import { CompetitionLevel } from "@/shared/constants/competitionLevels";
 import type { LocalePageProps } from "@/shared/types/PageProps";
 import { handleServerError } from "@/shared/utils/handleServerError";
 import { parseRouteId } from "@/shared/utils/parseRouteId";
-import { withServerErrorMetadata } from "@/shared/utils/withServerErrorMetadata";
 
 /**
  * Pre-build list for league detail: always empty. Returning `[]` opts the
@@ -31,7 +29,8 @@ export function generateStaticParams() {
 export const dynamicParams = true;
 export const revalidate = 3600;
 
-async function buildMetadata({
+/** Title and description from the league itself; a failed fetch throws, as in the page. */
+export async function generateMetadata({
   params,
 }: LocalePageProps<{ leagueId: string }>): Promise<Metadata> {
   const routeParams = await params;
@@ -53,7 +52,10 @@ async function buildMetadata({
   };
 }
 
-async function LeaguePage({ params }: LocalePageProps<{ leagueId: string }>) {
+/** The league page. A failed fetch throws, so that Next keeps the last good copy. */
+export default async function LeaguePage({
+  params,
+}: LocalePageProps<{ leagueId: string }>) {
   const routeParams = await params;
   const { locale } = routeParams;
   const leagueId = parseRouteId(routeParams.leagueId);
@@ -91,7 +93,3 @@ async function LeaguePage({ params }: LocalePageProps<{ leagueId: string }>) {
     </PageLayout>
   );
 }
-
-export default withServerErrorState(LeaguePage);
-
-export const generateMetadata = withServerErrorMetadata(buildMetadata);

@@ -7,12 +7,10 @@ import { MatchBody } from "@/features/matches/components/detail/match-body";
 import { MatchBreadcrumb } from "@/features/matches/components/detail/MatchBreadcrumb";
 import { MatchHero } from "@/features/matches/components/detail/MatchHero";
 import { buildMatchTeam } from "@/features/matches/utils/buildMatchTeam";
-import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
 import type { LocalePageProps } from "@/shared/types/PageProps";
 import { handleServerError } from "@/shared/utils/handleServerError";
 import { parseRouteId } from "@/shared/utils/parseRouteId";
-import { withServerErrorMetadata } from "@/shared/utils/withServerErrorMetadata";
 
 /**
  * Pre-build list for match detail: always empty. Returning `[]` opts the
@@ -29,7 +27,8 @@ export const dynamicParams = true;
 // revalidate in a route sets the frequency for the whole route.
 export const revalidate = 60;
 
-async function buildMetadata({
+/** Title and description from the match itself; a failed fetch throws, as in the page. */
+export async function generateMetadata({
   params,
 }: LocalePageProps<{ matchId: string }>): Promise<Metadata> {
   const routeParams = await params;
@@ -50,7 +49,8 @@ async function buildMetadata({
   };
 }
 
-async function MatchSummaryPage({
+/** The match page. A failed fetch throws, so that Next keeps the last good copy. */
+export default async function MatchSummaryPage({
   params,
 }: LocalePageProps<{ matchId: string }>) {
   const routeParams = await params;
@@ -98,7 +98,3 @@ async function MatchSummaryPage({
     </PageLayout>
   );
 }
-
-export default withServerErrorState(MatchSummaryPage);
-
-export const generateMetadata = withServerErrorMetadata(buildMetadata);

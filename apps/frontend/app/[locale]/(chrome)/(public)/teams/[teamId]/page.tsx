@@ -10,12 +10,10 @@ import { TeamRoster } from "@/features/teams/components/detail/team-roster";
 import { TeamBreadcrumb } from "@/features/teams/components/detail/TeamBreadcrumb";
 import { TeamHeader } from "@/features/teams/components/detail/TeamHeader";
 import { PerGameStatsPanel } from "@/shared/components/domain/PerGameStatsPanel";
-import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
 import type { LocalePageProps } from "@/shared/types/PageProps";
 import { handleServerError } from "@/shared/utils/handleServerError";
 import { parseRouteId } from "@/shared/utils/parseRouteId";
-import { withServerErrorMetadata } from "@/shared/utils/withServerErrorMetadata";
 
 /**
  * Pre-build list for team detail: always empty. Returning `[]` opts the
@@ -32,7 +30,8 @@ export const dynamicParams = true;
 // revalidate in a route sets the frequency for the whole route.
 export const revalidate = 60;
 
-async function buildMetadata({
+/** Title and description from the team itself; a failed fetch throws, as in the page. */
+export async function generateMetadata({
   params,
 }: LocalePageProps<{ teamId: string }>): Promise<Metadata> {
   const routeParams = await params;
@@ -56,7 +55,10 @@ async function buildMetadata({
   return { title: name, description: t("meta", { name }) };
 }
 
-async function TeamDetailPage({ params }: LocalePageProps<{ teamId: string }>) {
+/** The team page. A failed fetch throws, so that Next keeps the last good copy. */
+export default async function TeamDetailPage({
+  params,
+}: LocalePageProps<{ teamId: string }>) {
   const routeParams = await params;
   const { locale } = routeParams;
   const teamId = parseRouteId(routeParams.teamId);
@@ -88,7 +90,3 @@ async function TeamDetailPage({ params }: LocalePageProps<{ teamId: string }>) {
     </PageLayout>
   );
 }
-
-export default withServerErrorState(TeamDetailPage);
-
-export const generateMetadata = withServerErrorMetadata(buildMetadata);

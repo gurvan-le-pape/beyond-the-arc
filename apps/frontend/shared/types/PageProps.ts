@@ -28,10 +28,11 @@ export interface SearchParamsProps<TSearch> {
 }
 
 /**
- * Props Next passes an `error.tsx` boundary, and `global-error.tsx`. `reset`
- * re-renders the failed segment; the name is Next's.
+ * Props Next passes an `error.tsx` boundary, and `global-error.tsx`. `retry`
+ * fetches the failed segment again and re-renders it; the name is Next's. Its
+ * `reset` fetches nothing, so it cannot recover from a failed server render.
  */
 export interface ErrorPageProps {
   readonly error: Error & { digest?: string };
-  readonly reset: () => void;
+  readonly retry: () => void;
 }

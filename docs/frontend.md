@@ -506,17 +506,21 @@ Spec files are exempt: they run in Node, and `shared/api/request.spec.ts` delete
 
 Errors are caught in three places, depending on where they happen.
 
-**A failed server fetch: `withServerErrorState`**
+**A failed server fetch on a dynamic page: `withServerErrorState`**
 
-Every page that fetches server-side wraps its default export in `withServerErrorState` (`shared/components/feedback`). Its fetches run at the top of the page function, before any JSX is returned, so the wrapper's `try/catch` catches all of them. On an error it captures it to Sentry and renders `ServerErrorState`: a **200** with an error card and `noindex`, inside the chrome. `error.tsx` cannot do this: a throw during the server render of the shell reaches no `error.tsx`, because those boundaries are React class components and the server renderer never calls `getDerivedStateFromError`, so Next would answer with an empty document. A backend outage is still alerted on, by the blackbox probe against `/api/health`.
+Every dynamic page that fetches server-side wraps its default export in `withServerErrorState` (`shared/components/feedback`). Its fetches run at the top of the page function, before any JSX is returned, so the wrapper's `try/catch` catches all of them. On an error it captures it to Sentry and renders `ServerErrorState`: a **200** with an error card and `noindex`, inside the chrome. `error.tsx` cannot do this: a throw during the server render of the shell reaches no `error.tsx`, because those boundaries are React class components and the server renderer never calls `getDerivedStateFromError`, so Next would answer with an empty document. A backend outage is still alerted on, by the blackbox probe against `/api/health`.
 
 The page's `generateMetadata` runs as a separate function, so it is wrapped separately, in `withServerErrorMetadata` (`shared/utils`), which returns empty metadata on an error.
 
-Inside the page, each fetch ends in `.catch(handleServerError)`. An `ApiError` with `statusCode === 404` calls Next's `notFound()`, which renders the nearest `not-found.tsx`. Any other error is logged with its `x-request-id` and re-thrown to the wrapper. Both wrappers call `unstable_rethrow` first, so the throws that `notFound()` and `redirect()` use to interrupt the render pass through.
+Inside the page, each fetch ends in `.catch(handleServerError)`. An `ApiError` with `statusCode === 404` calls Next's `notFound()`, which renders the nearest `not-found.tsx`. Any other error is logged with its `x-request-id` and re-thrown. Both wrappers call `unstable_rethrow` first, so the throws that `notFound()` and `redirect()` use to interrupt the render pass through.
 
-**A client render error: `error.tsx`**
+**A failed server fetch on an ISR page: let it throw**
 
-Errors thrown while rendering on the client are caught by the nearest route boundary: `(chrome)/error.tsx` for the data pages, the site pages and home, `(fullscreen)/error.tsx` for the map. Each renders inside its group's layout, so the chrome stays, and shows a translated error card with a retry button (Next's `reset` prop). The error is captured to Sentry in a `useEffect`.
+The detail pages that export `revalidate` (match, team, player, club, league, committee) use neither wrapper. Next caches whatever an ISR page returns, so a wrapped one would save the error card over the good copy and keep serving it once the backend is back. When the render throws, Next keeps the last good copy and tries again within 30 seconds. A page with no copy yet answers an uncached **500** with an empty document; the browser then renders `error.tsx`'s card, inside the chrome, so without JavaScript the page is blank. `withServerErrorState.spec.ts` fails when a page exporting `revalidate` uses a wrapper.
+
+**A client render error, or an ISR page's server error: `error.tsx`**
+
+These are caught by the nearest route boundary: `(chrome)/error.tsx` for the data pages, the site pages and home, `(fullscreen)/error.tsx` for the map. Each renders inside its group's layout, so the chrome stays, and shows a translated error card with a retry button (Next's `retry` prop, which fetches the page again; `reset` would not). The error is captured to Sentry in a `useEffect`.
 
 **An error in the root layout: `global-error.tsx`**
 

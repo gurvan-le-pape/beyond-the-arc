@@ -10,12 +10,10 @@ import { PlayerMatchHistoryTable } from "@/features/players/components/detail/Pl
 import { SeasonShotChart } from "@/features/shot-chart/components/variants/SeasonShotChart";
 import { TeamBreadcrumb } from "@/features/teams/components/detail/TeamBreadcrumb";
 import { PerGameStatsPanel } from "@/shared/components/domain/PerGameStatsPanel";
-import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
 import type { LocalePageProps } from "@/shared/types/PageProps";
 import { handleServerError } from "@/shared/utils/handleServerError";
 import { parseRouteId } from "@/shared/utils/parseRouteId";
-import { withServerErrorMetadata } from "@/shared/utils/withServerErrorMetadata";
 
 /**
  * Pre-build list for player detail: always empty. Returning `[]` opts the
@@ -32,7 +30,8 @@ export const dynamicParams = true;
 // and the lowest revalidate in a route sets the frequency for the whole route.
 export const revalidate = 60;
 
-async function buildMetadata({
+/** Title and description from the player itself; a failed fetch throws, as in the page. */
+export async function generateMetadata({
   params,
 }: LocalePageProps<{ playerId: string }>): Promise<Metadata> {
   const routeParams = await params;
@@ -50,7 +49,8 @@ async function buildMetadata({
   };
 }
 
-async function PlayerDetailPage({
+/** The player page. A failed fetch throws, so that Next keeps the last good copy. */
+export default async function PlayerDetailPage({
   params,
 }: LocalePageProps<{ playerId: string }>) {
   const routeParams = await params;
@@ -84,7 +84,3 @@ async function PlayerDetailPage({
     </PageLayout>
   );
 }
-
-export default withServerErrorState(PlayerDetailPage);
-
-export const generateMetadata = withServerErrorMetadata(buildMetadata);
