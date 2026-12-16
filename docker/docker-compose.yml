@@ -248,14 +248,11 @@ services:
       - ./config/grafana/provisioning:/etc/grafana/provisioning
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD}
-      - GF_SMTP_ENABLED=true
-      - GF_SMTP_HOST=${SMTP_HOST}
-      - GF_SMTP_USER=${GMAIL_ADDRESS}
-      - GF_SMTP_PASSWORD=${GMAIL_APP_PASSWORD}
-      - GF_SMTP_FROM_ADDRESS=${GMAIL_ADDRESS}
-      # Not a GF_* setting: the alerting provisioning file reads it back with
-      # $__env{GMAIL_ADDRESS} to address the notifications.
-      - GMAIL_ADDRESS=${GMAIL_ADDRESS}
+      # Alerts show in Grafana and are never e-mailed: a stopped local service
+      # would fill the mailbox production's alerts go to. The contact point
+      # still needs an address to provision, hence the placeholder.
+      - GF_SMTP_ENABLED=false
+      - GMAIL_ADDRESS=alerts@local.invalid
       # Go has no knowledge of the cgroup limit below, so without this the
       # runtime grows its heap toward whatever the machine has and the kernel
       # resolves the overshoot by killing the process. Measured on prod before
