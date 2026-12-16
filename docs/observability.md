@@ -30,7 +30,8 @@ Production is single-node k3s (`docs/infrastructure.md`): Prometheus comes from 
 | Per-container metrics | the kubelet's cAdvisor and kube-state-metrics | the `cadvisor` service; the *Containers* dashboard reads its Compose labels, so it is not loaded on k3s |
 | Probes | `Probe` resources: `frontend.bta.svc:3000/`, `backend.bta.svc:4000/api/health`, and the database over TCP | `prometheus.yml`'s `blackbox-*` jobs |
 | A changed rule or datasource | the ConfigMap's name carries a hash of its contents, so Argo CD's sync restarts Grafana | Grafana restarts only when restarted |
-| Secrets (SMTP, Sentry DSN) | SealedSecrets in the overlays | the host's `.env` |
+| Alert e-mail | sent through Gmail (the lab sends none) | off: alerts only show in Grafana |
+| Secrets (SMTP, Sentry DSN) | SealedSecrets in the overlays | the host's `.env`, with no SMTP |
 | Health checks | the pods' startup, readiness and liveness probes; Kubernetes restarts a pod whose liveness fails | a Compose `healthcheck`, which restarts nothing |
 
 The sections below describe the Compose stack where a mechanism is Compose's own: Promtail, cAdvisor's flags, the `healthcheck`s.
@@ -287,7 +288,7 @@ Grafana is served at `grafana.beyondthearc.app` by its own Ingress in the `monit
 
 ## Alerting
 
-Grafana Alerting fires email notifications via Gmail SMTP when thresholds are crossed. SMTP credentials (`GF_SMTP_*`) come from the `grafana-smtp` SealedSecret in the production overlay (`infra/k8s/observability/production/`), committed only in its encrypted form. `GF_SERVER_ROOT_URL` is set in the same overlay so that alert notification emails contain correct links back to Grafana.
+Grafana Alerting fires email notifications via Gmail SMTP when thresholds are crossed, on production only. SMTP credentials (`GF_SMTP_*`) come from the `grafana-smtp` SealedSecret in the production overlay (`infra/k8s/observability/production/`), committed only in its encrypted form. `GF_SERVER_ROOT_URL` is set in the same overlay so that alert notification emails contain correct links back to Grafana.
 
 ### Alert rules
 
