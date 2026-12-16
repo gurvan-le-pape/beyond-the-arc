@@ -1,0 +1,19 @@
+# The ping URL of production's check on healthchecks.io (heartbeat.yaml). The plain value
+# is on the maintainer's machine only, in ~/.config/bta-k8s/heartbeat-url (mode 600).
+# Sealed to bta-prod-k3s's key, as the heartbeat Secret in monitoring, again like this:
+#   BTA_CLUSTER=production ./k.sh sh -c 'kubectl create secret generic heartbeat
+#     --namespace monitoring --from-file=url=/dev/stdin --dry-run=client -o json |
+#     kubeseal --format yaml' < ~/.config/bta-k8s/heartbeat-url
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: heartbeat
+  namespace: monitoring
+spec:
+  encryptedData:
+    url: AgCk62kkgugKHfunYEWZRmnOV1rKTB9NBKqeYIMlxqcVCzUtQYXaGt5cX6S3F9gLzwP23h4Ad5hhYV2i/FtgnlKJJNEvl0pPyl96zp2bfXYeTMszIdW8nT3R/Fv19FjvSZwtIrGKCQzXuLBtDNdnz5S6TdcvfsWzJdkE5XniE3Kmm1xkqjp4iih9fi96snEQwNYVf22PZDOhXv2s0zcX3mbQBcBNU/b8Hy3I2Wa7pIA8R8APSF0hCMDwA6uctfeFGoYlsbaVmtUkMlAWxHBZPmtXrVQNlPqt6pgKdnVaiA6SA1TCd7ay18Yc/v5u3zFvulnn6wFiirmQCyWJ7Udol4cH8rp0QwwrF/o+0jHBBVKh3fnTfA7MKzj6dTsxs3ivbqnsEgVrJnsaEOeY3Hsw5ulkHydnWPZ83++e4l8d8XRs15MIxVI/nayuFpfXw1AKa9sEk35ZqhXseM0VTRQ77s5e3ZdHQ/7ZWFLXLkWIsKeD3WVniPsNyL3kjmg7Udim6PJZUsUwbvPd+TebCNEWmqbHRcIMQSwojFrxSrng72jiXhT0Oo2xNp9i6gevM8PNc8LpmnQg1MJK4vDdu1NmTfhw27oo4I/0vM0F8H6/iepq/bLUsKttbthqmpcxaMLgu+3uhd+8bMoJTheW7WdGqQqIl379vLGDsHDK87cCCZM2sq14gwjgEqTGbBWvbuaeF7wKvyUHXGPs31Ta3sTxhoH8IR7smG4k78qf1PgQiyaxcKyBpMCKM+d6BAiSIE8MOnGD5VNgqzw9tw==
+  template:
+    metadata:
+      name: heartbeat
+      namespace: monitoring
