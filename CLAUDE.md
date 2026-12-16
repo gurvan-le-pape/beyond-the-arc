@@ -74,7 +74,7 @@ A conflict between 2 and 3 is a signal, not noise: either this file is stale or 
 
 These are enforced by custom ESLint rules in `apps/backend/eslint-rules/` and `apps/frontend/eslint-rules/`, so violations fail lint/CI, not just style review:
 
-- **File path header comment**: every `.ts`/`.tsx` file must start with a comment giving its own path relative to `apps/backend` or `apps/frontend`, e.g. `// apps/backend/modules/teams/teams.service.ts`. Autofixable via `lint:fix`.
+- **File path header comment**: every `.ts`/`.tsx` file in `apps/backend` and `apps/frontend` must start with a comment giving its own path from the repo root, e.g. `// apps/backend/modules/teams/teams.service.ts`. Autofixable via `lint:fix`.
 - **Backend barrel imports required**: import from the barrel (`@common/dto`) rather than a direct file path. Autofixable. The rule covers the barrels under `common/`, read from disk; a module's own DTOs have no barrel and are imported by file.
 - **Frontend imports name the defining file** (`@/shared/components/primitives/Grid`), or a composite folder's path (`.../detail/match-card`). There are no frontend barrels: `enforce-component-folder-structure` rejects an `index.ts`, and `no-cross-composite-import` keeps a composite's internals private.
 - **Frontend component organization** (structure of `features/*` — composite folders with `index.tsx` roots, hooks/types placement, depth cap, naming): defined in `docs/frontend-conventions.md`, enforced by the structure rules in `apps/frontend/eslint-rules/`.
