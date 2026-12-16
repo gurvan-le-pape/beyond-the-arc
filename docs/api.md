@@ -122,8 +122,8 @@ Response caching is applied at the route level using a custom `CacheInterceptor`
 | Tier            | TTL        | Applied to                                                             |
 | --------------- | ---------- | ---------------------------------------------------------------------- |
 | `STATIC_DATA`   | 10 minutes | Leagues — rarely changes                                               |
-| `MODERATE_DATA` | 5 minutes  | List endpoints, pool matches, player shots                             |
-| `DYNAMIC_DATA`  | 60 seconds | Platform stats and recent pools — they move with every simulated round |
+| `MODERATE_DATA` | 5 minutes  | List endpoints, player shots                                           |
+| `DYNAMIC_DATA`  | 60 seconds | Platform stats, recent pools, a pool's standings and matches — they move with every simulated round |
 
 Endpoints that return a single resource by ID (e.g. `GET /clubs/:id`, `GET /matches/:id`) are generally not cached, as they are accessed less frequently and may reflect recent changes.
 
@@ -224,8 +224,8 @@ Leagues are the top level of the French basketball hierarchy. The list is stable
 | Method | Path                         | Description                                      | Cached |
 | ------ | ---------------------------- | ------------------------------------------------ | ------ |
 | GET    | `/pools/recent`              | Up to 10 pools that played the most recent round | 60 sec |
-| GET    | `/pools/:id/standings`   | A pool's standings                               | 5 min  |
-| GET    | `/pools/:id/matches`     | All matches of a pool, unpaginated, by date      | 5 min  |
+| GET    | `/pools/:id/standings`   | A pool's standings                               | 60 sec |
+| GET    | `/pools/:id/matches`     | All matches of a pool, unpaginated, by date      | 60 sec |
 
 A championship's pools come with it: `GET /championships/:id` lists each one's `id`, `letter` and `nbMatchdays`, by letter.
 

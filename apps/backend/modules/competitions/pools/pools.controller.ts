@@ -52,11 +52,11 @@ export class PoolsController {
   }
 
   @Get(":id/standings")
-  @UseInterceptors(CacheInterceptor(CACHE_TTL.MODERATE_DATA))
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.DYNAMIC_DATA))
   @ApiOperation({
     summary: "Get a pool's standings",
     description:
-      "Retrieves one row per team of a pool, sorted by points and point difference. An unknown pool returns an empty list. Results are cached for 5 minutes.",
+      "Retrieves one row per team of a pool, sorted by points and point difference. An unknown pool returns an empty list. Results are cached for 1 minute.",
   })
   @ApiIdParam("id", "Pool")
   @ApiEnvelopeList(StandingRowDto, "Standings successfully retrieved")
@@ -67,7 +67,7 @@ export class PoolsController {
   }
 
   @Get(":id/matches")
-  @UseInterceptors(CacheInterceptor(CACHE_TTL.MODERATE_DATA))
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.DYNAMIC_DATA))
   @ApiOperation({
     summary: "Get a pool's matches",
     description:
