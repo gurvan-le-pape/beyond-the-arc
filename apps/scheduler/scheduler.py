@@ -11,6 +11,8 @@ import signal
 import time
 from concurrent.futures import ProcessPoolExecutor
 
+import psycopg
+
 from db import connection
 from db.repositories import match_repository
 from db.repositories.match_repository import ScheduledMatch
@@ -53,28 +55,41 @@ def _generate_worker(match: ScheduledMatch) -> None:
     """Runs inside a worker process.
 
     update_match_result() sets status = 'completed' as part of its UPDATE, so
-    only the failure path has a status change of its own.
+    only the failure path has a status change of its own. An OperationalError is
+    the database's (a restart, a lost connection), not the match's: the match
+    goes back to `scheduled` for the next poll. Any other error would repeat,
+    so it ends in `failed`.
     """
     if _match_generator is None:
         raise RuntimeError("_match_generator not initialised — was _worker_init called?")
 
     # Each `with pool.connection()` is one transaction: committed on a clean
-    # exit, rolled back on an exception. The `failed` write is a second one, so
+    # exit, rolled back on an exception. The status write is a second one, so
     # the generation's rollback cannot take it along.
     try:
         with connection.get_pool().connection() as conn, conn.cursor() as cursor:
             _match_generator.generate(cursor, match)
+    except psycopg.OperationalError:
+        logger.warning("Match %s: database unavailable, back to scheduled.", match.id, exc_info=True)
+        _leave_generating(match.id, "scheduled")
     except Exception:
         logger.exception("Match %s: generation failed.", match.id)
-        try:
-            with connection.get_pool().connection() as conn, conn.cursor() as cursor:
-                marked = match_repository.transition_match_status(
-                    cursor, match.id, "generating", "failed"
-                )
-            if not marked:
-                logger.warning("Match %s: no longer generating, not marked failed.", match.id)
-        except Exception:
-            logger.exception("Match %s: failed to update status to 'failed'.", match.id)
+        _leave_generating(match.id, "failed")
+
+
+def _leave_generating(match_id: int, status: str) -> None:
+    """
+    Move a match whose generation did not finish to `status`. With the database
+    still down it stays `generating`: the poll fails on it too, which ends the
+    process, and the next start resets it.
+    """
+    try:
+        with connection.get_pool().connection() as conn, conn.cursor() as cursor:
+            moved = match_repository.transition_match_status(cursor, match_id, "generating", status)
+        if not moved:
+            logger.warning("Match %s: no longer generating, not marked %s.", match_id, status)
+    except Exception:
+        logger.exception("Match %s: failed to update status to '%s'.", match_id, status)
 
 
 # ---------------------------------------------------------------------------

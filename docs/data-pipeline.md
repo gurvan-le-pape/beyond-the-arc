@@ -103,10 +103,12 @@ On `SIGTERM` the scheduler finishes the poll in progress, lets the workers finis
 ```
 scheduled → generating → completed
     ↑           │        ↘ failed
-    └───────────┘ on restart
+    └───────────┘ on restart, or when the database went away
 ```
 
 Every write names the status it expects, so a match that has moved on is left alone. A second run of a match, from a worker still going when a restart handed the match back, cannot replace its result: `update_match_result` raises and that run's transaction rolls back.
+
+A match interrupted by the database (a restart, a lost connection: psycopg's `OperationalError`) goes back to `scheduled`, and the next poll generates it. If the database is still down at that point the match stays `generating`; the next poll fails too, which ends the process, and the restart resets it. Any other error marks the match `failed`.
 
 `failed` matches are not retried automatically — they require manual inspection. This is intentional: a failed match most likely indicates a data integrity issue rather than a transient error. On production the *Matches Failed* alert reports it; the scheduler's log has the traceback, and setting the match back to `scheduled` has the next poll generate it.
 
