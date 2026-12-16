@@ -1,14 +1,16 @@
 """
 The scheduler's side of a match's status: claimed matches come back earliest
-first, each is dispatched, and a failed run marks only a generating match
-failed. What the status writes themselves do to a row is checked against a
+first, each is dispatched, and a run that breaks moves only a generating match,
+back to scheduled when the database is at fault, to failed otherwise. What the status writes themselves do to a row is checked against a
 real database in tests/db.
 """
 
 from datetime import UTC, datetime
 from unittest.mock import MagicMock
 
+import psycopg
 import pytest
+from psycopg_pool import PoolTimeout
 
 from db.repositories import match_repository
 from db.repositories.match_repository import ScheduledMatch
@@ -75,3 +77,36 @@ def test_a_failed_run_marks_only_a_generating_match_failed(scheduler, monkeypatc
     scheduler._generate_worker(match())
 
     assert transition.call_args.args[1:] == (7, "generating", "failed")
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        psycopg.errors.AdminShutdown("terminating connection due to administrator command"),
+        psycopg.OperationalError("server closed the connection unexpectedly"),
+        PoolTimeout("couldn't get a connection after 30.00 sec"),
+    ],
+    ids=["shutdown", "lost-connection", "no-connection"],
+)
+def test_a_match_the_database_interrupted_goes_back_to_scheduled(scheduler, monkeypatch, error):
+    transition = MagicMock(return_value=True)
+    monkeypatch.setattr(scheduler.match_repository, "transition_match_status", transition)
+    generator = MagicMock()
+    generator.generate.side_effect = error
+    monkeypatch.setattr(scheduler, "_match_generator", generator)
+
+    scheduler._generate_worker(match())
+
+    assert [call.args[1:] for call in transition.call_args_list] == [(7, "generating", "scheduled")]
+
+
+def test_a_worker_survives_a_database_still_down_at_the_status_write(scheduler, monkeypatch):
+    transition = MagicMock(side_effect=PoolTimeout("couldn't get a connection after 30.00 sec"))
+    monkeypatch.setattr(scheduler.match_repository, "transition_match_status", transition)
+    generator = MagicMock()
+    generator.generate.side_effect = psycopg.OperationalError("the connection is lost")
+    monkeypatch.setattr(scheduler, "_match_generator", generator)
+
+    scheduler._generate_worker(match())
+
+    transition.assert_called_once()
