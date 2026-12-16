@@ -191,11 +191,11 @@ function isDroppedConnection(error: unknown): boolean {
  * One signal that aborts when the caller's does or when the timeout elapses,
  * whichever comes first; the timeout covers reading the body too.
  *
- * Built on `AbortController` and `setTimeout` rather than `AbortSignal.any`
- * and `AbortSignal.timeout`: this runs in the browser, and those two are
- * Safari 17.4 and 16 — a missing one throws before the request is sent, so
- * every query fails on an older iPhone. The `dom` lib types them regardless
- * of the ES2021 target, so the compiler does not catch it.
+ * Built on `AbortController` and `setTimeout` rather than `AbortSignal.any`:
+ * this runs in the browser, and `any` needs Safari 17.4, above the support
+ * floor. Where it is missing it throws before the request is sent, so every
+ * query fails on an older iPhone. The `dom` lib types it regardless of the
+ * ES2021 target, so the compiler does not catch it.
  *
  * @param signal - the caller's signal, if any
  * @returns the signal to fetch with, and `release` to clear the timer and

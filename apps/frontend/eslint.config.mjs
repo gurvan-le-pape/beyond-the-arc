@@ -249,8 +249,8 @@ export default [
   },
   // Browser support: every web API checked against `browserslist` in
   // package.json. compat's data has gaps — it does not know the static
-  // methods below, which TypeScript also lets through because the `dom` lib
-  // declares current browsers whatever the target — so those are named here.
+  // method below, which TypeScript also lets through because the `dom` lib
+  // declares current browsers whatever the target — so it is named here.
   {
     files: ["**/*.ts", "**/*.mts", "**/*.tsx"],
     ignores: ["**/*.spec.ts", "**/*.test.ts", "**/*.spec.tsx", "**/*.test.tsx"],
@@ -263,12 +263,6 @@ export default [
           property: "any",
           message:
             "Safari 17.4+. Combine signals with an AbortController instead — see withTimeout in shared/api/request.ts.",
-        },
-        {
-          object: "AbortSignal",
-          property: "timeout",
-          message:
-            "Safari 16+. Use an AbortController and setTimeout — see withTimeout in shared/api/request.ts.",
         },
       ],
     },

@@ -93,7 +93,7 @@ Two files initialise it: `[project]`
 - `serverRuntimeConfig` and `publicRuntimeConfig` are gone: use environment variables. `[upstream]`
 - With `scroll-behavior: smooth` on `<html>`, page navigations scroll smoothly too, unless the element carries `data-scroll-behavior="smooth"`. `[upstream]`
 - The React Compiler is supported through `reactCompiler: true` but off by default. Turning it on is a project decision. `[upstream]`+`[principle]`
-- Next.js supports Chrome, Edge and Firefox 111+ and Safari 16.4+. The `browserslist` in `package.json` reaches further back (Chrome and Edge 109, Safari 15), below what upstream promises. `[upstream]`+`[manifest]`
+- Next.js supports Chrome, Edge and Firefox 111+ and Safari 16.4+. The `browserslist` in `package.json` must not go below that. `[upstream]`+`[manifest]`
 
 ## Before opening a PR
 
