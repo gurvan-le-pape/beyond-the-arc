@@ -1,6 +1,7 @@
 {
   "name": "backend",
   "version": "1.0.0",
+  "private": true,
   "scripts": {
     "prestart:dev": "npm run prisma:generate",
     "start:dev": "nest start --watch --ts-config tsconfig.build.json",
