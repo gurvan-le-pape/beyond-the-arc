@@ -18,7 +18,7 @@ The schema is owned by `prisma/schema.prisma` and applied through Prisma Migrate
 
 **A migration is never edited once applied.** `prisma migrate deploy` does not checksum the migrations it has already applied: it counts the pending ones, finds none, prints "No pending migrations to apply." and exits 0. An edit is therefore ignored, silently, by every database that already ran the file, production included, and takes effect only on a fresh one. The `contracts` CI job refuses the edit ([`ci-cd.md`](./ci-cd.md#migration-immutability)); `make refresh-static-data` is the one sanctioned exception ([`data-pipeline.md`](./data-pipeline.md)).
 
-**A migration runs while the site stays up.** Production applies it in a PreSync Job with the old pods still serving, so it must leave a schema the running backend still works with, and a backfill over a large table runs in batches after the deploy, not inside the migration.
+**A migration runs while the site stays up.** Production applies it in a PreSync Job with the old pods still serving, so it must leave a schema the running backend still works with (CI starts the previous release on it, [`ci-cd.md`](./ci-cd.md#images-check-images)), and a backfill over a large table runs in batches after the deploy, not inside the migration.
 
 A migration file is not a transaction. `prisma migrate deploy` commits each statement on its own (measured on Prisma 7.9.1 against `postgres:18`), which has three consequences:
 
