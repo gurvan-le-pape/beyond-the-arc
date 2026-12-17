@@ -360,6 +360,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # A pull request's merge commit and its parents, for the migrations it adds.
+          fetch-depth: 2
 
       - name: Build and start the images
         uses: ./.github/actions/build-images
@@ -368,6 +370,19 @@ jobs:
           tag: ${{ env.TAG }}
           next-public-api-url: https://images-check.invalid/api
           frontend-url: https://images-check.invalid
+
+      # A deploy runs the migrations while the previous release still serves.
+      - name: Previous release on the new schema
+        if: github.event_name == 'pull_request'
+        env:
+          PREVIOUS: ghcr.io/${{ github.repository }}
+          BOOT_CHECK_ID: gh-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- apps/backend/prisma/migrations/; then
+            echo "No migration added."
+            exit 0
+          fi
+          scripts/ci/previous-release-check.sh "$PREFIX/backend-migrate:$TAG" "$PREVIOUS"
 
       - name: Remove the images
         if: always()
