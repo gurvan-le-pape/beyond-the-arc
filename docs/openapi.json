@@ -816,7 +816,7 @@
     },
     "/api/matches": {
       "get": {
-        "description": "Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. Results are cached for 5 minutes.",
+        "description": "Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. Results are cached for 60 seconds.",
         "operationId": "MatchesController_getMatches",
         "parameters": [
           {
@@ -1147,7 +1147,7 @@
     },
     "/api/players": {
       "get": {
-        "description": "Retrieves a paginated list of players with optional filtering by level, club, team, category, gender, and more. Results are cached for 5 minutes.",
+        "description": "Retrieves a paginated list of players with optional filtering by level, club, team, category, gender, and more. Results are cached for 60 seconds.",
         "operationId": "PlayersController_getPlayers",
         "parameters": [
           {
@@ -1460,7 +1460,7 @@
     },
     "/api/players/{id}/shots": {
       "get": {
-        "description": "Retrieves every shot a specific player took, with its location and event type, across all their matches, blocked attempts included. Shots the player only assisted on are excluded. Results are cached for 5 minutes.",
+        "description": "Retrieves every shot a specific player took, with its location and event type, across all their matches, blocked attempts included. Shots the player only assisted on are excluded.",
         "operationId": "PlayersController_getShotsByPlayerId",
         "parameters": [
           {

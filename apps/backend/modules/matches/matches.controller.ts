@@ -27,11 +27,11 @@ export class MatchesController {
   constructor(private readonly matchesService: MatchesService) {}
 
   @Get()
-  @UseInterceptors(CacheInterceptor(CACHE_TTL.MODERATE_DATA))
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.DYNAMIC_DATA))
   @ApiOperation({
     summary: "Get all matches with filters",
     description:
-      "Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. Results are cached for 5 minutes.",
+      "Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. Results are cached for 60 seconds.",
   })
   @ApiEnvelopePage(MatchResponseDto, "List of matches successfully retrieved")
   @ApiBadQuery()

@@ -90,11 +90,10 @@ export class PlayersController {
    * @returns The player's shots, location and type
    */
   @Get(":id/shots")
-  @UseInterceptors(CacheInterceptor(CACHE_TTL.MODERATE_DATA))
   @ApiOperation({
     summary: "Get a player's shots",
     description:
-      "Retrieves every shot a specific player took, with its location and event type, across all their matches, blocked attempts included. Shots the player only assisted on are excluded. Results are cached for 5 minutes.",
+      "Retrieves every shot a specific player took, with its location and event type, across all their matches, blocked attempts included. Shots the player only assisted on are excluded.",
   })
   @ApiIdParam("id", "Player")
   @ApiEnvelopeList(ShotDto, "Shots successfully retrieved")
