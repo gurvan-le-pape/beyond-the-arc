@@ -39,8 +39,14 @@ from simulation import state_machine
 from simulation.coach import Coach
 from simulation.event_generator import EventGenerator
 from simulation.tuning import (
+    DEAD_BALL_STOPPAGE_SECONDS,
     FREE_THROW_PCT,
+    FREE_THROW_SECONDS,
+    HALF_TIME_SECONDS,
+    LATE_BASKET_STOPPAGE_SECONDS,
+    LATE_GAME_SECONDS,
     POSSESSION_SECONDS,
+    QUARTER_BREAK_SECONDS,
     REBOUND_SECONDS,
     SHOT_CLOCK_RESERVE,
     SHOT_SECONDS,
@@ -63,9 +69,16 @@ OVERTIME_LENGTH = 300  # 5 minutes in seconds
 class LiveMatch:
     """
     One match, played forward on request: `advance(second)` plays it up to that
-    second of game time and returns what happened since the last call. The
-    match knows nothing of what comes after the last second it was advanced
-    to: every draw that decides an event is made when that event happens.
+    second of wall-clock time since tip-off and returns what happened since the
+    last call. The match knows nothing of what comes after the last second it
+    was advanced to: every draw that decides an event is made when that event
+    happens.
+
+    Two clocks run. `time` is the game clock, which stops on every whistle,
+    every free throw and, late in a period, every made basket; `wall` is the
+    time since tip-off, which runs on through stoppages and breaks. An event
+    is placed on both: `occurred_at` from the wall clock, `period` and
+    `clock_seconds` from the game clock.
 
     Advancing in steps or in one go makes the same random draws in the same
     order, so with the same seed the two give the same match.
@@ -84,9 +97,13 @@ class LiveMatch:
         self.state = "possession"
         self.shot_clock = SHOT_CLOCK
         self.time = 0
+        self.wall = 0
         # 0 before tip-off, then 1-4 for the quarters, 5, 6, … for overtime.
         self.period = 0
         self.finished = False
+        # The free throws a foul awarded and not yet shot: each is shot on a
+        # tick of its own, when the wall clock reaches it.
+        self._free_throws: dict | None = None
         self._last_event_second = -1
         self._milliseconds = 0
 
@@ -99,25 +116,25 @@ class LiveMatch:
 
     def advance(self, until: float) -> list[Event]:
         """
-        Play every tick that starts at or before game second `until`, and close
-        every period whose buzzer is at or before it. Returns the events this
-        produced, each at a second no later than `until`.
+        Play every tick that starts at or before wall second `until`, and close
+        every period whose buzzer sounds at or before it. Returns the events
+        this produced, each at a wall second no later than `until`.
         """
         first_new = len(self.events)
         if self.period == 0 and until >= 0:
             self._tip_off()
         while not self.finished:
             if self.time >= self.buzzer:
-                if self.buzzer > until:
+                # The last tick ran the game clock past the buzzer; the wall
+                # clock ran with it, so the buzzer sounded that much earlier.
+                buzzer_wall = self.wall - (self.time - self.buzzer)
+                if buzzer_wall > until:
                     break
-                # Changes due before the buzzer happen in the period; one on
-                # the buzzer itself comes after it, in the break.
-                self._substitute(self.buzzer - 1)
-                self._end_period()
-            elif self.time > until:
+                self._end_period(buzzer_wall)
+            elif self.wall > until:
                 break
             else:
-                self._substitute(self.time)
+                self._substitute()
                 self._play_tick()
         return self.events[first_new:]
 
@@ -143,18 +160,21 @@ class LiveMatch:
             return
 
         tip_off_player = self.generator.pick(list(home if tip_off_winner == "home" else away), "rebound")
-        self._add_event(Event("tip_off", {"winner": tip_off_player}), 0)
+        self._add_event(Event("tip_off", {"winner": tip_off_player}))
         self.time += 1
+        self.wall += 1
 
-    def _end_period(self) -> None:
+    def _end_period(self, buzzer_wall: int) -> None:
         """
         Close a quarter or an overtime period on its buzzer, whatever was in play,
         then open the next one or end the match.
 
         The last tick of a period can overshoot the buzzer by up to a
         possession's length; nothing is emitted in that overshoot, since no tick
-        starts after the buzzer. Play resumes one second after the buzzer, so
-        every event of a period lies in (start, buzzer].
+        starts after the buzzer. Play resumes one second of game time after the
+        buzzer, so every event of a period lies in (start, buzzer], once the
+        break is over: half-time after the second quarter, a shorter break
+        after the others and before each overtime.
 
         Overtime follows a level score at the end of regulation or of an
         overtime, played by the fives on court at the final buzzer. A side with
@@ -163,12 +183,16 @@ class LiveMatch:
         and logs it.
         """
         buzzer = self.buzzer
-        self._add_event(Event("quarter_end"), buzzer)
+        self.time, self.wall = buzzer, buzzer_wall
+        self._add_event(Event("quarter_end"))
+        break_seconds = HALF_TIME_SECONDS if self.period == QUARTERS // 2 else QUARTER_BREAK_SECONDS
         self.time = buzzer + 1
+        self.wall = buzzer_wall + break_seconds + 1
         level = self.score["home"] == self.score["away"]
         can_play_on = bool(self.coaches["home"].on_court and self.coaches["away"].on_court)
         if self.period >= QUARTERS and not (level and can_play_on):
             self.finished = True
+            self.time, self.wall = buzzer, buzzer_wall
             return
         self.period += 1
         self._start_period()
@@ -187,35 +211,34 @@ class LiveMatch:
         self.shot_clock = SHOT_CLOCK
         self.state = "possession"
 
-    def _substitute(self, second: int) -> None:
-        """Make the substitutions both coaches have due up to `second`, each as an event at its time."""
-        made = self.coaches["home"].substitutions_until(second) + self.coaches["away"].substitutions_until(second)
-        for change in sorted(made, key=lambda c: c["time"]):
+    def _substitute(self) -> None:
+        """Make the substitutions either coach has due by now, each as an event at this moment."""
+        made = self.coaches["home"].substitutions_at(self.time) + self.coaches["away"].substitutions_at(self.time)
+        for change in made:
             self._add_event(
                 Event(
                     "substitution",
                     {"exiting_player": change["exiting_player"], "entering_player": change["entering_player"]},
-                ),
-                change["time"],
+                )
             )
 
     # ------------------------------------------------------------------
     # Play
     # ------------------------------------------------------------------
 
-    def _add_event(self, event: Event, second: int) -> Event:
+    def _add_event(self, event: Event) -> Event:
         """
-        Place an event at game second `second`: on the clock of the current
-        period, and in time a millisecond apart from others in that second.
+        Place an event at this moment: on the current period's game clock, and
+        in wall time a millisecond apart from others in the same second.
         """
-        if second != self._last_event_second:
+        if self.wall != self._last_event_second:
             self._milliseconds = 0
-            self._last_event_second = second
+            self._last_event_second = self.wall
         else:
             self._milliseconds += 1
-        event.occurred_at = self.starts_at + timedelta(seconds=second, milliseconds=self._milliseconds)
+        event.occurred_at = self.starts_at + timedelta(seconds=self.wall, milliseconds=self._milliseconds)
         event.period = self.period
-        event.clock_seconds = self.buzzer - second
+        event.clock_seconds = self.buzzer - self.time
         self.events.append(event)
         return event
 
@@ -232,30 +255,62 @@ class LiveMatch:
         home_list, away_list = list(self.coaches["home"].on_court), list(self.coaches["away"].on_court)
         if not home_list or not away_list:
             self.time += 1
+            self.wall += 1
             return
 
-        if self.shot_clock == 0:
+        event: Event | None = None
+        if self._free_throws is not None:
+            event, next_state = self._shoot_free_throw()
+            if next_state is None:
+                return
+        elif self.shot_clock == 0:
             violation = self.generator.generate_event(
                 {"type": "shot_clock_violation"}, home_list, away_list, self.possession
             )
             self.state = self._apply_event(violation, "dead_ball")
+            self._stop_clock(violation)
             return
-
-        next_state = state_machine.next_state(self.state)
-        # None: the transition happens with no event, like bringing the ball up.
-        drawn = state_machine.event_for(self.state, next_state)
-        if drawn is not None:
-            event = self.generator.generate_event(drawn, home_list, away_list, self.possession)
-            next_state = self._apply_event(event, next_state)
+        else:
+            next_state = state_machine.next_state(self.state)
+            # None: the transition happens with no event, like bringing the ball up.
+            drawn = state_machine.event_for(self.state, next_state)
+            if drawn is not None:
+                event = self.generator.generate_event(drawn, home_list, away_list, self.possession)
+                next_state = self._apply_event(event, next_state)
+                if next_state is None:
+                    return
         self.state = next_state
+        if event is not None:
+            self._stop_clock(event)
 
         time_spent = min(_time_spent_for_state(next_state, self.shot_clock), self.shot_clock)
         self.time += time_spent
+        self.wall += time_spent
         self.shot_clock -= time_spent
 
-    def _apply_event(self, event: Event, next_state: str) -> str:
-        """Record an event, score it, shoot its free throws, and return the state that follows it."""
-        self._add_event(event, self.time)
+    def _stop_clock(self, event: Event) -> None:
+        """
+        Run the wall clock on with the game clock stopped, for as long as play
+        stops after `event`: a whistle stops it until the inbound, and so does
+        a made basket in the last two minutes of the fourth quarter or of an
+        overtime.
+        """
+        if self.state == "dead_ball":
+            self.wall += random.randint(*DEAD_BALL_STOPPAGE_SECONDS)
+        elif (
+            event.event_type in FIELD_GOALS_MADE
+            and self.period >= QUARTERS
+            and self.buzzer - self.time <= LATE_GAME_SECONDS
+        ):
+            self.wall += random.randint(*LATE_BASKET_STOPPAGE_SECONDS)
+
+    def _apply_event(self, event: Event, next_state: str) -> str | None:
+        """
+        Record an event and score it, and return the state that follows it; or
+        None when it awards free throws, which are shot on the ticks that
+        follow and decide that state with the last of them.
+        """
+        self._add_event(event)
         event_type = event.event_type
 
         if event_type in MADE_SHOTS:
@@ -263,13 +318,14 @@ class LiveMatch:
         elif event_type == "free_throw_made":
             self.score[self.possession] += 1
 
-        last_ft_made = None
         shooter_id = event.player_roles.get("shooter")
         num_free_throws = SHOOTING_FOUL_FREE_THROWS.get(event_type, AND_ONE_FREE_THROWS.get(event_type, 0))
         if num_free_throws > 0 and shooter_id is not None:
-            last_ft_made = self._shoot_free_throws(shooter_id, num_free_throws)
+            self._free_throws = {"foul": event_type, "shooter": shooter_id, "left": num_free_throws, "state": next_state}
+            self.wall += random.randint(*FREE_THROW_SECONDS)
+            return None
 
-        return self._next_state_after(event_type, last_ft_made, next_state)
+        return self._next_state_after(event_type, None, next_state)
 
     def _next_state_after(self, event_type: str, last_ft_made: bool | None, next_state: str) -> str:
         """
@@ -298,14 +354,23 @@ class LiveMatch:
             return "dead_ball"
         return next_state
 
-    def _shoot_free_throws(self, shooter_id: int, count: int) -> bool:
-        """Shoot `count` (at least 1) free throws, recording and scoring each; return whether the last went in."""
-        for _ in range(count):
-            made = random.random() < FREE_THROW_PCT
-            self._add_event(Event("free_throw_made" if made else "free_throw_missed", {"shooter": shooter_id}), self.time)
-            if made:
-                self.score[self.possession] += 1
-        return made
+    def _shoot_free_throw(self) -> tuple[Event, str | None]:
+        """
+        Shoot the next free throw awarded, recording and scoring it. Returns it
+        and, after the last one, the state that follows by whether it went in;
+        None while more are to come, the wall clock run on to the next.
+        """
+        free_throws = self._free_throws
+        made = random.random() < FREE_THROW_PCT
+        event = self._add_event(Event("free_throw_made" if made else "free_throw_missed", {"shooter": free_throws["shooter"]}))
+        if made:
+            self.score[self.possession] += 1
+        free_throws["left"] -= 1
+        if free_throws["left"]:
+            self.wall += random.randint(*FREE_THROW_SECONDS)
+            return event, None
+        self._free_throws = None
+        return event, self._next_state_after(free_throws["foul"], made, free_throws["state"])
 
 
 def _time_spent_for_state(next_state: str, possession_clock: int) -> int:

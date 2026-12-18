@@ -213,6 +213,17 @@ The clock advances by a randomised number of seconds per state:
 
 A 24-second shot clock is tracked separately and resets appropriately on turnovers, made baskets, defensive rebounds, and certain fouls. A shot clock violation is triggered if it reaches zero.
 
+### Wall clock
+
+A second clock, the wall clock, measures the time since tip-off, and runs on while the game clock stands still. Each event's `occurred_at` is on the wall clock; its `period` and `clock_seconds` are on the game clock. The stoppages, all in `simulation/tuning.py`:
+
+- every whistle (the `dead_ball` state): 10–25 seconds until the inbound
+- each free throw: 10–20 seconds; each is shot on a tick of its own, when the wall clock reaches it
+- a made basket in the last two minutes of the fourth quarter or of an overtime: 3–8 seconds, as FIBA stops the clock then
+- 2 minutes between quarters and before each overtime, 15 at half-time
+
+A match lasts 83 minutes on average (5th–95th percentile 78–90, over 2,000 simulated matches). Timeouts are not modelled yet.
+
 ---
 
 ## Playing a match forward

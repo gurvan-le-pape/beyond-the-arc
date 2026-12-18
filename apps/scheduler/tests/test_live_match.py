@@ -20,7 +20,7 @@ def signature(events):
 
 
 def play_in_steps(seed: int, steps: list[int]) -> tuple[LiveMatch, list[list]]:
-    """Play a match to its end, advancing by each of `steps` seconds in turn, then the rest."""
+    """Play a match to its end, advancing by each of `steps` wall seconds in turn, then the rest."""
     random.seed(seed)
     match = LiveMatch(roster(0), roster(ROSTER_SIZE), STARTS_AT)
     batches, second = [], -1
@@ -31,7 +31,7 @@ def play_in_steps(seed: int, steps: list[int]) -> tuple[LiveMatch, list[list]]:
     return match, batches
 
 
-@given(seed=st.integers(0, 10_000), steps=st.lists(st.integers(1, 400), min_size=1, max_size=40))
+@given(seed=st.integers(0, 10_000), steps=st.lists(st.integers(1, 600), min_size=1, max_size=40))
 def test_stepping_plays_the_same_match_as_one_go(seed, steps):
     stepped, batches = play_in_steps(seed, steps)
     whole, _ = play_in_steps(seed, [])
@@ -41,7 +41,7 @@ def test_stepping_plays_the_same_match_as_one_go(seed, steps):
     assert stepped.result().playtimes == whole.result().playtimes
 
 
-@given(seed=st.integers(0, 10_000), steps=st.lists(st.integers(1, 400), min_size=1, max_size=40))
+@given(seed=st.integers(0, 10_000), steps=st.lists(st.integers(1, 600), min_size=1, max_size=40))
 def test_a_step_returns_nothing_past_the_second_it_was_asked_for(seed, steps):
     _, batches = play_in_steps(seed, steps)
     for until, batch in batches[:-1]:
@@ -52,30 +52,32 @@ def test_a_step_returns_nothing_past_the_second_it_was_asked_for(seed, steps):
 def test_a_match_is_not_over_until_its_final_buzzer():
     random.seed(4)
     match = LiveMatch(roster(0), roster(ROSTER_SIZE), STARTS_AT)
-    match.advance(GAME_DURATION - 1)
+    # Forty minutes of wall time: stoppages and half-time leave the match
+    # well short of its end.
+    match.advance(GAME_DURATION)
 
     assert not match.finished
-    assert match.period == 4
+    assert match.time < GAME_DURATION
 
     match.advance(math.inf)
     assert match.finished
 
 
-def test_the_coach_decides_nothing_past_the_second_it_is_asked_about():
+def test_the_coach_changes_players_only_at_the_moment_it_is_offered():
     random.seed(9)
     coach = Coach(roster(0))
-    first_half = coach.substitutions_until(1200)
-    second_half = coach.substitutions_until(REGULATION_SECONDS)
+    seconds = range(0, REGULATION_SECONDS, 7)
+    changes = [(second, change) for second in seconds for change in coach.substitutions_at(second)]
 
-    assert first_half and second_half
-    assert all(change["time"] <= 1200 for change in first_half)
-    assert all(1200 < change["time"] < REGULATION_SECONDS for change in second_half)
+    assert changes
+    assert all(change["time"] == second for second, change in changes)
 
 
 def test_the_rotation_stops_at_the_end_of_regulation():
     random.seed(9)
     coach = Coach(roster(0))
-    coach.substitutions_until(REGULATION_SECONDS)
+    for second in range(REGULATION_SECONDS):
+        coach.substitutions_at(second)
 
-    assert coach.substitutions_until(REGULATION_SECONDS + 600) == []
+    assert all(coach.substitutions_at(second) == [] for second in range(REGULATION_SECONDS, REGULATION_SECONDS + 600))
     assert REGULATION_SECONDS == GAME_DURATION

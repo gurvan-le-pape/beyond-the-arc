@@ -17,7 +17,8 @@ def rotations(count: int):
     for index in range(count):
         players = roster(index * 100)
         coach = Coach(players)
-        substitutions = coach.substitutions_until(REGULATION_SECONDS)
+        # Offered every second, as a match offers every tick.
+        substitutions = [change for second in range(REGULATION_SECONDS) for change in coach.substitutions_at(second)]
         yield players, coach.playtimes(REGULATION_SECONDS), substitutions
 
 
