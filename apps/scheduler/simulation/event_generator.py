@@ -41,12 +41,14 @@ CORNER_LINE_TOP = BASELINE_TO_RIM + math.sqrt(
 SHOT_LOCATION_TRIES = 100
 
 
-def _in_zone(location: ShotLocation, category: str) -> bool:
+def shot_zone(location: ShotLocation) -> str:
     """
-    Whether a shot from `location` is in `category`'s zone, by FIBA's lines
-    as the shot chart's hot-spot zones draw them: below the corner lines' top
-    a three is outside the straight lines, above it outside the arc. A point on
-    the paint's line is in the paint, and one on the arc is a three.
+    The category of a shot from `location` ("three", "two_int" or "two_ext"),
+    by FIBA's lines as the shot chart's hot-spot zones draw them: below the
+    corner lines' top a three is outside the straight lines, above it outside
+    the arc. A point on the paint's line is in the paint, and one on the arc
+    is a three. Every stored shot is in its category's zone, so this reads a
+    shot's category back from where it was taken.
     """
     if location.y < CORNER_LINE_TOP:
         beyond_the_line = (
@@ -55,12 +57,14 @@ def _in_zone(location: ShotLocation, category: str) -> bool:
         )
     else:
         beyond_the_line = math.hypot(location.x - RIM_X, location.y - BASELINE_TO_RIM) >= THREE_PT_RADIUS
+    if beyond_the_line:
+        return "three"
     in_paint = PAINT_LEFT <= location.x <= PAINT_RIGHT and location.y <= PAINT_HEIGHT
-    if category == "three":
-        return beyond_the_line
-    if category == "two_int":
-        return in_paint
-    return not beyond_the_line and not in_paint
+    return "two_int" if in_paint else "two_ext"
+
+
+def _in_zone(location: ShotLocation, category: str) -> bool:
+    return shot_zone(location) == category
 
 # Builds one event from its type and the two fives on court.
 Builder = Callable[[str, list[int], list[int]], Event]

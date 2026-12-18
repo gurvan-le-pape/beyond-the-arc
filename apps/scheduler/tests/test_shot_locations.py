@@ -8,7 +8,7 @@ import pytest
 from event_rules import AND_ONES, MADE_SHOTS, MISSED_SHOTS, SHOT_CATEGORY_STAT_PREFIX
 from generation.match_generator import STAT_COLUMNS, compute_box_score
 from records import Event
-from simulation.event_generator import EventGenerator
+from simulation.event_generator import EventGenerator, shot_zone
 from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
 
 RIM = (7.5, 1.575)
@@ -122,3 +122,13 @@ def test_an_assist_comes_from_a_teammate_other_than_the_shooter(sample_events):
 
     assert len(assisted) > 1_000
     assert wrong == []
+
+
+def test_a_shot_s_category_reads_back_from_its_location():
+    # The live engine stores a shot's location but not its category, and reads
+    # the category back from the location to count a blocked shot.
+    random.seed(5)
+    generator = EventGenerator()
+    for category in ("three", "two_int", "two_ext"):
+        for _ in range(2000):
+            assert shot_zone(generator.generate_shot_location(category)) == category
