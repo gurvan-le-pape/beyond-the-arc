@@ -105,7 +105,7 @@ A container restarted more than three times in an hour. The summary names it.
 
 A container exceeded its memory limit and was killed. The summary names it.
 
-1. Its memory in Grafana before the kill: a steady climb, or one spike.
+1. Its memory before the kill, in Grafana's *Containers* dashboard (*Memory as % of limit*): a steady climb, or one spike.
 2. The limit is in its manifest under `infra/k8s/`. Raise it only once the cause is known: the node has 8 GB for everything.
 
 ## Workload Unavailable

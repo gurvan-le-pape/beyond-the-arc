@@ -27,7 +27,7 @@ Production is single-node k3s (`docs/infrastructure.md`): Prometheus comes from 
 | `service` label | the pod's `app.kubernetes.io/name` | the Compose service |
 | `container` label | the container's name in its pod (`backend`) | Docker's name (`/docker-backend-1`) |
 | Backend scrape | a ServiceMonitor, job `backend` | `prometheus.yml`, job `backend` |
-| Per-container metrics | the kubelet's cAdvisor and kube-state-metrics | the `cadvisor` service; the *Containers* dashboard reads its Compose labels, so it is not loaded on k3s |
+| Per-container metrics | the kubelet's cAdvisor and kube-state-metrics; the *Containers* dashboard is `infra/k8s/observability/base/dashboards/containers.json` | the `cadvisor` service |
 | Probes | `Probe` resources: `frontend.bta.svc:3000/`, `backend.bta.svc:4000/api/health`, and the database over TCP | `prometheus.yml`'s `blackbox-*` jobs |
 | A changed rule or datasource | the ConfigMap's name carries a hash of its contents, so Argo CD's sync restarts Grafana | Grafana restarts only when restarted |
 | Alert e-mail | sent through Gmail (the lab sends none) | off: alerts only show in Grafana |
@@ -279,6 +279,8 @@ Two things about that table are load-bearing rather than incidental. **The Backe
 | CPU by service (cores)          | `sum by (S) (rate(container_cpu_usage_seconds_total[5m]))`                                        |
 | CPU throttling                  | throttled ÷ total `container_cpu_cfs_*periods_total` rates — services with a CPU limit only         |
 | OOM kills                       | `sum by (S) (increase(container_oom_events_total[15m]))`                                          |
+
+On k3s the kubelet's cAdvisor has no Compose labels, so the cluster loads its own `containers.json` (`infra/k8s/observability/base/dashboards/`), with the same uid, title and panels: one line per `namespace/container`, the limit read from kube-state-metrics (`kube_pod_container_resource_limits`), and the *% of limit* panel one line per pod, so a rollout shows two for a moment.
 
 Its legend shows *last* and *max* per service, so the peak a limit has to fit is read straight off the memory panel. Unlike Backend Overview it is a classic-schema dashboard (`panels` at the top level), which file provisioning still loads in Grafana 13. Checked end to end against a local cAdvisor, Prometheus and `grafana/grafana:13.0.13`: the dashboard loaded and every panel query returned data, the two limit panels confirmed with a container capped at 64 MB / 0.1 CPU (45% of limit, 100% throttled).
 
