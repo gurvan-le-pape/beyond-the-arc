@@ -17,11 +17,16 @@ configMapGenerator:
     files:
       - db-backup.sh
 # Turning archiving on restarts the instance once, to add the plugin's sidecar.
+# shared_buffers is PostgreSQL's own cache, 128 MB by default: 1 GB of the CX33's 8 GB
+# holds the tables and indexes the pages read most. Changing it restarts the instance.
 patches:
   - target:
       kind: Cluster
       name: database
     patch: |-
+      - op: add
+        path: /spec/postgresql/parameters/shared_buffers
+        value: 1GB
       - op: add
         path: /spec/plugins
         value:

@@ -17,6 +17,13 @@ spec:
     initdb:
       database: btadb
       owner: bta
+  # A pg_stat_statements.* parameter makes CloudNativePG load the library and create the
+  # extension in every database: the time each query takes, for finding slow ones. Adding
+  # or removing a preloaded library restarts the instance.
+  postgresql:
+    parameters:
+      pg_stat_statements.max: "5000"
+      pg_stat_statements.track: top
   # CloudNativePG's own queries, which it would otherwise add to this list itself and
   # leave Argo CD seeing a difference, then this repository's.
   monitoring:
