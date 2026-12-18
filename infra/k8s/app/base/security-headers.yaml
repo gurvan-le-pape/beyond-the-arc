@@ -3,6 +3,9 @@
 # through the Middleware's own options (frameDeny, browserXssFilter, …), whose values
 # differ (browserXssFilter sends "1; mode=block"; the header here is "0"). What each one
 # is for, the CSP above all: docs/infrastructure.md, Network path.
+#
+# a.tile.openstreetmap.org stays in the CSP until the frontend that asks for
+# tile.openstreetmap.org is deployed: Argo CD applies this before the new image arrives.
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
@@ -16,5 +19,5 @@ spec:
       X-Content-Type-Options: nosniff
       X-XSS-Protection: "0"
       Referrer-Policy: strict-origin-when-cross-origin
-      Content-Security-Policy: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://a.tile.openstreetmap.org; connect-src 'self' https://a.tile.openstreetmap.org; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+      Content-Security-Policy: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://a.tile.openstreetmap.org; connect-src 'self' https://tile.openstreetmap.org https://a.tile.openstreetmap.org; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
       Strict-Transport-Security: max-age=31536000

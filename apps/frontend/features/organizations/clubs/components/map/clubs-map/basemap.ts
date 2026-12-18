@@ -34,7 +34,10 @@ export function basemapStyle(theme: MapColours["theme"]) {
     sources: {
       osm: {
         type: "raster" as const,
-        tiles: ["https://a.tile.openstreetmap.org/{z}/{x}/{y}.png"],
+        // The one URL OSM's tile policy accepts: other hostnames, its old a/b/c
+        // subdomains among them, "may be slower or withdrawn without notice"
+        // (operations.osmfoundation.org/policies/tiles).
+        tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
         tileSize: 256,
       },
     },
