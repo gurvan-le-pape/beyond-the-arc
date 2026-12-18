@@ -35,6 +35,10 @@ spec:
       containers:
         - name: scheduler
           image: ghcr.io/gurvan-le-pape/beyond-the-arc/scheduler
+          ports:
+            # /metrics: the live engine's, in ENGINE_MODE=live (apps/scheduler/engine.py).
+            - name: metrics
+              containerPort: 9100
           env:
             - name: DATABASE_URL
               valueFrom:

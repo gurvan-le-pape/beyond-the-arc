@@ -17,6 +17,25 @@ spec:
       path: /metrics
       interval: 15s
 ---
+# The scheduler's /metrics, as production's `scheduler` job: the live engine's tick lag,
+# tick duration and silent matches, which the alert rules Engine Lagging and Match Silent
+# read. A PodMonitor, since nothing else reaches the scheduler and it has no Service.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: scheduler
+spec:
+  jobLabel: app.kubernetes.io/name
+  namespaceSelector:
+    matchNames: [bta]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: scheduler
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s
+---
 # Production's blackbox-http job: the page a visitor loads, and the backend's health
 # check with its database, heap and disk indicators.
 apiVersion: monitoring.coreos.com/v1

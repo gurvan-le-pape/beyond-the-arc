@@ -16,15 +16,18 @@
 #
 #   docker run --rm python:3.14-slim sh -c \
 #     'pip install --no-cache-dir -q "psycopg[binary,pool]==3.3.4" "faker==40.36.0" \
+#      "prometheus-client==0.27.0" \
 #      && pip freeze'
 #
 # Bumping a version means editing the direct requirement, rerunning that with
 # the new version, and replacing everything below.
 
-# Declared: faker, and psycopg with its binary and pool extras. The two extras
+# Declared: faker, prometheus-client (the live engine's metrics), and psycopg
+# with its binary and pool extras. The two extras
 # are separate distributions, named here rather than left to `psycopg[...]` so
 # that every version this image installs is written down in one place.
 Faker==40.36.0
+prometheus_client==0.27.0
 psycopg==3.3.4
 psycopg-binary==3.3.4
 psycopg-pool==3.3.1

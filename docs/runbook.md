@@ -127,9 +127,33 @@ Matches that started over an hour ago have no result: the scheduler is not produ
 
 The scheduler gave up on at least one match. Nothing retries it; the alert stays until it is dealt with.
 
-1. Loki: `{service="scheduler"} |= "generation failed"` for the match id and its traceback.
+1. Loki: `{service="scheduler"} |= "generation failed"` (batch mode) or `|= "write failed"` (the live engine) for the match id and its traceback.
 2. Fix the cause: a failed match usually points at the data, not at the database (`docs/data-pipeline.md`).
-3. Then hand it back to the scheduler: `UPDATE matches SET status = 'scheduled' WHERE id = <id> AND status = 'failed';` (`k -n bta exec -it database-1 -- psql -U postgres -d btadb`). The next poll generates it.
+3. Then hand it back to the scheduler (`k -n bta exec -it database-1 -- psql -U postgres -d btadb`). The live engine may have written some of its events before it failed, and a match is played from its first event, so delete them in the same transaction: `BEGIN; DELETE FROM match_events WHERE match_id = <id>; UPDATE matches SET status = 'scheduled' WHERE id = <id> AND status = 'failed'; COMMIT;`. The next poll or tick plays it, from the start: within three hours of its kickoff it tips off now, after that it is played whole.
+
+## Engine Lagging
+
+The live engine's last tick is over 30 seconds behind now: live matches have stopped moving on the site. Only in `ENGINE_MODE=live`.
+
+1. `k -n bta logs deploy/scheduler --tail=100`. The engine logs a summary every minute; a log that stopped means a hung process, and `Another engine holds the lock` means a second engine took it (an engine started by hand, or a pod that lingered).
+2. Ticks running but slow: the summary's `tick took` and the `engine_tick_duration_seconds` histogram. A slot bigger than the 4,600 matches the engine was load-tested with, or a database under other load.
+3. A hung engine: `k -n bta rollout restart deploy/scheduler`. On start it rebuilds every live match from its events and pauses it for the time it was down; nothing is lost but play time.
+
+## Match Silent
+
+At least one live match has had no event for 20 minutes, longer than half-time, while the engine ticks: the match is stuck, and will not end on its own.
+
+1. Find it: `SELECT m.id, max(e.occurred_at) FROM matches m JOIN match_events e ON e.match_id = m.id WHERE m.status = 'live' GROUP BY m.id ORDER BY 2 LIMIT 5;`.
+2. A side with nobody on court plays on with no events (`LiveMatch._play_tick`): check the teams' rosters.
+3. Restarting the engine rebuilds the match and does not unstick it. Mark it `failed` (`UPDATE matches SET status = 'failed' WHERE id = <id> AND status = 'live';`), restart the engine so it lets go of it, then see *Matches Failed*.
+
+## Matches Stuck Live
+
+At least one match is still `live` five hours after its kickoff, longer than any match lasts even when it tipped off three hours late. Counted in the database, so it fires whether or not the engine runs.
+
+1. Is the engine running and ticking? See *Engine Lagging*.
+2. A scheduler switched back to `ENGINE_MODE=batch` leaves live matches where they were: batch mode does not play them. Switch back to `live`, or treat each as in *Matches Failed*.
+3. A running engine that holds the match: see *Match Silent*.
 
 ## Deployment Stuck
 

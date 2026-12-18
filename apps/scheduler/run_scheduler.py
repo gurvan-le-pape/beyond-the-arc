@@ -9,11 +9,18 @@ the season and plays matches as time passes.
 
 import os
 
+from prometheus_client import start_http_server
+
 from db import connection
 from scheduler import Scheduler, configure_logging
 
+# Prometheus scrapes it in either mode; the engine's own metrics exist only in
+# `live` (engine.py).
+METRICS_PORT = 9100
+
 if __name__ == "__main__":
     configure_logging()
+    start_http_server(METRICS_PORT)
     connection.initialize()
     try:
         if os.environ.get("ENGINE_MODE", "batch") == "live":

@@ -196,11 +196,12 @@ Its defaults are trimmed for a two-core host: housekeeping every 15 s instead of
 
 ### Prometheus config
 
-`docker/config/prometheus.yml` defines six scrape jobs, all on the global 15-second interval:
+`docker/config/prometheus.yml` defines seven scrape jobs, all on the global 15-second interval:
 
 | job             | target                                              | notes                                         |
 | --------------- | --------------------------------------------------- | --------------------------------------------- |
 | `backend`       | `backend:4000/metrics`                              | Node.js metrics and the request histogram      |
+| `scheduler`     | `scheduler:9100/metrics`                            | the live engine's metrics, in `ENGINE_MODE=live` |
 | `node`          | `node-exporter:9100`                                | host CPU, memory, disk, network                |
 | `cadvisor`      | `cadvisor:8080`                                     | per-container CPU, memory, OOM kills           |
 | `prometheus`    | `localhost:9090`                                    | Prometheus scraping itself                     |
@@ -224,7 +225,7 @@ The `backend`, `node`, `cadvisor` and `prometheus` jobs above only cover service
 
 **Verified by killing the thing.** With `docker stop` on the frontend container, `probe_success{instance="http://frontend:3000/"}` went to **0** while **every `up` series stayed at 1** — which is precisely the gap this exists to close, demonstrated rather than argued. It returned to 1 on restart.
 
-The scheduler, Loki, Grafana and the log shipper have nothing to probe. On production they are watched another way: *Workload Unavailable* and *Pod Restarting* see their pods, and *Matches Overdue* and *Matches Failed* see the scheduler's work (see [Alert rules](#alert-rules)). Under Compose, none of the four is watched. Grafana's `:3001/metrics` answers unauthenticated on the internal network and is the obvious next target if its memory curve is ever wanted.
+The scheduler, Loki, Grafana and the log shipper have nothing to probe. On production they are watched another way: *Workload Unavailable* and *Pod Restarting* see their pods, and *Matches Overdue*, *Matches Failed* and *Matches Stuck Live* see the scheduler's work (see [Alert rules](#alert-rules)). Under Compose, none of the four is watched. Grafana's `:3001/metrics` answers unauthenticated on the internal network and is the obvious next target if its memory curve is ever wanted.
 
 ---
 
@@ -314,13 +315,18 @@ Grafana Alerting fires email notifications via Gmail SMTP when thresholds are cr
 | Workload Unavailable | a Deployment, StatefulSet or DaemonSet is missing a ready pod, including a rollout whose new pod never becomes ready while the old one serves | 10m  |
 | Matches Overdue | a match that started over an hour ago has no result (`cnpg_bta_matches_overdue`) | 5m  |
 | Matches Failed  | a match failed to generate (`cnpg_bta_matches_failed`); nothing retries it, so the alert stays until it is dealt with | none |
+| Engine Lagging  | the live engine's last tick is over 30 s behind now (`engine_tick_lag_seconds`) | 2m  |
+| Match Silent    | a live match has had no event for 20 minutes, longer than half-time (`engine_silent_matches`) | none |
+| Matches Stuck Live | a match is still live five hours after kickoff (`cnpg_bta_matches_stuck_live`) | 5m  |
 | Deployment Stuck | an Argo CD Application is not both in sync and healthy (`argocd_app_info`): a deploy that cannot apply, a failed migration among them, leaves the old version serving | 15m  |
 
 *Pod Restarting*, *Container OOM Killed* and *Workload Unavailable* read kube-state-metrics, which only the clusters run: under Compose they have no series, and stay quiet. They cover every namespace. The database pod belongs to no Deployment or StatefulSet (CloudNativePG runs it directly), so *Workload Unavailable* does not see it; *Endpoint Unreachable* probes it, and the two container rules count its restarts. A Job's pod that is OOM-killed without restarting is not counted either: for the nightly dump, *Database Backup Missing* reports the result.
 
 *Deployment Stuck* reads Argo CD's application controller, which a `PodMonitor` scrapes (`infra/k8s/observability/base/prometheus.yaml`). Staging runs no Prometheus, so nothing reports a deploy stuck there. A commit whose images never reached the registry is not a stuck deploy either: Argo CD is never given it, and CI's failure on `main` is the only sign.
 
-*Matches Overdue* and *Matches Failed* see the scheduler's work rather than its pod. CloudNativePG's metrics exporter counts both in the database (`infra/k8s/database/base/match-queries.yaml`), as a role that may read only `matches.status` and `matches.starts_at`. The database is scraped on production only, so the two rules have no series elsewhere and stay quiet. They would also stay quiet if the query itself failed, for instance without that grant: `cnpg_errors_total{errorUserQueries!=""}` names the error.
+*Engine Lagging* and *Match Silent* read the scheduler's own `/metrics`, on port 9100, which a `PodMonitor` scrapes on production (job `scheduler`). It answers in both modes, but the engine's metrics exist only in `ENGINE_MODE=live` (`apps/scheduler/engine.py`): in batch mode the two rules have no series and stay quiet. The engine also serves `engine_tick_duration_seconds`, `engine_live_matches`, `engine_events_written_total` and `engine_lock_held`. Staging, which runs the engine first, has no Prometheus: read them there with `k -n bta port-forward deploy/scheduler 9100` and `curl localhost:9100/metrics`.
+
+*Matches Overdue*, *Matches Failed* and *Matches Stuck Live* see the scheduler's work rather than its pod. CloudNativePG's metrics exporter counts all three in the database (`infra/k8s/database/base/match-queries.yaml`), as a role that may read only `matches.status` and `matches.starts_at`. The database is scraped on production only, so the three rules have no series elsewhere and stay quiet. They would also stay quiet if the query itself failed, for instance without that grant: `cnpg_errors_total{errorUserQueries!=""}` names the error.
 
 **`Backend 5xx Rate` measures an absolute rate, and is now named for it.** `0.01` is 0.01 5xx responses per second — roughly one every 100 seconds, or about three in five minutes — and nothing divides by the total request rate. It was called *High Error Rate* and annotated "exceeded 1%" until 2026-08-16, promising a ratio that no part of the rule computed. The rule was kept and the label fixed, rather than the reverse, because at this deployment's volume a percentage is the wrong instrument rather than the right one worded badly:
 
@@ -371,4 +377,4 @@ Verified end to end: stopping the database moves the backend to `unhealthy` afte
 
 **The correlation id stops at the API boundary.** It is minted per *backend* request, so the document request the browser made has no id of its own and one page render fans out into several unrelated ids. An id generated at the edge and passed both upstream and back to the client would close this, which would also give a user something quotable when an SSR render fails — the error boundary never sees the backend's id, since a production build replaces a server-thrown error with a generic message plus a `digest` before the client receives it. The edge is Traefik, which has no built-in request id: it would take a Traefik plugin, or the frontend minting the id for its own fetches.
 
-**Probes cover the frontend, the backend and the database; the scheduler, Loki, Grafana and the log shipper are watched only on production, through their pods.** `up` covers only what instruments itself (`backend`, `node`, `prometheus`, and the exporter jobs), which is why the healthchecks alone never closed this: a Docker health status is not a metric and nothing read it. The `blackbox-http`/`blackbox-tcp` probes are what closed it, for the three services a user notices first — verified by stopping the frontend container, which took `probe_success` to 0 while every `up` series stayed at 1. The scheduler exposes no metrics or health endpoint to probe. On production, kube-state-metrics sees its pod, and *Matches Overdue* and *Matches Failed* see its work; under Compose, nothing does. Grafana's `:3001/metrics` is the obvious next target.
+**Probes cover the frontend, the backend and the database; the scheduler, Loki, Grafana and the log shipper are watched only on production, through their pods.** `up` covers only what instruments itself (`backend`, `node`, `prometheus`, and the exporter jobs), which is why the healthchecks alone never closed this: a Docker health status is not a metric and nothing read it. The `blackbox-http`/`blackbox-tcp` probes are what closed it, for the three services a user notices first — verified by stopping the frontend container, which took `probe_success` to 0 while every `up` series stayed at 1. The scheduler's `/metrics` carries the live engine's metrics only in `ENGINE_MODE=live`; it has no health endpoint to probe. On production, kube-state-metrics sees its pod, and *Matches Overdue*, *Matches Failed* and *Matches Stuck Live* see its work. Grafana's `:3001/metrics` is the obvious next target.
