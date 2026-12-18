@@ -101,6 +101,7 @@ model Teams {
   players     Players[]
 
   @@unique([poolId, clubId, number])
+  @@index([clubId], map: "idx_teams_club_id")
   @@map("teams")
 }
 
