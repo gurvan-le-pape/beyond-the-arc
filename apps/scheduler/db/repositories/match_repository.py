@@ -167,7 +167,8 @@ def insert_match_events_bulk(
     """
     Insert all of a match's events.
     A shot carries its location; any other event has neither coordinate. An
-    event's players go in the columns EVENT_PLAYER_ROLES names for its type.
+    event's players go in the columns EVENT_PLAYER_ROLES names for its type,
+    and its game clock in `period` and `clock_seconds`.
     """
     rows = []
     for event in events:
@@ -181,13 +182,15 @@ def insert_match_events_bulk(
             location.y if location else None,
             player_id,
             other_player_id,
+            event.period,
+            event.clock_seconds,
         ))
 
     cursor.executemany(
         """
         INSERT INTO match_events
-            (match_id, event_type, occurred_at, shot_x, shot_y, player_id, other_player_id)
-        VALUES (%s, %s, %s, %s, %s, %s, %s)
+            (match_id, event_type, occurred_at, shot_x, shot_y, player_id, other_player_id, period, clock_seconds)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
         """,
         rows,
     )

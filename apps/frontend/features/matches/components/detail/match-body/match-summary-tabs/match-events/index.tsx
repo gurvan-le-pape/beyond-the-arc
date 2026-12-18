@@ -20,7 +20,6 @@ interface MatchEventsProps {
   readonly periodScores: MatchDetail["periodScores"];
   readonly homeTeam: MatchTeamWithStats;
   readonly awayTeam: MatchTeamWithStats;
-  readonly matchDate: Date | string;
 }
 
 /**
@@ -33,7 +32,6 @@ export function MatchEvents({
   periodScores,
   homeTeam,
   awayTeam,
-  matchDate,
 }: MatchEventsProps) {
   const tMatches = useTranslations("matches");
   const tCommon = useTranslations("common");
@@ -62,7 +60,6 @@ export function MatchEvents({
         <MatchFlow
           plays={plays}
           events={events}
-          tipOff={matchDate}
           teamNames={teamNames}
           onGoToPlay={revealPlay}
         />

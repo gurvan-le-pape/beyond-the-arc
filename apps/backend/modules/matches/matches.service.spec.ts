@@ -395,6 +395,25 @@ describe("MatchesService", () => {
       expect([event.period, event.secondsLeft]).toEqual([2, 137]);
     });
 
+    it("counts each event's game time from its clock, not from its timestamp", async () => {
+      const events = await eventsOf([
+        // Stored: Q2 with 137 s left, though an hour has passed since tip-off.
+        {
+          ...mockMatchEventResult,
+          occurredAt: new Date("2024-02-05T20:00:00Z"),
+          period: 2,
+          clockSeconds: 137,
+        },
+        // Derived: 30 s into the first overtime.
+        {
+          ...mockMatchEventResult,
+          occurredAt: new Date("2024-02-05T19:40:30Z"),
+        },
+      ]);
+
+      expect(events.map((e) => e.gameSeconds)).toEqual([1063, 2430]);
+    });
+
     it("should throw NotFoundException when match not found", async () => {
       mockPrismaService.client.matches.findUnique.mockResolvedValue(null);
 

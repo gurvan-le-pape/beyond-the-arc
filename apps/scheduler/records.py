@@ -32,8 +32,9 @@ class Event:
 
     `player_roles` names the players involved by role (shooter, fouler,
     assister…); `event_rules.EVENT_PLAYER_ROLES` lists the roles each type
-    takes. `occurred_at` is set when the simulator places the event on the
-    match clock. A field-goal attempt carries its `shot_location` and its
+    takes. `occurred_at`, `period` and `clock_seconds` are set when the
+    simulator places the event on the match clock: the instant, the 1-based
+    period, and the whole seconds left in it. A field-goal attempt carries its `shot_location` and its
     `shot_category` ("two_int", "two_ext" or "three"); the category is not
     persisted, it is what the box score counts the attempt under.
     """
@@ -41,6 +42,8 @@ class Event:
     event_type: str
     player_roles: dict[str, int] = field(default_factory=dict)
     occurred_at: datetime | None = None
+    period: int | None = None
+    clock_seconds: int | None = None
     shot_location: ShotLocation | None = None
     shot_category: str | None = None
 

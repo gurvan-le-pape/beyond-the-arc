@@ -50,7 +50,6 @@ export function MatchBody({ match, homeTeam, awayTeam }: MatchBodyProps) {
           awayTeam={awayTeam}
           matchEvents={match.matchEvents}
           periodScores={match.periodScores}
-          matchDate={match.startsAt}
         />
       );
     case MatchStatus.FAILED:

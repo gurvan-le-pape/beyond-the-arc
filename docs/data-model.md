@@ -123,10 +123,10 @@ An event names at most two players, by roles its type fixes. `player_id` is the 
 
 A shot carries its location: `shot_x` and `shot_y`, in metres on a FIBA half-court (15 m × 14 m). `match_events_shot_paired` sets both or neither.
 
-Three columns are for the live engine ([ADR 0008](./adr/0008-live-match-engine.md)) and are null on every event the batch scheduler writes:
+Three columns came with the live engine ([ADR 0008](./adr/0008-live-match-engine.md)):
 
-- `period` and `clock_seconds` — the game clock the engine stores: the 1-based period and the whole seconds left in it. `match_events_clock_paired` sets both or neither, and `match_events_clock_range` keeps them in range. The API reads them when they are set and otherwise derives the clock from `occurred_at` ([`boundary.md`](./boundary.md) §1).
-- `inserted_at` — when the row was written. `match_events_not_ahead` requires `occurred_at <= inserted_at`: an event can be written late, never ahead of the moment it describes. It has no default while the batch scheduler runs, since that scheduler writes `occurred_at` up to ~45 minutes ahead of the write; a null passes the rule.
+- `period` and `clock_seconds` — the event's game clock, written by the scheduler: the 1-based period and the whole seconds left in it. `match_events_clock_paired` sets both or neither, and `match_events_clock_range` keeps them in range. Events written before the scheduler stored them have neither; for those the API derives the clock from `occurred_at` ([`boundary.md`](./boundary.md) §1).
+- `inserted_at` — when the row was written, null on every event the batch scheduler writes. `match_events_not_ahead` requires `occurred_at <= inserted_at`: an event can be written late, never ahead of the moment it describes. It has no default while the batch scheduler runs, since that scheduler writes `occurred_at` up to ~45 minutes ahead of the write; a null passes the rule.
 
 The three rules are `NOT VALID`: enforced on every write, not checked against the rows that predate them (all null). They are validated once the batch scheduler's events are gone.
 

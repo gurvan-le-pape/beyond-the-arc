@@ -37,7 +37,7 @@ import type {
   PlayerWithStatsDto,
   ShotDto,
 } from "./dto/matches.response.dto";
-import { type MatchClock, matchClock } from "./match-period";
+import { gameSecondsOf, type MatchClock, matchClock } from "./match-period";
 
 const MATCH_LIST_SELECT = {
   id: true,
@@ -491,7 +491,7 @@ export class MatchesService {
     event: MatchEventResult,
     startsAt: Date,
   ): MatchEventDto {
-    const { period, secondsLeft } = eventClock(event, startsAt);
+    const clock = eventClock(event, startsAt);
     const eventType = event.eventType as EventType;
     const [mainRole, otherRole] = EVENT_PLAYER_ROLES[eventType];
     const named = [
@@ -503,8 +503,9 @@ export class MatchesService {
       id: event.id,
       eventType,
       occurredAt: event.occurredAt,
-      period,
-      secondsLeft,
+      period: clock.period,
+      secondsLeft: clock.secondsLeft,
+      gameSeconds: gameSecondsOf(clock),
       players: named.flatMap(({ role, player }) =>
         role && player
           ? [

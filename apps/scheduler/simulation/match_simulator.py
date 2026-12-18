@@ -204,13 +204,18 @@ class LiveMatch:
     # ------------------------------------------------------------------
 
     def _add_event(self, event: Event, second: int) -> Event:
-        """Timestamp an event at `second`, a millisecond apart from others in that second."""
+        """
+        Place an event at game second `second`: on the clock of the current
+        period, and in time a millisecond apart from others in that second.
+        """
         if second != self._last_event_second:
             self._milliseconds = 0
             self._last_event_second = second
         else:
             self._milliseconds += 1
         event.occurred_at = self.starts_at + timedelta(seconds=second, milliseconds=self._milliseconds)
+        event.period = self.period
+        event.clock_seconds = self.buzzer - second
         self.events.append(event)
         return event
 

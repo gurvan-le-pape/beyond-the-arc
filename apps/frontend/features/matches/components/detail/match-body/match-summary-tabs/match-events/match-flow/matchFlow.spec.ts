@@ -16,7 +16,8 @@ import {
 import { marginPoints, periodEnds, summarizeMatch } from "./matchFlow";
 
 describe("periodEnds", () => {
-  // An event the given number of seconds after tip-off, with its clock.
+  // An event at the given game time, with its clock, and a timestamp an
+  // hour later: stoppages put wall time far ahead of the game clock.
   const clocked = (
     id: number,
     period: number,
@@ -24,20 +25,18 @@ describe("periodEnds", () => {
     secondsLeft: number,
   ): MatchEvent => ({
     ...event(id, EventType.MADE_LAYUP, Role.SHOOTER, 10, HOME, period),
-    occurredAt: new Date(Date.parse(TIP_OFF) + seconds * 1000).toISOString(),
+    occurredAt: new Date(Date.parse(TIP_OFF) + 3_600_000).toISOString(),
+    gameSeconds: seconds,
     secondsLeft,
   });
 
-  it("puts each buzzer at an event's elapsed time plus its clock", () => {
+  it("puts each buzzer at an event's game time plus its clock", () => {
     expect(
-      periodEnds(
-        [
-          clocked(1, 1, 5, 595),
-          clocked(2, 2, 601, 599),
-          clocked(3, 5, 2405, 295),
-        ],
-        TIP_OFF,
-      ),
+      periodEnds([
+        clocked(1, 1, 5, 595),
+        clocked(2, 2, 601, 599),
+        clocked(3, 5, 2405, 295),
+      ]),
     ).toEqual([
       { period: 1, seconds: 600 },
       { period: 2, seconds: 1200 },
@@ -47,7 +46,7 @@ describe("periodEnds", () => {
 
   it("lists the periods in order, whatever order the events come in", () => {
     expect(
-      periodEnds([clocked(1, 2, 601, 599), clocked(2, 1, 5, 595)], TIP_OFF).map(
+      periodEnds([clocked(1, 2, 601, 599), clocked(2, 1, 5, 595)]).map(
         (end) => end.period,
       ),
     ).toEqual([1, 2]);
@@ -122,24 +121,22 @@ describe("summarizeMatch", () => {
 
 describe("marginPoints", () => {
   it("places each scoring play at its game second, with the margin after it", () => {
-    const at = (seconds: number) =>
-      new Date(Date.parse(TIP_OFF) + seconds * 1000).toISOString();
     const events = [
       {
         ...event(1, EventType.MADE_LAYUP, Role.SHOOTER, 10, HOME, 1),
-        occurredAt: at(12),
+        gameSeconds: 12,
       },
       {
         ...event(2, EventType.MISSED_LAYUP, Role.SHOOTER, 20, AWAY, 1),
-        occurredAt: at(30),
+        gameSeconds: 30,
       },
       {
         ...event(3, EventType.MADE_STEP_BACK_THREE, Role.SHOOTER, 20, AWAY, 1),
-        occurredAt: at(45),
+        gameSeconds: 45,
       },
     ];
     expect(
-      marginPoints(playsOf(events), TIP_OFF).map(({ seconds, margin }) => [
+      marginPoints(playsOf(events)).map(({ seconds, margin }) => [
         seconds,
         margin,
       ]),
