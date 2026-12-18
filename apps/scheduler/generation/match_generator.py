@@ -7,9 +7,8 @@ Called by the Scheduler for each due match.
 Steps:
   1. Draw whether one of the teams forfeits, and if so record only that
   2. Load players for both teams
-  3. Generate playtime rotations and substitutions
-  4. Run MatchSimulator
-  5. Persist all results: score, period scores and box score (per-player
+  3. Run MatchSimulator, whose coaches make the substitutions as it plays
+  4. Persist all results: score, period scores and box score (per-player
      stats and playtime), the last two derived from the events, then the
      events themselves
      (including substitutions and their players)
@@ -18,7 +17,7 @@ Steps:
 import logging
 import random
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from config import FORFEIT_ODDS, FORFEIT_SCORE
 from db.repositories import match_repository, team_repository
@@ -31,7 +30,6 @@ from event_rules import (
     SHOT_CATEGORY_STAT_PREFIX,
     points_scored,
 )
-from generation.playtime_generator import generate as generate_playtime
 from records import Event, Player
 from simulation.match_simulator import GAME_DURATION, MatchSimulator
 
@@ -124,52 +122,22 @@ class MatchGenerator:
         starts_at: datetime,
     ) -> SimulatedMatch:
         """
-        Simulate one match without touching the database: rotations, events,
-        final score and the box score derived from those events.
+        Simulate one match without touching the database: events, final score,
+        and the box score derived from those events and the players' stints.
         """
-        home_playtimes, home_subs = generate_playtime(home_players)
-        away_playtimes, away_subs = generate_playtime(away_players)
-
-        all_subs = home_subs + away_subs
-
-        positions = {player.id: player.position for player in home_players + away_players}
-        played = self.simulator.simulate_match(home_playtimes, away_playtimes, starts_at, positions)
-        match_events = played.events
-        overtime = played.final_buzzer > GAME_DURATION
-        if overtime:
-            _play_on_through_overtime(home_playtimes, played.final_buzzer)
-            _play_on_through_overtime(away_playtimes, played.final_buzzer)
-
-        for sub in all_subs:
-            match_events.append(Event(
-                "substitution",
-                {"exiting_player": sub["exiting_player"], "entering_player": sub["entering_player"]},
-                occurred_at=starts_at + timedelta(seconds=sub["time"]),
-            ))
-
-        match_events.sort(key=lambda e: e.occurred_at)
+        played = self.simulator.simulate_match(home_players, away_players, starts_at)
+        home_ids = {player.id for player in home_players}
+        home_playtimes = {pid: stints for pid, stints in played.playtimes.items() if pid in home_ids}
+        away_playtimes = {pid: stints for pid, stints in played.playtimes.items() if pid not in home_ids}
 
         return SimulatedMatch(
-            events=match_events,
+            events=played.events,
             home_score=played.home_score,
             away_score=played.away_score,
-            overtime=overtime,
-            box_score=compute_box_score(home_playtimes, away_playtimes, match_events),
-            period_scores=compute_period_scores({player.id for player in home_players}, match_events),
+            overtime=played.final_buzzer > GAME_DURATION,
+            box_score=compute_box_score(home_playtimes, away_playtimes, played.events),
+            period_scores=compute_period_scores(home_ids, played.events),
         )
-
-
-def _play_on_through_overtime(playtimes: dict, final_buzzer: int) -> None:
-    """
-    Extend to `final_buzzer` the stints still open at the end of regulation.
-
-    The rotation is planned for 40 minutes, so the players on court at the
-    final buzzer are exactly those whose last stint ends at GAME_DURATION;
-    they play every overtime period, and their minutes must say so.
-    """
-    for stints in playtimes.values():
-        if stints and stints[-1][1] == GAME_DURATION:
-            stints[-1] = (stints[-1][0], final_buzzer)
 
 
 # ------------------------------------------------------------------

@@ -43,9 +43,7 @@ def test_a_simulation_returns_its_events_score_and_final_buzzer():
     random.seed(5)
     simulator = build_generator().simulator
     home, away = roster(0), roster(ROSTER_SIZE)
-    playtimes = {p.id: [(0, 2400)] for p in home[:5]}, {p.id: [(0, 2400)] for p in away[:5]}
-
-    result = simulator.simulate_match(*playtimes, STARTS_AT)
+    result = simulator.simulate_match(home, away, STARTS_AT)
 
     assert isinstance(result, SimulationResult)
     assert result.home_score != result.away_score

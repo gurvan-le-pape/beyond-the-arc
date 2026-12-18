@@ -34,8 +34,9 @@ The pipeline is entirely self-contained: it connects directly to PostgreSQL via 
 │               │                                           │
 │               └── poll loop (every 60s)                   │
 │                       └── MatchGenerator                  │
-│                               ├── playtime_generator      │
 │                               └── MatchSimulator          │
+│                                   └── LiveMatch           │
+│                                       ├── Coach ×2        │
 │                                       ├── state_machine   │
 │                                       └── EventGenerator  │
 └───────────────────────────────────────────────────────────┘
@@ -157,11 +158,10 @@ The database does not reject a duplicate championship (see [Championships](./dat
 
 1. **Draw a forfeit** — before anything else, `draw_forfeit` decides whether one side forfeits, at the rate `FORFEIT_ODDS` sets for the championship's level. A forfeited match is not played: it is written as 20–0 to the side that turned up (`FORFEIT_SCORE`), with `forfeit = true`, no events, no period scores and an empty box score, and generation stops there.
 2. **Load players** — fetch home and away players from the database.
-3. **Generate playtime** — `playtime_generator.generate()` assigns each player a sequence of on-court intervals (5 players active at a time, rotated via substitutions throughout the 40-minute game).
-4. **Simulate** — `MatchSimulator` runs the full match event by event, in four quarters. Every substitution becomes its own `substitution` event naming the player leaving and the player coming on.
-5. **Overtime** — if the score is level at the final buzzer, the fives on court play five-minute overtime periods until it is not. Draws do not exist in basketball, and `no_draws_allowed` rejects one.
-6. **Box score** — `compute_box_score` tallies each player's counters from the events and adds their playtime intervals, into one object keyed by player id. `compute_period_scores` adds up each side's points per period, closing a period on each `quarter_end`.
-7. **Persist** — the result (scores, overtime, forfeit flag, box score, period scores) in one `UPDATE` of the match, then the events in one batched insert, each with its shot location and its players.
+3. **Simulate** — `MatchSimulator` plays the full match event by event, in four quarters, through a `LiveMatch` advanced to the end in one call. Each side's `Coach` makes its substitutions as the clock reaches them; every substitution becomes its own `substitution` event naming the player leaving and the player coming on.
+4. **Overtime** — if the score is level at the final buzzer, the fives on court play five-minute overtime periods until it is not. Draws do not exist in basketball, and `no_draws_allowed` rejects one.
+5. **Box score** — `compute_box_score` tallies each player's counters from the events and adds their playtime intervals, into one object keyed by player id. `compute_period_scores` adds up each side's points per period, closing a period on each `quarter_end`.
+6. **Persist** — the result (scores, overtime, forfeit flag, box score, period scores) in one `UPDATE` of the match, then the events in one batched insert, each with its shot location and its players.
 
 The entire persist step runs within a single transaction. The caller (`Scheduler`) commits on success or rolls back and marks the match `failed` on error.
 
@@ -215,11 +215,15 @@ A 24-second shot clock is tracked separately and resets appropriately on turnove
 
 ---
 
-## Playtime generator
+## Playing a match forward
 
-`playtime_generator.generate()` simulates rotations for one team before the simulator runs. The coach starts the best player at each position (by player level) and gives the rest of the roster target minutes in order of level, from 29 for a starter down to 2 for the twelfth man. Every two to four minutes they take off whoever is furthest ahead of their target and send on whoever is furthest behind, keeping exactly 5 players on court.
+`LiveMatch` (`simulation/match_simulator.py`) holds one match's state and plays it forward on request: `advance(second)` plays every tick that starts at or before that second of game time, closes every period whose buzzer it reaches, and returns the events this produced, none later than `second`. Advancing in steps or in one go makes the same random draws in the same order, so with the same seed both give the same match (`tests/test_live_match.py`). The batch scheduler advances each match to its end at once; the live engine of [ADR 0008](./adr/0008-live-match-engine.md) will advance every live match a few seconds at a time.
 
-The result is a dict of `player_id → [(start_sec, end_sec), ...]` intervals, plus a list of substitution events. The simulator uses these intervals at each clock tick to determine which players are on court when assigning roles, and the intervals become each player's `playtime_intervals` in the box score, extended to the final buzzer for the fives that play overtime.
+## Coach
+
+Each side has a `Coach` (`simulation/coach.py`). The coach starts the best player at each position (by player level) and gives the rest of the roster target minutes in order of level, from 29 for a starter down to 2 for the twelfth man. Every two to four minutes they take off whoever is furthest ahead of their target and send on whoever is furthest behind, keeping exactly 5 players on court.
+
+Each change is decided when the match clock reaches it, from the minutes played so far: nothing about a player's minutes is fixed before the match gets there. The rotation stops at the end of regulation, so the fives on court then play every overtime period. A change due exactly on a quarter's buzzer is made after it, in the break. At the final buzzer the coach's stints become each player's `playtime_intervals` in the box score.
 
 ---
 

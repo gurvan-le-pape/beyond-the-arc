@@ -10,7 +10,7 @@ from datetime import timedelta
 
 import pytest
 
-from generation.playtime_generator import ON_COURT
+from simulation.coach import ON_COURT
 from simulation.match_simulator import (
     GAME_DURATION,
     OVERTIME_LENGTH,
@@ -51,11 +51,13 @@ def test_every_period_ends_on_its_buzzer(matches):
 
 
 def test_no_play_runs_past_a_buzzer_into_the_break(matches):
+    # A substitution due on the buzzer second is made in the break, after the
+    # buzzer: the coach's change, not play.
     for match, _ in matches:
         for buzzer in buzzers(match)[:-1]:
             in_break = [
                 e for e in match.events
-                if buzzer < e.occurred_at < buzzer + timedelta(seconds=1)
+                if buzzer < e.occurred_at < buzzer + timedelta(seconds=1) and e.event_type != "substitution"
             ]
 
             assert in_break == []
