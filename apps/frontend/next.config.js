@@ -17,6 +17,17 @@ const nextConfig = {
   // No `X-Powered-By: Next.js` on every response: a hint about the stack for
   // anyone probing it, and no use to a visitor.
   poweredByHeader: false,
+  // The region and department outlines change only when the files are
+  // replaced, which a deploy does: a browser may keep them a day. Next sends
+  // public/ files with max-age=0 otherwise.
+  async headers() {
+    return [
+      {
+        source: "/geojson/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+      },
+    ];
+  },
   // Every response waits for generateMetadata and puts the metadata in
   // <head>. By default Next streams it into <body> when it is not ready by
   // the time the shell flushes, so under load the same page came out in two

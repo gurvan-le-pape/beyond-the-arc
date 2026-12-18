@@ -183,11 +183,11 @@ declared as `ServerRevalidate` in `shared/api/request.ts` and passed through
 `request`'s `revalidate` option. Each service module sets the tier per
 endpoint:
 
-| Tier        | Window | Endpoints                                                                                            |
-| ----------- | ------ | ---------------------------------------------------------------------------------------------------- |
-| `REFERENCE` | 24 h   | `/clubs*`, `/committees*`, `/leagues*`                                                               |
-| `DEFAULT`   | 1 h    | `/players`, `/players/:id`, `/teams`, `/championships*`, `/stats`                                    |
-| `LIVE`      | 60 s   | `/matches*`, `/pools/:id/standings`, `/pools/recent`, `*/matches`, `*/shots`, `/teams/:id`          |
+| Tier        | Window | Endpoints                                                                                  |
+| ----------- | ------ | ------------------------------------------------------------------------------------------ |
+| `REFERENCE` | 24 h   | `/clubs*`, `/committees*`, `/leagues*`                                                     |
+| `DEFAULT`   | 1 h    | `/players`, `/players/:id`, `/teams`, `/championships*`, `/stats`                          |
+| `LIVE`      | 60 s   | `/matches*`, `/pools/:id/standings`, `/pools/recent`, `*/matches`, `*/shots`, `/teams/:id` |
 
 `DEFAULT` applies to any call that does not ask for something else, so a new
 endpoint is cached whether or not its author thought about it.
@@ -413,7 +413,7 @@ The interactive France map is built with **react-map-gl** (v8), which wraps **Ma
 
 All map data — the leagues and committees, each carrying its club count, and the full club list — is fetched server-side in the map page's `Promise.all` call and passed as props to `ClubsMap`. There is no lazy loading by zoom level or viewport; the full dataset arrives with the initial server render. The map page is `force-dynamic`; its three fetches are held in the Data Cache for 24 hours (`ServerRevalidate.REFERENCE`), reflecting that club geography changes rarely.
 
-GeoJSON boundary data for regions and departments is served as static assets bundled with the frontend, keeping the backend and database free from geometry concerns.
+GeoJSON boundary data for regions and departments is served as static assets bundled with the frontend, keeping the backend and database free from geometry concerns. The two files (`public/geojson/regions.json`, `departments.json`) are simplified for the zooms they are drawn at, which end at 8.5, where a pixel is about 400 m: 10% of the source's points, coordinates rounded to 0.001° (about 100 m), every shape kept, 0.12 MB together once compressed. To make them again from full-detail files, keep the `code` and `nom` properties and run, per file, `npx mapshaper@0.6 <source>.json -simplify 10% keep-shapes -o precision=0.001 <name>.json`. The club-count labels sit at each shape's centroid, so a change to the shapes moves them slightly. A browser keeps the files for a day (`Cache-Control` in `next.config.js`).
 
 ### SSR exclusion
 
