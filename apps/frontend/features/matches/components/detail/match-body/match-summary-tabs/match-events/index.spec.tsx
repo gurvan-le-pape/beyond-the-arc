@@ -11,7 +11,7 @@ import { Role } from "@/shared/constants/roles";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { MatchEvents } from "./index";
-import { AWAY, EVENTS, HOME, TIP_OFF } from "./matchEventsFixtures";
+import { AWAY, EVENTS, HOME } from "./matchEventsFixtures";
 
 const PERIOD_SCORES = [
   { period: 1, home: 2, away: 3 },
@@ -37,7 +37,6 @@ describe("MatchEvents", () => {
         periodScores={PERIOD_SCORES}
         homeTeam={team(HOME, "Home Club")}
         awayTeam={team(AWAY, "Away Club")}
-        matchDate={TIP_OFF}
       />,
     );
 
@@ -53,7 +52,6 @@ describe("MatchEvents", () => {
         periodScores={PERIOD_SCORES}
         homeTeam={team(HOME, "Home Club")}
         awayTeam={team(AWAY, "Away Club")}
-        matchDate={TIP_OFF}
       />,
     );
 
@@ -72,7 +70,6 @@ describe("MatchEvents", () => {
         periodScores={PERIOD_SCORES}
         homeTeam={team(HOME, "Home Club")}
         awayTeam={team(AWAY, "Away Club")}
-        matchDate={TIP_OFF}
       />,
     );
 
@@ -91,7 +88,6 @@ describe("MatchEvents", () => {
         periodScores={[]}
         homeTeam={team(HOME, "Home Club")}
         awayTeam={team(AWAY, "Away Club")}
-        matchDate={TIP_OFF}
       />,
     );
 
@@ -133,7 +129,6 @@ describe("MatchEvents", () => {
           periodScores={[{ period: 1, home: 1, away: 0 }]}
           homeTeam={team(HOME, "Home Club")}
           awayTeam={team(AWAY, "Away Club")}
-          matchDate={TIP_OFF}
         />,
       );
       if (category)

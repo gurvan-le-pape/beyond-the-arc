@@ -5,9 +5,12 @@ overlap: every write names the status it expects, and the later run must not
 replace the earlier one's result.
 """
 
+from datetime import UTC, datetime
+
 import pytest
 
 from db.repositories import match_repository
+from records import Event
 
 DUE = "2000-01-01T12:00:00Z"
 BOX_SCORE = {"1": {"points": 80}}
@@ -101,3 +104,20 @@ def test_a_completed_match_cannot_be_marked_failed(connect, insert_matches):
 
     assert not _transition(conn, match_id, "generating", "failed")
     assert _row(conn, match_id)[0] == "completed"
+
+
+def test_events_are_written_with_their_game_clock(connect, insert_matches):
+    conn = connect()
+    [match_id] = insert_matches(conn, DUE)
+    tip_off = Event("tip_off", occurred_at=datetime(2000, 1, 1, 12, tzinfo=UTC), period=1, clock_seconds=600)
+    buzzer = Event("quarter_end", occurred_at=datetime(2000, 1, 1, 12, 10, tzinfo=UTC), period=1, clock_seconds=0)
+    with conn.cursor() as cursor:
+        match_repository.insert_match_events_bulk(cursor, match_id, [tip_off, buzzer])
+        cursor.execute(
+            "SELECT event_type, period, clock_seconds FROM match_events WHERE match_id = %s ORDER BY id",
+            (match_id,),
+        )
+        rows = cursor.fetchall()
+    conn.rollback()
+
+    assert rows == [("tip_off", 1, 600), ("quarter_end", 1, 0)]

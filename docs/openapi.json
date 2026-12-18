@@ -3496,7 +3496,7 @@
           },
           "occurredAt": {
             "type": "string",
-            "description": "Instant the event occurred, as an ISO 8601 UTC timestamp — not an offset from the start of the match; compute elapsed time against the match's own `startsAt`.",
+            "description": "Instant the event occurred, as an ISO 8601 UTC timestamp: wall-clock time, which runs on through stoppages and breaks. For the time on the game clock, read `period`, `secondsLeft` and `gameSeconds`.",
             "example": "2024-02-05T19:02:00.000Z"
           },
           "period": {
@@ -3508,6 +3508,11 @@
             "type": "number",
             "description": "Game-clock time left in the event's period, in whole seconds, as a scoreboard counts it down: 600 at tip-off, 0 on the buzzer. Quarters last 600 s and overtimes 300 s.",
             "example": 412
+          },
+          "gameSeconds": {
+            "type": "number",
+            "description": "Game-clock time from tip-off to the event, in whole seconds: the time played, not the time elapsed, so it stands still through stoppages and breaks. A period's buzzer is at `gameSeconds + secondsLeft` for any event in it.",
+            "example": 788
           },
           "players": {
             "description": "Players involved in the event",
@@ -3533,6 +3538,7 @@
           "occurredAt",
           "period",
           "secondsLeft",
+          "gameSeconds",
           "players",
           "shotLocation"
         ]

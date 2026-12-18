@@ -1,7 +1,7 @@
 // apps/frontend/features/matches/components/detail/match-body/match-summary-tabs/match-events/match-flow/matchFlow.ts
 import type { MatchEvent } from "@/features/matches/types/MatchEvent";
 
-import { gameSeconds, type Play, type Run, scoringStreaks } from "../plays";
+import { type Play, type Run, scoringStreaks } from "../plays";
 
 /** Where a period ends on the match's time axis. */
 export interface PeriodEnd {
@@ -12,24 +12,17 @@ export interface PeriodEnd {
 
 /**
  * When each period's buzzer sounds, read off the events rather than off
- * period lengths the frontend would have to know: an event's elapsed time
- * plus the time left on its clock lands on its period's buzzer.
+ * period lengths the frontend would have to know: an event's game time plus
+ * the time left on its clock lands on its period's buzzer.
  *
  * @param events - the match's events
- * @param tipOff - when the match started
  * @returns one entry per period with an event, in period order
  */
-export function periodEnds(
-  events: readonly MatchEvent[],
-  tipOff: Date | string,
-): PeriodEnd[] {
+export function periodEnds(events: readonly MatchEvent[]): PeriodEnd[] {
   const ends = new Map<number, number>();
   for (const event of events) {
     if (ends.has(event.period)) continue;
-    ends.set(
-      event.period,
-      gameSeconds(event.occurredAt, tipOff) + event.secondsLeft,
-    );
+    ends.set(event.period, event.gameSeconds + event.secondsLeft);
   }
   return [...ends]
     .sort(([a], [b]) => a - b)
@@ -128,18 +121,14 @@ export interface MarginPoint {
  * The score margin after each scoring play, against game time.
  *
  * @param plays - the match's plays, in match order
- * @param tipOff - when the match started
  * @returns one point per scoring play, in match order
  */
-export function marginPoints(
-  plays: readonly Play[],
-  tipOff: Date | string,
-): MarginPoint[] {
+export function marginPoints(plays: readonly Play[]): MarginPoint[] {
   return plays
     .filter((play) => play.scoringSide !== undefined)
     .map((play) => ({
       play,
-      seconds: gameSeconds(play.lead.occurredAt, tipOff),
+      seconds: play.lead.gameSeconds,
       margin: play.homeScore - play.awayScore,
     }));
 }

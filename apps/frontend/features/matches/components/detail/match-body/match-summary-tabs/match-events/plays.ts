@@ -9,22 +9,6 @@ import { EventType } from "@/shared/constants/eventTypes";
 
 import type { Side } from "./sides";
 
-/**
- * Whole seconds of game time from tip-off to an event.
- *
- * @param occurredAt - when the event happened
- * @param tipOff - when the match started; the API's event times are game time counted from it
- * @returns the seconds elapsed, rounded down
- */
-export function gameSeconds(
-  occurredAt: Date | string,
-  tipOff: Date | string,
-): number {
-  return Math.floor(
-    (new Date(occurredAt).getTime() - new Date(tipOff).getTime()) / 1000,
-  );
-}
-
 /** An event with the running score after it and its side. */
 export type ScoredMatchEvent = MatchEvent & {
   readonly homeScore: number;
@@ -140,28 +124,17 @@ export interface Run {
 export const RUN_MIN_POINTS = 7;
 
 /**
- * The game second an event happened in.
- *
- * @param event - the event to place
- * @returns whole seconds since the epoch
- */
-function secondOf(event: MatchEvent): number {
-  return Math.floor(new Date(event.occurredAt).getTime() / 1000);
-}
-
-/**
  * Whether `next` completes the play `lead` opens: a free throw after a foul
- * that awards them, or another substitution by the same team, in the same
- * second. The simulator stamps a whole trip to the line with one game second,
- * each event a millisecond after the last to keep their order, so the
- * comparison is by second, never by exact time.
+ * that awards them, or another substitution by the same team, at the same
+ * moment of the game clock. A trip to the line takes no game time, however
+ * long it takes on the wall clock, so the comparison is by game second.
  *
  * @param lead - the event opening the play
  * @param next - the event right after the play so far
  * @returns true when `next` belongs in the same row
  */
 function completes(lead: ScoredMatchEvent, next: ScoredMatchEvent): boolean {
-  if (secondOf(next) !== secondOf(lead)) return false;
+  if (next.gameSeconds !== lead.gameSeconds) return false;
   if (FOULS_WITH_FREE_THROWS.has(lead.eventType)) {
     return FREE_THROWS.has(next.eventType);
   }

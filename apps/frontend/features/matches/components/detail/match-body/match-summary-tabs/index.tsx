@@ -24,7 +24,6 @@ interface MatchSummaryTabsProps {
   readonly awayTeam: MatchTeamWithStats;
   readonly matchEvents: MatchEvent[];
   readonly periodScores: MatchDetail["periodScores"];
-  readonly matchDate: Date | string;
 }
 
 /**
@@ -37,7 +36,6 @@ export function MatchSummaryTabs({
   awayTeam,
   matchEvents,
   periodScores,
-  matchDate,
 }: MatchSummaryTabsProps) {
   const tMatches = useTranslations("matches");
   const [tab, setTab] = useState("stats");
@@ -88,7 +86,6 @@ export function MatchSummaryTabs({
           periodScores={periodScores}
           homeTeam={homeTeam}
           awayTeam={awayTeam}
-          matchDate={matchDate}
         />
       </TabPanel>
     </Tabs>

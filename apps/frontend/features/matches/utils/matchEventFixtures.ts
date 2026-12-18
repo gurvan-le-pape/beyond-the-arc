@@ -22,7 +22,7 @@ interface EventSpec {
   /** From `EventType`. */
   readonly type: string;
   readonly period?: number;
-  /** Seconds after `TIP_OFF`; fractions keep simultaneous events in order. */
+  /** Game seconds after `TIP_OFF`; fractions keep simultaneous events in order. */
   readonly at?: number;
   readonly players?: readonly EventPlayerSpec[];
   readonly shotLocation?: MatchEvent["shotLocation"];
@@ -50,6 +50,7 @@ export function eventOf({
     occurredAt: new Date(Date.parse(TIP_OFF) + at * 1000).toISOString(),
     period,
     secondsLeft: 600,
+    gameSeconds: Math.floor(at),
     players: players.map(({ role, id: playerId, teamId = 0, name }) => ({
       role: role as EventPlayer["role"],
       player: {

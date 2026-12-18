@@ -29,6 +29,16 @@ function periodEndSeconds(period: number): number {
 }
 
 /**
+ * Game-clock seconds from tip-off to a moment of a period.
+ *
+ * @param clock - the period, and the whole seconds left in it
+ * @returns the seconds played from tip-off to that moment
+ */
+export function gameSecondsOf(clock: MatchClock): number {
+  return periodEndSeconds(clock.period) - clock.secondsLeft;
+}
+
+/**
  * The period an event belongs to, and the time left in it.
  *
  * The simulator encodes the game clock in the timestamp — `occurredAt` is

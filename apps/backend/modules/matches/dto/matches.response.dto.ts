@@ -501,7 +501,7 @@ export class MatchEventDto {
 
   @ApiProperty({
     description:
-      "Instant the event occurred, as an ISO 8601 UTC timestamp — not an offset from the start of the match; compute elapsed time against the match's own `startsAt`.",
+      "Instant the event occurred, as an ISO 8601 UTC timestamp: wall-clock time, which runs on through stoppages and breaks. For the time on the game clock, read `period`, `secondsLeft` and `gameSeconds`.",
     example: "2024-02-05T19:02:00.000Z",
     type: String,
   })
@@ -522,6 +522,14 @@ export class MatchEventDto {
     type: Number,
   })
   secondsLeft!: number;
+
+  @ApiProperty({
+    description:
+      "Game-clock time from tip-off to the event, in whole seconds: the time played, not the time elapsed, so it stands still through stoppages and breaks. A period's buzzer is at `gameSeconds + secondsLeft` for any event in it.",
+    example: 788,
+    type: Number,
+  })
+  gameSeconds!: number;
 
   @ApiProperty({
     description: "Players involved in the event",

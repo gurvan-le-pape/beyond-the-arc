@@ -14,17 +14,17 @@ Everything below is a coupling that **no type and no check carries**. A change o
 
 ---
 
-## 1. The timestamp is the game clock
+## 1. The game clock
 
-The simulator writes every event at `starts_at + game seconds`, with no stoppages. Elapsed time therefore *is* the game clock, and two readers rely on it.
+The scheduler stores each event's game clock: `period` (1–4, then 5, 6, … for overtime) and `clock_seconds`, the whole seconds left in it (`LiveMatch._add_event` in `apps/scheduler/simulation/match_simulator.py`). The API sends them as `period` and `secondsLeft`, and adds `gameSeconds`, the game time from tip-off, which `gameSecondsOf` in `apps/backend/modules/matches/match-period.ts` computes from the two. The frontend reads game time only from those fields, never from `occurredAt`: it shows `secondsLeft` as the clock, places plays on the match-events chart at their `gameSeconds`, puts each period's buzzer at an event's `gameSeconds` plus its `secondsLeft` (`periodEnds` in `apps/frontend/features/matches/components/detail/match-body/match-summary-tabs/match-events/match-flow/matchFlow.ts`), and groups a foul with its free throws by game second.
 
-The backend derives each event's `period` (1–4, then 5, 6, … for overtime) and `secondsLeft`, the time left in it, in `matchClock` (`apps/backend/modules/matches/match-period.ts`). The frontend knows no period length: it shows `secondsLeft` as the clock, and the match-events chart places each period's buzzer at an event's elapsed time plus its `secondsLeft` (`periodEnds` in `apps/frontend/features/matches/components/detail/match-body/match-summary-tabs/match-events/match-flow/matchFlow.ts`).
+`occurredAt` is the wall-clock instant. Matches are still simulated without stoppages, so it is `starts_at` plus the game seconds; once stoppages arrive (ADR 0008) it runs ahead of the game clock, and nothing may read game time from it. Events written before the clock was stored have no `period` or `clock_seconds`; for them the backend still derives both from `occurredAt` in `matchClock`, which is right for them because they were written without stoppages.
 
-The period lengths are mirrored, not shared: `QUARTER_LENGTH` and `OVERTIME_LENGTH` in `apps/scheduler/simulation/match_simulator.py`, and `QUARTER_SECONDS` and `OVERTIME_SECONDS` in `match-period.ts`. Each copy is pinned by its own tests — `apps/scheduler/tests/test_quarters.py` asserts the buzzers, `match-period.spec.ts` the period boundaries and the clock at them — but nothing compares the two.
+The period lengths are mirrored, not shared: `QUARTER_LENGTH` and `OVERTIME_LENGTH` in the simulator, and `QUARTER_SECONDS` and `OVERTIME_SECONDS` in `match-period.ts`, which `gameSecondsOf` and `matchClock` use. Each copy is pinned by its own tests — `apps/scheduler/tests/test_quarters.py` asserts the buzzers, `match-period.spec.ts` the period boundaries and the clock at them — but nothing compares the two.
 
-An event can also carry its clock in `period` and `clock_seconds`, which the live engine of [ADR 0008](./adr/0008-live-match-engine.md) will write; `matchClock`'s caller in `matches.service.ts` takes them over the derived clock when they are set. Nothing writes them yet, so every event today goes through the derivation above.
+**Breaks when:** the simulator changes a period's length (the backend's `gameSeconds` goes wrong for every event), or a reader computes game time from `occurredAt`.
 
-**Breaks when:** the simulator changes a period's length, or starts modelling stoppages (timeouts, breaks between quarters) without storing the clock on its events.
+---
 
 ## 2. The response envelope
 

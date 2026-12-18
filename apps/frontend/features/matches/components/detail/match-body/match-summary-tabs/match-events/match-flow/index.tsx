@@ -14,8 +14,6 @@ interface MatchFlowProps {
   readonly plays: readonly Play[];
   /** The match's events, from which each period's buzzer is read. */
   readonly events: readonly MatchEvent[];
-  /** When the match started, to place plays in game time. */
-  readonly tipOff: Date | string;
   /** Each side's team name. */
   readonly teamNames: TeamNames;
   /** Called with the play the reader asked to go to from the chart. */
@@ -30,13 +28,12 @@ interface MatchFlowProps {
 export function MatchFlow({
   plays,
   events,
-  tipOff,
   teamNames,
   onGoToPlay,
 }: MatchFlowProps) {
   const summary = useMemo(() => summarizeMatch(plays), [plays]);
-  const margins = useMemo(() => marginPoints(plays, tipOff), [plays, tipOff]);
-  const ends = useMemo(() => periodEnds(events, tipOff), [events, tipOff]);
+  const margins = useMemo(() => marginPoints(plays), [plays]);
+  const ends = useMemo(() => periodEnds(events), [events]);
 
   return (
     <div className="flex flex-col gap-2">
