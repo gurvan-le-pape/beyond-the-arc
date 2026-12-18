@@ -86,7 +86,7 @@ The database schema and modelling decisions are covered in → [`data-model.md`]
 
 ## Scheduler — entry point
 
-`run_scheduler.py` is the service entry point. It initialises the connection pool, then delegates everything to `Scheduler`.
+`run_scheduler.py` is the service entry point. It initialises the connection pool, then hands off by the `ENGINE_MODE` environment variable: `batch`, the default and production's mode, to `Scheduler`, described in the rest of this section; `live` to the live engine ([below](#live-engine)), which plays matches as time passes ([ADR 0008](./adr/0008-live-match-engine.md)). Both set up the season the same way.
 
 `Scheduler` does two things on startup, then enters a poll loop:
 
@@ -112,6 +112,31 @@ Every write names the status it expects, so a match that has moved on is left al
 A match interrupted by the database (a restart, a lost connection: psycopg's `OperationalError`) goes back to `scheduled`, and the next poll generates it. If the database is still down at that point the match stays `generating`; the next poll fails too, which ends the process, and the restart resets it. Any other error marks the match `failed`.
 
 `failed` matches are not retried automatically — they require manual inspection. This is intentional: a failed match most likely indicates a data integrity issue rather than a transient error. On production the *Matches Failed* alert reports it; the scheduler's log has the traceback, and setting the match back to `scheduled` has the next poll generate it.
+
+---
+
+## Live engine
+
+`engine.py`, run with `ENGINE_MODE=live`: the runtime of [ADR 0008](./adr/0008-live-match-engine.md). Production stays in `batch` mode until the season is regenerated under it.
+
+**Start.** It resets any `generating` match, sets up the season, then opens its own connection and takes a session advisory lock on it (`pg_try_advisory_lock`). A second engine waits for the lock and writes nothing. It then rebuilds every `live` match from its events (`LiveMatch.resume`) and pauses it until now (`stop_until`): the time it was down is a stoppage, not play.
+
+**Tick, every 5 seconds,** at the database's clock (`clock_timestamp()`):
+
+1. **Tip off** the `scheduled` matches that are due. A match due less than a minute ago tips off at its kickoff; one due up to 3 hours ago, missed during an outage, tips off now; an older one is played whole in this tick, its events dated from its kickoff, at most 200 a tick, so a backlog such as a regenerated season never holds up the live ones. A forfeit is drawn at tip-off, as in batch mode.
+2. **Advance** every live match to one second before now (`seconds_until`): events in a second are a millisecond apart, and none may be dated after the instant it is written.
+3. **Write**, in one transaction: the new matches go `live`, every new event goes in with one `COPY`, all with `inserted_at` = the tick's instant, and each match at its final whistle goes `completed`. Its result, box score and period scores are computed from its events as stored, read back and replayed in the same transaction, not from the engine's memory. A blocked shot's category, which no column holds, is read from its stored location (`shot_zone`).
+
+If that transaction fails, the engine writes the tick again one match per transaction, and a match that still fails goes `failed`, without holding up the others. A lost connection ends the process instead, which releases the lock; the restart rebuilds the live matches.
+
+```
+scheduled ──tip-off──▶ live ──final whistle──▶ completed
+    │                    │
+    └─forfeit at tip-off─┼──────────────────▶ completed
+                         └─write failed─────▶ failed
+```
+
+A local load test, 4,600 matches kicking off together (the busiest slot of the 2026-27 season) ticked every 5 s against PostgreSQL 18 on a development machine: median tick 59 ms, 95th percentile 201 ms, slowest 986 ms (ticks that complete many matches at once), all 4,600 completed.
 
 ---
 
@@ -264,6 +289,8 @@ Bulk inserts — scheduled matches, teams, players and a match's events — use 
 | Forfeit score      | `config.py`                   | 20–0                             |
 | Poll interval      | `scheduler.py`                | 60 seconds                       |
 | Worker processes   | `scheduler.py`                | 8                                |
+| Engine mode        | `ENGINE_MODE` (environment)   | `batch` (default) or `live`      |
+| Engine tick        | `engine.py`                   | 5 seconds; live window 3 hours; 200 reconstructed matches a tick at most |
 
 ---
 

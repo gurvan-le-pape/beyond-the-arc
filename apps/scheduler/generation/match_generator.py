@@ -30,7 +30,7 @@ from event_rules import (
     SHOT_CATEGORY_STAT_PREFIX,
     points_scored,
 )
-from records import Event, Player
+from records import Event, Player, SimulationResult
 from simulation.match_simulator import GAME_DURATION, MatchSimulator
 
 logger = logging.getLogger(__name__)
@@ -128,18 +128,21 @@ class MatchGenerator:
         and the box score derived from those events and the players' stints.
         """
         played = self.simulator.simulate_match(home_players, away_players, starts_at)
-        home_ids = {player.id for player in home_players}
-        home_playtimes = {pid: stints for pid, stints in played.playtimes.items() if pid in home_ids}
-        away_playtimes = {pid: stints for pid, stints in played.playtimes.items() if pid not in home_ids}
+        return summarize(played, {player.id for player in home_players})
 
-        return SimulatedMatch(
-            events=played.events,
-            home_score=played.home_score,
-            away_score=played.away_score,
-            overtime=played.final_buzzer > GAME_DURATION,
-            box_score=compute_box_score(home_playtimes, away_playtimes, played.events),
-            period_scores=compute_period_scores(home_ids, played.events),
-        )
+
+def summarize(played: SimulationResult, home_ids: set[int]) -> SimulatedMatch:
+    """A finished match's result, ready to persist: its box score and period scores derived from its events."""
+    home_playtimes = {pid: stints for pid, stints in played.playtimes.items() if pid in home_ids}
+    away_playtimes = {pid: stints for pid, stints in played.playtimes.items() if pid not in home_ids}
+    return SimulatedMatch(
+        events=played.events,
+        home_score=played.home_score,
+        away_score=played.away_score,
+        overtime=played.final_buzzer > GAME_DURATION,
+        box_score=compute_box_score(home_playtimes, away_playtimes, played.events),
+        period_scores=compute_period_scores(home_ids, played.events),
+    )
 
 
 # ------------------------------------------------------------------

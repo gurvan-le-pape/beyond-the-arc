@@ -48,6 +48,15 @@ def fetch_players_for_team(cursor: psycopg.Cursor, team_id: int) -> list[Player]
     return [Player(*row) for row in cursor.fetchall()]
 
 
+def fetch_players_for_teams(cursor: psycopg.Cursor, team_ids: list[int]) -> dict[int, list[Player]]:
+    """Each team's players, as the simulator needs them, in one query."""
+    players: dict[int, list[Player]] = {team_id: [] for team_id in team_ids}
+    cursor.execute("SELECT team_id, id, position FROM players WHERE team_id = ANY(%s);", (list(players),))
+    for team_id, player_id, position in cursor:
+        players[team_id].append(Player(player_id, position))
+    return players
+
+
 def insert_teams(cursor: psycopg.Cursor, rows: list[tuple[int, int, int]]) -> list[int]:
     """
     Inserts one pool's teams and returns their ids, in the order of `rows`.
