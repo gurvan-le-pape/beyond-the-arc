@@ -54,12 +54,11 @@ What defines each part:
 
 ```
 default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';
-img-src 'self' data: blob: https://tile.openstreetmap.org https://a.tile.openstreetmap.org;
-connect-src 'self' https://tile.openstreetmap.org https://a.tile.openstreetmap.org;
+img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://tile.openstreetmap.org;
 worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 ```
 
-The external origins are the OpenStreetMap tile server the clubs map draws from (`basemap.ts`): `tile.openstreetmap.org`, the one hostname OSM's tile policy accepts, and `a.tile.openstreetmap.org`, which the frontend used before and which stays allowed until the frontend that no longer asks for it is deployed. MapLibre fetches tiles, paints them through `blob:` URLs and runs a `blob:` worker. Sentry needs no entry, since it reports through the same-origin `/monitoring` tunnel. `'unsafe-inline'` in `script-src` is for the inline scripts Next.js emits without a nonce. A change that loads anything from another origin (a tile server, a font, an analytics script) needs this header updated in the same pull request, or the browser blocks it.
+The external origins are the OpenStreetMap tile server the clubs map draws from (`basemap.ts`): `tile.openstreetmap.org`, the one hostname OSM's tile policy accepts. MapLibre fetches tiles, paints them through `blob:` URLs and runs a `blob:` worker. Sentry needs no entry, since it reports through the same-origin `/monitoring` tunnel. `'unsafe-inline'` in `script-src` is for the inline scripts Next.js emits without a nonce. A change that loads anything from another origin (a tile server, a font, an analytics script) needs this header updated in the same pull request, or the browser blocks it.
 
 **Certificates.** cert-manager issues them from Let's Encrypt by DNS-01: it writes an `_acme-challenge` TXT record through Cloudflare's API, so issuance needs no inbound port and works behind the proxy. One certificate covers the apex and `www`, another Grafana; cert-manager renews both. The Cloudflare token it uses can edit DNS records on this zone only, is sealed per cluster, and **expires on 2027-02-25**: replace and reseal it before then, or renewals stop (`infra/k8s/README.md`, *Certificates*).
 
