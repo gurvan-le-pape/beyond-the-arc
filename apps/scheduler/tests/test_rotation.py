@@ -3,7 +3,7 @@
 import random
 from statistics import mean
 
-from generation.playtime_generator import ON_COURT, generate
+from simulation.coach import ON_COURT, REGULATION_SECONDS, Coach
 from simulation.player_picker import player_level
 from tests.season_sample import roster
 
@@ -16,8 +16,9 @@ def rotations(count: int):
     random.seed(21)
     for index in range(count):
         players = roster(index * 100)
-        playtimes, substitutions = generate(players)
-        yield players, playtimes, substitutions
+        coach = Coach(players)
+        substitutions = coach.substitutions_until(REGULATION_SECONDS)
+        yield players, coach.playtimes(REGULATION_SECONDS), substitutions
 
 
 def test_starters_are_the_best_player_at_each_position():

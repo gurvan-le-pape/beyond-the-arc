@@ -47,10 +47,12 @@ class Event:
 
 @dataclass
 class SimulationResult:
-    """One simulated match: its events in order, its score and when it ended."""
+    """One simulated match: its events in order, its score, when it ended and who played when."""
 
     events: list[Event]
     home_score: int
     away_score: int
     # The second the last period ended on: past GAME_DURATION after overtime.
     final_buzzer: int
+    # Every player's stints on court, as (start, end) seconds.
+    playtimes: dict[int, list[tuple[int, int]]]
