@@ -110,6 +110,8 @@ POSSESSION_CHANGES = (
 # the same table, in `common/constants/event-player-roles.ts`.
 EVENT_PLAYER_ROLES = {
     "tip_off": ("winner", None),
+    # Called by a team, not a player: the event names its team instead.
+    "timeout": (None, None),
     "traveling": ("shooter", None),
     "carrying": ("shooter", None),
     "double_dribble": ("shooter", None),

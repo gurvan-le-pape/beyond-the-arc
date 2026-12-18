@@ -120,6 +120,7 @@ describe("MatchesService", () => {
     occurredAt: new Date("2024-02-05T19:02:00Z"),
     period: null,
     clockSeconds: null,
+    teamId: null,
     shotX: new Prisma.Decimal("5.50"),
     shotY: new Prisma.Decimal("3.20"),
     player: {
@@ -188,6 +189,7 @@ describe("MatchesService", () => {
         occurredAt: new Date("2024-02-05T19:02:00Z"),
         period: null,
         clockSeconds: null,
+        teamId: null,
         shotX: new Prisma.Decimal("5.50"),
         shotY: new Prisma.Decimal("3.20"),
         player: {
@@ -412,6 +414,25 @@ describe("MatchesService", () => {
       ]);
 
       expect(events.map((e) => e.gameSeconds)).toEqual([1063, 2430]);
+    });
+
+    it("names the team that called a timeout, and no player", async () => {
+      const [timeout] = await eventsOf([
+        {
+          ...mockMatchEventResult,
+          eventType: "timeout",
+          shotX: null,
+          shotY: null,
+          player: null,
+          teamId: 2,
+        },
+      ]);
+
+      expect(timeout).toMatchObject({
+        eventType: "timeout",
+        teamId: 2,
+        players: [],
+      });
     });
 
     it("should throw NotFoundException when match not found", async () => {

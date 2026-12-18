@@ -118,7 +118,7 @@ matches ──< match_events >── players (player, other player)
 
 ### Match events
 
-Each match produces a sequence of `match_events` — tip-offs, shots, fouls, turnovers, rebounds, substitutions, quarter ends — each with its `occurred_at` time. The valid event types are a CHECK constraint on `event_type`. The events are the source the box score is computed from; there is no separate table for substitutions or playtime.
+Each match produces a sequence of `match_events` — tip-offs, shots, fouls, turnovers, rebounds, substitutions, timeouts, quarter ends — each with its `occurred_at` time. The valid event types are a CHECK constraint on `event_type`. The events are the source the box score is computed from; there is no separate table for substitutions or playtime.
 
 An event names at most two players, by roles its type fixes. `player_id` is the main one — the shooter, fouler, rebounder, stealer, the player leaving on a substitution — and `other_player_id` the other — the assister, the victim, the blocker, the player coming on. `EVENT_PLAYER_ROLES` lists the roles of each type, in the scheduler's `event_rules.py` and in the backend's `common/constants`, whose spec checks that the two agree. The API turns the two columns back into a list of players with roles. `match_events_other_needs_player` rejects an event with an other player but no main one. Both foreign keys are `ON DELETE RESTRICT`: a player who appears in an event cannot be deleted.
 
@@ -129,9 +129,9 @@ Three columns came with the live engine ([ADR 0008](./adr/0008-live-match-engine
 - `period` and `clock_seconds` — the event's game clock, written by the scheduler: the 1-based period and the whole seconds left in it. `match_events_clock_paired` sets both or neither, and `match_events_clock_range` keeps them in range. Events written before the scheduler stored them have neither; for those the API derives the clock from `occurred_at` ([`boundary.md`](./boundary.md) §1).
 - `inserted_at` — when the row was written, null on every event the batch scheduler writes. `match_events_not_ahead` requires `occurred_at <= inserted_at`: an event can be written late, never ahead of the moment it describes. It has no default while the batch scheduler runs, since that scheduler writes `occurred_at` up to ~45 minutes ahead of the write; a null passes the rule.
 
-- `team_id` — the team an event belongs to when no player does, such as a timeout; null on every other event, since a player's event is their team's. `ON DELETE RESTRICT`, like the match's own team references, and added `NOT VALID` for the same reason as the rules below.
+- `team_id` — the team that called a timeout, the one event no player makes. `match_events_team_only_for_timeouts` sets it on every timeout and on nothing else, since a player's event is their team's. `ON DELETE RESTRICT`, like the match's own team references.
 
-The three rules are `NOT VALID`: enforced on every write, not checked against the rows that predate them (all null). They are validated once the batch scheduler's events are gone.
+These rules, the `team_id` foreign key, and `match_events_event_type_check` since it gained `timeout`, are `NOT VALID`: enforced on every write, not checked against the rows that predate them, which all pass. They are validated once the batch scheduler's events are gone.
 
 ---
 

@@ -50,6 +50,12 @@ describe("getTeamIdFromEvent", () => {
     ).toBe(HOME);
   });
 
+  it("gives a timeout to the team that called it", () => {
+    expect(
+      getTeamIdFromEvent(eventOf({ type: EventType.TIMEOUT, teamId: AWAY })),
+    ).toBe(AWAY);
+  });
+
   it("has no team for an event without players", () => {
     expect(getTeamIdFromEvent(event(EventType.QUARTER_END, []))).toBe(
       undefined,

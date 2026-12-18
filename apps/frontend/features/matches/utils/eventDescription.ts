@@ -25,6 +25,7 @@ export type EventDescriptionKey =
   | "substitution"
   | "tipOff"
   | "quarterEnd"
+  | "timeout"
   | "shotClock";
 
 /** The sentence for one event: which message, and the names it takes. */
@@ -100,6 +101,7 @@ const SENTENCES: Readonly<Partial<Record<string, Sentence>>> = {
   },
   [EventType.TIP_OFF]: { key: "tipOff", roles: { winner: Role.WINNER } },
   [EventType.QUARTER_END]: { key: "quarterEnd", roles: {} },
+  [EventType.TIMEOUT]: { key: "timeout", roles: {} },
   [EventType.SHOT_CLOCK_VIOLATION]: { key: "shotClock", roles: {} },
 };
 

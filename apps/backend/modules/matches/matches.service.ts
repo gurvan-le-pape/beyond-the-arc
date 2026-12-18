@@ -133,6 +133,7 @@ const MATCH_EVENT_SELECT = {
   clockSeconds: true,
   shotX: true,
   shotY: true,
+  teamId: true,
   player: { select: EVENT_PLAYER_SELECT },
   otherPlayer: { select: EVENT_PLAYER_SELECT },
 } as const;
@@ -521,6 +522,7 @@ export class MatchesService {
             ]
           : [],
       ),
+      teamId: event.teamId,
       // A CHECK constraint sets both coordinates or neither.
       shotLocation:
         event.shotX !== null && event.shotY !== null

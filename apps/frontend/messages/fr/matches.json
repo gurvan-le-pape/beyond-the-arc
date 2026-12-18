@@ -75,7 +75,8 @@
       "tip_off": "Début du match",
       "quarter_end": "Fin du quart-temps",
       "inbound": "Remise en jeu",
-      "substitution": "Remplacement"
+      "substitution": "Remplacement",
+      "timeout": "Temps mort"
     },
     "title": "Déroulé du match",
     "noEvents": "Aucun événement disponible pour ce match.",
@@ -110,6 +111,7 @@
       "substitution": "{entering} remplace {exiting}.",
       "tipOff": "{winner} remporte l'entre-deux.",
       "quarterEnd": "Fin du quart-temps.",
+      "timeout": "Temps mort.",
       "shotClock": "Violation des 24 secondes.",
       "substitutionGroup": "{entering} remplacent {exiting}."
     },
