@@ -163,12 +163,15 @@ def insert_match_events_bulk(
     cursor: psycopg.Cursor,
     match_id: int,
     events: list[Event],
+    team_ids: dict[str, int],
 ) -> None:
     """
     Insert all of a match's events.
     A shot carries its location; any other event has neither coordinate. An
     event's players go in the columns EVENT_PLAYER_ROLES names for its type,
-    and its game clock in `period` and `clock_seconds`.
+    its game clock in `period` and `clock_seconds`, and the team of an event
+    that names a side rather than a player in `team_id`, by `team_ids`
+    ({"home": id, "away": id}).
     """
     rows = []
     for event in events:
@@ -184,13 +187,15 @@ def insert_match_events_bulk(
             other_player_id,
             event.period,
             event.clock_seconds,
+            team_ids[event.team] if event.team else None,
         ))
 
     cursor.executemany(
         """
         INSERT INTO match_events
-            (match_id, event_type, occurred_at, shot_x, shot_y, player_id, other_player_id, period, clock_seconds)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            (match_id, event_type, occurred_at, shot_x, shot_y, player_id, other_player_id, period, clock_seconds,
+             team_id)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """,
         rows,
     )

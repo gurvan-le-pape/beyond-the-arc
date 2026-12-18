@@ -538,6 +538,15 @@ export class MatchEventDto {
   players!: MatchEventPlayerDto[];
 
   @ApiProperty({
+    description:
+      "ID of the team the event belongs to when no player does: the team that called a `timeout`. Null on every other event, whose team is its players'.",
+    example: null,
+    type: Number,
+    nullable: true,
+  })
+  teamId!: number | null;
+
+  @ApiProperty({
     description: "Shot location (if applicable)",
     type: ShotLocationDto,
     nullable: true,

@@ -3488,7 +3488,8 @@
               "2_point_ext_and_1",
               "2_point_int_and_1",
               "inbound",
-              "substitution"
+              "substitution",
+              "timeout"
             ],
             "type": "string",
             "description": "Event type",
@@ -3521,6 +3522,12 @@
               "$ref": "#/components/schemas/MatchEventPlayerDto"
             }
           },
+          "teamId": {
+            "type": "number",
+            "nullable": true,
+            "description": "ID of the team the event belongs to when no player does: the team that called a `timeout`. Null on every other event, whose team is its players'.",
+            "example": null
+          },
           "shotLocation": {
             "nullable": true,
             "description": "Shot location (if applicable)",
@@ -3540,6 +3547,7 @@
           "secondsLeft",
           "gameSeconds",
           "players",
+          "teamId",
           "shotLocation"
         ]
       },

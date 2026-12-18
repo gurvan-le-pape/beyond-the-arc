@@ -33,7 +33,7 @@ FREE_THROWS_FOR = {
 }
 FREE_THROWS = {"free_throw_made", "free_throw_missed"}
 # Nobody's possession: they neither show who attacks nor hand the ball over.
-NEUTRAL = {"tip_off", "quarter_end", "substitution", "technical_foul"}
+NEUTRAL = {"tip_off", "quarter_end", "substitution", "technical_foul", "timeout"}
 
 # The player whose side was attacking, by event type.
 ATTACKER_ROLE = {

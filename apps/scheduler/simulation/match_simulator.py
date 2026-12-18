@@ -45,11 +45,16 @@ from simulation.tuning import (
     HALF_TIME_SECONDS,
     LATE_BASKET_STOPPAGE_SECONDS,
     LATE_GAME_SECONDS,
+    OVERTIME_TIMEOUTS,
     POSSESSION_SECONDS,
     QUARTER_BREAK_SECONDS,
     REBOUND_SECONDS,
     SHOT_CLOCK_RESERVE,
     SHOT_SECONDS,
+    TIMEOUT_CALL_CHANCE,
+    TIMEOUT_RUN,
+    TIMEOUT_SECONDS,
+    TIMEOUTS_PER_PERIOD_START,
 )
 
 # FIBA shot clock: 24 s for a new possession, 14 s after an offensive rebound.
@@ -75,7 +80,8 @@ class LiveMatch:
     happens.
 
     Two clocks run. `time` is the game clock, which stops on every whistle,
-    every free throw and, late in a period, every made basket; `wall` is the
+    every free throw, every timeout and, late in a period, every made basket;
+    `wall` is the
     time since tip-off, which runs on through stoppages and breaks. An event
     is placed on both: `occurred_at` from the wall clock, `period` and
     `clock_seconds` from the game clock.
@@ -91,6 +97,10 @@ class LiveMatch:
         self.coaches = {"home": Coach(home), "away": Coach(away)}
         self.events: list[Event] = []
         self.score = {"home": 0, "away": 0}
+        # Points each side has scored since the other last scored or called
+        # a timeout, and the timeouts each side has left.
+        self.run = {"home": 0, "away": 0}
+        self.timeouts = {"home": 0, "away": 0}
         self.possession: str | None = None
         self.tip_off_winner: str | None = None
         # Where the state machine is: every period opens on a possession.
@@ -152,6 +162,7 @@ class LiveMatch:
 
     def _tip_off(self) -> None:
         self.period = 1
+        self._grant_timeouts()
         tip_off_winner = random.choice(["home", "away"])
         self.possession = tip_off_winner
         self.tip_off_winner = tip_off_winner
@@ -195,6 +206,7 @@ class LiveMatch:
             self.time, self.wall = buzzer, buzzer_wall
             return
         self.period += 1
+        self._grant_timeouts()
         self._start_period()
 
     def _start_period(self) -> None:
@@ -210,6 +222,39 @@ class LiveMatch:
         self.possession = self.tip_off_winner if self.period % 2 == 1 else loser
         self.shot_clock = SHOT_CLOCK
         self.state = "possession"
+
+    def _grant_timeouts(self) -> None:
+        """Give each side the timeouts FIBA allows from this period: per half, then one per overtime."""
+        if self.period > QUARTERS:
+            granted = OVERTIME_TIMEOUTS
+        else:
+            granted = TIMEOUTS_PER_PERIOD_START.get(self.period)
+        if granted is not None:
+            self.timeouts = {"home": granted, "away": granted}
+
+    def _consider_timeout(self) -> None:
+        """
+        After a made basket, the side that conceded it, which has the ball,
+        may stop the other's run with a timeout: the event names that side,
+        and the wall clock runs on a minute with the game clock stopped.
+        """
+        caller = self.possession
+        scorer = "away" if caller == "home" else "home"
+        if self.run[scorer] < TIMEOUT_RUN or not self.timeouts[caller]:
+            return
+        if random.random() >= TIMEOUT_CALL_CHANCE:
+            return
+        self.timeouts[caller] -= 1
+        self.run[scorer] = 0
+        self._add_event(Event("timeout", team=caller))
+        self.wall += TIMEOUT_SECONDS
+
+    def _score(self, points: int) -> None:
+        """Put points on the board for the side with the ball, ending the other side's run."""
+        scorer = self.possession
+        self.score[scorer] += points
+        self.run[scorer] += points
+        self.run["away" if scorer == "home" else "home"] = 0
 
     def _substitute(self) -> None:
         """Make the substitutions either coach has due by now, each as an event at this moment."""
@@ -282,6 +327,8 @@ class LiveMatch:
         self.state = next_state
         if event is not None:
             self._stop_clock(event)
+            if event.event_type in FIELD_GOALS_MADE:
+                self._consider_timeout()
 
         time_spent = min(_time_spent_for_state(next_state, self.shot_clock), self.shot_clock)
         self.time += time_spent
@@ -314,9 +361,9 @@ class LiveMatch:
         event_type = event.event_type
 
         if event_type in MADE_SHOTS:
-            self.score[self.possession] += MADE_SHOTS[event_type][1]
+            self._score(MADE_SHOTS[event_type][1])
         elif event_type == "free_throw_made":
-            self.score[self.possession] += 1
+            self._score(1)
 
         shooter_id = event.player_roles.get("shooter")
         num_free_throws = SHOOTING_FOUL_FREE_THROWS.get(event_type, AND_ONE_FREE_THROWS.get(event_type, 0))
@@ -364,7 +411,7 @@ class LiveMatch:
         made = random.random() < FREE_THROW_PCT
         event = self._add_event(Event("free_throw_made" if made else "free_throw_missed", {"shooter": free_throws["shooter"]}))
         if made:
-            self.score[self.possession] += 1
+            self._score(1)
         free_throws["left"] -= 1
         if free_throws["left"]:
             self.wall += random.randint(*FREE_THROW_SECONDS)

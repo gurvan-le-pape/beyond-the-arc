@@ -36,7 +36,9 @@ class Event:
     simulator places the event on the match clock: the instant, the 1-based
     period, and the whole seconds left in it. A field-goal attempt carries its `shot_location` and its
     `shot_category` ("two_int", "two_ext" or "three"); the category is not
-    persisted, it is what the box score counts the attempt under.
+    persisted, it is what the box score counts the attempt under. `team` is
+    the side ("home" or "away") an event belongs to when no player does, as
+    a timeout does; it is persisted as that side's team id.
     """
 
     event_type: str
@@ -46,6 +48,7 @@ class Event:
     clock_seconds: int | None = None
     shot_location: ShotLocation | None = None
     shot_category: str | None = None
+    team: str | None = None
 
 
 @dataclass

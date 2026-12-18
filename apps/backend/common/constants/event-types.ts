@@ -46,6 +46,7 @@ export const EventType = {
   TWO_POINT_INT_AND_1: "2_point_int_and_1",
   INBOUND: "inbound",
   SUBSTITUTION: "substitution",
+  TIMEOUT: "timeout",
 } as const;
 
 export const EVENT_TYPE_LIST = Object.values(EventType);

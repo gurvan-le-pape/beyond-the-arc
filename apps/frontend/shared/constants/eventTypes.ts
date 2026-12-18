@@ -54,6 +54,7 @@ export const EventType = {
   INBOUND: "inbound",
   // Substitution Events
   SUBSTITUTION: "substitution",
+  TIMEOUT: "timeout",
 } as const satisfies Record<string, EventType>;
 
 export const EVENT_TYPE_LIST = Object.values(EventType);

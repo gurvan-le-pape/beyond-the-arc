@@ -1370,7 +1370,7 @@ export interface components {
              * @example made_layup
              * @enum {string}
              */
-            eventType: "tip_off" | "traveling" | "carrying" | "double_dribble" | "bad_pass" | "steal" | "shot_clock_violation" | "offensive_foul" | "quarter_end" | "blocking_foul" | "pushing_foul" | "reaching_foul" | "charging_foul" | "illegal_screen" | "technical_foul" | "made_layup" | "made_dunk" | "made_fadeaway" | "made_pull_up_jump_shot" | "made_catch_and_shoot_three" | "made_step_back_three" | "missed_layup" | "missed_dunk" | "missed_fadeaway" | "missed_pull_up_jump_shot" | "missed_catch_and_shoot_three" | "missed_step_back_three" | "blocked_shot" | "offensive_rebound" | "defensive_rebound" | "free_throw_made" | "free_throw_missed" | "3_point_shooting_foul" | "2_point_ext_shooting_foul" | "2_point_int_shooting_foul" | "3_point_and_1" | "2_point_ext_and_1" | "2_point_int_and_1" | "inbound" | "substitution";
+            eventType: "tip_off" | "traveling" | "carrying" | "double_dribble" | "bad_pass" | "steal" | "shot_clock_violation" | "offensive_foul" | "quarter_end" | "blocking_foul" | "pushing_foul" | "reaching_foul" | "charging_foul" | "illegal_screen" | "technical_foul" | "made_layup" | "made_dunk" | "made_fadeaway" | "made_pull_up_jump_shot" | "made_catch_and_shoot_three" | "made_step_back_three" | "missed_layup" | "missed_dunk" | "missed_fadeaway" | "missed_pull_up_jump_shot" | "missed_catch_and_shoot_three" | "missed_step_back_three" | "blocked_shot" | "offensive_rebound" | "defensive_rebound" | "free_throw_made" | "free_throw_missed" | "3_point_shooting_foul" | "2_point_ext_shooting_foul" | "2_point_int_shooting_foul" | "3_point_and_1" | "2_point_ext_and_1" | "2_point_int_and_1" | "inbound" | "substitution" | "timeout";
             /**
              * @description Instant the event occurred, as an ISO 8601 UTC timestamp: wall-clock time, which runs on through stoppages and breaks. For the time on the game clock, read `period`, `secondsLeft` and `gameSeconds`.
              * @example 2024-02-05T19:02:00.000Z
@@ -1393,6 +1393,11 @@ export interface components {
             gameSeconds: number;
             /** @description Players involved in the event */
             players: components["schemas"]["MatchEventPlayerDto"][];
+            /**
+             * @description ID of the team the event belongs to when no player does: the team that called a `timeout`. Null on every other event, whose team is its players'.
+             * @example null
+             */
+            teamId: number | null;
             /** @description Shot location (if applicable) */
             shotLocation: components["schemas"]["ShotLocationDto"] | null;
         };

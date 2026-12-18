@@ -26,6 +26,8 @@ interface EventSpec {
   readonly at?: number;
   readonly players?: readonly EventPlayerSpec[];
   readonly shotLocation?: MatchEvent["shotLocation"];
+  /** The team an event names when no player makes it (a timeout). */
+  readonly teamId?: number | null;
 }
 
 /**
@@ -42,6 +44,7 @@ export function eventOf({
   at = 0,
   players = [],
   shotLocation = null,
+  teamId = null,
 }: EventSpec): MatchEvent {
   return {
     id,
@@ -61,5 +64,6 @@ export function eventOf({
       },
     })),
     shotLocation,
+    teamId,
   };
 }

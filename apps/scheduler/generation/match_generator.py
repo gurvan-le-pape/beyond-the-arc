@@ -92,7 +92,9 @@ class MatchGenerator:
             box_score=result.box_score,
             period_scores=result.period_scores,
         )
-        match_repository.insert_match_events_bulk(cursor, match.id, result.events)
+        match_repository.insert_match_events_bulk(
+            cursor, match.id, result.events, {"home": match.home_team_id, "away": match.away_team_id}
+        )
 
         logger.info("Match %s: generated (%s–%s).", match.id, result.home_score, result.away_score)
 

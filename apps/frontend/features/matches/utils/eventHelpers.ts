@@ -42,12 +42,15 @@ export function getEventStyle(eventType: string): EventStyle {
 // ---------------------------------------------------------------------------
 
 /**
- * Extracts the owning team-id from an event via its player roles.
+ * Extracts the owning team-id from an event: the team it names, for an event
+ * no player makes (a timeout), else via its player roles.
  *
  * @param event - the event to attribute
- * @returns the owning team's id, or `undefined` when no player in a qualifying role is present
+ * @returns the owning team's id, or `undefined` when it names no team and no player in a qualifying role is present
  */
 export function getTeamIdFromEvent(event: MatchEvent): number | undefined {
+  if (event.teamId !== null) return event.teamId;
+
   // Substitution events – either the exiting or entering player owns the team.
   if (event.eventType === EventType.SUBSTITUTION) {
     const player = event.players?.find((p) =>

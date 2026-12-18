@@ -75,7 +75,8 @@
       "tip_off": "Tip-off",
       "quarter_end": "End of quarter",
       "inbound": "Inbound",
-      "substitution": "Substitution"
+      "substitution": "Substitution",
+      "timeout": "Timeout"
     },
     "title": "Play-by-play",
     "noEvents": "No events available for this match.",
@@ -110,6 +111,7 @@
       "substitution": "{entering} comes in for {exiting}.",
       "tipOff": "{winner} wins the tip-off.",
       "quarterEnd": "End of the quarter.",
+      "timeout": "Timeout.",
       "shotClock": "Shot clock violation.",
       "substitutionGroup": "{entering} come in for {exiting}."
     },

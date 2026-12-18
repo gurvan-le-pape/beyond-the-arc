@@ -106,18 +106,24 @@ def test_a_completed_match_cannot_be_marked_failed(connect, insert_matches):
     assert _row(conn, match_id)[0] == "completed"
 
 
-def test_events_are_written_with_their_game_clock(connect, insert_matches):
+def test_events_are_written_with_their_game_clock_and_team(connect, insert_matches):
     conn = connect()
     [match_id] = insert_matches(conn, DUE)
     tip_off = Event("tip_off", occurred_at=datetime(2000, 1, 1, 12, tzinfo=UTC), period=1, clock_seconds=600)
-    buzzer = Event("quarter_end", occurred_at=datetime(2000, 1, 1, 12, 10, tzinfo=UTC), period=1, clock_seconds=0)
+    timeout = Event("timeout", occurred_at=datetime(2000, 1, 1, 12, 5, tzinfo=UTC), period=1, clock_seconds=310,
+                    team="away")
+    buzzer = Event("quarter_end", occurred_at=datetime(2000, 1, 1, 12, 12, tzinfo=UTC), period=1, clock_seconds=0)
     with conn.cursor() as cursor:
-        match_repository.insert_match_events_bulk(cursor, match_id, [tip_off, buzzer])
+        cursor.execute("SELECT home_team_id, away_team_id FROM matches WHERE id = %s", (match_id,))
+        home_id, away_id = cursor.fetchone()
+        match_repository.insert_match_events_bulk(
+            cursor, match_id, [tip_off, timeout, buzzer], {"home": home_id, "away": away_id}
+        )
         cursor.execute(
-            "SELECT event_type, period, clock_seconds FROM match_events WHERE match_id = %s ORDER BY id",
+            "SELECT event_type, period, clock_seconds, team_id FROM match_events WHERE match_id = %s ORDER BY id",
             (match_id,),
         )
         rows = cursor.fetchall()
     conn.rollback()
 
-    assert rows == [("tip_off", 1, 600), ("quarter_end", 1, 0)]
+    assert rows == [("tip_off", 1, 600, None), ("timeout", 1, 310, away_id), ("quarter_end", 1, 0, None)]

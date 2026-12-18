@@ -220,9 +220,10 @@ A second clock, the wall clock, measures the time since tip-off, and runs on whi
 - every whistle (the `dead_ball` state): 10–25 seconds until the inbound
 - each free throw: 10–20 seconds; each is shot on a tick of its own, when the wall clock reaches it
 - a made basket in the last two minutes of the fourth quarter or of an overtime: 3–8 seconds, as FIBA stops the clock then
+- each timeout: 60 seconds
 - 2 minutes between quarters and before each overtime, 15 at half-time
 
-A match lasts 83 minutes on average (5th–95th percentile 78–90, over 2,000 simulated matches). Timeouts are not modelled yet.
+A team has the timeouts FIBA gives it: two in the first half, three in the second, one in each overtime. Its coach calls one only right after the other side scores, once that side has scored 5 points in a row, and then 9 times in 10; a timeout ends the run. A `timeout` event names no player: it names its team, `team_id` in the database, `teamId` in the API. Teams call about 6 timeouts a match between them, and a match lasts 89 minutes on average (5th–95th percentile 83–95, over 1,000 simulated matches).
 
 ---
 

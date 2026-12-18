@@ -291,6 +291,15 @@ FREE_THROW_SECONDS = (10, 20)
 # fourth quarter and of each overtime, until the inbound.
 LATE_GAME_SECONDS = 120
 LATE_BASKET_STOPPAGE_SECONDS = (3, 8)
+# A timeout (FIBA: one minute). A team has two in the first half, three in
+# the second and one in each overtime; unused ones are lost at the half.
+TIMEOUT_SECONDS = 60
+TIMEOUTS_PER_PERIOD_START = {1: 2, 3: 3}
+OVERTIME_TIMEOUTS = 1
+# A coach calls one, when the other side has just scored, once that side has
+# scored this many points unanswered; and then only this often.
+TIMEOUT_RUN = 5
+TIMEOUT_CALL_CHANCE = 0.9
 # Between quarters and before each overtime; between the halves (FIBA).
 QUARTER_BREAK_SECONDS = 120
 HALF_TIME_SECONDS = 900

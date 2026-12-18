@@ -11,6 +11,7 @@ import {
   Forward,
   Hand,
   HandGrab,
+  Hourglass,
   type LucideIcon,
   OctagonAlert,
   Pause,
@@ -271,6 +272,12 @@ export const eventConfig = {
   quarter_end: {
     icon: Pause,
     labelKey: "matchEvents.eventLabels.quarter_end",
+    eventCategory: EventCategory.GAME,
+    points: 0,
+  },
+  timeout: {
+    icon: Hourglass,
+    labelKey: "matchEvents.eventLabels.timeout",
     eventCategory: EventCategory.GAME,
     points: 0,
   },

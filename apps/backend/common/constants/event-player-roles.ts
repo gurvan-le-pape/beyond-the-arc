@@ -52,4 +52,6 @@ export const EVENT_PLAYER_ROLES = {
   [EventType.TWO_POINT_INT_AND_1]: [Role.SHOOTER, Role.FOULER],
   [EventType.INBOUND]: [Role.SHOOTER, null],
   [EventType.SUBSTITUTION]: [Role.EXITING_PLAYER, Role.ENTERING_PLAYER],
+  // Called by a team: the event names its team in `teamId` instead.
+  [EventType.TIMEOUT]: [null, null],
 } as const satisfies Record<EventType, readonly [Role | null, Role | null]>;
