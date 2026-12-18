@@ -386,8 +386,8 @@ kept: the backend's scrape job is `backend` (a `ServiceMonitor` takes the Servic
 the probe jobs are `blackbox-http` and `blackbox-tcp`, a `prometheus` Service fronts the
 operator's Prometheus, and Alloy labels logs with `service`, the pod's
 `app.kubernetes.io/name`, so `{service="backend"}` finds the backend's logs. Grafana's
-datasources get production's UIDs, which the rules name. `containers.json` stays out: it
-reads cAdvisor's Docker Compose labels.
+datasources get production's UIDs, which the rules name. Compose's `containers.json` stays out: it
+reads cAdvisor's Docker Compose labels, so `dashboards/containers.json` is the cluster's own.
 
 Left out of the chart: Grafana (the one above), Alertmanager and the default rules (the
 alerting is Grafana's, as in production), and the scrape targets k3s does not have
