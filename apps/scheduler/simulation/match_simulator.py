@@ -50,6 +50,8 @@ SHOT_CLOCK = 24
 SHOT_CLOCK_AFTER_OFFENSIVE_REBOUND = 14
 
 
+# The backend reads the period from an event's time with the same lengths, and
+# match-period.spec.ts compares them: keep them plain numbers.
 QUARTER_LENGTH = 600  # 10 minutes in seconds
 QUARTERS = 4
 GAME_DURATION = QUARTER_LENGTH * QUARTERS
