@@ -60,6 +60,7 @@ groups:
         execErrState: Error
         for: 2m
         annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#service-down
           summary: Backend is unreachable by Prometheus
         isPaused: false
         notification_settings:
@@ -134,6 +135,7 @@ groups:
         execErrState: Error
         for: 5m
         annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#backend-5xx-rate
           summary:
             Backend 5xx responses exceeded 0.01/s — about 3 in 5 minutes —
             sustained for 5 minutes. This is an absolute rate, not a percentage.
@@ -190,6 +192,7 @@ groups:
         execErrState: Error
         for: 5m
         annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#high-latency
           summary: P95 latency exceeded 2 seconds
         isPaused: false
         notification_settings:
@@ -245,6 +248,7 @@ groups:
         execErrState: Error
         for: 10m
         annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#memory-pressure
           summary: Process memory RSS exceeded 400MB
         isPaused: false
         notification_settings:
@@ -300,6 +304,7 @@ groups:
         execErrState: Error
         for: 5m
         annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#disk-full
           summary: Disk usage exceeded 85%
         isPaused: false
         notification_settings:
@@ -360,6 +365,7 @@ groups:
         # crawlers held it at ~95 % for days in 2026-11 with no rule firing.
         for: 30m
         annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#cpu-saturated
           summary: Host CPU above 80% for 30 minutes
         isPaused: false
         notification_settings:
@@ -426,6 +432,7 @@ groups:
         # recreating a container, short enough that a real outage is not sat on.
         for: 2m
         annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#endpoint-unreachable
           summary: "A probed endpoint is not answering: {{ $labels.instance }}"
         isPaused: false
         notification_settings:
@@ -497,6 +504,7 @@ groups:
         execErrState: Error
         for: 5m
         annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#database-backup-missing
           summary: "Database backup overdue: the {{ $labels.backup }} has not reached R2 in time"
         isPaused: false
         notification_settings:
@@ -561,6 +569,7 @@ groups:
         execErrState: Error
         for: 10m
         annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#wal-archiving-failing
           summary: "PostgreSQL cannot archive its WAL to R2: {{ $labels.pod }}"
         isPaused: false
         notification_settings:
@@ -621,6 +630,7 @@ groups:
         execErrState: Error
         for: 0s
         annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#pod-restarting
           summary: "{{ $labels.namespace }}/{{ $labels.pod }}: {{ $labels.container }} restarted {{ $values.A.Value }} times in an hour"
         isPaused: false
         notification_settings:
@@ -687,6 +697,7 @@ groups:
         execErrState: Error
         for: 0s
         annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#container-oom-killed
           summary: "{{ $labels.namespace }}/{{ $labels.pod }}: {{ $labels.container }} was killed for exceeding its memory limit"
         isPaused: false
         notification_settings:
@@ -750,6 +761,7 @@ groups:
         execErrState: Error
         for: 10m
         annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#workload-unavailable
           summary: "{{ $labels.namespace }}/{{ $labels.workload }} has had a pod that is not ready for 10 minutes"
         isPaused: false
         notification_settings:
@@ -811,6 +823,7 @@ groups:
         execErrState: Error
         for: 5m
         annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#matches-overdue
           summary: "{{ $values.A.Value }} matches started over an hour ago and have no result: the scheduler is not producing them"
         isPaused: false
         notification_settings:
@@ -868,6 +881,7 @@ groups:
         execErrState: Error
         for: 0s
         annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#matches-failed
           summary: "{{ $values.A.Value }} matches failed to generate and will not be retried"
         isPaused: false
         notification_settings:
@@ -932,6 +946,7 @@ groups:
         execErrState: Error
         for: 15m
         annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#deployment-stuck
           summary: "Argo CD application {{ $labels.name }} has not been in sync and healthy for 15 minutes"
         isPaused: false
         notification_settings:
