@@ -10,6 +10,31 @@ import random
 from simulation.tuning import GAME_STATES, TRANSITION_EVENTS
 
 
+def _leaves(events: list[dict]):
+    for event in events:
+        if "sub_events" in event:
+            yield from _leaves(event["sub_events"])
+        else:
+            yield event["type"]
+
+
+def _state_after() -> dict[str, str]:
+    after: dict[str, str] = {"shot_clock_violation": "dead_ball"}
+    for transitions in TRANSITION_EVENTS.values():
+        for following, events in transitions.items():
+            for event_type in _leaves(events):
+                if after.setdefault(event_type, following) != following:
+                    raise ValueError(f"{event_type} leads to two states.")
+    return after
+
+
+# The state the draw went to when it emitted each event type, before the
+# event's own rules (a turnover, a foul's free throws) apply: one per type, so
+# a stored event says which transition produced it. A shot clock violation is
+# called outside the draw, into `dead_ball`.
+STATE_AFTER: dict[str, str] = _state_after()
+
+
 def next_state(state: str) -> str:
     """Draw the state that follows `state`, by GAME_STATES' weights."""
     transitions = GAME_STATES.get(state)

@@ -69,6 +69,7 @@ class Coach:
 
     def __init__(self, players: list[Player]) -> None:
         order = _rotation_order(players)
+        self.roster = frozenset(order)
         self._target = _target_seconds(order) if order else {}
         # The five on court; substitutions replace a player in place.
         self.on_court: list[int] = order[:ON_COURT]
@@ -96,6 +97,19 @@ class Coach:
         self._next_look = second + random.randint(*ROTATION_INTERVAL)
         return made
 
+    def swap(self, exiting: int, entering: int, now: int) -> None:
+        """Take `exiting` off and put `entering` on at game second `now`: a change made, or one replayed from the log."""
+        started = self._stint_start.pop(exiting)
+        self._played[exiting] += now - started
+        self._stints[exiting].append((started, now))
+        self._stint_start[entering] = now
+        self.on_court[self.on_court.index(exiting)] = entering
+        self._bench[self._bench.index(entering)] = exiting
+
+    def look_again_after(self, now: int) -> None:
+        """Plan the next look at the bench from game second `now`, as after a round of changes."""
+        self._next_look = now + random.randint(*ROTATION_INTERVAL) if self._bench else REGULATION_SECONDS
+
     def _change_at(self, now: int) -> dict | None:
         """Swap the player furthest ahead of their pace for the one furthest behind, if that helps."""
         ahead = self._pace(now)
@@ -103,12 +117,7 @@ class Coach:
         entering = min(self._bench, key=ahead.__getitem__)
         if ahead[entering] >= 0 or ahead[exiting] <= ahead[entering]:
             return None
-        started = self._stint_start.pop(exiting)
-        self._played[exiting] += now - started
-        self._stints[exiting].append((started, now))
-        self._stint_start[entering] = now
-        self.on_court[self.on_court.index(exiting)] = entering
-        self._bench[self._bench.index(entering)] = exiting
+        self.swap(exiting, entering, now)
         return {"time": now, "exiting_player": exiting, "entering_player": entering}
 
     def _pace(self, now: int) -> dict[int, float]:
