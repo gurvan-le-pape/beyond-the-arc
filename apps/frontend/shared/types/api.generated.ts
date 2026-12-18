@@ -269,7 +269,7 @@ export interface paths {
         };
         /**
          * Get all matches with filters
-         * @description Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. Results are cached for 60 seconds.
+         * @description Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. Results are cached for 5 minutes.
          */
         get: operations["MatchesController_getMatches"];
         put?: never;
@@ -329,7 +329,7 @@ export interface paths {
         };
         /**
          * Get all players with filters
-         * @description Retrieves a paginated list of players with optional filtering by level, club, team, category, gender, and more. Results are cached for 60 seconds.
+         * @description Retrieves a paginated list of players with optional filtering by level, club, team, category, gender, and more. Results are cached for 5 minutes.
          */
         get: operations["PlayersController_getPlayers"];
         put?: never;

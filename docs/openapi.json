@@ -816,7 +816,7 @@
     },
     "/api/matches": {
       "get": {
-        "description": "Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. Results are cached for 60 seconds.",
+        "description": "Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. Results are cached for 5 minutes.",
         "operationId": "MatchesController_getMatches",
         "parameters": [
           {
@@ -1147,7 +1147,7 @@
     },
     "/api/players": {
       "get": {
-        "description": "Retrieves a paginated list of players with optional filtering by level, club, team, category, gender, and more. Results are cached for 60 seconds.",
+        "description": "Retrieves a paginated list of players with optional filtering by level, club, team, category, gender, and more. Results are cached for 5 minutes.",
         "operationId": "PlayersController_getPlayers",
         "parameters": [
           {
