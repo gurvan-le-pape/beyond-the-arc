@@ -190,6 +190,11 @@ is written:
   - a live match with no event for 3 game minutes;
   - a match still live 3 hours after kickoff;
   - any `failed` match (the existing SQL alert, #1112).
+- **Amended 2026-12-19:** a silent match is one with no event for **20 minutes of wall
+  time**, not 3 game minutes: the game clock stands still through breaks, so it cannot
+  tell half-time (15 minutes) from a stuck match. A match is stuck live **5 hours** after
+  kickoff, not 3: a match due during an outage tips off up to 3 hours late, then lasts
+  about 1h30.
 
 ### Rollout
 

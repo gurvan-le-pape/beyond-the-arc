@@ -886,6 +886,180 @@ groups:
         isPaused: false
         notification_settings:
           receiver: email-admin
+      - uid: enginelagging
+        title: Engine Lagging
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: PBFA97CFB590B2093
+            model:
+              editorMode: code
+              # How far behind now the live engine's last tick is (apps/scheduler/engine.py). A tick
+              # takes under a second at a slot's peak, so 30 s is ticks stopped or falling behind.
+              expr: |-
+                engine_tick_lag_seconds
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: C
+            queryType: expression
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 30
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        # Live matches stop moving on the site while it lasts. No series is the scheduler in
+        # batch mode, which has no engine (ENGINE_MODE).
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#engine-lagging
+          summary: "The live engine is {{ $values.A.Value }} s behind: live matches are not moving"
+        isPaused: false
+        notification_settings:
+          receiver: email-admin
+      - uid: matchsilent
+        title: Match Silent
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: PBFA97CFB590B2093
+            model:
+              editorMode: code
+              # Live matches with no event for 20 minutes of wall time, longer than half-time, while
+              # the engine ticks: a match stuck without play.
+              expr: |-
+                engine_silent_matches
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: C
+            queryType: expression
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        # A stuck match never ends on its own. No series is the scheduler in batch mode.
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#match-silent
+          summary: "{{ $values.A.Value }} live matches have had no event for 20 minutes"
+        isPaused: false
+        notification_settings:
+          receiver: email-admin
+      - uid: matchesstucklive
+        title: Matches Stuck Live
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: PBFA97CFB590B2093
+            model:
+              editorMode: code
+              # Live matches whose kickoff is over five hours ago, counted in the database
+              # (infra/k8s/database/base/match-queries.yaml): no match lasts that long, even one
+              # tipped off three hours late after an outage.
+              expr: |-
+                cnpg_bta_matches_stuck_live
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: C
+            queryType: expression
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        # From the database, not the engine: an engine that is not running reads the same.
+        # No series is a host without this exporter (Compose).
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        annotations:
+          runbook_url: https://github.com/gurvan-le-pape/beyond-the-arc/blob/main/docs/runbook.md#matches-stuck-live
+          summary: "{{ $values.A.Value }} matches are still live five hours after kickoff"
+        isPaused: false
+        notification_settings:
+          receiver: email-admin
       - uid: deploymentstuck
         title: Deployment Stuck
         condition: C

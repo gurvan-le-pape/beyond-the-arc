@@ -8,6 +8,7 @@ import random
 from datetime import datetime, timedelta
 
 import pytest
+from prometheus_client import REGISTRY
 
 import engine as engine_module
 from engine import LIVE_WINDOW, Engine, seconds_until
@@ -202,3 +203,43 @@ def test_an_advance_never_reaches_the_second_it_is_written_in():
     # Events of wall second 99 are dated 99.000–99.999 s after `base`: before `now`.
     assert seconds_until(now, base) == 99
     assert seconds_until(base + timedelta(seconds=100), base) == 99
+
+
+def metric(name, **labels):
+    return REGISTRY.get_sample_value(name, labels) or 0
+
+
+def test_a_tick_reports_its_matches_and_events(engine, connect, insert_matches):
+    conn = connect()
+    insert_matches(conn, KICKOFF.isoformat(), count=2)
+    written = metric("engine_events_written_total")
+
+    engine.tick(KICKOFF + timedelta(minutes=3))
+
+    assert metric("engine_live_matches") == 2
+    assert metric("engine_events_written_total") - written == sum(
+        len(events(conn, match_id)) for match_id in engine.running
+    )
+    assert metric("engine_silent_matches") == 0
+
+
+def test_a_match_with_no_event_for_twenty_minutes_is_reported_silent(engine, connect, insert_matches):
+    conn = connect()
+    insert_matches(conn, KICKOFF.isoformat())
+    engine.tick(KICKOFF + timedelta(minutes=3))
+    [running] = engine.running.values()
+    # Stuck: ticks run, the match produces nothing.
+    running.play.advance = lambda until: []
+
+    engine.tick(KICKOFF + timedelta(minutes=30))
+
+    assert metric("engine_silent_matches") == 1
+
+
+def test_the_lock_is_reported(connect):
+    first, second = Engine(connect_autocommit(connect)), Engine(connect_autocommit(connect))
+
+    first.try_lock()
+    assert metric("engine_lock_held") == 1
+    second.try_lock()
+    assert metric("engine_lock_held") == 0

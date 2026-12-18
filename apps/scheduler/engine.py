@@ -17,6 +17,16 @@ holds up the live ones.
 
 One engine at a time: it holds a session advisory lock on the one connection
 it writes through, and exits if that connection drops, which releases it.
+
+Its metrics (ADR 0008, Observability) are served on METRICS_PORT by
+run_scheduler.py, in either mode; only this module sets them:
+
+- `engine_tick_lag_seconds`: now minus the instant the last tick advanced to.
+  It grows when ticks stop or fall behind.
+- `engine_tick_duration_seconds`: how long each tick took.
+- `engine_live_matches`, `engine_events_written_total`, `engine_lock_held`.
+- `engine_silent_matches`: live matches with no event for SILENT_AFTER of wall
+  time, longer than any break; a match stuck without play while ticks run.
 """
 
 import logging
@@ -28,6 +38,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
 import psycopg
+from prometheus_client import Counter, Gauge, Histogram
 
 from config import FORFEIT_SCORE
 from db import connection
@@ -47,6 +58,23 @@ RECONSTRUCT_PER_TICK = 200
 # The advisory lock's key: any constant no other session takes.
 LOCK_KEY = 80008
 HEARTBEAT_SECONDS = 60
+# Longer than half-time, the longest stretch of a match with no event.
+SILENT_AFTER = timedelta(minutes=20)
+
+TICK_DURATION = Histogram(
+    "engine_tick_duration_seconds",
+    "How long a tick took: tip-offs, advances and the write",
+    buckets=(0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10),
+)
+LIVE_MATCHES = Gauge("engine_live_matches", "Matches the engine is playing")
+SILENT_MATCHES = Gauge(
+    "engine_silent_matches", "Live matches with no event for longer than any break"
+)
+EVENTS_WRITTEN = Counter("engine_events_written_total", "Events the engine has written")
+LOCK_HELD = Gauge("engine_lock_held", "1 while this engine holds the one-engine lock")
+_last_tick_at = time.time()
+TICK_LAG = Gauge("engine_tick_lag_seconds", "Now minus the instant the last tick advanced to")
+TICK_LAG.set_function(lambda: time.time() - _last_tick_at)
 
 
 @dataclass
@@ -102,7 +130,9 @@ class Engine:
     def try_lock(self) -> bool:
         with self.conn.cursor() as cursor:
             cursor.execute("SELECT pg_try_advisory_lock(%s)", (LOCK_KEY,))
-            return cursor.fetchone()[0]
+            held = cursor.fetchone()[0]
+        LOCK_HELD.set(int(held))
+        return held
 
     def now(self) -> datetime:
         with self.conn.cursor() as cursor:
@@ -161,7 +191,21 @@ class Engine:
             else:
                 self.running[match_id] = write.running
             report.events += len(write.events)
+        self._measure(now, report)
         return report
+
+    def _measure(self, now: datetime, report: TickReport) -> None:
+        global _last_tick_at
+        _last_tick_at = now.timestamp()
+        EVENTS_WRITTEN.inc(report.events)
+        LIVE_MATCHES.set(len(self.running))
+        SILENT_MATCHES.set(
+            sum(
+                1
+                for r in self.running.values()
+                if r.play.events and now - r.play.events[-1].occurred_at > SILENT_AFTER
+            )
+        )
 
     def _tip_off(self, now: datetime) -> list[Write]:
         """The due matches: forfeits recorded, others tipped off, the overdue ones played whole."""
@@ -277,7 +321,8 @@ class EngineProcess:
         totals = TickReport()
         while not self._stopping:
             started = time.monotonic()
-            report = engine.tick(engine.now())
+            with TICK_DURATION.time():
+                report = engine.tick(engine.now())
             totals.tipped_off += report.tipped_off
             totals.completed += report.completed
             totals.events += report.events

@@ -1,12 +1,14 @@
-# Matches the scheduler has not produced, for the alert rules Matches Overdue and
-# Matches Failed (docker/config/grafana/provisioning/alerting/rules.yml). CloudNativePG's
+# Matches the scheduler has not produced, for the alert rules Matches Overdue, Matches
+# Failed and Matches Stuck Live (docker/config/grafana/provisioning/alerting/rules.yml). CloudNativePG's
 # exporter runs it on the instance and serves cnpg_bta_matches_overdue and
-# cnpg_bta_matches_failed. `generating` counts as overdue too: a worker that died leaves
-# its match there until the scheduler restarts.
+# cnpg_bta_matches_failed and cnpg_bta_matches_stuck_live. `generating` counts as overdue
+# too: a worker that died leaves its match there until the scheduler restarts. A live
+# match is stuck once its kickoff is over five hours ago: the live engine tips off a
+# match up to three hours late after an outage, and none lasts two.
 #
 # It runs as cnpg_metrics_exporter, which may read these two columns only: the migration
 # 20261216140000_unfinished_matches_index grants them, and restore.sh again after a
-# restore. Both counts read idx_matches_status_starts_at, never the table.
+# restore. Every count reads idx_matches_status_starts_at, never the table.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -22,7 +24,10 @@ data:
             WHERE status IN ('scheduled', 'generating')
               AND starts_at < pg_catalog.now() - interval '1 hour') AS overdue,
           (SELECT pg_catalog.count(*) FROM public.matches
-            WHERE status = 'failed') AS failed
+            WHERE status = 'failed') AS failed,
+          (SELECT pg_catalog.count(*) FROM public.matches
+            WHERE status = 'live'
+              AND starts_at < pg_catalog.now() - interval '5 hours') AS stuck_live
       target_databases: [btadb]
       cache_seconds: 60
       metrics:
@@ -32,3 +37,6 @@ data:
         - failed:
             usage: GAUGE
             description: Matches whose generation failed
+        - stuck_live:
+            usage: GAUGE
+            description: Live matches whose kickoff is over five hours ago
