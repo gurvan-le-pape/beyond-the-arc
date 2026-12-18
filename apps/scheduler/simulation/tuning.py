@@ -279,6 +279,23 @@ SHOT_SECONDS = (2, 5)
 REBOUND_SECONDS = (1, 3)
 
 # ---------------------------------------------------------------------------
+# Wall clock: how long play stops, in whole seconds. The game clock stands
+# still meanwhile, so these make a match last longer without changing it.
+# ---------------------------------------------------------------------------
+
+# Every whistle: a foul, a violation, a ball out of bounds, until the inbound.
+DEAD_BALL_STOPPAGE_SECONDS = (10, 25)
+# Each free throw, from the ball handed to the shooter to the shot.
+FREE_THROW_SECONDS = (10, 20)
+# FIBA stops the clock after a made basket in the last two minutes of the
+# fourth quarter and of each overtime, until the inbound.
+LATE_GAME_SECONDS = 120
+LATE_BASKET_STOPPAGE_SECONDS = (3, 8)
+# Between quarters and before each overtime; between the halves (FIBA).
+QUARTER_BREAK_SECONDS = 120
+HALF_TIME_SECONDS = 900
+
+# ---------------------------------------------------------------------------
 # Who takes part
 # ---------------------------------------------------------------------------
 

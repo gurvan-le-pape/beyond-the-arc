@@ -9,7 +9,9 @@ whoever is furthest behind, keeping five on court.
 Every decision is taken when its moment comes, from the minutes played so far:
 nothing about a player's minutes is decided before the match reaches it
 (ADR 0008). The only thing planned ahead is when the coach will next look at
-the bench, as a coach would.
+the bench, as a coach would; the changes are made at the first moment the
+match offers after that, so a look due in the last seconds of a quarter is
+made in the break.
 """
 
 import random
@@ -76,21 +78,22 @@ class Coach:
         self._played = dict.fromkeys(order, 0.0)
         self._next_look = random.randint(*ROTATION_INTERVAL) if self._bench else REGULATION_SECONDS
 
-    def substitutions_until(self, second: int) -> list[dict]:
+    def substitutions_at(self, second: int) -> list[dict]:
         """
-        Make every change due up to `second`, in order, and return them as
-        `{time, exiting_player, entering_player}`. Nothing after `second` is
-        decided, and nothing after regulation.
+        If the coach's next look at the bench is due by `second`, make the
+        changes it calls for now, at `second`, and return them as
+        `{time, exiting_player, entering_player}`. Nothing is decided for any
+        later moment, and nothing after regulation.
         """
+        if not self._next_look <= second < REGULATION_SECONDS:
+            return []
         made: list[dict] = []
-        while self._next_look <= second and self._next_look < REGULATION_SECONDS:
-            now = self._next_look
-            for _ in range(random.randint(1, 2)):
-                change = self._change_at(now)
-                if change is None:
-                    break
-                made.append(change)
-            self._next_look = now + random.randint(*ROTATION_INTERVAL)
+        for _ in range(random.randint(1, 2)):
+            change = self._change_at(second)
+            if change is None:
+                break
+            made.append(change)
+        self._next_look = second + random.randint(*ROTATION_INTERVAL)
         return made
 
     def _change_at(self, now: int) -> dict | None:
