@@ -1,7 +1,7 @@
 # 0008. A match engine that plays matches live, on the wall clock
 
-- Status: Proposed
-- Decided: —
+- Status: Accepted
+- Decided: 2026-12-18 (#1141)
 
 ## Context
 
