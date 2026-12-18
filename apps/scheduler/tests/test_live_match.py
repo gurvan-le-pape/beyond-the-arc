@@ -6,6 +6,7 @@ anything past the second it was asked for.
 
 import math
 import random
+from datetime import timedelta
 
 from hypothesis import given
 from hypothesis import strategies as st
@@ -81,3 +82,16 @@ def test_the_rotation_stops_at_the_end_of_regulation():
 
     assert all(coach.substitutions_at(second) == [] for second in range(REGULATION_SECONDS, REGULATION_SECONDS + 600))
     assert REGULATION_SECONDS == GAME_DURATION
+
+
+def test_second_by_second_no_step_returns_an_event_past_its_second():
+    # Every second of play, late-game stoppages and timeouts included: what a
+    # live engine asks for, which a random handful of steps can miss.
+    for seed in range(40):
+        random.seed(seed)
+        match = LiveMatch(roster(0), roster(ROSTER_SIZE), STARTS_AT)
+        second = 0
+        while not match.finished:
+            for event in match.advance(second):
+                assert event.occurred_at < STARTS_AT + timedelta(seconds=second + 1)
+            second += 1
