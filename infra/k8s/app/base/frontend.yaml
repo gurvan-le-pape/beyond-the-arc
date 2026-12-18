@@ -33,7 +33,8 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       # Waits for a backend that can serve. Pods start together on a new cluster, and a
-      # server render before the backend answers is an error card the ISR cache can keep.
+      # server render before the backend answers fails: a 500 on a detail page, an error
+      # card on the others. Neither is cached.
       # The trade-off: a backend that never gets ready keeps the
       # frontend from starting. During a rolling update the old backend still serves.
       initContainers:
