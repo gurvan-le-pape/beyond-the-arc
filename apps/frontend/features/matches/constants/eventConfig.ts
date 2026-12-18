@@ -20,11 +20,16 @@ import {
 } from "lucide-react";
 
 import { EventCategory } from "@/shared/constants/eventCategories";
+import type { EventType } from "@/shared/constants/eventTypes";
 
 // Event type configurations: icon, i18n label key, category, and the points
 // the event puts on the board (0 for anything but a made shot or free throw). Icons are
 // Lucide components, like every other icon in the app; one per kind of action,
 // not per shot type, since the label beside it already names the shot.
+//
+// Keyed by every EventType, the API's own union: an event type the backend adds
+// fails the frontend's typecheck until it has an entry here, instead of rendering
+// with getEventStyle's generic fallback.
 // Colour is NOT here — it is a property of the category, resolved through
 // EVENT_CATEGORY_COLOR in eventColors.ts.
 export const eventConfig = {
@@ -284,7 +289,7 @@ export const eventConfig = {
     points: 0,
   },
 } as const satisfies Record<
-  string,
+  EventType,
   {
     icon: LucideIcon;
     labelKey: string;

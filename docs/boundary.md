@@ -41,9 +41,9 @@ Event types, roles, positions, genders, categories and competition levels each e
 | frontend | `apps/frontend/shared/constants/` (the kebab-case files) |
 | scheduler | `apps/scheduler/event_rules.py` and `simulation/tuning.py` |
 
-The generated API types carry the backend's values as string unions, but the frontend constants are not typed against them. The competition time zone follows the same posture (§4).
+The generated API types carry the backend's values as string unions, and the frontend constants are typed against them (`satisfies Record<string, EventType>` and the like): a frontend value the API does not have fails the typecheck. The other direction is checked for event types only: `eventConfig.ts` is keyed by every `EventType`, so an event type the backend adds fails the frontend's typecheck until it has an icon, a label and a category. The competition time zone follows the same posture (§4).
 
-**Breaks when:** a value is added or renamed in one place. An event type the frontend does not know renders with a generic icon, in the "other" category.
+**Breaks when:** a value is added or renamed in the database or the scheduler alone, or in the backend alone for anything but event types. An event type the frontend does not know, from a backend deployed ahead of it, still renders with a generic icon, in the "other" category.
 
 ## 4. The competition time zone
 
