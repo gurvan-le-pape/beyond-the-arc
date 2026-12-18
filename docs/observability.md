@@ -103,7 +103,7 @@ There is no `traceId` and no `userId`: the correlation id is `req.id` and the AP
 
 A filter that logged a line of its own would record every failure twice, and counting `error` lines would count each 5xx twice — the more so because pino-http, finding no `res.err`, logs an error it invents (`failed with status code 500`) in place of the real one. Terminus's own `Health Check has failed!` line is switched off (`TerminusModule.forRoot({ logger: false })`) for the same reason.
 
-**Joining a frontend failure to the backend line that caused it.** A server-side fetch failure is logged once, by `handleServerError` (`apps/frontend/shared/utils`), and that line carries the backend's id — `[Server fetch failed x-request-id=…]`. The id goes in the message rather than only on the error object because the frontend logger writes it with `console.error`: an own property of the error prints in the block `util.inspect` writes after the stack, which Promtail ships as its own unattached line. So the pair is:
+**Joining a frontend failure to the backend line that caused it.** A server-side fetch failure is logged once, by `handleServerError` (`apps/frontend/shared/utils`), and that line carries the backend's id — `[Server fetch failed x-request-id=…]`. The id goes in the message rather than only on the error object because the frontend logger writes it with `console.error`: an own property of the error prints in the block `util.inspect` writes after the stack, which the log shipper (Alloy, or Promtail under Compose) ships as its own unattached line. So the pair is:
 
 ```
 {service="frontend"} |= "<id>"
@@ -124,7 +124,7 @@ So the filter adds one field to the first kind:
 
 The set it marks is deliberately conservative — `TypeError`, `RangeError`, `ReferenceError`, in `PROGRAMMER_ERROR_TYPES`. Application-level error classes are operational and are not in it.
 
-**This is a query-time filter, not an alert.** No alert rule routes on it: every rule in `provisioning/alerting/rules.yml` queries Prometheus, and none queries Loki. It is also **not a Loki label** — Promtail attaches no pipeline stage, so nothing promotes it. It does not need to be one, and this is the general point made under "Log format" above: `| json` parses the line and filters on any field it finds, label or not. Labels select streams; fields filter within them.
+**This is a query-time filter, not an alert.** No alert rule routes on it: every rule in `provisioning/alerting/rules.yml` queries Prometheus, and none queries Loki. It is also **not a Loki label** — neither Alloy nor Promtail runs a pipeline stage, so nothing promotes it. It does not need to be one, and this is the general point made under "Log format" above: `| json` parses the line and filters on any field it finds, label or not. Labels select streams; fields filter within them.
 
 Verified against a Loki instance rather than assumed. Three lines pushed to one `{service="backend"}` stream — a `TypeError` line carrying the flag, a Prisma-timeout 5xx without it, and a 404 — then queried:
 
@@ -228,17 +228,21 @@ The scheduler, Loki, Grafana and the log shipper have nothing to probe. On produ
 
 ---
 
-## Log aggregation — Loki + Promtail
+## Log aggregation — Loki + Alloy
 
-### Promtail
+### Log shipping
 
-Promtail runs as a Docker Compose service and ships all container logs to Loki. It discovers containers automatically by mounting the Docker socket read-only (`/var/run/docker.sock`). For each container, it attaches two labels: `container` (from the container name) and `service` (from the `com.docker.compose.service` label), making logs queryable by service name in Grafana.
+On k3s, Alloy ships every pod's logs to Loki. It runs as one Deployment in `monitoring` (`infra/k8s/observability/base/alloy.yaml`) and reads the logs through the Kubernetes API, as its `ClusterRole` allows (configuration: `config.alloy`). Each stream is labelled `service` (the pod's `app.kubernetes.io/name`), `namespace`, `pod` and `container` (the container's name in its pod). For the application, `service` is the Compose service name (`backend`, `frontend`, `scheduler`, `migrate`).
+
+Under Compose, Promtail does the same job. It discovers containers by mounting the Docker socket read-only (`/var/run/docker.sock`) and attaches two labels: `service` (from the `com.docker.compose.service` label) and `container` (Docker's `/docker-backend-1` form).
+
+**Query on `service`, not `container`.** `{service="backend"}` finds the backend's logs in both stacks; the `container` values differ between them.
 
 ### Loki
 
-Loki stores and indexes the log stream. It is configured for single-node operation — no replication, in-memory ring, `tsdb` index (schema `v13`, via `tsdb_shipper`) with filesystem chunk storage. Log retention is 31 days (`retention_period: 744h`) and is enforced: the compactor runs with `retention_enabled: true`. Configuration is mounted from `docker/config/loki.yml`.
+Loki stores and indexes the log stream. It is configured for single-node operation — no replication, in-memory ring, `tsdb` index (schema `v13`, via `tsdb_shipper`) with filesystem chunk storage. Log retention is 31 days (`retention_period: 744h`) and is enforced: the compactor runs with `retention_enabled: true`. Both stacks read `docker/config/loki.yml`: Compose mounts it, and k3s builds Loki's ConfigMap from it. On k3s, Loki is a StatefulSet in `monitoring` and keeps its data on a 10 GiB `local-path` volume.
 
-Loki runs as user `10001:10001` as required by the official Grafana image and has a 0.5 CPU / 512MB RAM resource limit under Compose, to keep the observability stack from crowding out the application.
+Loki runs as user `10001:10001` as required by the official Grafana image. It has a 0.5 CPU / 512 MB limit in both stacks, to keep the observability stack from crowding out the application.
 
 ---
 

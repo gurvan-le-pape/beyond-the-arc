@@ -1,10 +1,10 @@
-// Every pod's logs, read through the Kubernetes API, pushed to Loki. It replaces
-// production's Promtail, which tails containers through the Docker socket.
+// Every pod's logs, read through the Kubernetes API, pushed to Loki. Under Compose,
+// Promtail does this job, tailing containers through the Docker socket.
 //
-// Labelled as production's logs are, so the same queries work: `service` is the pod's
-// app.kubernetes.io/name, which is the Compose service name for the application
-// (backend, frontend, scheduler, migrate). `container` here is the container's name in
-// its pod, where Promtail's is Docker's /docker-backend-1 form.
+// Labelled as Promtail labels them, so the same queries work in both stacks: `service`
+// is the pod's app.kubernetes.io/name, which is the Compose service name for the
+// application (backend, frontend, scheduler, migrate). `container` here is the
+// container's name in its pod, where Promtail's is Docker's /docker-backend-1 form.
 
 discovery.kubernetes "pods" {
   role = "pod"
