@@ -121,9 +121,9 @@ Response caching is applied at the route level using a custom `CacheInterceptor`
 
 | Tier            | TTL        | Applied to                                                             |
 | --------------- | ---------- | ---------------------------------------------------------------------- |
-| `STATIC_DATA`   | 10 minutes | Leagues — rarely changes                                               |
+| `STATIC_DATA`   | 10 minutes | Leagues and platform stats — change only when a season is set up       |
 | `MODERATE_DATA` | 5 minutes  | List endpoints, player shots                                           |
-| `DYNAMIC_DATA`  | 60 seconds | Platform stats, recent pools, a pool's standings and matches — they move with every simulated round |
+| `DYNAMIC_DATA`  | 60 seconds | Recent pools, a pool's standings and matches — they move with every simulated round |
 
 Endpoints that return a single resource by ID (e.g. `GET /clubs/:id`, `GET /matches/:id`) are generally not cached, as they are accessed less frequently and may reflect recent changes.
 
@@ -289,9 +289,9 @@ The shot endpoints (`/teams/:id/shots`, `/players/:id/shots`) return every shot 
 
 | Method | Path     | Description                 | Cached |
 | ------ | -------- | --------------------------- | ------ |
-| GET    | `/stats` | Platform-wide entity counts | 60 sec |
+| GET    | `/stats` | Platform-wide entity counts | 10 min |
 
-Returns aggregate counts for clubs, teams, players, matches, leagues, and committees, and the championship count per level (`championshipsByLevel`). Used on the homepage, the about page and the organizations landing. Cached at 60 seconds rather than 5 minutes because match counts move with every simulated round.
+Returns aggregate counts for clubs, teams, players, matches, leagues, and committees, and the championship count per level (`championshipsByLevel`). Used on the homepage, the about page and the organizations landing. Every count is of rows that only a season setup creates (a match is created scheduled, then played), so the response is cached for 10 minutes: each miss counts every player and match.
 
 ---
 
