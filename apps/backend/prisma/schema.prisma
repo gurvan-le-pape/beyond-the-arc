@@ -90,14 +90,15 @@ model Pools {
 }
 
 model Teams {
-  id          Int       @id @default(autoincrement())
-  club        Clubs     @relation(fields: [clubId], references: [id], onDelete: Cascade)
-  clubId      Int       @map("club_id")
+  id          Int           @id @default(autoincrement())
+  club        Clubs         @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  clubId      Int           @map("club_id")
   number      Int
-  pool        Pools     @relation("PoolsToTeams", fields: [poolId], references: [id], onDelete: Restrict)
-  poolId      Int       @map("pool_id")
-  homeMatches Matches[] @relation("HomeTeam")
-  awayMatches Matches[] @relation("AwayTeam")
+  pool        Pools         @relation("PoolsToTeams", fields: [poolId], references: [id], onDelete: Restrict)
+  poolId      Int           @map("pool_id")
+  homeMatches Matches[]     @relation("HomeTeam")
+  awayMatches Matches[]     @relation("AwayTeam")
+  matchEvents MatchEvents[]
   players     Players[]
 
   @@unique([poolId, clubId, number])
@@ -165,33 +166,37 @@ model Players {
 }
 
 model MatchEvents {
-  id            Int      @id @default(autoincrement())
-  match         Matches  @relation(fields: [matchId], references: [id], onDelete: Cascade)
-  matchId       Int      @map("match_id")
-  eventType     String   @map("event_type") @db.VarChar(50)
-  occurredAt    DateTime @map("occurred_at") @db.Timestamptz
+  id            Int       @id @default(autoincrement())
+  match         Matches   @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  matchId       Int       @map("match_id")
+  eventType     String    @map("event_type") @db.VarChar(50)
+  occurredAt    DateTime  @map("occurred_at") @db.Timestamptz
   // The game clock, written by the live engine (ADR 0008): the 1-based period
   // and the whole seconds left in it. Null on an event the batch scheduler
   // wrote, whose clock is derived from occurredAt (match-period.ts). The CHECKs
   // match_events_clock_paired and match_events_clock_range live in migration SQL.
-  period        Int?     @db.SmallInt
-  clockSeconds  Int?     @map("clock_seconds") @db.SmallInt
+  period        Int?      @db.SmallInt
+  clockSeconds  Int?      @map("clock_seconds") @db.SmallInt
   // When the row was written. The CHECK match_events_not_ahead (migration SQL)
   // requires occurredAt <= insertedAt: nothing is written ahead of the moment
   // it describes. Null on an event the batch scheduler wrote.
   insertedAt    DateTime? @map("inserted_at") @db.Timestamptz
   // A shot's location, in metres on the half-court. The CHECK
   // match_events_shot_paired (migration SQL) sets both or neither.
-  shotX         Decimal? @map("shot_x") @db.Decimal(5, 2)
-  shotY         Decimal? @map("shot_y") @db.Decimal(5, 2)
+  shotX         Decimal?  @map("shot_x") @db.Decimal(5, 2)
+  shotY         Decimal?  @map("shot_y") @db.Decimal(5, 2)
   // The players the event names, by the roles EVENT_PLAYER_ROLES gives its
   // type (common/constants). The CHECK match_events_other_needs_player and the
   // partial index idx_match_events_player_id_shots (player_id WHERE shot_x IS
   // NOT NULL, for shot charts) live in migration SQL.
-  player        Players? @relation("EventPlayer", fields: [playerId], references: [id], onDelete: Restrict)
-  playerId      Int?     @map("player_id")
-  otherPlayer   Players? @relation("EventOtherPlayer", fields: [otherPlayerId], references: [id], onDelete: Restrict)
-  otherPlayerId Int?     @map("other_player_id")
+  player        Players?  @relation("EventPlayer", fields: [playerId], references: [id], onDelete: Restrict)
+  playerId      Int?      @map("player_id")
+  otherPlayer   Players?  @relation("EventOtherPlayer", fields: [otherPlayerId], references: [id], onDelete: Restrict)
+  otherPlayerId Int?      @map("other_player_id")
+  // The team an event belongs to when no player does, such as a timeout
+  // (ADR 0008). Null on every other event: a player's event is their team's.
+  team          Teams?    @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  teamId        Int?      @map("team_id")
 
   @@index([matchId], map: "idx_match_events_match_id")
   @@map("match_events")

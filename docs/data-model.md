@@ -113,6 +113,7 @@ There is no standings table. `computeStandings` (`common/utils/standings.util.ts
 
 ```
 matches ──< match_events >── players (player, other player)
+                 match_events >── teams (team, when no player is named)
 ```
 
 ### Match events
@@ -127,6 +128,8 @@ Three columns came with the live engine ([ADR 0008](./adr/0008-live-match-engine
 
 - `period` and `clock_seconds` — the event's game clock, written by the scheduler: the 1-based period and the whole seconds left in it. `match_events_clock_paired` sets both or neither, and `match_events_clock_range` keeps them in range. Events written before the scheduler stored them have neither; for those the API derives the clock from `occurred_at` ([`boundary.md`](./boundary.md) §1).
 - `inserted_at` — when the row was written, null on every event the batch scheduler writes. `match_events_not_ahead` requires `occurred_at <= inserted_at`: an event can be written late, never ahead of the moment it describes. It has no default while the batch scheduler runs, since that scheduler writes `occurred_at` up to ~45 minutes ahead of the write; a null passes the rule.
+
+- `team_id` — the team an event belongs to when no player does, such as a timeout; null on every other event, since a player's event is their team's. `ON DELETE RESTRICT`, like the match's own team references, and added `NOT VALID` for the same reason as the rules below.
 
 The three rules are `NOT VALID`: enforced on every write, not checked against the rows that predate them (all null). They are validated once the batch scheduler's events are gone.
 
