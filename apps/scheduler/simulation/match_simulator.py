@@ -88,6 +88,11 @@ class LiveMatch:
 
     Advancing in steps or in one go makes the same random draws in the same
     order, so with the same seed the two give the same match.
+
+    Each step splits in two: a random decision (`_tip_off`, `_play_tick`,
+    `_consider_timeout`…), then a `_record_*` method that applies what was
+    decided and draws nothing. `resume` rebuilds a match from its stored
+    events through those same `_record_*` methods.
     """
 
     def __init__(self, home: list[Player], away: list[Player], starts_at: datetime) -> None:
@@ -116,6 +121,35 @@ class LiveMatch:
         self._free_throws: dict | None = None
         self._last_event_second = -1
         self._milliseconds = 0
+
+    @classmethod
+    def resume(cls, home: list[Player], away: list[Player], starts_at: datetime, events: list[Event]) -> LiveMatch:
+        """
+        Rebuild a match from the events it has stored, to play on from its last
+        one (ADR 0008): the score, the period and the game clock, who is on
+        court and for how long, the timeouts left, the free throws still to
+        shoot, and who has the ball.
+
+        The starting fives are not stored: they are the coaches' choice from
+        the rosters, which no match changes. Not rebuilt are what happened
+        after the last event, such as a possession half brought up, and the
+        random generator's state: play resumes from the last event, with fresh
+        draws.
+        """
+        match = cls(home, away, starts_at)
+        for event in events:
+            match._replay(event)
+        for coach in match.coaches.values():
+            coach.look_again_after(match.time)
+        return match
+
+    def stop_until(self, wall: float) -> None:
+        """
+        Stop play until wall second `wall`, with the game clock standing: how a
+        match resumed after the engine was down picks up where its last event
+        left it, rather than playing the time nobody saw (ADR 0008).
+        """
+        self.wall = max(self.wall, math.floor(wall))
 
     @property
     def buzzer(self) -> int:
@@ -161,11 +195,8 @@ class LiveMatch:
     # ------------------------------------------------------------------
 
     def _tip_off(self) -> None:
-        self.period = 1
-        self._grant_timeouts()
         tip_off_winner = random.choice(["home", "away"])
-        self.possession = tip_off_winner
-        self.tip_off_winner = tip_off_winner
+        self._record_tip_off(tip_off_winner)
         home, away = self.coaches["home"].on_court, self.coaches["away"].on_court
         if not (home and away):
             return
@@ -174,6 +205,12 @@ class LiveMatch:
         self._add_event(Event("tip_off", {"winner": tip_off_player}))
         self.time += 1
         self.wall += 1
+
+    def _record_tip_off(self, winner: str) -> None:
+        self.period = 1
+        self._grant_timeouts()
+        self.possession = winner
+        self.tip_off_winner = winner
 
     def _end_period(self, buzzer_wall: int) -> None:
         """
@@ -193,9 +230,13 @@ class LiveMatch:
         `no_draws_allowed` constraint rejects it, so the scheduler rolls it back
         and logs it.
         """
-        buzzer = self.buzzer
-        self.time, self.wall = buzzer, buzzer_wall
+        self.time, self.wall = self.buzzer, buzzer_wall
         self._add_event(Event("quarter_end"))
+        self._close_period()
+
+    def _close_period(self) -> None:
+        """Start the break after the buzzer the match is on, then the next period, or end the match."""
+        buzzer, buzzer_wall = self.buzzer, self.wall
         break_seconds = HALF_TIME_SECONDS if self.period == QUARTERS // 2 else QUARTER_BREAK_SECONDS
         self.time = buzzer + 1
         self.wall = buzzer_wall + break_seconds + 1
@@ -244,9 +285,13 @@ class LiveMatch:
             return
         if random.random() >= TIMEOUT_CALL_CHANCE:
             return
-        self.timeouts[caller] -= 1
-        self.run[scorer] = 0
         self._add_event(Event("timeout", team=caller))
+        self._record_timeout(caller)
+
+    def _record_timeout(self, caller: str) -> None:
+        """Spend one of `caller`'s timeouts: the run it answers ends, and play stops a minute."""
+        self.timeouts[caller] -= 1
+        self.run["away" if caller == "home" else "home"] = 0
         self.wall += TIMEOUT_SECONDS
 
     def _score(self, points: int) -> None:
@@ -266,6 +311,41 @@ class LiveMatch:
                     {"exiting_player": change["exiting_player"], "entering_player": change["entering_player"]},
                 )
             )
+
+    def _replay(self, event: Event) -> None:
+        """Apply one stored event, as `_record_*` applied it when it was played, drawing nothing."""
+        if event.event_type != "tip_off":
+            self.period = event.period
+        offset = event.occurred_at - self.starts_at
+        self.wall = math.floor(offset.total_seconds())
+        self._last_event_second = self.wall
+        self._milliseconds = offset.microseconds // 1000
+        self.events.append(event)
+        event_type, roles = event.event_type, event.player_roles
+
+        if event_type == "tip_off":
+            self._record_tip_off(self._side_of(roles["winner"]))
+            self.time, self.wall = 1, self.wall + 1
+            return
+        self.time = self.buzzer - event.clock_seconds
+        if event_type == "quarter_end":
+            self._close_period()
+        elif event_type == "substitution":
+            side = self._side_of(roles["exiting_player"])
+            self.coaches[side].swap(roles["exiting_player"], roles["entering_player"], self.time)
+        elif event_type == "timeout":
+            self._record_timeout(event.team)
+        elif event_type in {"free_throw_made", "free_throw_missed"}:
+            next_state = self._record_free_throw(event_type == "free_throw_made")
+            if next_state is not None:
+                self.state = next_state
+        else:
+            next_state = self._record_play(event, state_machine.STATE_AFTER[event_type])
+            if next_state is not None:
+                self.state = next_state
+
+    def _side_of(self, player_id: int) -> str:
+        return "home" if player_id in self.coaches["home"].roster else "away"
 
     # ------------------------------------------------------------------
     # Play
@@ -323,6 +403,8 @@ class LiveMatch:
                 event = self.generator.generate_event(drawn, home_list, away_list, self.possession)
                 next_state = self._apply_event(event, next_state)
                 if next_state is None:
+                    # Free throws awarded: the first is shot once play resumes.
+                    self.wall += random.randint(*FREE_THROW_SECONDS)
                     return
         self.state = next_state
         if event is not None:
@@ -358,6 +440,10 @@ class LiveMatch:
         follow and decide that state with the last of them.
         """
         self._add_event(event)
+        return self._record_play(event, next_state)
+
+    def _record_play(self, event: Event, next_state: str) -> str | None:
+        """Score a play and return the state that follows it, or None when it awards free throws."""
         event_type = event.event_type
 
         if event_type in MADE_SHOTS:
@@ -369,7 +455,6 @@ class LiveMatch:
         num_free_throws = SHOOTING_FOUL_FREE_THROWS.get(event_type, AND_ONE_FREE_THROWS.get(event_type, 0))
         if num_free_throws > 0 and shooter_id is not None:
             self._free_throws = {"foul": event_type, "shooter": shooter_id, "left": num_free_throws, "state": next_state}
-            self.wall += random.randint(*FREE_THROW_SECONDS)
             return None
 
         return self._next_state_after(event_type, None, next_state)
@@ -407,17 +492,25 @@ class LiveMatch:
         and, after the last one, the state that follows by whether it went in;
         None while more are to come, the wall clock run on to the next.
         """
-        free_throws = self._free_throws
         made = random.random() < FREE_THROW_PCT
-        event = self._add_event(Event("free_throw_made" if made else "free_throw_missed", {"shooter": free_throws["shooter"]}))
+        event = self._add_event(
+            Event("free_throw_made" if made else "free_throw_missed", {"shooter": self._free_throws["shooter"]})
+        )
+        next_state = self._record_free_throw(made)
+        if next_state is None:
+            self.wall += random.randint(*FREE_THROW_SECONDS)
+        return event, next_state
+
+    def _record_free_throw(self, made: bool) -> str | None:
+        """Score a free throw; after the last one awarded, return the state that follows."""
+        free_throws = self._free_throws
         if made:
             self._score(1)
         free_throws["left"] -= 1
         if free_throws["left"]:
-            self.wall += random.randint(*FREE_THROW_SECONDS)
-            return event, None
+            return None
         self._free_throws = None
-        return event, self._next_state_after(free_throws["foul"], made, free_throws["state"])
+        return self._next_state_after(free_throws["foul"], made, free_throws["state"])
 
 
 def _time_spent_for_state(next_state: str, possession_clock: int) -> int:
