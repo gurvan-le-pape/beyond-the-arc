@@ -22,7 +22,9 @@ The backend derives each event's `period` (1–4, then 5, 6, … for overtime) a
 
 The period lengths are mirrored, not shared: `QUARTER_LENGTH` and `OVERTIME_LENGTH` in `apps/scheduler/simulation/match_simulator.py`, and `QUARTER_SECONDS` and `OVERTIME_SECONDS` in `match-period.ts`. Each copy is pinned by its own tests — `apps/scheduler/tests/test_quarters.py` asserts the buzzers, `match-period.spec.ts` the period boundaries and the clock at them — but nothing compares the two.
 
-**Breaks when:** the simulator changes a period's length, or starts modelling stoppages (timeouts, breaks between quarters). At that point the period must be stored by the simulator rather than derived.
+An event can also carry its clock in `period` and `clock_seconds`, which the live engine of [ADR 0008](./adr/0008-live-match-engine.md) will write; `matchClock`'s caller in `matches.service.ts` takes them over the derived clock when they are set. Nothing writes them yet, so every event today goes through the derivation above.
+
+**Breaks when:** the simulator changes a period's length, or starts modelling stoppages (timeouts, breaks between quarters) without storing the clock on its events.
 
 ## 2. The response envelope
 

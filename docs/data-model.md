@@ -80,7 +80,7 @@ Players belong to a team and carry a jersey `number`, unique per team. Names are
 
 ### Matches
 
-A match references its home and away teams; its pool is the home team's. Scores are nullable — a match starts with no result and the scheduler fills it in when it simulates the match. The `status` field tracks the match through its lifecycle (`scheduled → generating → completed`, or `failed`).
+A match references its home and away teams; its pool is the home team's. Scores are nullable — a match starts with no result and the scheduler fills it in when it simulates the match. The `status` field tracks the match through its lifecycle (`scheduled → generating → completed`, or `failed`). `live` is allowed for the live engine of [ADR 0008](./adr/0008-live-match-engine.md), which nothing writes yet.
 
 A completed match also carries its **box score**: `box_score`, a JSONB object keyed by player id, each value one player's stat line — sixteen counters (points, fouls, made and attempted shots by zone, free throws, assists, turnovers, rebounds, steals, blocks) and `playtime_intervals`, the player's stints on court as `[start, end]` pairs in seconds. The scheduler computes it once from the match's events and writes it with the result (`compute_box_score`). It denormalises what the events already say, so that a box score, a player's history or a team's season totals never scan events.
 
@@ -90,7 +90,7 @@ The JSON has no schema in the database beyond being an object. The backend reads
 
 The rules a match row obeys are CHECK constraints, so a scheduler bug is rejected at the write rather than stored:
 
-- `matches_status_check` — `status` is one of `scheduled`, `generating`, `completed`, `failed`.
+- `matches_status_check` — `status` is one of `scheduled`, `generating`, `live`, `completed`, `failed`.
 - `matches_scores_paired` and `matches_result_iff_completed` — a result is both scores and a box score, and a match has one exactly when it is `completed`.
 - `matches_box_score_is_object` — the box score is a JSON object.
 - `matches_period_scores_shape` — both sides have a score for the same periods, and only a played match (completed, not forfeited) has any.
@@ -122,6 +122,13 @@ Each match produces a sequence of `match_events` — tip-offs, shots, fouls, tur
 An event names at most two players, by roles its type fixes. `player_id` is the main one — the shooter, fouler, rebounder, stealer, the player leaving on a substitution — and `other_player_id` the other — the assister, the victim, the blocker, the player coming on. `EVENT_PLAYER_ROLES` lists the roles of each type, in the scheduler's `event_rules.py` and in the backend's `common/constants`, whose spec checks that the two agree. The API turns the two columns back into a list of players with roles. `match_events_other_needs_player` rejects an event with an other player but no main one. Both foreign keys are `ON DELETE RESTRICT`: a player who appears in an event cannot be deleted.
 
 A shot carries its location: `shot_x` and `shot_y`, in metres on a FIBA half-court (15 m × 14 m). `match_events_shot_paired` sets both or neither.
+
+Three columns are for the live engine ([ADR 0008](./adr/0008-live-match-engine.md)) and are null on every event the batch scheduler writes:
+
+- `period` and `clock_seconds` — the game clock the engine stores: the 1-based period and the whole seconds left in it. `match_events_clock_paired` sets both or neither, and `match_events_clock_range` keeps them in range. The API reads them when they are set and otherwise derives the clock from `occurred_at` ([`boundary.md`](./boundary.md) §1).
+- `inserted_at` — when the row was written. `match_events_not_ahead` requires `occurred_at <= inserted_at`: an event can be written late, never ahead of the moment it describes. It has no default while the batch scheduler runs, since that scheduler writes `occurred_at` up to ~45 minutes ahead of the write; a null passes the rule.
+
+The three rules are `NOT VALID`: enforced on every write, not checked against the rows that predate them (all null). They are validated once the batch scheduler's events are gone.
 
 ---
 

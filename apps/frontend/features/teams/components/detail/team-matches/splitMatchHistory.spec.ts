@@ -52,4 +52,15 @@ describe("splitMatchHistory", () => {
     expect(past).toEqual([]);
     expect(upcoming.map((m) => m.id)).toEqual([1]);
   });
+
+  it("counts a live match as upcoming, ahead of the fixtures after it", () => {
+    const { past, upcoming } = splitMatchHistory([
+      match(3, "2026-10-17T12:00:00Z", "scheduled"),
+      match(2, "2026-10-10T12:00:00Z", "live"),
+      match(1, "2026-10-03T12:00:00Z", "completed"),
+    ]);
+
+    expect(past.map((m) => m.id)).toEqual([1]);
+    expect(upcoming.map((m) => m.id)).toEqual([2, 3]);
+  });
 });

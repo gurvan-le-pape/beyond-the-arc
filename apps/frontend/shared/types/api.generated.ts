@@ -1280,7 +1280,7 @@ export interface components {
              * @example completed
              * @enum {string}
              */
-            status: "scheduled" | "generating" | "completed" | "failed";
+            status: "scheduled" | "generating" | "live" | "completed" | "failed";
             /**
              * @description Home team score
              * @example 85
@@ -1418,7 +1418,7 @@ export interface components {
              * @example completed
              * @enum {string}
              */
-            status: "scheduled" | "generating" | "completed" | "failed";
+            status: "scheduled" | "generating" | "live" | "completed" | "failed";
             /**
              * @description Home team score
              * @example 85
@@ -2071,7 +2071,7 @@ export interface components {
              * @example completed
              * @enum {string}
              */
-            status: "scheduled" | "generating" | "completed" | "failed";
+            status: "scheduled" | "generating" | "live" | "completed" | "failed";
             /**
              * @description Home team score
              * @example 85
@@ -2324,7 +2324,7 @@ export interface components {
              * @example completed
              * @enum {string}
              */
-            status: "scheduled" | "generating" | "completed" | "failed";
+            status: "scheduled" | "generating" | "live" | "completed" | "failed";
             /**
              * @description Home team score
              * @example 85
