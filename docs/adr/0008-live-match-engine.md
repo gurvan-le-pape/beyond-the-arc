@@ -174,6 +174,8 @@ is written:
   are fixed before the new engine is compared.
 - **New event types,** such as timeouts, are excluded from the comparison and reported
   separately.
+- **Amended 2026-12-18:** calibrated to **5%**, not 3%. At 3%, the current
+  simulator against itself failed 2 of 21 runs on `three_points_made`; at 5%, 0 of 40.
 
 ### Observability
 
