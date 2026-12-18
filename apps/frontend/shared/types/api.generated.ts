@@ -489,7 +489,7 @@ export interface paths {
         };
         /**
          * Get platform statistics
-         * @description Returns platform-wide entity counts. Cached for 60 seconds.
+         * @description Returns platform-wide entity counts. Cached for 10 minutes.
          */
         get: operations["StatsController_getStats"];
         put?: never;

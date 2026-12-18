@@ -1894,7 +1894,7 @@
     },
     "/api/stats": {
       "get": {
-        "description": "Returns platform-wide entity counts. Cached for 60 seconds.",
+        "description": "Returns platform-wide entity counts. Cached for 10 minutes.",
         "operationId": "StatsController_getStats",
         "parameters": [],
         "responses": {

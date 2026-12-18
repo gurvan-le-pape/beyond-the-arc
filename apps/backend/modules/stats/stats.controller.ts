@@ -14,10 +14,10 @@ export class StatsController {
   constructor(private readonly statsService: StatsService) {}
 
   @Get()
-  @UseInterceptors(CacheInterceptor(CACHE_TTL.DYNAMIC_DATA))
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.STATIC_DATA))
   @ApiOperation({
     summary: "Get platform statistics",
-    description: "Returns platform-wide entity counts. Cached for 60 seconds.",
+    description: "Returns platform-wide entity counts. Cached for 10 minutes.",
   })
   @ApiEnvelope(StatsResponseDto, "Statistics successfully retrieved")
   async getStats(): Promise<StatsResponseDto> {

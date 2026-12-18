@@ -9,9 +9,9 @@ export const statsService = {
    * Site-wide totals — clubs, teams, players, matches, leagues and
    * committees — and championships counted by level.
    *
-   * @returns the totals; the match count moves as the scheduler plays
+   * @returns the totals, which change only when a season is set up
    */
   getStats(): Promise<Stats> {
-    return request("/stats", { revalidate: ServerRevalidate.LIVE });
+    return request("/stats", { revalidate: ServerRevalidate.DEFAULT });
   },
 };

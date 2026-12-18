@@ -186,8 +186,8 @@ endpoint:
 | Tier        | Window | Endpoints                                                                                            |
 | ----------- | ------ | ---------------------------------------------------------------------------------------------------- |
 | `REFERENCE` | 24 h   | `/clubs*`, `/committees*`, `/leagues*`                                                               |
-| `DEFAULT`   | 1 h    | `/players`, `/players/:id`, `/teams`, `/championships*`                                              |
-| `LIVE`      | 60 s   | `/matches*`, `/stats`, `/pools/:id/standings`, `/pools/recent`, `*/matches`, `*/shots`, `/teams/:id` |
+| `DEFAULT`   | 1 h    | `/players`, `/players/:id`, `/teams`, `/championships*`, `/stats`                                    |
+| `LIVE`      | 60 s   | `/matches*`, `/pools/:id/standings`, `/pools/recent`, `*/matches`, `*/shots`, `/teams/:id`          |
 
 `DEFAULT` applies to any call that does not ask for something else, so a new
 endpoint is cached whether or not its author thought about it.
