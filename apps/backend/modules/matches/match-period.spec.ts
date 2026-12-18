@@ -1,5 +1,44 @@
 // apps/backend/modules/matches/match-period.spec.ts
-import { matchClock } from "./match-period";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import {
+  matchClock,
+  OVERTIME_SECONDS,
+  QUARTER_SECONDS,
+  REGULATION_QUARTERS,
+} from "./match-period";
+
+/**
+ * A constant of the simulator, read from its source: `NAME = 600`, a literal,
+ * so that this test never has to evaluate Python.
+ */
+function simulatorConstant(name: string): number {
+  const source = readFileSync(
+    join(__dirname, "../../../../apps/scheduler/simulation/match_simulator.py"),
+    "utf8",
+  );
+  const value = new RegExp(`^${name} = (\\d+)\\s*(#.*)?$`, "m").exec(
+    source,
+  )?.[1];
+  if (value === undefined) throw new Error(`${name} not found`);
+  return Number(value);
+}
+
+describe("the period lengths", () => {
+  // The simulator writes each event's time from these; the clock reads it back.
+  it("are the simulator's", () => {
+    expect({
+      quarter: QUARTER_SECONDS,
+      quarters: REGULATION_QUARTERS,
+      overtime: OVERTIME_SECONDS,
+    }).toEqual({
+      quarter: simulatorConstant("QUARTER_LENGTH"),
+      quarters: simulatorConstant("QUARTERS"),
+      overtime: simulatorConstant("OVERTIME_LENGTH"),
+    });
+  });
+});
 
 const startsAt = new Date("2026-01-10T20:00:00.000Z");
 

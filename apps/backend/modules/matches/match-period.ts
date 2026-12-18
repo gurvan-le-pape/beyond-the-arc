@@ -35,9 +35,9 @@ function periodEndSeconds(period: number): number {
  * `startsAt` plus game seconds, with no stoppages — so both are functions of
  * elapsed time. Each period is `(start, buzzer]`: the `quarter_end` emitted
  * on a buzzer belongs to the period it closes, with 0 s left, and the tip-off
- * at 0 s to the first quarter, with all of it left. These lengths must match
- * `QUARTER_LENGTH` and `OVERTIME_LENGTH` in the simulator
- * (`apps/scheduler/simulation/match_simulator.py`).
+ * at 0 s to the first quarter, with all of it left. The lengths are the
+ * simulator's (`apps/scheduler/simulation/match_simulator.py`), which the spec
+ * checks.
  *
  * @param occurredAt - when the event happened
  * @param startsAt - the match's tip-off
