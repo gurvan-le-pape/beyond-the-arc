@@ -76,8 +76,8 @@ class ServerQueryClient extends QueryClient {
 }
 
 /**
- * Supplies the TanStack Query client to the whole app, plus the hydration
- * boundary and the development devtools.
+ * Supplies the TanStack Query client to the whole app, plus the development
+ * devtools.
  *
  * **The client is created inside `useState`, and that is load-bearing.** A
  * client built at module scope would be shared across requests on the server
