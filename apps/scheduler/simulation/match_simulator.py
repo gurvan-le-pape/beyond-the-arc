@@ -408,9 +408,12 @@ class LiveMatch:
                     return
         self.state = next_state
         if event is not None:
-            self._stop_clock(event)
+            # A timeout after a basket is called on it, before any stoppage
+            # runs the wall clock on: an event is never placed past the wall
+            # second the tick started on.
             if event.event_type in FIELD_GOALS_MADE:
                 self._consider_timeout()
+            self._stop_clock(event)
 
         time_spent = min(_time_spent_for_state(next_state, self.shot_clock), self.shot_clock)
         self.time += time_spent
