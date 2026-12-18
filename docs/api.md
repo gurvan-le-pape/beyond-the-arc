@@ -122,8 +122,8 @@ Response caching is applied at the route level using a custom `CacheInterceptor`
 | Tier            | TTL        | Applied to                                                             |
 | --------------- | ---------- | ---------------------------------------------------------------------- |
 | `STATIC_DATA`   | 10 minutes | Leagues and platform stats — change only when a season is set up       |
-| `MODERATE_DATA` | 5 minutes  | List endpoints, player shots                                           |
-| `DYNAMIC_DATA`  | 60 seconds | Recent pools, a pool's standings and matches — they move with every simulated round |
+| `MODERATE_DATA` | 5 minutes  | List endpoints                                                         |
+| `DYNAMIC_DATA`  | 60 seconds | Recent pools, a pool's standings and matches, the matches list — they move with every simulated round |
 
 Endpoints that return a single resource by ID (e.g. `GET /clubs/:id`, `GET /matches/:id`) are generally not cached, as they are accessed less frequently and may reflect recent changes.
 
@@ -243,7 +243,7 @@ Each row is a team's record in the pool — games played, won, lost and forfeite
 
 | Method | Path                             | Description                                    | Cached |
 | ------ | -------------------------------- | ---------------------------------------------- | ------ |
-| GET    | `/matches`                       | Paginated matches with filters                 | 5 min  |
+| GET    | `/matches`                       | Paginated matches with filters                 | 60 sec |
 | GET    | `/matches/:id`              | Single match with full detail                  | No     |
 | GET    | `/matches/:id/player-stats` | Player statistics for a match, grouped by team | No     |
 
@@ -266,7 +266,7 @@ A match's events come with its detail, as `matchEvents`, ordered by `occurredAt`
 
 `GET /teams` filters by `poolId`; the teams filters take their division and pool options from `GET /championships`, like the matches filters. The team number is typed, so it has no options endpoint.
 
-The shot endpoints (`/teams/:id/shots`, `/players/:id/shots`) return every shot with its coordinates and whether it went in, and feed the shot charts on team and player pages. They are served by `TeamsController` and `PlayersController`, which call `MatchesService` for the event query. The team one is uncached on purpose: a season of team shots (~60 KB) exceeds the per-entry size the bounded cache was sized for.
+The shot endpoints (`/teams/:id/shots`, `/players/:id/shots`) return every shot with its coordinates and whether it went in, and feed the shot charts on team and player pages. They are served by `TeamsController` and `PlayersController`, which call `MatchesService` for the event query. Neither is cached by the backend: both change with every match played, and the frontend already keeps each one for 60 seconds. A backend cache would add its own window to that one.
 
 ---
 
@@ -277,7 +277,7 @@ The shot endpoints (`/teams/:id/shots`, `/players/:id/shots`) return every shot 
 | GET    | `/players`             | Paginated players with filters                        | 5 min  |
 | GET    | `/players/:id`         | Single player with team detail                        | No     |
 | GET    | `/players/:id/matches` | Match history with per-match stats, most recent first | No     |
-| GET    | `/players/:id/shots`   | Every shot the player took across their matches       | 5 min  |
+| GET    | `/players/:id/shots`   | Every shot the player took across their matches       | No     |
 
 `GET /players` supports filtering by `level`, `clubId`, `teamNumber`, `number` (jersey), `committeeId`, `leagueId`, `category`, `gender`, and `search` (player name, case-insensitive).
 

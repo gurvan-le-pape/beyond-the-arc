@@ -269,7 +269,7 @@ export interface paths {
         };
         /**
          * Get all matches with filters
-         * @description Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. Results are cached for 5 minutes.
+         * @description Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. Results are cached for 60 seconds.
          */
         get: operations["MatchesController_getMatches"];
         put?: never;
@@ -389,7 +389,7 @@ export interface paths {
         };
         /**
          * Get a player's shots
-         * @description Retrieves every shot a specific player took, with its location and event type, across all their matches, blocked attempts included. Shots the player only assisted on are excluded. Results are cached for 5 minutes.
+         * @description Retrieves every shot a specific player took, with its location and event type, across all their matches, blocked attempts included. Shots the player only assisted on are excluded.
          */
         get: operations["PlayersController_getShotsByPlayerId"];
         put?: never;
