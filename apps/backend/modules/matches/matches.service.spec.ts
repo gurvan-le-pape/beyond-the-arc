@@ -118,6 +118,8 @@ describe("MatchesService", () => {
     id: 1,
     eventType: "made_layup",
     occurredAt: new Date("2024-02-05T19:02:00Z"),
+    period: null,
+    clockSeconds: null,
     shotX: new Prisma.Decimal("5.50"),
     shotY: new Prisma.Decimal("3.20"),
     player: {
@@ -184,6 +186,8 @@ describe("MatchesService", () => {
         id: 1,
         eventType: "made_layup",
         occurredAt: new Date("2024-02-05T19:02:00Z"),
+        period: null,
+        clockSeconds: null,
         shotX: new Prisma.Decimal("5.50"),
         shotY: new Prisma.Decimal("3.20"),
         player: {
@@ -375,6 +379,20 @@ describe("MatchesService", () => {
       ]);
 
       expect(events.map((e) => e.period)).toEqual([2, 5]);
+    });
+
+    it("takes an event's stored clock over the one its time would give", async () => {
+      // An hour after tip-off: the derived clock would say the 6th period.
+      const [event] = await eventsOf([
+        {
+          ...mockMatchEventResult,
+          occurredAt: new Date("2024-02-05T20:00:00Z"),
+          period: 2,
+          clockSeconds: 137,
+        },
+      ]);
+
+      expect([event.period, event.secondsLeft]).toEqual([2, 137]);
     });
 
     it("should throw NotFoundException when match not found", async () => {

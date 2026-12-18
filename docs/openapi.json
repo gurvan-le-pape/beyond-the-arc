@@ -3270,6 +3270,7 @@
             "enum": [
               "scheduled",
               "generating",
+              "live",
               "completed",
               "failed"
             ],
@@ -3582,6 +3583,7 @@
             "enum": [
               "scheduled",
               "generating",
+              "live",
               "completed",
               "failed"
             ],
@@ -4632,6 +4634,7 @@
             "enum": [
               "scheduled",
               "generating",
+              "live",
               "completed",
               "failed"
             ],
@@ -5060,6 +5063,7 @@
             "enum": [
               "scheduled",
               "generating",
+              "live",
               "completed",
               "failed"
             ],
