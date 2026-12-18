@@ -135,9 +135,10 @@ Beyond the primary keys and unique constraints:
 - `idx_matches_home_team_id` / `idx_matches_away_team_id` — a team's matches (`WHERE home_team_id = X OR away_team_id = X`), on every team page, and a pool's matches through its teams.
 - `idx_matches_starts_at` — on `matches(starts_at)`: the global match list (`ORDER BY starts_at DESC`, paginated) and date-range filters.
 - `idx_clubs_committee_id` — on `clubs(committee_id)`: committee- and league-scoped filters; clubs, teams, players and matches queries all join through it.
+- `idx_teams_club_id` — on `teams(club_id)`: a club's teams, for the club page. The unique `teams(pool_id, club_id, number)` cannot serve it, since `club_id` is not its leading column.
 - `idx_players_name_trgm` — a GIN trigram index (`gin_trgm_ops`, from the `pg_trgm` extension) on `players(name)`, added by `20261016140000_players_name_trigram_index`. It serves the player name search, a case-insensitive `contains` that Prisma emits as `ILIKE '%term%'`, which a B-tree cannot use. Terms shorter than three characters have no trigram and still scan the table.
 
-The unique constraints cover the remaining lookups by their leading column: `players(team_id, number)`, `teams(pool_id, club_id, number)`, `pools(championship_id, letter)`. `teams(club_id)` has no index of its own; the table holds one season of teams, about 60,000 rows.
+The unique constraints cover the remaining lookups by their leading column: `players(team_id, number)`, `teams(pool_id, club_id, number)`, `pools(championship_id, letter)`.
 
 Every index that Prisma's schema language can express is declared in `prisma/schema.prisma` (with `map:` pinning the SQL name). The two partial indexes cannot be expressed in PSL and live only in the migration SQL — comments in the relevant models point to them. New plain indexes are added by editing `schema.prisma` and generating a migration; they reach every environment, including production, through `prisma migrate deploy` at the next deployment.
 
