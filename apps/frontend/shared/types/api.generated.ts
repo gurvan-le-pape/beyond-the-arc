@@ -269,7 +269,7 @@ export interface paths {
         };
         /**
          * Get all matches with filters
-         * @description Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. Results are cached for 5 minutes.
+         * @description Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. Results are cached for 60 seconds.
          */
         get: operations["MatchesController_getMatches"];
         put?: never;
