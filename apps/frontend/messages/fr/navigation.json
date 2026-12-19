@@ -1,11 +1,13 @@
 {
   "nav": {
+    "live": "Direct",
     "championships": "Championnats",
     "organizations": "Organisations",
     "explore": "Explorer",
     "map": "Carte"
   },
   "navHints": {
+    "live": "Les matchs du jour, en direct",
     "championships": "Du national au départemental",
     "organizations": "Ligues, comités, clubs",
     "explore": "Joueurs, équipes, matchs",

@@ -3,11 +3,11 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
+import { playedMatch } from "@/features/matches/utils/matchRowFixtures";
 import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { MatchesByRound } from "./index";
-import { playedMatch } from "./match-row/matchRowFixtures";
 
 /*
  * Three rounds: the first two have results, the third is still to play. Every

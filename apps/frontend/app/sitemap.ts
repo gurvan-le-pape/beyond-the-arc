@@ -33,6 +33,7 @@ const STATIC_ROUTES: [string, ChangeFrequency, number][] = [
   ["/product", "monthly", 0.5],
   ["/architecture", "monthly", 0.5],
   ["/docs", "weekly", 0.6],
+  ["/live", "daily", 0.7],
   ["/map", "weekly", 0.7],
   ["/search", "weekly", 0.7],
   ["/championships", "daily", 0.8],

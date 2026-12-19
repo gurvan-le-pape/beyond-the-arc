@@ -82,17 +82,20 @@ function useUrlState<T>(codecs: UrlCodecs<T>) {
  * `cascades` — a new level clears the committee, which clears the divisions
  * under it — and goes back to page 1. A caller never resets either by hand.
  *
- * Page size defaults to 50 and is left out of the URL at that value; `reset`
- * clears every filter but keeps the page size.
+ * Page size defaults to 50, or `defaultPageSize`, and is left out of the URL
+ * at that value; `reset` clears every filter but keeps the page size.
  *
  * @param codecs - one codec per filter; the key is the query parameter
  * @param cascades - the filters each one clears when it changes
+ * @param options - `defaultPageSize`, one of `PAGE_SIZES`, for a list whose
+ *   items are larger than a row
  * @returns the filter values and `set`, the page and page size with their
  *   setters, and `reset`
  */
 export function useFilterState<T>(
   codecs: UrlCodecs<T>,
   cascades: FilterCascades<NoInfer<T>>,
+  { defaultPageSize = DEFAULT_PAGE_SIZE }: { defaultPageSize?: number } = {},
 ) {
   const allCodecs = useMemo(() => ({ ...codecs, ...PAGING }), [codecs]);
   const { state, update } = useUrlState(allCodecs);
@@ -113,10 +116,10 @@ export function useFilterState<T>(
   const setPageSize = useCallback(
     (next: number) =>
       update({
-        size: next === DEFAULT_PAGE_SIZE ? undefined : next,
+        size: next === defaultPageSize ? undefined : next,
         page: undefined,
       }),
-    [update],
+    [update, defaultPageSize],
   );
 
   const reset = useCallback(
@@ -133,7 +136,7 @@ export function useFilterState<T>(
     filters: filters as FilterValues<T>,
     set,
     page: page ?? 1,
-    pageSize: size ?? DEFAULT_PAGE_SIZE,
+    pageSize: size ?? defaultPageSize,
     setPage,
     setPageSize,
     reset,

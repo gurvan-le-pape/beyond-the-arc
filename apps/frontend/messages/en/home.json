@@ -19,7 +19,8 @@
     "eyebrowLive": "Being played · Matchday {matchday} · {date}",
     "resultsTitle": "Results",
     "allResults": "All results",
-    "fullStandings": "Full table"
+    "fullStandings": "Full table",
+    "allLive": "Every match being played"
   },
   "explore": {
     "sectionTitle": "Search & explore",

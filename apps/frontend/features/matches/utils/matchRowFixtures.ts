@@ -1,4 +1,4 @@
-// apps/frontend/features/matches/components/list/matches-by-round/match-row/matchRowFixtures.ts
+// apps/frontend/features/matches/utils/matchRowFixtures.ts
 import type { Match } from "@/features/matches/types/Match";
 import { MatchStatus } from "@/shared/constants/matchStatuses";
 

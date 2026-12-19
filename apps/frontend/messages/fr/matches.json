@@ -183,5 +183,20 @@
   "quarterScores": {
     "teamHeader": "Équipe",
     "totalHeader": "T"
+  },
+  "day": {
+    "title": "Direct et matchs du jour",
+    "description": "Tous les championnats qui jouent aujourd'hui, avec les scores en direct pendant les matchs.",
+    "today": "Aujourd'hui",
+    "matchDay": "Jour de match",
+    "previousDay": "Jour de match précédent, {day}",
+    "nextDay": "Jour de match suivant, {day}",
+    "noPreviousDay": "Aucun jour de match plus tôt",
+    "noNextDay": "Aucun jour de match plus tard",
+    "backToToday": "Revenir à aujourd'hui",
+    "fetchError": "Les matchs du jour n'ont pas pu être chargés.",
+    "noMatches": "Aucun match ce jour-là",
+    "noMatchesHint": "Les boutons ci-dessus mènent aux derniers résultats et aux prochains coups d'envoi.",
+    "championships": "{count, plural, one {championnat} other {championnats}}"
   }
 }

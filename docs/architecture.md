@@ -92,6 +92,7 @@ The frontend is a Next.js 16 app using the App Router with a `[locale]` dynamic 
 ```
 (public)/
 ├── championships/[championshipId]   # Standings, pools, results
+├── live/                            # The day's matches, live scores
 ├── matches/[matchId]                # Match detail and stats
 ├── organizations/
 │   ├── clubs/[clubId]

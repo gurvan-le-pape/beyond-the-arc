@@ -183,5 +183,20 @@
   "quarterScores": {
     "teamHeader": "Team",
     "totalHeader": "T"
+  },
+  "day": {
+    "title": "Live and today's matches",
+    "description": "Every championship playing today, with live scores as the matches are played.",
+    "today": "Today",
+    "matchDay": "Match day",
+    "previousDay": "Previous match day, {day}",
+    "nextDay": "Next match day, {day}",
+    "noPreviousDay": "No earlier match day",
+    "noNextDay": "No later match day",
+    "backToToday": "Back to today",
+    "fetchError": "The day's matches could not be loaded.",
+    "noMatches": "No matches on this day",
+    "noMatchesHint": "The buttons above lead to the last results and the next tip-offs.",
+    "championships": "{count, plural, one {championship} other {championships}}"
   }
 }

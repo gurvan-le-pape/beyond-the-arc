@@ -1,12 +1,12 @@
-// apps/frontend/features/matches/components/list/matches-by-round/match-row/index.spec.tsx
+// apps/frontend/features/matches/components/list/matches-section/match-row/index.spec.tsx
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { playedMatch } from "@/features/matches/utils/matchRowFixtures";
 import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { MatchRow } from "./index";
-import { playedMatch } from "./matchRowFixtures";
 
 describe("MatchRow", () => {
   it("asks its parent to expand it when its chevron is pressed", () => {

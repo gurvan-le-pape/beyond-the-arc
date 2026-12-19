@@ -19,7 +19,8 @@
     "eyebrowLive": "En cours · Journée {matchday} · {date}",
     "resultsTitle": "Résultats",
     "allResults": "Tous les résultats",
-    "fullStandings": "Classement complet"
+    "fullStandings": "Classement complet",
+    "allLive": "Tous les matchs en cours"
   },
   "explore": {
     "sectionTitle": "Rechercher & explorer",

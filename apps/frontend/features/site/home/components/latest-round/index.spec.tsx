@@ -98,6 +98,9 @@ describe("LatestRound", () => {
 
     expect(shownMatchIds()).toEqual(["1", "5"]);
     expect(screen.getByText(/^Latest round · Matchday 4/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /Every match being played/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows the matchday's live matches beside its finished ones, and says it is being played", () => {
@@ -119,6 +122,9 @@ describe("LatestRound", () => {
 
     expect(shownMatchIds()).toEqual(["1", "2"]);
     expect(screen.getByText(/^Being played · Matchday 4/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Every match being played/ }),
+    ).toHaveAttribute("href", expect.stringMatching(/\/live$/));
     // Only the live one is marked: its score so far reads as a final one.
     expect(screen.getAllByText("Live")).toHaveLength(1);
   });
