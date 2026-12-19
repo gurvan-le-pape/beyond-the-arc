@@ -1,5 +1,9 @@
 // apps/backend/modules/matches/matches.controller.ts
-import { CACHE_TTL } from "@common/constants";
+import {
+  CACHE_TTL,
+  LIVE_MATCH_CACHE_CONTROL,
+  MatchStatus,
+} from "@common/constants";
 import {
   ApiBadQuery,
   ApiEnvelope,
@@ -10,8 +14,16 @@ import {
 import { PaginatedResponseDto } from "@common/dto";
 import { CacheInterceptor } from "@common/interceptors";
 import { ParseEntityIdPipe } from "@common/pipes";
-import { Controller, Get, Param, Query, UseInterceptors } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Param,
+  Query,
+  Res,
+  UseInterceptors,
+} from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
+import type { Response } from "express";
 
 import { GetMatchesQueryDto } from "./dto/matches.query.dto";
 import {
@@ -45,15 +57,23 @@ export class MatchesController {
   @ApiOperation({
     summary: "Get match by ID",
     description:
-      "Retrieves detailed information about a specific match including teams, pool, and events",
+      "Retrieves detailed information about a specific match including teams, pool, and events. " +
+      "A live match is sent with `Cache-Control: public, s-maxage=5`: it changes with every tick of the engine.",
   })
   @ApiIdParam("id", "Match")
   @ApiEnvelope(MatchDetailResponseDto, "Match successfully retrieved")
   @ApiNotFound("Match")
   async getMatchById(
     @Param("id", ParseEntityIdPipe) matchId: number,
+    // passthrough: the return value is still the response, through the
+    // interceptors; the handler only adds a header.
+    @Res({ passthrough: true }) response: Response,
   ): Promise<MatchDetailResponseDto> {
-    return this.matchesService.findMatchById(matchId);
+    const match = await this.matchesService.findMatchById(matchId);
+    if (match.status === MatchStatus.LIVE) {
+      response.setHeader("Cache-Control", LIVE_MATCH_CACHE_CONTROL);
+    }
+    return match;
   }
 
   @Get(":id/player-stats")
