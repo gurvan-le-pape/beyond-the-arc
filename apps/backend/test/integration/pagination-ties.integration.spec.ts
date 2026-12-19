@@ -118,7 +118,7 @@ describe("pagination over tied sort keys", () => {
     );
 
     const walked = await walk((page) =>
-      new TeamsService(prisma).findTeams({
+      new TeamsService(prisma, new MatchesService(prisma)).findTeams({
         clubId: clubIds[0],
         page,
         limit: PAGE,

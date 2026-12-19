@@ -196,7 +196,7 @@ describe("list queries", () => {
   });
 
   describe("TeamsService.findTeams", () => {
-    const service = () => new TeamsService(prisma);
+    const service = () => new TeamsService(prisma, new MatchesService(prisma));
 
     it("filters on the team's own columns and its pool's", async () => {
       const byCategory = await service().findTeams({

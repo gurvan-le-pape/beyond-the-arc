@@ -16,6 +16,7 @@ import {
   resolvePagination,
   toPage,
 } from "@common/utils";
+import { MatchesService } from "@modules/matches/matches.service";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "prisma/prisma.service";
 
@@ -112,7 +113,10 @@ function teamMatchesWhere(teamId: number): Prisma.MatchesWhereInput {
 
 @Injectable()
 export class TeamsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly matchesService: MatchesService,
+  ) {}
 
   /**
    * Retrieves one page of the teams matching the filters.
@@ -187,7 +191,8 @@ export class TeamsService {
   }
 
   /**
-   * Retrieves match history for a specific team.
+   * Retrieves match history for a specific team, a live match with its
+   * score so far (`MatchesService.liveScores`), as every list gives it.
    *
    * @param teamId - The team ID
    * @returns Array of match history entries; empty for an unknown team, as
@@ -200,7 +205,19 @@ export class TeamsService {
       orderBy: { startsAt: "desc" },
     });
 
-    return matches.map((match) => this.mapToMatchHistoryDto(match));
+    const history = matches.map((match) => this.mapToMatchHistoryDto(match));
+    const scores = await this.matchesService.liveScores(
+      history
+        .filter((match) => match.status === MatchStatus.LIVE)
+        .map((match) => match.id),
+    );
+
+    return history.map((match) => {
+      const score = scores.get(match.id);
+      return score
+        ? { ...match, homeTeamScore: score.home, awayTeamScore: score.away }
+        : match;
+    });
   }
 
   private mapToDto(entity: TeamSelectResult): TeamResponseDto {

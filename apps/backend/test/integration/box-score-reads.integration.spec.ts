@@ -183,7 +183,7 @@ describe("box score reads", () => {
   });
 
   it("sums a team's lines into its players' and its season stats", async () => {
-    const teams = new TeamsService(prisma);
+    const teams = new TeamsService(prisma, new MatchesService(prisma));
     const detail = await teams.findTeamById(home);
 
     expect(

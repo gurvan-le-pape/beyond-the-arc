@@ -61,7 +61,7 @@ export const teamsService = {
     signal?: AbortSignal,
   ): Promise<TeamMatchHistory[]> {
     return request(`/teams/${teamId}/matches`, {
-      revalidate: ServerRevalidate.LIVE,
+      revalidate: ServerRevalidate.SCORES,
       signal,
     });
   },

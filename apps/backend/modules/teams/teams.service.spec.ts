@@ -1,4 +1,5 @@
 // apps/backend/modules/teams/teams.service.spec.ts
+import type { MatchesService } from "@modules/matches/matches.service";
 import { NotFoundException } from "@nestjs/common";
 import type { PrismaService } from "prisma/prisma.service";
 
@@ -50,9 +51,17 @@ describe("TeamsService", () => {
     playtime_intervals: [[0, 600]],
   });
 
+  // No match in these fixtures is live, so nothing is scored.
+  const mockMatchesService = {
+    liveScores: jest.fn().mockResolvedValue(new Map()),
+  };
+
   beforeEach(() => {
     jest.clearAllMocks();
-    service = new TeamsService(mockPrismaService as unknown as PrismaService);
+    service = new TeamsService(
+      mockPrismaService as unknown as PrismaService,
+      mockMatchesService as unknown as MatchesService,
+    );
   });
 
   describe("findTeams", () => {

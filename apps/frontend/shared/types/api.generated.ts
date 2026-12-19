@@ -449,7 +449,7 @@ export interface paths {
         };
         /**
          * Get team match history
-         * @description Retrieves all matches for a specific team, ordered by date (most recent first)
+         * @description Retrieves all matches for a specific team, ordered by date (most recent first). A live match carries its score so far, added up from its events, as every list gives it.
          */
         get: operations["TeamsController_getTeamMatchHistory"];
         put?: never;
