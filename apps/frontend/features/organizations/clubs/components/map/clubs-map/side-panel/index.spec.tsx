@@ -15,6 +15,7 @@ function renderPanel({ wide }: { wide: boolean }) {
   }));
   return renderWithIntl(
     <SidePanel
+      liveFilter={{ isLiveOnly: false, onChange: vi.fn(), liveCount: 0 }}
       clubs={[]}
       onClubClick={vi.fn()}
       query=""

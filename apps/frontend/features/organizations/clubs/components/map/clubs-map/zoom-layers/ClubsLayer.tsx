@@ -20,6 +20,9 @@ interface ClubsLayerProps {
  * expressions** and evaluated on the GPU — one `Source` for thousands of clubs
  * instead of a marker component each, which is what keeps panning smooth.
  *
+ * A club playing now (`live` on its point) is drawn in the live red, and a
+ * cluster holding one gets a ring of it.
+ *
  * `geoJson` must keep a stable identity between renders; a fresh object forces
  * MapLibre to re-diff the whole source.
  */
@@ -32,6 +35,10 @@ export function ClubsLayer({ geoJson, colours }: ClubsLayerProps) {
       cluster={true}
       clusterMaxZoom={CLUSTER_CONFIG.MAX_ZOOM}
       clusterRadius={CLUSTER_CONFIG.RADIUS}
+      // Each cluster counts the clubs in it playing now.
+      clusterProperties={{
+        live: ["+", ["case", ["get", "live"], 1, 0]],
+      }}
     >
       <Layer
         id="clusters"
@@ -48,8 +55,14 @@ export function ClubsLayer({ geoJson, colours }: ClubsLayerProps) {
             CLUSTER_THRESHOLDS[1],
             CLUB_MARKER.CLUSTER_SIZES[2],
           ],
-          "circle-stroke-width": 2,
-          "circle-stroke-color": colours.labelBackground,
+          // A ring of the live red around a cluster holding a club playing now.
+          "circle-stroke-width": ["case", [">", ["get", "live"], 0], 3, 2],
+          "circle-stroke-color": [
+            "case",
+            [">", ["get", "live"], 0],
+            colours.live,
+            colours.labelBackground,
+          ],
         }}
       />
 
@@ -73,7 +86,12 @@ export function ClubsLayer({ geoJson, colours }: ClubsLayerProps) {
         filter={["!", ["has", "point_count"]]}
         paint={{
           "circle-radius": CLUB_MARKER.POINT_RADIUS,
-          "circle-color": colours.clubs.fill,
+          "circle-color": [
+            "case",
+            ["get", "live"],
+            colours.live,
+            colours.clubs.fill,
+          ],
           "circle-stroke-width": 2,
           "circle-stroke-color": colours.labelBackground,
         }}

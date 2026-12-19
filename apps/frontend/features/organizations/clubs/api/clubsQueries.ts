@@ -3,6 +3,13 @@ import type { QueryFunctionContext } from "@tanstack/react-query";
 
 import { CACHE_TIERS } from "@/shared/constants/cacheTiers";
 
+/**
+ * How often the map asks which clubs are playing. The set changes only at
+ * tip-off and the final whistle, a few times a weekend day, so the score's
+ * 5 seconds would be wasted here.
+ */
+const LIVE_CLUBS_POLL_MS = 30_000;
+
 import type { ClubFilters } from "../types/ClubFilters";
 import { clubsService } from "./clubs.service";
 import { clubsKeys } from "./clubsKeys";
@@ -55,6 +62,19 @@ export const clubsQueries = {
    * @param id - the club's id
    * @returns query options to spread into `useQuery` — key, fetcher and cache policy together
    */
+  /**
+   * Query options for the clubs playing now, asked for again every 30 s for
+   * as long as a component uses them.
+   *
+   * @returns query options to spread into `useQuery`
+   */
+  live: () => ({
+    queryKey: clubsKeys.live(),
+    queryFn: ({ signal }: QueryFunctionContext) => clubsService.getLive(signal),
+    refetchInterval: LIVE_CLUBS_POLL_MS,
+    ...CACHE_TIERS.matches,
+  }),
+
   detail: (id: number) => ({
     queryKey: clubsKeys.detail(id),
     queryFn: ({ signal }: QueryFunctionContext) =>

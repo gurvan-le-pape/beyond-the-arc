@@ -5,6 +5,7 @@ import type { ClubBasic } from "../types/ClubBasic";
 import type { ClubDetailed } from "../types/ClubDetailed";
 import type { ClubFilters } from "../types/ClubFilters";
 import type { ClubsPaginatedResponse } from "../types/ClubsPaginatedResponse";
+import type { LiveClubs } from "../types/LiveClubs";
 
 /** Clubs and their geography are static reference data. */
 const revalidate = ServerRevalidate.REFERENCE;
@@ -51,5 +52,19 @@ export const clubsService = {
    */
   getAllClubs(signal?: AbortSignal): Promise<ClubBasic[]> {
     return request("/clubs/all", { revalidate, signal });
+  },
+
+  /**
+   * The clubs with a team in a match being played, for the map to light up.
+   * Asked for in the browser only, while the map is open.
+   *
+   * @param signal - TanStack Query's `queryFn` signal
+   * @returns the IDs of the clubs playing now
+   */
+  getLive(signal?: AbortSignal): Promise<LiveClubs> {
+    return request("/clubs/live", {
+      revalidate: ServerRevalidate.SCORES,
+      signal,
+    });
   },
 };

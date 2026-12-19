@@ -18,6 +18,8 @@ export interface MapColours {
   readonly regions: AreaColours;
   readonly departments: AreaColours;
   readonly clubs: { readonly fill: string; readonly text: string };
+  /** A club playing now: the red of the site's Live label. */
+  readonly live: string;
   /** Fill behind a count label, and the ring around a club marker. */
   readonly labelBackground: string;
 }
@@ -57,6 +59,7 @@ function readColours(): MapColours {
       fill: readToken(style, "solid-clubs"),
       text: readToken(style, "on-solid-clubs"),
     },
+    live: readToken(style, "solid-error"),
     labelBackground: readToken(style, "surface-subtle"),
   };
 }

@@ -18,6 +18,7 @@ import { ClubsPopup } from "./clubs-popup";
 import { ZOOM_THRESHOLDS } from "./mapConstants";
 import { SidePanel } from "./side-panel";
 import { useClubSelection } from "./useClubSelection";
+import { useLiveClubFilter } from "./useLiveClubFilter";
 import { useMapColours } from "./useMapColours";
 import { useMapData } from "./useMapData";
 import { useSearch } from "./useSearch";
@@ -62,14 +63,11 @@ export function MapLibreClubsMap({
   const data = useMapData(initialRegions, initialDepartments, initialClubs);
   const { departments, clubs, error, retry } = data;
 
-  const showClubs = viewState.zoom >= ZOOM_THRESHOLDS.CLUBS;
+  const { live, shownClubs, liveFilter } = useLiveClubFilter(clubs);
+  const showClubs = live.isLiveOnly || viewState.zoom >= ZOOM_THRESHOLDS.CLUBS;
 
-  const {
-    query,
-    setQuery,
-    results: displayClubs,
-    clearSearch,
-  } = useSearch(clubs);
+  const search = useSearch(shownClubs);
+  const displayClubs = search.results;
 
   const moveTo = useCallback(
     (target: { longitude: number; latitude: number; zoom: number }) =>
@@ -126,6 +124,7 @@ export function MapLibreClubsMap({
           zoom={viewState.zoom}
           data={data}
           displayClubs={displayClubs}
+          live={live}
           colours={colours}
         />
 
@@ -139,9 +138,10 @@ export function MapLibreClubsMap({
       <SidePanel
         clubs={displayClubs}
         onClubClick={selectFromList}
-        query={query}
-        onQueryChange={setQuery}
-        onClearSearch={clearSearch}
+        query={search.query}
+        onQueryChange={search.setQuery}
+        onClearSearch={search.clearSearch}
+        liveFilter={liveFilter}
       />
     </div>
   );

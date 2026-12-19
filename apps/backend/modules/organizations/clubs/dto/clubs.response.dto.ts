@@ -233,3 +233,14 @@ export class ClubDetailedResponseDto {
   })
   teams!: TeamInfoDto[];
 }
+
+/** The clubs playing now. */
+export class LiveClubsResponseDto {
+  @ApiProperty({
+    description:
+      "IDs of the clubs with a team in a match being played, home or away, ascending",
+    example: [12, 340, 1873],
+    type: [Number],
+  })
+  clubIds!: number[];
+}

@@ -20,6 +20,15 @@ interface ZoomLayersProps {
   >;
   /** The clubs the search leaves on the map. */
   readonly displayClubs: ClubBasic[];
+  readonly live: {
+    /** The clubs playing now, drawn in the live red. */
+    readonly clubIds: ReadonlySet<number>;
+    /**
+     * Only the clubs playing now are on the map, as points at every zoom: the
+     * areas' club counts would count every club.
+     */
+    readonly isLiveOnly: boolean;
+  };
   /** The theme's colours; null until they have been read off the document. */
   readonly colours: MapColours | null;
 }
@@ -27,19 +36,24 @@ interface ZoomLayersProps {
 /**
  * The one data layer the zoom calls for: the regions with their club counts
  * below the department threshold, the departments with theirs up to the club
- * threshold, the clustered clubs above it. Nothing until the theme's colours
- * are known, and an area layer waits for its boundaries to load.
+ * threshold, the clustered clubs above it, or the clubs at every zoom when
+ * only those playing now are shown. Nothing until the theme's colours are
+ * known, and an area layer waits for its boundaries to load.
  */
 export function ZoomLayers({
   zoom,
   data,
   displayClubs,
+  live,
   colours,
 }: ZoomLayersProps) {
-  const showRegions = zoom < ZOOM_THRESHOLDS.DEPARTMENTS;
+  const { clubIds: liveClubIds, isLiveOnly } = live;
+  const showRegions = !isLiveOnly && zoom < ZOOM_THRESHOLDS.DEPARTMENTS;
   const showDepartments =
-    zoom >= ZOOM_THRESHOLDS.DEPARTMENTS && zoom < ZOOM_THRESHOLDS.CLUBS;
-  const showClubs = zoom >= ZOOM_THRESHOLDS.CLUBS;
+    !isLiveOnly &&
+    zoom >= ZOOM_THRESHOLDS.DEPARTMENTS &&
+    zoom < ZOOM_THRESHOLDS.CLUBS;
+  const showClubs = isLiveOnly || zoom >= ZOOM_THRESHOLDS.CLUBS;
 
   const { regionsGeoJson, departmentsGeoJson } = data;
   const { regionLabels, departmentLabels } = useAreaLabels({
@@ -49,8 +63,8 @@ export function ZoomLayers({
   });
 
   const clubPoints = useMemo(
-    () => (showClubs ? clubsToGeoJSON(displayClubs) : null),
-    [displayClubs, showClubs],
+    () => (showClubs ? clubsToGeoJSON(displayClubs, liveClubIds) : null),
+    [displayClubs, showClubs, liveClubIds],
   );
 
   if (!colours) return null;

@@ -398,6 +398,30 @@ export class MatchesService {
     return { previous: dayOf(before), next: dayOf(after) };
   }
 
+  /**
+   * The clubs with a team playing now, home or away, for the map to light
+   * them up. Read from the live matches, through the partial index on
+   * `status`, so it costs one row per live match whatever the season holds.
+   *
+   * @returns the clubs' IDs, ascending, each once
+   */
+  async findLiveClubIds(): Promise<number[]> {
+    const live = await this.prisma.client.matches.findMany({
+      where: { status: MatchStatus.LIVE },
+      select: {
+        homeTeam: { select: { clubId: true } },
+        awayTeam: { select: { clubId: true } },
+      },
+    });
+    const clubIds = new Set(
+      live.flatMap(({ homeTeam, awayTeam }) => [
+        homeTeam.clubId,
+        awayTeam.clubId,
+      ]),
+    );
+    return [...clubIds].sort((a, b) => a - b);
+  }
+
   async findMatchById(matchId: number): Promise<MatchDetailResponseDto> {
     const match = await this.prisma.client.matches.findUnique({
       where: { id: matchId },

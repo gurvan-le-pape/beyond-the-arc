@@ -54,11 +54,13 @@ export function generateLabelFeatures(
  * coordinates are left out.
  *
  * @param clubs - the clubs to place
- * @returns one point per located club, carrying its id and name
+ * @param liveClubIds - the clubs playing now, drawn as live
+ * @returns one point per located club, carrying its id, name and whether it is playing now
  */
 export function clubsToGeoJSON(
   clubs: ClubBasic[],
-): FeatureCollection<Point, { id: number; name: string }> {
+  liveClubIds: ReadonlySet<number>,
+): FeatureCollection<Point, { id: number; name: string; live: boolean }> {
   return {
     type: "FeatureCollection",
     features: clubs
@@ -80,6 +82,7 @@ export function clubsToGeoJSON(
         properties: {
           id: c.id,
           name: c.name,
+          live: liveClubIds.has(c.id),
         },
       })),
   };
