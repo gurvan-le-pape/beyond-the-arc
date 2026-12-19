@@ -313,7 +313,10 @@ describe("list queries", () => {
         ],
       );
       try {
-        const { items } = await new ClubsService(prisma, new MatchesService(prisma)).findClubsByFilters({
+        const { items } = await new ClubsService(
+          prisma,
+          new MatchesService(prisma),
+        ).findClubsByFilters({
           search: "Orderfix",
         });
 
