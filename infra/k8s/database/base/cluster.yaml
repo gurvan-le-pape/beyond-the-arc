@@ -3,6 +3,14 @@
 # owned by the bta role, and the bta role's credentials in the database-app Secret; the
 # superuser has no password and is reached only from inside the pod.
 #
+# bta owns the schema and is what the migrations and the backups connect as. The
+# scheduler and the API each have their own role, which reads every table
+# (pg_read_all_data, PostgreSQL's predefined role) and writes only what a migration
+# grants it: bta_engine what the scheduler writes, bta_api nothing, so PostgreSQL itself
+# refuses a write from the API. Their passwords are each overlay's database-engine and
+# database-api SealedSecrets; a cluster without them (the lab) reports the two roles
+# unreconciled in the Cluster's status, and everything else works.
+#
 # The data arrives by restore.sh, from the latest production backup. The minimal image
 # carries PostgreSQL's contrib extensions, pg_trgm among them, which the schema uses.
 apiVersion: postgresql.cnpg.io/v1
@@ -17,6 +25,20 @@ spec:
     initdb:
       database: btadb
       owner: bta
+  managed:
+    roles:
+      - name: bta_engine
+        login: true
+        inRoles:
+          - pg_read_all_data
+        passwordSecret:
+          name: database-engine
+      - name: bta_api
+        login: true
+        inRoles:
+          - pg_read_all_data
+        passwordSecret:
+          name: database-api
   # A pg_stat_statements.* parameter makes CloudNativePG load the library and create the
   # extension in every database: the time each query takes, for finding slow ones. Adding
   # or removing a preloaded library restarts the instance.
