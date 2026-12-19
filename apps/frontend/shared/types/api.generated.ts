@@ -280,6 +280,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/matches/by-championship": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one day's matches, grouped by championship
+         * @description Retrieves the matches of one competition day (Europe/Paris), grouped by championship and paginated by championship, most prominent first: level (national, regional, departmental), then category (Seniors, then U21 down to U11), then division, then championship ID. Within a championship, by pool letter, then tip-off, then match ID. Takes the matches list's competition filters. A live match has its score so far. Results are cached for 60 seconds, or 5 seconds when they hold a live match.
+         */
+        get: operations["MatchesController_getMatchDay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the match days around a date
+         * @description Retrieves the latest competition day before the date with a match, and the earliest after it (Europe/Paris), for a page with no match that day to look back and ahead. Results are cached for 1 minute.
+         */
+        get: operations["MatchesController_getMatchDays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/matches/{id}": {
         parameters: {
             query?: never;
@@ -1303,6 +1343,24 @@ export interface components {
             overtime: boolean;
             /** @description Each period's points, in order: Q1–Q4, then each overtime. While the match is live, each period begun, the current one so far. Empty before tip-off, and for a forfeit. */
             periodScores: components["schemas"]["PeriodScoreDto"][];
+        };
+        ChampionshipMatchesDto: {
+            /** @description The championship */
+            championship: components["schemas"]["MatchChampionshipRefDto"];
+            /** @description Its matches of the day, by pool letter, then tip-off, then id; a live match with its score so far */
+            matches: components["schemas"]["MatchResponseDto"][];
+        };
+        MatchDaysResponseDto: {
+            /**
+             * @description The latest day before the date with a match (YYYY-MM-DD, Europe/Paris); null when there is none
+             * @example 2026-12-13
+             */
+            previous: string | null;
+            /**
+             * @description The earliest day after the date with a match (YYYY-MM-DD, Europe/Paris); null when there is none
+             * @example 2026-12-19
+             */
+            next: string | null;
         };
         TeamRefDto: {
             /**
@@ -2966,6 +3024,90 @@ export interface operations {
                         data: components["schemas"]["PaginatedResponseDto"] & {
                             items: components["schemas"]["MatchResponseDto"][];
                         };
+                    };
+                };
+            };
+            /** @description Invalid query parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MatchesController_getMatchDay: {
+        parameters: {
+            query: {
+                /** @description Page number */
+                page?: number;
+                /** @description Items per page */
+                limit?: number;
+                /** @description Competition level filter */
+                level?: "departmental" | "regional" | "national";
+                /** @description Committee ID: clubs of that committee, at any competition level */
+                committeeId?: number;
+                /** @description League ID: clubs in that league's area, at any competition level */
+                leagueId?: number;
+                /** @description Age category filter */
+                category?: "U11" | "U13" | "U15" | "U18" | "U21" | "Seniors";
+                /** @description Gender filter */
+                gender?: "male" | "female";
+                /** @description The competition day (YYYY-MM-DD), in the competition's time zone (Europe/Paris) */
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The day's championships with their matches (may be empty) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PaginatedResponseDto"] & {
+                            items: components["schemas"]["ChampionshipMatchesDto"][];
+                        };
+                    };
+                };
+            };
+            /** @description Invalid query parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MatchesController_getMatchDays: {
+        parameters: {
+            query: {
+                /** @description The day to look around (YYYY-MM-DD), in the competition's time zone (Europe/Paris) */
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The nearest match days on either side */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MatchDaysResponseDto"];
                     };
                 };
             };

@@ -7,6 +7,7 @@ export * from "./aggregate-season-stats";
 export * from "./app-bootstrap.util";
 export * from "./bounded-memory-store";
 export * from "./box-score.mapper";
+export * from "./competition-order";
 export * from "./cors-origins.util";
 export * from "./ffbb-links.util";
 export * from "./matchdays.util";
