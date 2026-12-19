@@ -58,7 +58,11 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     connection.initialize()
-    moved = bring_matchday_forward(args.category, args.gender)
+    try:
+        moved = bring_matchday_forward(args.category, args.gender)
+    finally:
+        # Closed here: left to the interpreter's exit, the pool's threads cannot be joined.
+        connection.get_pool().close()
     if moved is None:
         print(f"No {args.category} {args.gender} pool has a next matchday to bring forward.", file=sys.stderr)
         return 1
