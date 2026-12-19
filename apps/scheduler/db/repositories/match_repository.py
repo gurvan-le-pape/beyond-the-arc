@@ -318,3 +318,65 @@ def insert_match_events_bulk(
         f"INSERT INTO match_events ({', '.join(_EVENT_COLUMNS)}) VALUES ({', '.join(['%s'] * len(_EVENT_COLUMNS))})",
         [_event_row(match_id, event, team_ids, None) for event in events],
     )
+
+
+@dataclass
+class NextMatchday:
+    pool_id: int
+    matchday: int
+    starts_at: datetime
+    match_ids: list[int]
+
+
+def fetch_next_matchdays(cursor: psycopg.Cursor, category: str, gender: str) -> list[NextMatchday]:
+    """
+    For every pool of the category and gender, its next matchday, when it can be played
+    now: every earlier match of the pool is completed, and every match of that matchday
+    is still scheduled, in the future.
+    """
+    cursor.execute(
+        """
+        WITH pool_matches AS (
+            SELECT t.pool_id, m.id, m.matchday, m.status, m.starts_at
+            FROM matches m
+            JOIN teams t ON t.id = m.home_team_id
+            JOIN pools p ON p.id = t.pool_id
+            JOIN championships c ON c.id = p.championship_id
+            WHERE c.category = %s AND c.gender = %s
+        ),
+        next AS (
+            SELECT pool_id, min(matchday) AS matchday
+            FROM pool_matches
+            WHERE status <> 'completed'
+            GROUP BY pool_id
+        )
+        SELECT pm.pool_id, pm.matchday, min(pm.starts_at), array_agg(pm.id ORDER BY pm.id)
+        FROM pool_matches pm
+        JOIN next n USING (pool_id, matchday)
+        GROUP BY pm.pool_id, pm.matchday
+        HAVING bool_and(pm.status = 'scheduled' AND pm.starts_at > now())
+        ORDER BY pm.pool_id
+        """,
+        (category, gender),
+    )
+    return [NextMatchday(*row) for row in cursor.fetchall()]
+
+
+def bring_forward(cursor: psycopg.Cursor, match_ids: list[int]) -> datetime | None:
+    """
+    Moves the matches' kickoff to the start of the minute after next, by the database's
+    clock, the live engine's: it tips them off then. Only matches still scheduled move;
+    returns the new kickoff, or None if any of them had changed meanwhile.
+    """
+    cursor.execute(
+        """
+        UPDATE matches SET starts_at = date_trunc('minute', now()) + interval '2 minutes'
+        WHERE id = ANY(%s) AND status = 'scheduled' AND starts_at > now()
+        RETURNING starts_at
+        """,
+        (match_ids,),
+    )
+    moved = cursor.fetchall()
+    if len(moved) != len(match_ids):
+        return None
+    return moved[0][0]

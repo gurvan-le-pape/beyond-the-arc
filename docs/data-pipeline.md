@@ -138,6 +138,15 @@ scheduled ──tip-off──▶ live ──final whistle──▶ completed
 
 A local load test, 4,600 matches kicking off together (the busiest slot of the 2026-27 season) ticked every 5 s against PostgreSQL 18 on a development machine: median tick 59 ms, 95th percentile 201 ms, slowest 986 ms (ticks that complete many matches at once), all 4,600 completed.
 
+
+**Playing matches now, on staging.** Matches are played on weekends only, so showing one live on a weekday (an interview, a rehearsal) brings real ones forward. `demo.py` picks a pool of a category and gender whose earlier matches are all completed and moves its next matchday's kickoff to the start of the minute after next; the engine then plays it like any other:
+
+```bash
+BTA_CLUSTER=staging infra/k8s/k.sh kubectl -n bta exec deploy/scheduler -- python -m demo
+BTA_CLUSTER=staging infra/k8s/k.sh kubectl -n bta exec deploy/scheduler -- python -m demo --category U18 --gender female
+```
+
+They are the season's own matches, a few days early: the pool plays its following matchday at its usual slot, so no team plays twice in a week, and its standings run ahead of the rest of its championship until the weekend. The command refuses to run unless `DEMO_ALLOWED=true`, which only staging's overlay sets (`infra/k8s/app/staging`): on production every match is played at its scheduled time.
 ---
 
 ## Season generator

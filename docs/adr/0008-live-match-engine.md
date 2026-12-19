@@ -264,3 +264,7 @@ is written:
   exhibition fixtures that start a minute later. The real engine plays them, and they are
   labelled as exhibitions, outside standings. Staging is behind Cloudflare Access, so the
   demo is shown by screen share.
+  **Amended 2026-12-19:** the command brings a pool's next matchday forward to now
+  instead. An exhibition needs a fourth championship level, which some 45 frontend files
+  read; the season's own matches, played a few days early on staging, need no schema
+  change, and the pool keeps its order of matchdays.

@@ -17,6 +17,9 @@ configMapGenerator:
       - SENTRY_ENVIRONMENT=staging
 # Bourgogne-Franche-Comté and Corse: a full season does not fit this host's disk. The
 # digests below must be images whose scheduler reads the setting (375e634d or later).
+# DEMO_ALLOWED lets `python -m demo` bring a pool's next matchday forward to now, to show
+# matches played live on a weekday (docs/data-pipeline.md, Live engine); only staging
+# sets it.
 patches:
   - target:
       kind: Deployment
@@ -27,6 +30,11 @@ patches:
         value:
           name: SEASON_LEAGUE_IDS
           value: "2,5"
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: DEMO_ALLOWED
+          value: "true"
 # main at a9e631b5.
 images:
   - name: ghcr.io/gurvan-le-pape/beyond-the-arc/backend
