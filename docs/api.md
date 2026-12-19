@@ -127,6 +127,8 @@ Response caching is applied at the route level using a custom `CacheInterceptor`
 
 Endpoints that return a single resource by ID (e.g. `GET /clubs/:id`, `GET /matches/:id`) are generally not cached, as they are accessed less frequently and may reflect recent changes.
 
+**A live match is cached at the edge, not in the API.** `GET /matches/:id` answers a match whose status is `live` with `Cache-Control: public, s-maxage=5` (`LIVE_MATCH_CACHE_CONTROL`), and any other match with no `Cache-Control`. A Cloudflare cache rule on `/api/matches/` (`infra/terraform/cloudflare/cache.tf`) keeps a response as long as that header says and bypasses one without it: a live match's page polls every 5 seconds, and its viewers cost the API one request per 5 seconds between them. Worst-case lag is about 15 seconds (a 5 s tick, 5 s at the edge, a 5 s poll; [ADR 0008](./adr/0008-live-match-engine.md)). Without the rule, the header does nothing and every poll reaches the API.
+
 ---
 
 ## API contract & type generation

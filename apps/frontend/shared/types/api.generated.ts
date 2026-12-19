@@ -289,7 +289,7 @@ export interface paths {
         };
         /**
          * Get match by ID
-         * @description Retrieves detailed information about a specific match including teams, pool, and events
+         * @description Retrieves detailed information about a specific match including teams, pool, and events. A live match is sent with `Cache-Control: public, s-maxage=5`: it changes with every tick of the engine.
          */
         get: operations["MatchesController_getMatchById"];
         put?: never;
