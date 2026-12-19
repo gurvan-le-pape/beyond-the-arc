@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { LiveStandingRow } from "@/features/competitions/standings/types/LiveStandingRow";
 import type { StandingRow } from "@/features/competitions/standings/types/StandingRow";
 import { Section } from "@/shared/components/blocks/Section";
+import { RankMove } from "@/shared/components/domain/RankMove";
 import { Badge } from "@/shared/components/primitives/Badge";
 import {
   DataTable,
@@ -14,7 +15,6 @@ import { formatRecord } from "@/shared/utils/formatRecord";
 import { formatTeamName } from "@/shared/utils/teamName";
 
 import { FormGuide } from "./FormGuide";
-import { RankMove } from "./RankMove";
 
 /** An official row, or a row as it stands, with its move and whether it is playing. */
 type Row = StandingRow | LiveStandingRow;
