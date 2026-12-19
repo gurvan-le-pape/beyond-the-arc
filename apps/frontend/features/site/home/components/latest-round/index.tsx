@@ -23,18 +23,20 @@ interface LatestRoundProps {
   readonly championship: Championship;
   /** The pool to feature, and the matchday it last played. */
   readonly pool: RecentPool;
-  /** Every match of the pool; the section keeps the round's played ones. */
+  /** Every match of the pool; the section keeps the round's live and played ones. */
   readonly matches: Match[];
   readonly standings: StandingRow[];
 }
 
 /**
  * The home page's live band: one pool's latest matchday results beside its
- * standings, so the page shows the data and not only counts of it. The
+ * standings, so the page shows the data and not only counts of it. While the
+ * round is being played, its live matches show with their score so far and
+ * the heading says so. The
  * standings stop at the top of the table; the rest is a link away.
  *
  * Which pool is the caller's decision — the backend's `/pools/recent` order.
- * This names its championship, keeps the round's played matches and lays them
+ * This names its championship, keeps the round's live and played matches and lays them
  * out. A server component: nothing here is interactive.
  */
 export function LatestRound({
@@ -67,10 +69,16 @@ export function LatestRound({
   ]
     .filter(Boolean)
     .join(" · ");
-  // The round may still be mid-simulation: show what has finished.
+  // The round may still be being played: show its live matches, with their
+  // score so far, and its finished ones; not those yet to tip off.
   const roundResults = matches.filter(
     (match) =>
-      match.matchday === matchday && match.status === MatchStatus.COMPLETED,
+      match.matchday === matchday &&
+      (match.status === MatchStatus.LIVE ||
+        match.status === MatchStatus.COMPLETED),
+  );
+  const isBeingPlayed = roundResults.some(
+    (match) => match.status === MatchStatus.LIVE,
   );
 
   const onward = (label: string) => (
@@ -89,7 +97,10 @@ export function LatestRound({
     >
       <div className="mb-8">
         <Text variant="overline">
-          {t("eyebrow", { matchday, date: playedOn })}
+          {t(isBeingPlayed ? "eyebrowLive" : "eyebrow", {
+            matchday,
+            date: playedOn,
+          })}
         </Text>
         <Text variant="h1" as="h2" id="latest-round-title" className="mt-2">
           {championshipName}

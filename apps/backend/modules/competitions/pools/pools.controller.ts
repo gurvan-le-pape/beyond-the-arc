@@ -30,10 +30,9 @@ export class PoolsController {
   ) {}
 
   /**
-   * Retrieve the pools that played the most recent completed round.
+   * Retrieve the pools of the most recent round, being played or played.
    *
-   * Short caching: the answer moves whenever the scheduler
-   * completes a new round.
+   * Short caching: the answer moves whenever a new round tips off.
    *
    * @returns Up to 10 pools with the matchday they played, most prominent first
    */
@@ -42,7 +41,7 @@ export class PoolsController {
   @ApiOperation({
     summary: "Get pools that played the most recent round",
     description:
-      "Retrieves up to 10 pools with a completed match at the latest tip-off instant, ordered by level (national, regional, departmental), then category (Seniors, then U21 down to U11), then division, then pool ID. Returns an empty array before any match is completed. Results are cached for 1 minute.",
+      "Retrieves up to 10 pools with a live or completed match at the latest tip-off instant of any such match, ordered by level (national, regional, departmental), then category (Seniors, then U21 down to U11), then division, then pool ID. While a round is being played, it is that round. Returns an empty array before any match tips off. Results are cached for 1 minute.",
   })
   @ApiEnvelopeList(
     RecentPoolResponseDto,
