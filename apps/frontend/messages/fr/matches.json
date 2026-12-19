@@ -115,6 +115,8 @@
       "steal": "{stealer} intercepte le ballon de {victim}.",
       "block": "{blocker} contre le tir de {blocked}.",
       "rebound": "{rebounder} prend le rebond.",
+      "offensiveRebound": "{rebounder} prend le rebond offensif.",
+      "defensiveRebound": "{rebounder} prend le rebond défensif.",
       "inbound": "{shooter} remet le ballon en jeu.",
       "turnover": "Perte de balle de {shooter}.",
       "substitution": "{entering} remplace {exiting}.",

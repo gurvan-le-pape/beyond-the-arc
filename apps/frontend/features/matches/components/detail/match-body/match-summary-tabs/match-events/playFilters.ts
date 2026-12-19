@@ -43,14 +43,15 @@ export const FILTERABLE_CATEGORIES = [
 ] as const satisfies readonly EventCategory[];
 
 /**
- * The categories the timeline opens with. Rebounds, substitutions and
- * inbounds make up about two events in five and are rarely what a reader
- * looks for, so they start hidden.
+ * The categories the timeline opens with. Substitutions and inbounds are
+ * rarely what a reader looks for, so they start hidden. Rebounds start shown:
+ * most sit in their miss's row, which is how a miss reads as complete, and
+ * a row shows when any of its events is chosen, so this only adds the few
+ * rebounds that follow something other than a miss.
  */
 export const DEFAULT_CATEGORIES: ReadonlySet<EventCategory> = new Set(
   FILTERABLE_CATEGORIES.filter(
     (category) =>
-      category !== EventCategory.REBOUND &&
       category !== EventCategory.SUBSTITUTION &&
       category !== EventCategory.INBOUND,
   ),

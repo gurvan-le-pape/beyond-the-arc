@@ -13,7 +13,7 @@ import {
 import { EventType } from "@/shared/constants/eventTypes";
 import { Role } from "@/shared/constants/roles";
 
-import type { Play } from "../plays";
+import { FREE_THROWS, type Play, REBOUNDS } from "../plays";
 
 /** What a play's row says: its label, its free throws, and its sentence. */
 export interface PlayDescription {
@@ -31,7 +31,8 @@ export interface PlayDescription {
  * The label and sentence of one row of the timeline.
  *
  * A lone event reads as its own label and sentence. A foul with its free
- * throws keeps the foul's, followed by how many went in. Simultaneous
+ * throws keeps the foul's, followed by how many went in. A miss or a block
+ * keeps its own, followed by who took the rebound and which one it was. Simultaneous
  * substitutions read as one sentence listing everyone who came in and went
  * out, in the locale's list format. Every player named in any of the play's
  * events becomes a link.
@@ -71,26 +72,41 @@ export function usePlayDescription(
   const sentence = description
     ? t(`matchEvents.descriptions.${description.key}`, description.values)
     : "";
-  // Outside substitutions, the only events a play folds in are free throws.
+  // Outside substitutions, a play folds in free throws, then a rebound.
+  const shots = play.followers.filter((event) =>
+    FREE_THROWS.has(event.eventType),
+  );
   const freeThrows =
-    play.followers.length > 0
+    shots.length > 0
       ? {
-          made: play.followers.filter(
+          made: shots.filter(
             (event) => event.eventType === EventType.FREE_THROW_MADE,
           ).length,
-          attempted: play.followers.length,
+          attempted: shots.length,
         }
       : null;
+  const rebound = play.followers.find((event) => REBOUNDS.has(event.eventType));
+  // The row's label is the shot's, so the sentence says which rebound it was.
+  const reboundSentence =
+    rebound &&
+    t(
+      rebound.eventType === EventType.OFFENSIVE_REBOUND
+        ? "matchEvents.descriptions.offensiveRebound"
+        : "matchEvents.descriptions.defensiveRebound",
+      { rebounder: nameInRole(rebound, Role.REBOUNDER) ?? "" },
+    );
 
   return {
     label: style.labelKey ? t(style.labelKey) : play.lead.eventType,
     freeThrows,
     tokens: tokenize(
-      freeThrows
-        ? [sentence, t("matchEvents.freeThrows", freeThrows)]
-            .filter(Boolean)
-            .join(" ")
-        : sentence,
+      [
+        sentence,
+        freeThrows && t("matchEvents.freeThrows", freeThrows),
+        reboundSentence,
+      ]
+        .filter(Boolean)
+        .join(" "),
     ),
   };
 }
