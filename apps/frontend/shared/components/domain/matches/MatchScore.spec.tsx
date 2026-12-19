@@ -8,9 +8,10 @@ import { renderWithIntl } from "@/testing/renderWithIntl";
 import { MatchScore } from "./MatchScore";
 
 /**
- * A score is shown only for a match that was played. Before then — and while
- * the scheduler is still writing a match, when its scores can already be set
- * — every layout says why there is none instead of showing a number.
+ * A score is shown for a match that was played, and for one being played when
+ * its running score is given. Before then — and while the scheduler is still
+ * writing a match, when its scores can already be set — every layout says why
+ * there is none instead of showing a number.
  */
 
 const VARIANTS = ["list", "compact", "hero"] as const;
@@ -50,6 +51,40 @@ describe("MatchScore", () => {
       );
       expect(container).toHaveTextContent(new RegExp(`^${reason}$`));
       expect(screen.queryByText("0")).not.toBeInTheDocument();
+    },
+  );
+
+  it.each(VARIANTS)(
+    "shows a live match's running score with neither side as the winner (%s)",
+    (variant) => {
+      const { container } = renderWithIntl(
+        <MatchScore
+          homeScore={44}
+          awayScore={29}
+          status={MatchStatus.LIVE}
+          variant={variant}
+        />,
+      );
+      expect(container).toHaveTextContent(/^44–29$/);
+      // The trailing side is drawn exactly like the leading one.
+      expect(screen.getByText("29").className).toBe(
+        screen.getByText("44").className,
+      );
+    },
+  );
+
+  it.each(VARIANTS)(
+    "says a live match is live when it has no score to show (%s)",
+    (variant) => {
+      const { container } = renderWithIntl(
+        <MatchScore
+          homeScore={null}
+          awayScore={null}
+          status={MatchStatus.LIVE}
+          variant={variant}
+        />,
+      );
+      expect(container).toHaveTextContent(/^Live$/);
     },
   );
 });

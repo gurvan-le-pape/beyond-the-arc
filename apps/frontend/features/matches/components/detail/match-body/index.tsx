@@ -8,6 +8,7 @@ import { forfeitSides } from "@/features/matches/utils/forfeitSides";
 import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { formatMatchDate, formatMatchTime } from "@/shared/utils/matchDate";
 
+import { LiveMatchEvents } from "./LiveMatchEvents";
 import { MatchSummaryTabs } from "./match-summary-tabs";
 import { MatchNotice } from "./MatchNotice";
 
@@ -21,8 +22,8 @@ interface MatchBodyProps {
  * What a match page shows under its hero, by the match's state: a played
  * match its stats and play-by-play, and every other match a notice instead.
  * A forfeit was never played, so it has neither; a match the simulator failed
- * to play has no result; and a match not yet played, or being played, says
- * when it tips off. No list links to a failed match, so a reader arrives at
+ * to play has no result; a match being played has its play-by-play, followed
+ * live; and a match not yet played says when it tips off. No list links to a failed match, so a reader arrives at
  * one by a direct link.
  */
 export function MatchBody({ match, homeTeam, awayTeam }: MatchBodyProps) {
@@ -50,6 +51,14 @@ export function MatchBody({ match, homeTeam, awayTeam }: MatchBodyProps) {
           awayTeam={awayTeam}
           matchEvents={match.matchEvents}
           periodScores={match.periodScores}
+        />
+      );
+    case MatchStatus.LIVE:
+      return (
+        <LiveMatchEvents
+          initialMatch={match}
+          homeTeam={homeTeam}
+          awayTeam={awayTeam}
         />
       );
     case MatchStatus.FAILED:

@@ -28,7 +28,7 @@ export interface FlowGeometry {
   /** The gridline margins on each side of zero, in increasing order. */
   readonly ticks: readonly number[];
   readonly periods: readonly PeriodSpan[];
-  /** The margin as a step line from tip-off to the last buzzer. */
+  /** The margin as a step line from tip-off to the last buzzer, or to `until`. */
   readonly line: string;
   /** The same line closed along the zero line, to be filled. */
   readonly area: string;
@@ -41,11 +41,13 @@ export interface FlowGeometry {
  *
  * @param points - the margin after each scoring play, in match order
  * @param periodEnds - each period's buzzer, in period order; the last one ends the axis
+ * @param until - for a match being played, the game second of its latest event, where the line stops; omitted, the line runs to the last buzzer
  * @returns the scales, gridlines, period spans and paths to draw
  */
 export function flowGeometry(
   points: readonly MarginPoint[],
   periodEnds: readonly PeriodEnd[],
+  until?: number,
 ): FlowGeometry {
   const total = periodEnds[periodEnds.length - 1]?.seconds ?? 1;
   const maxAbs =
@@ -67,7 +69,7 @@ export function flowGeometry(
   for (const point of points) {
     line += ` H${vx(point.seconds)} V${y(point.margin)}`;
   }
-  line += ` H${VIEW_WIDTH}`;
+  line += ` H${until === undefined ? VIEW_WIDTH : vx(until)}`;
   const area = `${line} V${y(0)} H0 Z`;
 
   return { duration: total, x, y, vx, ticks, periods, line, area };

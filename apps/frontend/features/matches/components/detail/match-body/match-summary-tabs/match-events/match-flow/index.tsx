@@ -6,7 +6,12 @@ import type { MatchEvent } from "@/features/matches/types/MatchEvent";
 import type { Play } from "../plays";
 import type { TeamNames } from "../sides";
 import { FlowChart } from "./FlowChart";
-import { marginPoints, periodEnds, summarizeMatch } from "./matchFlow";
+import {
+  livePeriodEnds,
+  marginPoints,
+  periodEnds,
+  summarizeMatch,
+} from "./matchFlow";
 import { SummaryFigures } from "./SummaryFigures";
 
 interface MatchFlowProps {
@@ -18,6 +23,11 @@ interface MatchFlowProps {
   readonly teamNames: TeamNames;
   /** Called with the play the reader asked to go to from the chart. */
   readonly onGoToPlay: (play: Play) => void;
+  /**
+   * The match is being played: the axis spans the whole match, the line stops
+   * at the latest event, and there is no "ahead for good" yet.
+   */
+  readonly isLive: boolean;
 }
 
 /**
@@ -30,10 +40,22 @@ export function MatchFlow({
   events,
   teamNames,
   onGoToPlay,
+  isLive,
 }: MatchFlowProps) {
-  const summary = useMemo(() => summarizeMatch(plays), [plays]);
+  // Who went ahead for good is known only once the match is over: while it is
+  // being played, the side ahead now may not stay ahead.
+  const summary = useMemo(() => {
+    const shape = summarizeMatch(plays);
+    return isLive ? { ...shape, decidingPlay: null } : shape;
+  }, [plays, isLive]);
   const margins = useMemo(() => marginPoints(plays), [plays]);
-  const ends = useMemo(() => periodEnds(events), [events]);
+  const ends = useMemo(
+    () => (isLive ? livePeriodEnds(events) : periodEnds(events)),
+    [events, isLive],
+  );
+  const until = isLive
+    ? (events[events.length - 1] as MatchEvent | undefined)?.gameSeconds
+    : undefined;
 
   return (
     <div className="flex flex-col gap-2">
@@ -43,6 +65,7 @@ export function MatchFlow({
         periodEnds={ends}
         teamNames={teamNames}
         onGoTo={onGoToPlay}
+        until={until}
       />
     </div>
   );

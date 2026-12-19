@@ -2,6 +2,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { ComponentProps } from "react";
 
 import type { MatchDetail } from "@/features/matches/types/MatchDetail";
 import type { MatchEvent } from "@/features/matches/types/MatchEvent";
@@ -9,17 +10,46 @@ import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
 import { REGULATION_PERIODS } from "@/features/matches/utils/periods";
 import { Section } from "@/shared/components/blocks/Section";
 import { EmptyState } from "@/shared/components/feedback/EmptyState";
+import { EventType } from "@/shared/constants/eventTypes";
 
 import { EventFilters } from "./event-filters";
 import { EventTimeline } from "./event-timeline";
 import { MatchFlow } from "./match-flow";
 import { useMatchEvents } from "./useMatchEvents";
 
+/** How the timeline's last period stands, in its own terms. */
+type PeriodStanding = ComponentProps<typeof EventTimeline>["lastPeriod"];
+
+/**
+ * Where a match's last period stands: over with the match, at its buzzer, or
+ * still being played.
+ *
+ * @param events - the match's events, in order
+ * @param isLive - whether the match is being played
+ * @returns `final` for a match that is over, else `ended` after a buzzer and `running` before it
+ */
+function lastPeriodStanding(
+  events: readonly MatchEvent[],
+  isLive: boolean,
+): PeriodStanding {
+  if (!isLive) return "final";
+  // `noUncheckedIndexedAccess` is off, so the cast says what the type hides:
+  // a match with no event yet has no latest one.
+  const latest = events[events.length - 1] as MatchEvent | undefined;
+  return latest?.eventType === EventType.QUARTER_END ? "ended" : "running";
+}
+
 interface MatchEventsProps {
   readonly events: MatchEvent[];
   readonly periodScores: MatchDetail["periodScores"];
   readonly homeTeam: MatchTeamWithStats;
   readonly awayTeam: MatchTeamWithStats;
+  /**
+   * The match is being played: the plays start newest first, the chart's time
+   * axis spans the whole match and its line stops at the latest play, nobody is
+   * shown ahead for good, and a period still running has no end score.
+   */
+  readonly isLive?: boolean;
 }
 
 /**
@@ -32,6 +62,7 @@ export function MatchEvents({
   periodScores,
   homeTeam,
   awayTeam,
+  isLive = false,
 }: MatchEventsProps) {
   const tMatches = useTranslations("matches");
   const tCommon = useTranslations("common");
@@ -40,6 +71,7 @@ export function MatchEvents({
     events,
     homeTeam.teamId,
     awayTeam.teamId,
+    isLive,
   );
   const teamNames = { home: homeTeam.teamName, away: awayTeam.teamName };
 
@@ -62,6 +94,7 @@ export function MatchEvents({
           events={events}
           teamNames={teamNames}
           onGoToPlay={revealPlay}
+          isLive={isLive}
         />
       </div>
 
@@ -70,6 +103,7 @@ export function MatchEvents({
           homeTeam={homeTeam}
           awayTeam={awayTeam}
           hasOvertime={periodScores.length > REGULATION_PERIODS}
+          isLive={isLive}
           {...filters}
         />
       </div>
@@ -80,6 +114,7 @@ export function MatchEvents({
         latestFirst={filters.latestFirst}
         teamNames={teamNames}
         reveal={reveal}
+        lastPeriod={lastPeriodStanding(events, isLive)}
       />
     </Section>
   );

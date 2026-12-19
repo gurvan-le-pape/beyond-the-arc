@@ -8,6 +8,7 @@ import { MatchBreadcrumb } from "@/features/matches/components/detail/MatchBread
 import { MatchHero } from "@/features/matches/components/detail/MatchHero";
 import { buildMatchTeam } from "@/features/matches/utils/buildMatchTeam";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
+import { MatchStatus } from "@/shared/constants/matchStatuses";
 import type { LocalePageProps } from "@/shared/types/PageProps";
 import { handleServerError } from "@/shared/utils/handleServerError";
 import { parseRouteId } from "@/shared/utils/parseRouteId";
@@ -92,6 +93,7 @@ export default async function MatchSummaryPage({
         matchday={match.matchday}
         poolLetter={match.pool.letter}
         forfeit={match.forfeit}
+        liveMatch={match.status === MatchStatus.LIVE ? match : null}
       />
 
       <MatchBody match={match} homeTeam={homeTeam} awayTeam={awayTeam} />

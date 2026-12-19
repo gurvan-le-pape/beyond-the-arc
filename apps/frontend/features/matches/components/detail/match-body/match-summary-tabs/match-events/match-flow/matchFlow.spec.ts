@@ -13,7 +13,12 @@ import {
   playsOf,
   TIP_OFF,
 } from "../matchEventsFixtures";
-import { marginPoints, periodEnds, summarizeMatch } from "./matchFlow";
+import {
+  livePeriodEnds,
+  marginPoints,
+  periodEnds,
+  summarizeMatch,
+} from "./matchFlow";
 
 describe("periodEnds", () => {
   // An event at the given game time, with its clock, and a timestamp an
@@ -50,6 +55,40 @@ describe("periodEnds", () => {
         (end) => end.period,
       ),
     ).toEqual([1, 2]);
+  });
+});
+
+describe("livePeriodEnds", () => {
+  const clocked = (period: number, seconds: number, secondsLeft: number) => ({
+    ...event(1, EventType.MADE_LAYUP, Role.SHOOTER, 10, HOME, period),
+    gameSeconds: seconds,
+    secondsLeft,
+  });
+
+  it("adds the regulation periods still to come, each as long as the first", () => {
+    expect(livePeriodEnds([clocked(1, 5, 475), clocked(2, 500, 460)])).toEqual([
+      { period: 1, seconds: 480 },
+      { period: 2, seconds: 960 },
+      { period: 3, seconds: 1440 },
+      { period: 4, seconds: 1920 },
+    ]);
+  });
+
+  it("adds an overtime only once it has an event", () => {
+    const regulation = [clocked(1, 5, 595), clocked(4, 2300, 100)];
+    expect(livePeriodEnds(regulation)).toEqual([
+      { period: 1, seconds: 600 },
+      { period: 4, seconds: 2400 },
+    ]);
+    expect(livePeriodEnds([...regulation, clocked(5, 2410, 290)])).toEqual([
+      { period: 1, seconds: 600 },
+      { period: 4, seconds: 2400 },
+      { period: 5, seconds: 2700 },
+    ]);
+  });
+
+  it("has no axis before the first event", () => {
+    expect(livePeriodEnds([])).toEqual([]);
   });
 });
 

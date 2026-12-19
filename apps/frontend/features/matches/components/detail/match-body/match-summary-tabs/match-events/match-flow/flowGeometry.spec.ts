@@ -55,6 +55,12 @@ describe("flowGeometry", () => {
     expect(line).toBe("M0,50 H500 V30 H750 V60 H1000");
     expect(area).toBe(`${line} V50 H0 Z`);
   });
+
+  it("stops a live match's line at its latest event, short of the buzzer", () => {
+    const { line, area } = flowGeometry(points([300, 2]), QUARTERS, 900);
+    expect(line).toBe("M0,50 H125 V30 H375");
+    expect(area).toBe(`${line} V50 H0 Z`);
+  });
 });
 
 describe("nearestPoint", () => {

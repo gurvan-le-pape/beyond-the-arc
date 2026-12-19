@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { Link } from "@/navigation";
 import { TextLink } from "@/shared/components/primitives/TextLink";
-import type { MatchStatus } from "@/shared/constants/matchStatuses";
+import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { cn } from "@/shared/utils/cn";
 import { type MatchSide, matchWinner } from "@/shared/utils/matchWinner";
 
@@ -18,7 +18,7 @@ export interface MatchupSide {
   readonly teamName: string;
   readonly clubId: number | null;
   readonly clubName: string | null;
-  /** The final score, `null` unless the match is completed. */
+  /** The score: final once the match is completed, running while it is being played; `null` before. */
   readonly score: number | null;
 }
 
@@ -215,7 +215,9 @@ export function Matchup({
   linked = false,
   belowScore,
 }: MatchupProps) {
-  const winner: MatchSide | null = matchWinner(home.score, away.score);
+  // A match being played has a leader, not a winner: no side is shown as one.
+  const winner: MatchSide | null =
+    status === MatchStatus.LIVE ? null : matchWinner(home.score, away.score);
 
   if (size === "line") {
     return (
