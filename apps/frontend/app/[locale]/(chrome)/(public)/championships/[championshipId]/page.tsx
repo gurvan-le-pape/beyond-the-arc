@@ -12,7 +12,7 @@ import { buildChampionshipTitle } from "@/features/competitions/championships/ut
 import { resolveOrganizationId } from "@/features/competitions/championships/utils/resolveOrganizationId";
 import { resolvePoolId } from "@/features/competitions/championships/utils/resolvePoolId";
 import { standingsService } from "@/features/competitions/standings/api/standings.service";
-import { StandingsTable } from "@/features/competitions/standings/components/standings-table";
+import { LiveStandings } from "@/features/competitions/standings/components/live-standings";
 import { matchesService } from "@/features/matches/api/matches.service";
 import { MatchesByRound } from "@/features/matches/components/list/matches-by-round";
 import { withServerErrorState } from "@/shared/components/feedback/withServerErrorState";
@@ -112,8 +112,9 @@ async function ChampionshipsDetailPage({
 
   // Both halves of the page are scoped to the selected pool, so they resolve
   // together once it is known.
-  const [standings, matches] = await Promise.all([
+  const [standings, liveStandings, matches] = await Promise.all([
     standingsService.getByPoolId(poolId),
+    standingsService.getLiveByPoolId(poolId),
     matchesService.getByPoolId(poolId),
   ]).catch(handleServerError);
 
@@ -131,7 +132,7 @@ async function ChampionshipsDetailPage({
         }
       />
       <ChampionshipSections
-        standings={<StandingsTable standings={standings} />}
+        standings={<LiveStandings official={standings} live={liveStandings} />}
         matches={<MatchesByRound key={poolId} matches={matches} />}
       />
     </PageLayout>

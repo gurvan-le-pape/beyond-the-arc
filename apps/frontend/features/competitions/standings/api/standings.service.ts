@@ -1,6 +1,7 @@
 // apps/frontend/features/competitions/standings/api/standings.service.ts
 import { request, ServerRevalidate } from "@/shared/api/request";
 
+import type { LiveStandingRow } from "../types/LiveStandingRow";
 import type { StandingRow } from "../types/StandingRow";
 
 /**
@@ -21,6 +22,19 @@ export const standingsService = {
   getByPoolId(poolId: number): Promise<StandingRow[]> {
     return request(`/pools/${poolId}/standings`, {
       revalidate: ServerRevalidate.LIVE,
+    });
+  },
+
+  /**
+   * A pool's table as it stands: each match being played counted at its
+   * current score, which moves every 5 s, so it is kept no longer.
+   *
+   * @param poolId - the pool whose table to fetch
+   * @returns the rows as they stand, each with its official rank and whether its team is playing
+   */
+  getLiveByPoolId(poolId: number): Promise<LiveStandingRow[]> {
+    return request(`/pools/${poolId}/standings/live`, {
+      revalidate: ServerRevalidate.SCORES,
     });
   },
 };
