@@ -134,6 +134,33 @@ describe("filterPlays", () => {
     });
   });
 
+  describe("rebounds, which sit in their miss's row", () => {
+    // Home 6 misses and away 7 rebounds; 7 misses and home 5 rebounds; then
+    // 7 scores.
+    const plays = playsOf([
+      event(1, EventType.MISSED_LAYUP, Role.SHOOTER, 6, HOME, 1),
+      event(2, EventType.DEFENSIVE_REBOUND, Role.REBOUNDER, 7, AWAY, 1),
+      event(3, EventType.MISSED_FADEAWAY, Role.SHOOTER, 7, AWAY, 1),
+      event(4, EventType.DEFENSIVE_REBOUND, Role.REBOUNDER, 5, HOME, 1),
+      event(5, EventType.MADE_DUNK, Role.SHOOTER, 7, AWAY, 1),
+    ]);
+    const shown = (filter: Partial<MatchEventsFilter>) =>
+      filterPlays(plays, { ...NO_FILTER, ...filter }).map((p) => p.lead.id);
+
+    it("shows only a player's rebounds when Rebounds is the one category chosen", () => {
+      expect(
+        shown({
+          categories: new Set([EventCategory.REBOUND]),
+          playerIds: new Set([7]),
+        }),
+      ).toEqual([1]);
+    });
+
+    it("shows every row a player is in when no category is singled out", () => {
+      expect(shown({ playerIds: new Set([7]) })).toEqual([1, 3, 5]);
+    });
+  });
+
   it("leaves out the end of each period", () => {
     const withQuarterEnd = playsOf([
       EVENTS[0],

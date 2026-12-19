@@ -70,7 +70,41 @@ describe("MatchEvents", () => {
     expect(screen.queryByText(/^Final/)).not.toBeInTheDocument();
   });
 
-  it("offers no player filter while the box score, which lists the players, is not written", () => {
+  it("reads a rebound in its miss's row, saying which one it was", () => {
+    renderWithIntl(
+      <MatchEvents
+        events={[
+          eventOf({
+            id: 1,
+            type: EventType.MISSED_LAYUP,
+            at: 10,
+            players: [
+              { role: Role.SHOOTER, id: 10, teamId: HOME, name: "Ann" },
+            ],
+          }),
+          eventOf({
+            id: 2,
+            type: EventType.DEFENSIVE_REBOUND,
+            at: 12,
+            players: [
+              { role: Role.REBOUNDER, id: 20, teamId: AWAY, name: "Bea" },
+            ],
+          }),
+        ]}
+        periodScores={[{ period: 1, home: 0, away: 0 }]}
+        homeTeam={team(HOME, "Home Club")}
+        awayTeam={team(AWAY, "Away Club")}
+      />,
+    );
+
+    const rows = screen.getAllByRole("listitem");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveTextContent(
+      "Ann misses. Bea grabs the defensive rebound.",
+    );
+  });
+
+  it("offers the players named so far while the box score, which lists the squads, is not written", async () => {
     renderWithIntl(
       <MatchEvents
         events={EVENTS}
@@ -81,7 +115,11 @@ describe("MatchEvents", () => {
       />,
     );
 
-    expect(screen.queryByText("All players")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /All players/ }));
+    const options = screen
+      .getAllByRole("option")
+      .map((option) => option.textContent);
+    expect(options).toEqual(["#0 Player 10", "#0 Player 11", "#0 Player 20"]);
   });
 
   it("heads each period with the match's own score for it", () => {

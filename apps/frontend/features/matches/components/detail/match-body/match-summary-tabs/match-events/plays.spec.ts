@@ -107,6 +107,89 @@ describe("groupPlays", () => {
     expect(foul.scoringSide).toBe("home");
   });
 
+  // Taken from match 326: a miss, then the rebound two seconds later on the
+  // game clock, while the ball was in the air.
+  const missAndRebound = [
+    play(1, EventType.MISSED_STEP_BACK_THREE, 188, [[Role.SHOOTER, 6, HOME]]),
+    play(2, EventType.DEFENSIVE_REBOUND, 190, [[Role.REBOUNDER, 5, AWAY]]),
+    play(3, EventType.MISSED_LAYUP, 205, [[Role.SHOOTER, 5, AWAY]]),
+  ];
+
+  it("folds a rebound into the miss before it, seconds later on the clock", () => {
+    expect(shape(missAndRebound)).toEqual([
+      [1, [2]],
+      [3, []],
+    ]);
+  });
+
+  it("keeps a miss with the shooter's side, whoever rebounds it", () => {
+    const [miss] = playsOf(missAndRebound);
+    expect(miss.side).toBe("home");
+    expect(miss.scoringSide).toBeUndefined();
+  });
+
+  it("folds a rebound into a block, which is the miss's only event", () => {
+    expect(
+      shape([
+        play(1, EventType.BLOCKED_SHOT, 385, [
+          [Role.BLOCKER, 5, AWAY],
+          [Role.BLOCKED, 6, HOME],
+        ]),
+        play(2, EventType.DEFENSIVE_REBOUND, 387, [[Role.REBOUNDER, 4, AWAY]]),
+      ]),
+    ).toEqual([[1, [2]]]);
+  });
+
+  it("folds a rebound into a trip to the line only when the last free throw missed", () => {
+    const rebound = play(5, EventType.OFFENSIVE_REBOUND, 2198, [
+      [Role.REBOUNDER, 6, HOME],
+    ]);
+    expect(shape([...tripToTheLine.slice(0, 3), rebound])).toEqual([
+      [1, [2, 3, 5]],
+    ]);
+    const lastMade = [
+      tripToTheLine[0],
+      tripToTheLine[2],
+      play(2, EventType.FREE_THROW_MADE, 2196.003, [[Role.SHOOTER, 6, HOME]]),
+      rebound,
+    ];
+    expect(shape(lastMade)).toEqual([
+      [1, [3, 2]],
+      [5, []],
+    ]);
+  });
+
+  it("leaves a rebound on its own after anything but a miss", () => {
+    expect(
+      shape([
+        play(1, EventType.MISSED_LAYUP, 196, [[Role.SHOOTER, 6, HOME]]),
+        play(2, EventType.SUBSTITUTION, 196, [
+          [Role.ENTERING_PLAYER, 7, AWAY],
+          [Role.EXITING_PLAYER, 8, AWAY],
+        ]),
+        play(3, EventType.OFFENSIVE_REBOUND, 199, [[Role.REBOUNDER, 6, HOME]]),
+      ]),
+    ).toEqual([
+      [1, []],
+      [2, []],
+      [3, []],
+    ]);
+  });
+
+  it("does not fold a rebound into a miss of the period before", () => {
+    const miss = play(1, EventType.MISSED_LAYUP, 600, [
+      [Role.SHOOTER, 6, HOME],
+    ]);
+    const rebound = {
+      ...play(2, EventType.DEFENSIVE_REBOUND, 601, [[Role.REBOUNDER, 5, AWAY]]),
+      period: 5,
+    };
+    expect(shape([miss, rebound])).toEqual([
+      [1, []],
+      [2, []],
+    ]);
+  });
+
   it("folds an and-one's free throw into it", () => {
     expect(
       shape([

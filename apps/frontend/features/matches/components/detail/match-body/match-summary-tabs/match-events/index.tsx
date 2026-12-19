@@ -103,6 +103,7 @@ export function MatchEvents({
           homeTeam={homeTeam}
           awayTeam={awayTeam}
           hasOvertime={periodScores.length > REGULATION_PERIODS}
+          events={events}
           isLive={isLive}
           {...filters}
         />

@@ -58,10 +58,29 @@ const FOULS_WITH_FREE_THROWS: ReadonlySet<string> = new Set([
   EventType.TWO_POINT_EXT_AND_1,
   EventType.TWO_POINT_INT_AND_1,
 ]);
-const FREE_THROWS: ReadonlySet<string> = new Set([
+export const FREE_THROWS: ReadonlySet<string> = new Set([
   EventType.FREE_THROW_MADE,
   EventType.FREE_THROW_MISSED,
 ]);
+
+export const REBOUNDS: ReadonlySet<string> = new Set([
+  EventType.OFFENSIVE_REBOUND,
+  EventType.DEFENSIVE_REBOUND,
+]);
+
+/**
+ * Whether an event leaves the ball loose for a rebound: a missed shot or free
+ * throw, or a block, which the engine writes as one event with no miss.
+ *
+ * @param event - the event to test
+ * @returns true for a miss or a block
+ */
+function missesTheBasket(event: ScoredMatchEvent): boolean {
+  return (
+    event.eventType === EventType.BLOCKED_SHOT ||
+    getEventStyle(event.eventType).eventCategory === EventCategory.MISS
+  );
+}
 
 /**
  * One jump to a play. Each jump is a new object, so jumping to the same play
@@ -80,8 +99,9 @@ export interface Play {
   /** The event the row is about: its type gives the row's label and icon. */
   readonly lead: ScoredMatchEvent;
   /**
-   * The free throws after a shooting foul or an and-one, or the other
-   * substitutions one team made at once. Empty for an event on its own.
+   * The free throws after a shooting foul or an and-one, the rebound after a
+   * miss or a block (after the last free throw, when it was missed), or the
+   * other substitutions one team made at once. Empty for an event on its own.
    */
   readonly followers: readonly ScoredMatchEvent[];
   readonly period: number;
@@ -90,7 +110,8 @@ export interface Play {
   readonly awayScore: number;
   /**
    * The side the play belongs to: the free-throw shooter's after a foul, so a
-   * shooting foul sits with the team it scored for.
+   * shooting foul sits with the team it scored for, and the shooter's for a
+   * miss, whoever rebounds it.
    */
   readonly side: Side | undefined;
   /** The play's first made shot or free throw; `undefined` when nobody scored. */
@@ -124,16 +145,28 @@ export interface Run {
 export const RUN_MIN_POINTS = 7;
 
 /**
- * Whether `next` completes the play `lead` opens: a free throw after a foul
- * that awards them, or another substitution by the same team, at the same
- * moment of the game clock. A trip to the line takes no game time, however
- * long it takes on the wall clock, so the comparison is by game second.
+ * Whether `next` completes the play `lead` opens.
+ *
+ * A rebound completes the miss or block right before it, a second or more
+ * later on the game clock: the ball is in the air in between, and nothing
+ * else can happen. A free throw completes a foul that awards it, and another
+ * substitution by the same team completes the first, at the same moment of
+ * the game clock: a trip to the line takes no game time, however long it
+ * takes on the wall clock, so that comparison is by game second.
  *
  * @param lead - the event opening the play
+ * @param last - the play's latest event so far, `lead` itself at first
  * @param next - the event right after the play so far
  * @returns true when `next` belongs in the same row
  */
-function completes(lead: ScoredMatchEvent, next: ScoredMatchEvent): boolean {
+function completes(
+  lead: ScoredMatchEvent,
+  last: ScoredMatchEvent,
+  next: ScoredMatchEvent,
+): boolean {
+  if (REBOUNDS.has(next.eventType)) {
+    return next.period === last.period && missesTheBasket(last);
+  }
   if (next.gameSeconds !== lead.gameSeconds) return false;
   if (FOULS_WITH_FREE_THROWS.has(lead.eventType)) {
     return FREE_THROWS.has(next.eventType);
@@ -147,8 +180,8 @@ function completes(lead: ScoredMatchEvent, next: ScoredMatchEvent): boolean {
 
 /**
  * Folds the scored events into the timeline's rows: a shooting foul or an
- * and-one with its free throws, simultaneous substitutions by one team, and
- * every other event on its own.
+ * and-one with its free throws, a miss or a block with its rebound,
+ * simultaneous substitutions by one team, and every other event on its own.
  *
  * @param events - every scored event of the match, in match order
  * @returns the plays, in match order; every event is in exactly one
@@ -160,12 +193,13 @@ export function groupPlays(events: readonly ScoredMatchEvent[]): Play[] {
     const lead = events[index];
     const followers: ScoredMatchEvent[] = [];
     index += 1;
-    while (index < events.length && completes(lead, events[index])) {
-      followers.push(events[index]);
+    let last = lead;
+    while (index < events.length && completes(lead, last, events[index])) {
+      last = events[index];
+      followers.push(last);
       index += 1;
     }
 
-    const last = followers.length > 0 ? followers[followers.length - 1] : lead;
     const scorer = [lead, ...followers].find(
       (event) =>
         getEventStyle(event.eventType).eventCategory === EventCategory.MADE,
@@ -176,7 +210,9 @@ export function groupPlays(events: readonly ScoredMatchEvent[]): Play[] {
       period: lead.period,
       homeScore: last.homeScore,
       awayScore: last.awayScore,
-      side: followers[0]?.side ?? lead.side,
+      side:
+        followers.find((event) => FREE_THROWS.has(event.eventType))?.side ??
+        lead.side,
       scorer,
       scoringSide: scorer?.side,
       swing: null,

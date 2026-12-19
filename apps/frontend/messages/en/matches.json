@@ -115,6 +115,8 @@
       "steal": "{stealer} steals the ball from {victim}.",
       "block": "{blocker} blocks {blocked}'s shot.",
       "rebound": "{rebounder} grabs the rebound.",
+      "offensiveRebound": "{rebounder} grabs the offensive rebound.",
+      "defensiveRebound": "{rebounder} grabs the defensive rebound.",
       "inbound": "{shooter} inbounds the ball.",
       "turnover": "Turnover by {shooter}.",
       "substitution": "{entering} comes in for {exiting}.",
