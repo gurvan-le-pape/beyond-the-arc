@@ -40,11 +40,36 @@ spec:
             - name: metrics
               containerPort: 9100
           env:
-            - name: DATABASE_URL
+            # bta_engine, which reads every table and writes what the scheduler writes
+            # (database/base/cluster.yaml, and the grants in the engine_role_grants migration). The URL is put together
+            # from its credentials and database-app's address (host, port, database).
+            - name: DATABASE_USER
+              valueFrom:
+                secretKeyRef:
+                  name: database-engine
+                  key: username
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: database-engine
+                  key: password
+            - name: DATABASE_HOST
               valueFrom:
                 secretKeyRef:
                   name: database-app
-                  key: uri
+                  key: host
+            - name: DATABASE_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: database-app
+                  key: port
+            - name: DATABASE_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: database-app
+                  key: dbname
+            - name: DATABASE_URL
+              value: postgresql://$(DATABASE_USER):$(DATABASE_PASSWORD)@$(DATABASE_HOST):$(DATABASE_PORT)/$(DATABASE_NAME)
           resources:
             requests:
               cpu: 100m

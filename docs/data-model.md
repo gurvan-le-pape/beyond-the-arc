@@ -26,6 +26,8 @@ A migration file is not a transaction. `prisma migrate deploy` commits each stat
 - A lock ends with the statement that took it, so a later statement in the same file does not extend it.
 - `CREATE INDEX CONCURRENTLY` can run in a migration, alongside other statements, as long as the file has no `BEGIN`.
 
+**A table the scheduler starts writing needs a grant.** On the clusters the scheduler connects as `bta_engine` and the API as `bta_api` (`infra/k8s/database/base/cluster.yaml`): both read every table, and only `bta_engine` writes, exactly what `20261219200000_engine_role_grants` grants it (INSERT on the six tables the scheduler fills, UPDATE on `matches`). A migration that gives the scheduler a new write grants it in the same file, guarded by the role's existence as that one is, since the roles do not exist under Compose or in CI. Without it, the scheduler fails with `permission denied` on production only. The API is granted nothing.
+
 The comments in `20261016140000_players_name_trigram_index` and `20261103120000_match_integrity_checks` assume the opposite. Those files are applied and cannot change, so this section is the one to trust.
 
 Every string column that the API reads as a closed set carries a CHECK constraint listing its values, matching the constant in `common/constants`: `level`, `gender` and `category` on championships, `position` on players, `status` on matches and `event_type` on match events. The `as Category`-style casts in the services rely on it.

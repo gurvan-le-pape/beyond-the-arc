@@ -189,7 +189,7 @@ write only what a migration grants them, so the database refuses a write the API
 never make. Their passwords come from the `database-engine` and `database-api`
 SealedSecrets of the staging and production overlays, generated inside the sealing pipe
 (the command is in each file's header). The lab has neither: the Cluster's status then
-reports the two roles unreconciled.
+reports the two roles unreconciled, and the backend and the scheduler do not start.
 
 The data is production's, from the latest backup in R2:
 
@@ -294,9 +294,12 @@ Measured on the lab, 2026-11-28, from `main` at `c0740070`: the updater wrote th
 images at 15:59:27 UTC, the migration ran until 16:00:00, and the three Deployments
 started on `c0740070` at 16:00:02.
 
-The application needs no Secret from outside the cluster. `DATABASE_URL` is the `uri`
-key of the `database-app` Secret that CloudNativePG writes for the `bta` role, so the
-password is never in Git or on the machine. The lab sets no `SENTRY_DSN`: the SDK then
+The migrations connect as `bta`, through the `uri` key of the `database-app` Secret that
+CloudNativePG writes, so that password is never in Git or on the machine. The API and
+the scheduler connect as `bta_api` and `bta_engine`, with the passwords of the sealed
+`database-api` and `database-engine` Secrets and `database-app`'s host, port and
+database. The lab has no sealed passwords for them: sealed again for it, the two
+Deployments start. The lab sets no `SENTRY_DSN`: the SDK then
 sends nothing, and the lab stays out of production's issues.
 
 Every pod runs as its image's non-root user, with a read-only root filesystem (an
