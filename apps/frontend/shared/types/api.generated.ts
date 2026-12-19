@@ -249,7 +249,7 @@ export interface paths {
         };
         /**
          * Get a pool's matches
-         * @description Retrieves all matches of a pool without pagination, ordered by date ascending. An unknown pool returns an empty list.
+         * @description Retrieves all matches of a pool without pagination, ordered by date ascending. A live match has its score so far. An unknown pool returns an empty list. Results are cached for 60 seconds, or 5 seconds when they hold a live match.
          */
         get: operations["PoolsController_getMatchesByPoolId"];
         put?: never;
@@ -269,7 +269,7 @@ export interface paths {
         };
         /**
          * Get all matches with filters
-         * @description Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. Results are cached for 60 seconds.
+         * @description Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. A live match has its score so far. Results are cached for 60 seconds, or 5 seconds when they hold a live match.
          */
         get: operations["MatchesController_getMatches"];
         put?: never;
@@ -1282,12 +1282,12 @@ export interface components {
              */
             status: "scheduled" | "generating" | "live" | "completed" | "failed";
             /**
-             * @description Home team score
+             * @description Home team score: null before tip-off, the score so far while the match is live (added up from its events), the final score once completed
              * @example 85
              */
             homeTeamScore: number | null;
             /**
-             * @description Away team score
+             * @description Away team score: null before tip-off, the score so far while the match is live (added up from its events), the final score once completed
              * @example 72
              */
             awayTeamScore: number | null;
@@ -1301,7 +1301,7 @@ export interface components {
              * @example false
              */
             overtime: boolean;
-            /** @description Each period's points, in order: Q1–Q4, then each overtime. Empty until the match is played, and for a forfeit. */
+            /** @description Each period's points, in order: Q1–Q4, then each overtime. While the match is live, each period begun, the current one so far. Empty before tip-off, and for a forfeit. */
             periodScores: components["schemas"]["PeriodScoreDto"][];
         };
         TeamRefDto: {
@@ -1430,12 +1430,12 @@ export interface components {
              */
             status: "scheduled" | "generating" | "live" | "completed" | "failed";
             /**
-             * @description Home team score
+             * @description Home team score: null before tip-off, the score so far while the match is live (added up from its events), the final score once completed
              * @example 85
              */
             homeTeamScore: number | null;
             /**
-             * @description Away team score
+             * @description Away team score: null before tip-off, the score so far while the match is live (added up from its events), the final score once completed
              * @example 72
              */
             awayTeamScore: number | null;
@@ -1449,7 +1449,7 @@ export interface components {
              * @example false
              */
             overtime: boolean;
-            /** @description Each period's points, in order: Q1–Q4, then each overtime. Empty until the match is played, and for a forfeit. */
+            /** @description Each period's points, in order: Q1–Q4, then each overtime. While the match is live, each period begun, the current one so far. Empty before tip-off, and for a forfeit. */
             periodScores: components["schemas"]["PeriodScoreDto"][];
             /** @description Match events */
             matchEvents: components["schemas"]["MatchEventDto"][];

@@ -8,6 +8,7 @@ import {
   Gender,
   MADE_SHOT_TYPES,
   MatchStatus,
+  THREE_POINT_SHOT_TYPES,
 } from "@common/constants";
 import { PaginatedResponseDto } from "@common/dto";
 import {
@@ -37,6 +38,7 @@ import type {
   PlayerWithStatsDto,
   ShotDto,
 } from "./dto/matches.response.dto";
+import { foldLiveScores, type LivePeriodRow } from "./live-score";
 import { gameSecondsOf, type MatchClock, matchClock } from "./match-period";
 
 const MATCH_LIST_SELECT = {
@@ -281,7 +283,7 @@ export class MatchesService {
     ]);
 
     return toPage(
-      matches.map((m) => this.mapMatchToDto(m)),
+      await this.withLiveScores(matches.map((m) => this.mapMatchToDto(m))),
       total,
       { page, limit },
     );
@@ -297,7 +299,10 @@ export class MatchesService {
       throw new NotFoundException(`Match with ID ${matchId} not found`);
     }
 
-    return this.mapMatchDetailToDto(match);
+    const [detail] = await this.withLiveScores([
+      this.mapMatchDetailToDto(match),
+    ]);
+    return detail;
   }
 
   async findMatchesByPoolId(poolId: number): Promise<MatchResponseDto[]> {
@@ -307,7 +312,7 @@ export class MatchesService {
       orderBy: [{ startsAt: "asc" }, { id: "asc" }],
     });
 
-    return matches.map((m) => this.mapMatchToDto(m));
+    return this.withLiveScores(matches.map((m) => this.mapMatchToDto(m)));
   }
 
   async findPlayerMatchStatsByMatchId(
@@ -412,6 +417,76 @@ export class MatchesService {
       y: event.shotY!.toNumber(),
       made: MADE_SHOT_TYPES.has(event.eventType as EventType),
     };
+  }
+
+  /**
+   * Gives each live match its score so far and the score of each period it
+   * has begun, added up from its events: the stored scores are written at the
+   * final whistle, and until then ADR 0008 derives the score on read rather
+   * than storing it. One query serves every live match of the response;
+   * a response with none makes no query.
+   *
+   * A point goes to its shooter's team, the event's player for a made shot or
+   * free throw, as the scheduler's period scores count it.
+   *
+   * @param matches - the response's matches, in their order
+   * @returns the same matches, in the same order, each live one scored
+   */
+  private async withLiveScores<T extends MatchResponseDto>(
+    matches: T[],
+  ): Promise<T[]> {
+    const liveIds = matches
+      .filter((match) => match.status === MatchStatus.LIVE)
+      .map((match) => match.id);
+    if (liveIds.length === 0) return matches;
+
+    const twos = [...MADE_SHOT_TYPES].filter(
+      (type) => !THREE_POINT_SHOT_TYPES.has(type),
+    );
+    // The matches are looked up first, and each scoring play's shooter by
+    // primary key: joined plainly, the planner misjudges how few rows the
+    // events leave and scans the whole matches and players tables, about
+    // three times slower for one pool's round (measured on staging).
+    const rows = await this.prisma.client.$queryRaw<LivePeriodRow[]>`
+      WITH live AS MATERIALIZED (
+        SELECT id, home_team_id, away_team_id
+        FROM matches
+        WHERE id = ANY(${liveIds}::int[])
+      )
+      SELECT e.match_id AS "matchId",
+             e.period,
+             COALESCE(SUM(points.value) FILTER (WHERE shooter.team_id = live.home_team_id), 0)::int AS home,
+             COALESCE(SUM(points.value) FILTER (WHERE shooter.team_id = live.away_team_id), 0)::int AS away
+      FROM live
+      JOIN match_events e ON e.match_id = live.id
+      CROSS JOIN LATERAL (
+        SELECT CASE
+                 WHEN e.event_type = ANY(${[...THREE_POINT_SHOT_TYPES]}::text[]) THEN 3
+                 WHEN e.event_type = ANY(${twos}::text[]) THEN 2
+                 WHEN e.event_type = ${EventType.FREE_THROW_MADE} THEN 1
+                 ELSE 0
+               END AS value
+      ) points
+      LEFT JOIN LATERAL (
+        SELECT team_id FROM players WHERE id = e.player_id AND points.value > 0
+      ) shooter ON true
+      WHERE e.period IS NOT NULL
+      GROUP BY e.match_id, e.period
+      ORDER BY e.match_id, e.period
+    `;
+    const scores = foldLiveScores(rows);
+
+    return matches.map((match) => {
+      if (match.status !== MatchStatus.LIVE) return match;
+      // A match tipped off with no event written yet stands at 0–0.
+      const score = scores.get(match.id) ?? { home: 0, away: 0, periods: [] };
+      return {
+        ...match,
+        homeTeamScore: score.home,
+        awayTeamScore: score.away,
+        periodScores: score.periods,
+      };
+    });
   }
 
   /**

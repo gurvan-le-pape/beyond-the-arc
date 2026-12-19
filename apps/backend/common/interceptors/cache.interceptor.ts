@@ -29,10 +29,14 @@ const inFlightByKey = new Map<string, Promise<unknown>>();
  * @param ttlMs - how long an entry lives, in **milliseconds**: cache-manager 7
  *   sits on Keyv, whose `ttl` is milliseconds. A seconds value does not fail;
  *   it expires the entry 1000x early and looks like a cache that never hits.
- *   Pass a `CACHE_TTL` constant.
+ *   Pass a `CACHE_TTL` constant, or a function of the response returning one,
+ *   for a route whose responses go stale at different speeds.
  * @returns the interceptor class for `@UseInterceptors`
  */
-export function CacheInterceptor(ttlMs: number): Type<NestInterceptor> {
+export function CacheInterceptor(
+  ttlMs: number | ((response: unknown) => number),
+): Type<NestInterceptor> {
+  const ttlFor = typeof ttlMs === "number" ? () => ttlMs : ttlMs;
   @Injectable()
   class MixinCacheInterceptor implements NestInterceptor {
     constructor(
@@ -93,9 +97,10 @@ export function CacheInterceptor(ttlMs: number): Type<NestInterceptor> {
       // consumers reference upstream$.
       const upstream$ = next.handle().pipe(
         mergeMap(async (response) => {
-          await this.cacheManager.set(cacheKey, response, ttlMs);
+          const ttl = ttlFor(response);
+          await this.cacheManager.set(cacheKey, response, ttl);
           this.logger.debug(
-            { cacheKey, url, ttl: ttlMs, action: "cache.set" },
+            { cacheKey, url, ttl, action: "cache.set" },
             "Response cached",
           );
           return response;

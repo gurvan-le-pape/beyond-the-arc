@@ -1,0 +1,137 @@
+// apps/backend/test/integration/live-scores.integration.spec.ts
+import { MatchesService } from "@modules/matches/matches.service";
+import type { Client } from "pg";
+import { PrismaService } from "prisma/prisma.service";
+
+import {
+  connect,
+  createPool,
+  insertScheduledMatch,
+  type PoolFixture,
+} from "./harness";
+
+const TIP_OFF = "2099-01-01T12:00:00Z";
+
+/**
+ * A live match's score through real Prisma and PostgreSQL: added up from its
+ * events on read (ADR 0008), the same in each response that holds it, while
+ * the stored scores stay null until the whistle.
+ */
+describe("live scores", () => {
+  let client: Client;
+  let prisma: PrismaService;
+  let service: MatchesService;
+  let pool: PoolFixture;
+  let live: number;
+  let justTippedOff: number;
+  let scheduled: number;
+  const players: Record<string, number> = {};
+
+  const insertPlayer = async (teamId: number, number: number) => {
+    const { rows } = await client.query<{ id: number }>(
+      `INSERT INTO players (name, number, position, height_cm, weight_kg, birthdate, team_id)
+       VALUES ($1, $2, 'SF', 190, 85, '2008-01-01', $3) RETURNING id`,
+      [`Fixture ${number}`, number, teamId],
+    );
+    return rows[0].id;
+  };
+
+  /** Inserts an event with its clock, as the live engine writes one. */
+  const insertEvent = async (
+    matchId: number,
+    eventType: string,
+    period: number,
+    playerId: number | null,
+  ) => {
+    await client.query(
+      `INSERT INTO match_events
+         (match_id, event_type, occurred_at, inserted_at, player_id, period, clock_seconds)
+       VALUES ($1, $2, $3, $3, $4, $5, 300)`,
+      [matchId, eventType, TIP_OFF, playerId, period],
+    );
+  };
+
+  beforeAll(async () => {
+    client = await connect();
+    prisma = new PrismaService();
+    await prisma.onModuleInit();
+    service = new MatchesService(prisma);
+
+    pool = await createPool(client, { letter: "L", teamCount: 4 });
+    const [home, away, third, fourth] = pool.teamIds;
+    players.home = await insertPlayer(home, 4);
+    players.away = await insertPlayer(away, 5);
+
+    live = await insertScheduledMatch(client, home, away, TIP_OFF);
+    justTippedOff = await insertScheduledMatch(client, third, fourth, TIP_OFF);
+    scheduled = await insertScheduledMatch(client, home, third, TIP_OFF);
+    await client.query(
+      "UPDATE matches SET status = 'live' WHERE id = ANY($1)",
+      [[live, justTippedOff]],
+    );
+
+    // Q1 ends 3–3: a three, then a layup and a free throw; a missed free
+    // throw and a steal score nothing. Q2, still being played: a dunk.
+    await insertEvent(live, "made_catch_and_shoot_three", 1, players.home);
+    await insertEvent(live, "made_layup", 1, players.away);
+    await insertEvent(live, "free_throw_made", 1, players.away);
+    await insertEvent(live, "free_throw_missed", 1, players.home);
+    await insertEvent(live, "steal", 1, players.home);
+    await insertEvent(live, "quarter_end", 1, null);
+    await insertEvent(live, "made_dunk", 2, players.home);
+  });
+
+  afterAll(async () => {
+    await client.query("DELETE FROM matches WHERE home_team_id = ANY($1)", [
+      pool.teamIds,
+    ]);
+    await client.query("DELETE FROM teams WHERE id = ANY($1)", [pool.teamIds]);
+    await client.query("DELETE FROM championships WHERE id = $1", [
+      pool.championshipId,
+    ]);
+    await prisma.onApplicationShutdown();
+    await client.end();
+  });
+
+  const LIVE_SCORE = {
+    homeTeamScore: 5,
+    awayTeamScore: 3,
+    periodScores: [
+      { period: 1, home: 3, away: 3 },
+      { period: 2, home: 2, away: 0 },
+    ],
+  };
+
+  it("adds a live match's score up from its events, in each response that holds it", async () => {
+    const byPool = await service.findMatchesByPoolId(pool.poolId);
+    const page = await service.findMatches({ poolId: pool.poolId });
+    const detail = await service.findMatchById(live);
+
+    expect(byPool.find((m) => m.id === live)).toMatchObject(LIVE_SCORE);
+    expect(page.items.find((m) => m.id === live)).toMatchObject(LIVE_SCORE);
+    expect(detail).toMatchObject(LIVE_SCORE);
+  });
+
+  it("stands a live match with no event yet at 0–0, and leaves a scheduled one unscored", async () => {
+    const byPool = await service.findMatchesByPoolId(pool.poolId);
+
+    expect(byPool.find((m) => m.id === justTippedOff)).toMatchObject({
+      homeTeamScore: 0,
+      awayTeamScore: 0,
+      periodScores: [],
+    });
+    expect(byPool.find((m) => m.id === scheduled)).toMatchObject({
+      homeTeamScore: null,
+      awayTeamScore: null,
+      periodScores: [],
+    });
+  });
+
+  it("stores nothing: the match row keeps its null score until the whistle", async () => {
+    const { rows } = await client.query<{ home_team_score: number | null }>(
+      "SELECT home_team_score FROM matches WHERE id = $1",
+      [live],
+    );
+    expect(rows[0].home_team_score).toBeNull();
+  });
+});

@@ -1,9 +1,5 @@
 // apps/backend/modules/matches/matches.controller.ts
-import {
-  CACHE_TTL,
-  LIVE_MATCH_CACHE_CONTROL,
-  MatchStatus,
-} from "@common/constants";
+import { LIVE_MATCH_CACHE_CONTROL, MatchStatus } from "@common/constants";
 import {
   ApiBadQuery,
   ApiEnvelope,
@@ -31,6 +27,7 @@ import {
   MatchPlayerStatsResponseDto,
   MatchResponseDto,
 } from "./dto/matches.response.dto";
+import { matchesCacheTtl } from "./live-cache-ttl";
 import { MatchesService } from "./matches.service";
 
 @ApiTags("matches")
@@ -39,11 +36,11 @@ export class MatchesController {
   constructor(private readonly matchesService: MatchesService) {}
 
   @Get()
-  @UseInterceptors(CacheInterceptor(CACHE_TTL.DYNAMIC_DATA))
+  @UseInterceptors(CacheInterceptor(matchesCacheTtl))
   @ApiOperation({
     summary: "Get all matches with filters",
     description:
-      "Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. Results are cached for 60 seconds.",
+      "Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. A live match has its score so far. Results are cached for 60 seconds, or 5 seconds when they hold a live match.",
   })
   @ApiEnvelopePage(MatchResponseDto, "List of matches successfully retrieved")
   @ApiBadQuery()

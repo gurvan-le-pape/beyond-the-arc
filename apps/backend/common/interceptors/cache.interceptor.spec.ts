@@ -43,7 +43,10 @@ function makeLogger() {
  * Instantiates the mixin interceptor without NestJS DI, injecting deps
  * directly so tests remain fast and free of module bootstrapping overhead.
  */
-function makeInterceptor(ttlMs = 300_000, cacheManager = makeCacheManager()) {
+function makeInterceptor(
+  ttlMs: number | ((response: unknown) => number) = 300_000,
+  cacheManager = makeCacheManager(),
+) {
   // Import inline to pick up the module under test without circular issues.
 
   const { CacheInterceptor } = require("./cache.interceptor");
@@ -384,6 +387,43 @@ describe("CacheInterceptor", () => {
         { total: 15 },
         { total: 637 },
       ]);
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // A TTL that depends on the response
+  // -------------------------------------------------------------------------
+  describe("a TTL given as a function of the response", () => {
+    it("caches each response for the TTL the function gives it", async () => {
+      const ttlFor = (response: unknown) =>
+        (response as { live: boolean }).live ? 5_000 : 60_000;
+      const { instance, cacheManager } = makeInterceptor(ttlFor);
+
+      await lastValueFrom(
+        await instance.intercept(
+          makeContext("/matches?poolId=1"),
+          makeCallHandler({ live: true }),
+        ),
+      );
+      await lastValueFrom(
+        await instance.intercept(
+          makeContext("/matches?poolId=2"),
+          makeCallHandler({ live: false }),
+        ),
+      );
+
+      expect(cacheManager.set).toHaveBeenNthCalledWith(
+        1,
+        expect.any(String),
+        { live: true },
+        5_000,
+      );
+      expect(cacheManager.set).toHaveBeenNthCalledWith(
+        2,
+        expect.any(String),
+        { live: false },
+        60_000,
+      );
     });
   });
 });
