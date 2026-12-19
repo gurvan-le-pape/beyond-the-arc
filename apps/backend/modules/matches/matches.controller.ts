@@ -1,5 +1,9 @@
 // apps/backend/modules/matches/matches.controller.ts
-import { LIVE_MATCH_CACHE_CONTROL, MatchStatus } from "@common/constants";
+import {
+  CACHE_TTL,
+  LIVE_MATCH_CACHE_CONTROL,
+  MatchStatus,
+} from "@common/constants";
 import {
   ApiBadQuery,
   ApiEnvelope,
@@ -21,8 +25,14 @@ import {
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { Response } from "express";
 
-import { GetMatchesQueryDto } from "./dto/matches.query.dto";
 import {
+  GetMatchDayQueryDto,
+  GetMatchDaysQueryDto,
+  GetMatchesQueryDto,
+} from "./dto/matches.query.dto";
+import {
+  ChampionshipMatchesDto,
+  MatchDaysResponseDto,
   MatchDetailResponseDto,
   MatchPlayerStatsResponseDto,
   MatchResponseDto,
@@ -48,6 +58,39 @@ export class MatchesController {
     @Query() query: GetMatchesQueryDto,
   ): Promise<PaginatedResponseDto<MatchResponseDto>> {
     return this.matchesService.findMatches(query);
+  }
+
+  @Get("by-championship")
+  @UseInterceptors(CacheInterceptor(matchesCacheTtl))
+  @ApiOperation({
+    summary: "Get one day's matches, grouped by championship",
+    description:
+      "Retrieves the matches of one competition day (Europe/Paris), grouped by championship and paginated by championship, most prominent first: level (national, regional, departmental), then category (Seniors, then U21 down to U11), then division, then championship ID. Within a championship, by pool letter, then tip-off, then match ID. Takes the matches list's competition filters. A live match has its score so far. Results are cached for 60 seconds, or 5 seconds when they hold a live match.",
+  })
+  @ApiEnvelopePage(
+    ChampionshipMatchesDto,
+    "The day's championships with their matches (may be empty)",
+  )
+  @ApiBadQuery()
+  async getMatchDay(
+    @Query() query: GetMatchDayQueryDto,
+  ): Promise<PaginatedResponseDto<ChampionshipMatchesDto>> {
+    return this.matchesService.findMatchDay(query);
+  }
+
+  @Get("days")
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.DYNAMIC_DATA))
+  @ApiOperation({
+    summary: "Get the match days around a date",
+    description:
+      "Retrieves the latest competition day before the date with a match, and the earliest after it (Europe/Paris), for a page with no match that day to look back and ahead. Results are cached for 1 minute.",
+  })
+  @ApiEnvelope(MatchDaysResponseDto, "The nearest match days on either side")
+  @ApiBadQuery()
+  async getMatchDays(
+    @Query() query: GetMatchDaysQueryDto,
+  ): Promise<MatchDaysResponseDto> {
+    return this.matchesService.findMatchDays(query);
   }
 
   @Get(":id")

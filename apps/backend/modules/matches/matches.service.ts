@@ -16,6 +16,7 @@ import {
   type BoxScoreLine,
   buildClubOrganizationWhere,
   buildPoolScopeWhere,
+  byProminence,
   mapPlayerSummary,
   nameContains,
   parseBoxScore,
@@ -23,14 +24,20 @@ import {
   toPage,
 } from "@common/utils";
 import { Injectable, NotFoundException } from "@nestjs/common";
-import { fromZonedTime } from "date-fns-tz";
+import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 import { PrismaService } from "prisma/prisma.service";
 
 import { Prisma } from "../../prisma/generated/prisma/client";
 import { aggregateTeamMatchStats } from "./aggregate-team-match-stats";
-import type { GetMatchesQueryDto } from "./dto/matches.query.dto";
 import type {
+  GetMatchDayQueryDto,
+  GetMatchDaysQueryDto,
+  GetMatchesQueryDto,
+} from "./dto/matches.query.dto";
+import type {
+  ChampionshipMatchesDto,
   MatchChampionshipRefDto,
+  MatchDaysResponseDto,
   MatchDetailResponseDto,
   MatchEventDto,
   MatchPlayerStatsResponseDto,
@@ -291,6 +298,104 @@ export class MatchesService {
       total,
       { page, limit },
     );
+  }
+
+  /**
+   * One competition day's matches, grouped by championship, a page of
+   * championships at a time: the matches of today, or of any day.
+   *
+   * @remarks
+   * Championships are ordered most prominent first (`byProminence`), as the
+   * home page's round is. Their order needs the category's rank, which the
+   * database does not have, so the day's championships are fetched as sort
+   * keys and sorted here; only the page's matches are loaded in full. A live
+   * match has its score so far.
+   *
+   * @param filters - the day, the competition filters and the page
+   * @returns the page's championships, each with its matches of the day
+   */
+  async findMatchDay(
+    filters: GetMatchDayQueryDto,
+  ): Promise<PaginatedResponseDto<ChampionshipMatchesDto>> {
+    const { page, limit, skip } = resolvePagination(filters);
+    const where = this.buildWhereClause(filters);
+
+    const candidates = await this.prisma.client.championships.findMany({
+      where: {
+        pools: { some: { teams: { some: { homeMatches: { some: where } } } } },
+      },
+      select: { id: true, level: true, category: true, division: true },
+    });
+    const pageIds = candidates
+      .sort(byProminence)
+      .slice(skip, skip + limit)
+      .map(({ id }) => id);
+
+    const matches = await this.prisma.client.matches.findMany({
+      where: {
+        AND: [
+          where,
+          { homeTeam: { pool: { championshipId: { in: pageIds } } } },
+        ],
+      },
+      select: MATCH_LIST_SELECT,
+      orderBy: [
+        { homeTeam: { pool: { letter: "asc" } } },
+        { startsAt: "asc" },
+        { id: "asc" },
+      ],
+    });
+    const scored = await this.withLiveScores(
+      matches.map((m) => this.mapMatchToDto(m)),
+    );
+
+    const groups = new Map<number, ChampionshipMatchesDto>();
+    for (const match of scored) {
+      const { championship } = match.pool;
+      const group = groups.get(championship.id);
+      if (group) group.matches.push(match);
+      else groups.set(championship.id, { championship, matches: [match] });
+    }
+
+    // Every id on the page came from a championship with a match that day,
+    // under the same filters: that is the filter that selected it.
+    return toPage(
+      pageIds.map((id) => groups.get(id)!),
+      candidates.length,
+      { page, limit },
+    );
+  }
+
+  /**
+   * The competition days with a match nearest to a date, before and after
+   * it: where a page with no match that day looks back and ahead.
+   *
+   * @param query - the day to look around, in the competition's time zone
+   * @returns the latest day before it and the earliest after it, as
+   *   `YYYY-MM-DD` in the competition's time zone; null on a side with none
+   */
+  async findMatchDays({
+    date,
+  }: GetMatchDaysQueryDto): Promise<MatchDaysResponseDto> {
+    const day = this.competitionDay(date);
+    const [before, after] = await Promise.all([
+      this.prisma.client.matches.findFirst({
+        where: { startsAt: { lt: day.gte } },
+        orderBy: { startsAt: "desc" },
+        select: { startsAt: true },
+      }),
+      this.prisma.client.matches.findFirst({
+        where: { startsAt: { gte: day.lt } },
+        orderBy: { startsAt: "asc" },
+        select: { startsAt: true },
+      }),
+    ]);
+    const dayOf = (match: { startsAt: Date } | null) =>
+      match
+        ? formatInTimeZone(match.startsAt, COMPETITION_TIME_ZONE, "yyyy-MM-dd")
+        : null;
+
+    return { previous: dayOf(before), next: dayOf(after) };
   }
 
   async findMatchById(matchId: number): Promise<MatchDetailResponseDto> {
@@ -747,7 +852,7 @@ export class MatchesService {
    *
    * @param date - the day, as `YYYY-MM-DD` in the competition's time zone
    */
-  private competitionDay(date: string): Prisma.DateTimeFilter {
+  private competitionDay(date: string): { gte: Date; lt: Date } {
     const nextDay = new Date(`${date}T00:00:00Z`);
     nextDay.setUTCDate(nextDay.getUTCDate() + 1);
 

@@ -566,3 +566,40 @@ export class MatchDetailResponseDto extends MatchResponseDto {
   })
   matchEvents!: MatchEventDto[];
 }
+
+/** One championship's matches of a competition day. */
+export class ChampionshipMatchesDto {
+  @ApiProperty({
+    description: "The championship",
+    type: MatchChampionshipRefDto,
+  })
+  championship!: MatchChampionshipRefDto;
+
+  @ApiProperty({
+    description:
+      "Its matches of the day, by pool letter, then tip-off, then id; a live match with its score so far",
+    type: [MatchResponseDto],
+  })
+  matches!: MatchResponseDto[];
+}
+
+/** The competition days with a match, nearest to a date on either side. */
+export class MatchDaysResponseDto {
+  @ApiProperty({
+    description:
+      "The latest day before the date with a match (YYYY-MM-DD, Europe/Paris); null when there is none",
+    example: "2026-12-13",
+    type: String,
+    nullable: true,
+  })
+  previous!: string | null;
+
+  @ApiProperty({
+    description:
+      "The earliest day after the date with a match (YYYY-MM-DD, Europe/Paris); null when there is none",
+    example: "2026-12-19",
+    type: String,
+    nullable: true,
+  })
+  next!: string | null;
+}

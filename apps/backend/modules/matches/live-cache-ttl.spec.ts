@@ -30,4 +30,20 @@ describe("matchesCacheTtl", () => {
       CACHE_TTL.DYNAMIC_DATA,
     );
   });
+
+  it("looks inside a page of championship groups, at their matches", () => {
+    const group = (...statuses: string[]) => ({
+      championship: { id: 1 },
+      matches: statuses.map(match),
+    });
+
+    expect(
+      matchesCacheTtl({
+        items: [group(MatchStatus.COMPLETED), group(MatchStatus.LIVE)],
+      }),
+    ).toBe(CACHE_TTL.LIVE_DATA);
+    expect(
+      matchesCacheTtl({ items: [group(MatchStatus.COMPLETED), group()] }),
+    ).toBe(CACHE_TTL.DYNAMIC_DATA);
+  });
 });

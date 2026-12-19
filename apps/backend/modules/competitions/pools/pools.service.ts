@@ -1,6 +1,7 @@
 // apps/backend/modules/competitions/pools/pools.service.ts
-import { Category, CompetitionLevel, MatchStatus } from "@common/constants";
+import { MatchStatus } from "@common/constants";
 import {
+  byProminence,
   computeStandings,
   countMatchdays,
   STANDING_MATCH_SELECT,
@@ -16,32 +17,6 @@ import { buildRecentForm } from "./recent-form";
 
 /** Most recent pools returned by {@link PoolsService.findRecentPools}. */
 const RECENT_POOLS_LIMIT = 10;
-
-/**
- * Tie-break between pools that played the same round, most prominent first:
- * level, then category, then division (lower first), then pool id.
- */
-const RECENT_POOLS_LEVEL_ORDER: readonly string[] = [
-  CompetitionLevel.NATIONAL,
-  CompetitionLevel.REGIONAL,
-  CompetitionLevel.DEPARTMENTAL,
-];
-const RECENT_POOLS_CATEGORY_ORDER: readonly string[] = [
-  Category.SENIORS,
-  Category.U21,
-  Category.U18,
-  Category.U15,
-  Category.U13,
-  Category.U11,
-];
-
-/**
- * Position of `value` in `order`, with unknown values after every known one.
- */
-const rankIn = (order: readonly string[], value: string): number => {
-  const index = order.indexOf(value);
-  return index === -1 ? order.length : index;
-};
 
 /** The fields of a team that a standings row shows. */
 const STANDING_TEAM_SELECT = {
@@ -103,19 +78,8 @@ export class PoolsService {
     });
 
     const recentIds = candidates
-      .map(({ id, championship }) => ({
-        id,
-        level: rankIn(RECENT_POOLS_LEVEL_ORDER, championship.level),
-        category: rankIn(RECENT_POOLS_CATEGORY_ORDER, championship.category),
-        division: championship.division,
-      }))
-      .sort(
-        (a, b) =>
-          a.level - b.level ||
-          a.category - b.category ||
-          a.division - b.division ||
-          a.id - b.id,
-      )
+      .map(({ id, championship }) => ({ id, ...championship }))
+      .sort(byProminence)
       .slice(0, RECENT_POOLS_LIMIT)
       .map(({ id }) => id);
 

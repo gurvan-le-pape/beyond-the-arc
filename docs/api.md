@@ -248,13 +248,17 @@ Each row is a team's record in the pool — games played, won, lost and forfeite
 
 | Method | Path                             | Description                                    | Cached |
 | ------ | -------------------------------- | ---------------------------------------------- | ------ |
-| GET    | `/matches`                       | Paginated matches with filters                 | 60 sec |
+| GET    | `/matches`                       | Paginated matches with filters                 | 60 sec, 5 sec when live |
+| GET    | `/matches/by-championship`       | One day's matches, grouped by championship     | 60 sec, 5 sec when live |
+| GET    | `/matches/days`                  | The match days before and after a date         | 60 sec |
 | GET    | `/matches/:id`              | Single match with full detail                  | No     |
 | GET    | `/matches/:id/player-stats` | Player statistics for a match, grouped by team | No     |
 
 A match's events come with its detail, as `matchEvents`, ordered by `occurredAt`; they have no endpoint of their own.
 
 `GET /matches` supports the most extensive filter set in the API: `level`, `division`, `committeeId`, `leagueId`, `category`, `gender`, `poolId`, `matchday`, `date` (YYYY-MM-DD), and `search` (club name). Default pagination: `page: 1`, `limit: 50`, max `limit: 100`.
+
+`GET /matches/by-championship?date=` is a day of the competition (Europe/Paris), for the Today page. It takes the same filters as `GET /matches`, with `date` required. It is paged by **championship**, not by match: each item is a championship with all its matches that day, by pool letter, then tip-off. Championships come most prominent first, as `GET /pools/recent` orders pools (`byProminence` in `common/utils`). A day of 4,200 matches holds about 1,300 championships. `GET /matches/days?date=` gives the nearest day with a match on either side (`previous`, `next`, `null` where there is none), which a day without matches looks back and ahead to.
 
 ---
 
