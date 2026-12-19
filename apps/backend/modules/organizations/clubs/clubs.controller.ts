@@ -11,6 +11,7 @@ import {
 import { PaginatedResponseDto } from "@common/dto";
 import { CacheInterceptor } from "@common/interceptors";
 import { ParseEntityIdPipe } from "@common/pipes";
+import { MatchesService } from "@modules/matches/matches.service";
 import { Controller, Get, Param, Query, UseInterceptors } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 
@@ -19,12 +20,16 @@ import { GetClubsQueryDto } from "./dto/clubs.query.dto";
 import {
   ClubBasicResponseDto,
   ClubDetailedResponseDto,
+  LiveClubsResponseDto,
 } from "./dto/clubs.response.dto";
 
 @ApiTags("clubs")
 @Controller("clubs")
 export class ClubsController {
-  constructor(private readonly clubsService: ClubsService) {}
+  constructor(
+    private readonly clubsService: ClubsService,
+    private readonly matchesService: MatchesService,
+  ) {}
 
   @Get("all")
   @UseInterceptors(CacheInterceptor(CACHE_TTL.MODERATE_DATA))
@@ -36,6 +41,18 @@ export class ClubsController {
   @ApiEnvelopeList(ClubBasicResponseDto, "Flat list of all clubs")
   async getAllClubs(): Promise<ClubBasicResponseDto[]> {
     return this.clubsService.findAllClubs();
+  }
+
+  @Get("live")
+  @UseInterceptors(CacheInterceptor(CACHE_TTL.LIVE_DATA))
+  @ApiOperation({
+    summary: "Get the clubs playing now",
+    description:
+      "Retrieves the IDs of the clubs with a team in a match being played, home or away, for the map to show them. Results are cached for 5 seconds.",
+  })
+  @ApiEnvelope(LiveClubsResponseDto, "The clubs playing now")
+  async getLiveClubs(): Promise<LiveClubsResponseDto> {
+    return { clubIds: await this.matchesService.findLiveClubIds() };
   }
 
   @Get()

@@ -9,6 +9,7 @@ import { LG_UP, useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import type { ClubBasic } from "../../../../types/ClubBasic";
 import { Backdrop } from "./Backdrop";
 import { ClubList } from "./ClubList";
+import { type LiveFilter, LiveSwitch } from "./LiveSwitch";
 import { OpenButton } from "./OpenButton";
 import { PanelFocus } from "./PanelFocus";
 import { PanelHeader } from "./PanelHeader";
@@ -20,6 +21,8 @@ interface SidePanelProps {
   query: string;
   onQueryChange: (query: string) => void;
   onClearSearch: () => void;
+  /** The "Live now" switch: only the clubs playing now on the map and in the list. */
+  liveFilter: LiveFilter;
 }
 
 /**
@@ -40,6 +43,7 @@ export const SidePanel = memo(function SidePanel({
   query,
   onQueryChange,
   onClearSearch,
+  liveFilter,
 }: SidePanelProps) {
   // Open on wide screens only. Below `lg` the panel covers the map (full width
   // under `sm`, behind a backdrop up to `lg`), so a phone landed on a list with
@@ -72,12 +76,13 @@ export const SidePanel = memo(function SidePanel({
       <PanelHeader clubCount={clubs.length} onClose={handleToggleOpen} />
 
       <div className="flex-1 flex flex-col overflow-hidden">
-        <div className="p-4 border-b border-divide flex-shrink-0">
+        <div className="p-4 border-b border-divide flex-shrink-0 space-y-3">
           <SearchBar
             query={query}
             onQueryChange={onQueryChange}
             onClear={onClearSearch}
           />
+          <LiveSwitch {...liveFilter} />
         </div>
 
         <ClubList clubs={clubs} query={query} onClubClick={handleClubClick} />

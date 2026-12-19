@@ -58,7 +58,8 @@ describe("live scores", () => {
     await prisma.onModuleInit();
     service = new MatchesService(prisma);
 
-    pool = await createPool(client, { letter: "L", teamCount: 4 });
+    // The fifth team plays nothing live.
+    pool = await createPool(client, { letter: "L", teamCount: 5 });
     const [home, away, third, fourth] = pool.teamIds;
     players.home = await insertPlayer(home, 4);
     players.away = await insertPlayer(away, 5);
@@ -155,5 +156,13 @@ describe("live scores", () => {
       [live],
     );
     expect(rows[0].home_team_score).toBeNull();
+  });
+
+  it("lists the clubs playing now, home and away, each once and ascending", async () => {
+    const clubIds = await service.findLiveClubIds();
+
+    expect(clubIds).toEqual(expect.arrayContaining(pool.clubIds.slice(0, 4)));
+    expect(clubIds).not.toContain(pool.clubIds[4]);
+    expect(clubIds).toEqual([...new Set(clubIds)].sort((a, b) => a - b));
   });
 });

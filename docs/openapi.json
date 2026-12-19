@@ -49,6 +49,37 @@
         ]
       }
     },
+    "/api/clubs/live": {
+      "get": {
+        "description": "Retrieves the IDs of the clubs with a team in a match being played, home or away, for the map to show them. Results are cached for 5 seconds.",
+        "operationId": "ClubsController_getLiveClubs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The clubs playing now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LiveClubsResponseDto"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get the clubs playing now",
+        "tags": [
+          "clubs"
+        ]
+      }
+    },
     "/api/clubs": {
       "get": {
         "description": "Retrieves clubs filtered by competition level, committee, league and name search. Supports pagination via page and limit parameters. Results are cached for 5 minutes.",
@@ -239,6 +270,553 @@
         "summary": "Get club by ID",
         "tags": [
           "clubs"
+        ]
+      }
+    },
+    "/api/matches": {
+      "get": {
+        "description": "Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. A live match has its score so far. Results are cached for 60 seconds, or 5 seconds when they hold a live match.",
+        "operationId": "MatchesController_getMatches",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Items per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "level",
+            "required": false,
+            "in": "query",
+            "description": "Competition level filter",
+            "schema": {
+              "example": "regional",
+              "type": "string",
+              "enum": [
+                "departmental",
+                "regional",
+                "national"
+              ]
+            }
+          },
+          {
+            "name": "committeeId",
+            "required": false,
+            "in": "query",
+            "description": "Committee ID: clubs of that committee, at any competition level",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "leagueId",
+            "required": false,
+            "in": "query",
+            "description": "League ID: clubs in that league's area, at any competition level",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "description": "Age category filter",
+            "schema": {
+              "example": "U18",
+              "type": "string",
+              "enum": [
+                "U11",
+                "U13",
+                "U15",
+                "U18",
+                "U21",
+                "Seniors"
+              ]
+            }
+          },
+          {
+            "name": "gender",
+            "required": false,
+            "in": "query",
+            "description": "Gender filter",
+            "schema": {
+              "example": "male",
+              "type": "string",
+              "enum": [
+                "male",
+                "female"
+              ]
+            }
+          },
+          {
+            "name": "division",
+            "required": false,
+            "in": "query",
+            "description": "Division number to filter matches",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "poolId",
+            "required": false,
+            "in": "query",
+            "description": "Pool ID to filter matches",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "matchday",
+            "required": false,
+            "in": "query",
+            "description": "Matchday number",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "Date filter (YYYY-MM-DD format)",
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "example": "2024-02-05",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search by club name (case-insensitive partial match)",
+            "schema": {
+              "maxLength": 100,
+              "example": "Paris",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of matches successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PaginatedResponseDto"
+                        },
+                        {
+                          "properties": {
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/MatchResponseDto"
+                              }
+                            }
+                          },
+                          "required": [
+                            "items"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get all matches with filters",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
+    "/api/matches/by-championship": {
+      "get": {
+        "description": "Retrieves the matches of one competition day (Europe/Paris), grouped by championship and paginated by championship, most prominent first: level (national, regional, departmental), then category (Seniors, then U21 down to U11), then division, then championship ID. Within a championship, by pool letter, then tip-off, then match ID. Takes the matches list's competition filters. A live match has its score so far. Results are cached for 60 seconds, or 5 seconds when they hold a live match.",
+        "operationId": "MatchesController_getMatchDay",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Items per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "level",
+            "required": false,
+            "in": "query",
+            "description": "Competition level filter",
+            "schema": {
+              "example": "regional",
+              "type": "string",
+              "enum": [
+                "departmental",
+                "regional",
+                "national"
+              ]
+            }
+          },
+          {
+            "name": "committeeId",
+            "required": false,
+            "in": "query",
+            "description": "Committee ID: clubs of that committee, at any competition level",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "leagueId",
+            "required": false,
+            "in": "query",
+            "description": "League ID: clubs in that league's area, at any competition level",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "description": "Age category filter",
+            "schema": {
+              "example": "U18",
+              "type": "string",
+              "enum": [
+                "U11",
+                "U13",
+                "U15",
+                "U18",
+                "U21",
+                "Seniors"
+              ]
+            }
+          },
+          {
+            "name": "gender",
+            "required": false,
+            "in": "query",
+            "description": "Gender filter",
+            "schema": {
+              "example": "male",
+              "type": "string",
+              "enum": [
+                "male",
+                "female"
+              ]
+            }
+          },
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "description": "The competition day (YYYY-MM-DD), in the competition's time zone (Europe/Paris)",
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "example": "2024-02-05",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The day's championships with their matches (may be empty)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PaginatedResponseDto"
+                        },
+                        {
+                          "properties": {
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/ChampionshipMatchesDto"
+                              }
+                            }
+                          },
+                          "required": [
+                            "items"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get one day's matches, grouped by championship",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
+    "/api/matches/days": {
+      "get": {
+        "description": "Retrieves the latest competition day before the date with a match, and the earliest after it (Europe/Paris), for a page with no match that day to look back and ahead. Results are cached for 1 minute.",
+        "operationId": "MatchesController_getMatchDays",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "description": "The day to look around (YYYY-MM-DD), in the competition's time zone (Europe/Paris)",
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "example": "2024-02-05",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The nearest match days on either side",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MatchDaysResponseDto"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get the match days around a date",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
+    "/api/matches/{id}": {
+      "get": {
+        "description": "Retrieves detailed information about a specific match including teams, pool, and events. A live match is sent with `Cache-Control: public, s-maxage=5`: it changes with every tick of the engine.",
+        "operationId": "MatchesController_getMatchById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Match ID",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Match successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MatchDetailResponseDto"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid ID format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Match not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get match by ID",
+        "tags": [
+          "matches"
+        ]
+      }
+    },
+    "/api/matches/{id}/player-stats": {
+      "get": {
+        "description": "Retrieves all player statistics for a specific match, grouped by team",
+        "operationId": "MatchesController_getPlayerMatchStats",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Match ID",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Player stats successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MatchPlayerStatsResponseDto"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid ID format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Match not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get player stats for a match",
+        "tags": [
+          "matches"
         ]
       }
     },
@@ -811,553 +1389,6 @@
         "summary": "Get a pool's matches",
         "tags": [
           "pools"
-        ]
-      }
-    },
-    "/api/matches": {
-      "get": {
-        "description": "Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. A live match has its score so far. Results are cached for 60 seconds, or 5 seconds when they hold a live match.",
-        "operationId": "MatchesController_getMatches",
-        "parameters": [
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "description": "Page number",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100000,
-              "default": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "description": "Items per page",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "default": 50,
-              "type": "number"
-            }
-          },
-          {
-            "name": "level",
-            "required": false,
-            "in": "query",
-            "description": "Competition level filter",
-            "schema": {
-              "example": "regional",
-              "type": "string",
-              "enum": [
-                "departmental",
-                "regional",
-                "national"
-              ]
-            }
-          },
-          {
-            "name": "committeeId",
-            "required": false,
-            "in": "query",
-            "description": "Committee ID: clubs of that committee, at any competition level",
-            "schema": {
-              "minimum": 1,
-              "example": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "leagueId",
-            "required": false,
-            "in": "query",
-            "description": "League ID: clubs in that league's area, at any competition level",
-            "schema": {
-              "minimum": 1,
-              "example": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "category",
-            "required": false,
-            "in": "query",
-            "description": "Age category filter",
-            "schema": {
-              "example": "U18",
-              "type": "string",
-              "enum": [
-                "U11",
-                "U13",
-                "U15",
-                "U18",
-                "U21",
-                "Seniors"
-              ]
-            }
-          },
-          {
-            "name": "gender",
-            "required": false,
-            "in": "query",
-            "description": "Gender filter",
-            "schema": {
-              "example": "male",
-              "type": "string",
-              "enum": [
-                "male",
-                "female"
-              ]
-            }
-          },
-          {
-            "name": "division",
-            "required": false,
-            "in": "query",
-            "description": "Division number to filter matches",
-            "schema": {
-              "minimum": 1,
-              "example": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "poolId",
-            "required": false,
-            "in": "query",
-            "description": "Pool ID to filter matches",
-            "schema": {
-              "minimum": 1,
-              "example": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "matchday",
-            "required": false,
-            "in": "query",
-            "description": "Matchday number",
-            "schema": {
-              "minimum": 1,
-              "example": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "date",
-            "required": false,
-            "in": "query",
-            "description": "Date filter (YYYY-MM-DD format)",
-            "schema": {
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-              "example": "2024-02-05",
-              "type": "string"
-            }
-          },
-          {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "description": "Search by club name (case-insensitive partial match)",
-            "schema": {
-              "maxLength": 100,
-              "example": "Paris",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "List of matches successfully retrieved",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/PaginatedResponseDto"
-                        },
-                        {
-                          "properties": {
-                            "items": {
-                              "type": "array",
-                              "items": {
-                                "$ref": "#/components/schemas/MatchResponseDto"
-                              }
-                            }
-                          },
-                          "required": [
-                            "items"
-                          ]
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "data"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid query parameters",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Get all matches with filters",
-        "tags": [
-          "matches"
-        ]
-      }
-    },
-    "/api/matches/by-championship": {
-      "get": {
-        "description": "Retrieves the matches of one competition day (Europe/Paris), grouped by championship and paginated by championship, most prominent first: level (national, regional, departmental), then category (Seniors, then U21 down to U11), then division, then championship ID. Within a championship, by pool letter, then tip-off, then match ID. Takes the matches list's competition filters. A live match has its score so far. Results are cached for 60 seconds, or 5 seconds when they hold a live match.",
-        "operationId": "MatchesController_getMatchDay",
-        "parameters": [
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "description": "Page number",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100000,
-              "default": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "description": "Items per page",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "default": 50,
-              "type": "number"
-            }
-          },
-          {
-            "name": "level",
-            "required": false,
-            "in": "query",
-            "description": "Competition level filter",
-            "schema": {
-              "example": "regional",
-              "type": "string",
-              "enum": [
-                "departmental",
-                "regional",
-                "national"
-              ]
-            }
-          },
-          {
-            "name": "committeeId",
-            "required": false,
-            "in": "query",
-            "description": "Committee ID: clubs of that committee, at any competition level",
-            "schema": {
-              "minimum": 1,
-              "example": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "leagueId",
-            "required": false,
-            "in": "query",
-            "description": "League ID: clubs in that league's area, at any competition level",
-            "schema": {
-              "minimum": 1,
-              "example": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "category",
-            "required": false,
-            "in": "query",
-            "description": "Age category filter",
-            "schema": {
-              "example": "U18",
-              "type": "string",
-              "enum": [
-                "U11",
-                "U13",
-                "U15",
-                "U18",
-                "U21",
-                "Seniors"
-              ]
-            }
-          },
-          {
-            "name": "gender",
-            "required": false,
-            "in": "query",
-            "description": "Gender filter",
-            "schema": {
-              "example": "male",
-              "type": "string",
-              "enum": [
-                "male",
-                "female"
-              ]
-            }
-          },
-          {
-            "name": "date",
-            "required": true,
-            "in": "query",
-            "description": "The competition day (YYYY-MM-DD), in the competition's time zone (Europe/Paris)",
-            "schema": {
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-              "example": "2024-02-05",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The day's championships with their matches (may be empty)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "allOf": [
-                        {
-                          "$ref": "#/components/schemas/PaginatedResponseDto"
-                        },
-                        {
-                          "properties": {
-                            "items": {
-                              "type": "array",
-                              "items": {
-                                "$ref": "#/components/schemas/ChampionshipMatchesDto"
-                              }
-                            }
-                          },
-                          "required": [
-                            "items"
-                          ]
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "data"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid query parameters",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Get one day's matches, grouped by championship",
-        "tags": [
-          "matches"
-        ]
-      }
-    },
-    "/api/matches/days": {
-      "get": {
-        "description": "Retrieves the latest competition day before the date with a match, and the earliest after it (Europe/Paris), for a page with no match that day to look back and ahead. Results are cached for 1 minute.",
-        "operationId": "MatchesController_getMatchDays",
-        "parameters": [
-          {
-            "name": "date",
-            "required": true,
-            "in": "query",
-            "description": "The day to look around (YYYY-MM-DD), in the competition's time zone (Europe/Paris)",
-            "schema": {
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-              "example": "2024-02-05",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The nearest match days on either side",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/MatchDaysResponseDto"
-                    }
-                  },
-                  "required": [
-                    "data"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid query parameters",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Get the match days around a date",
-        "tags": [
-          "matches"
-        ]
-      }
-    },
-    "/api/matches/{id}": {
-      "get": {
-        "description": "Retrieves detailed information about a specific match including teams, pool, and events. A live match is sent with `Cache-Control: public, s-maxage=5`: it changes with every tick of the engine.",
-        "operationId": "MatchesController_getMatchById",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Match ID",
-            "schema": {
-              "example": 1,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Match successfully retrieved",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/MatchDetailResponseDto"
-                    }
-                  },
-                  "required": [
-                    "data"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid ID format",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Match not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Get match by ID",
-        "tags": [
-          "matches"
-        ]
-      }
-    },
-    "/api/matches/{id}/player-stats": {
-      "get": {
-        "description": "Retrieves all player statistics for a specific match, grouped by team",
-        "operationId": "MatchesController_getPlayerMatchStats",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "description": "Match ID",
-            "schema": {
-              "example": 1,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Player stats successfully retrieved",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/MatchPlayerStatsResponseDto"
-                    }
-                  },
-                  "required": [
-                    "data"
-                  ]
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid ID format",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Match not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Get player stats for a match",
-        "tags": [
-          "matches"
         ]
       }
     },
@@ -2335,6 +2366,26 @@
           "leagueId"
         ]
       },
+      "LiveClubsResponseDto": {
+        "type": "object",
+        "properties": {
+          "clubIds": {
+            "description": "IDs of the clubs with a team in a match being played, home or away, ascending",
+            "example": [
+              12,
+              340,
+              1873
+            ],
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "clubIds"
+        ]
+      },
       "PaginatedResponseDto": {
         "type": "object",
         "properties": {
@@ -2701,559 +2752,6 @@
           "teams"
         ]
       },
-      "DepartmentResponseDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "Department name",
-            "example": "Ain"
-          },
-          "code": {
-            "type": "string",
-            "description": "Department code",
-            "example": "01"
-          }
-        },
-        "required": [
-          "name",
-          "code"
-        ]
-      },
-      "CommitteeResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "description": "Committee unique identifier",
-            "example": 1
-          },
-          "name": {
-            "type": "string",
-            "description": "Committee name",
-            "example": "COMITE DE L'AIN DE BASKET-BALL"
-          },
-          "address": {
-            "type": "string",
-            "nullable": true,
-            "description": "Committee address",
-            "example": "1 rue du Comité, 35000 Rennes"
-          },
-          "leagueId": {
-            "type": "number",
-            "description": "Associated league ID",
-            "example": 10
-          },
-          "department": {
-            "description": "Associated department information",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DepartmentResponseDto"
-              }
-            ]
-          },
-          "clubCount": {
-            "type": "number",
-            "description": "Number of clubs in this committee",
-            "example": 15
-          },
-          "ffbbUrl": {
-            "type": "string",
-            "nullable": true,
-            "description": "The committee's page on the FFBB competitions site, where its contact details are kept up to date",
-            "example": "https://competitions.ffbb.com/ligues/sud/comites/0013"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "address",
-          "leagueId",
-          "department",
-          "clubCount",
-          "ffbbUrl"
-        ]
-      },
-      "CommitteeLeagueRegionDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "Region name",
-            "example": "Auvergne-Rhône-Alpes"
-          }
-        },
-        "required": [
-          "name"
-        ]
-      },
-      "CommitteeLeagueRefDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "description": "League ID",
-            "example": 1
-          },
-          "region": {
-            "description": "The region the league is named after",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CommitteeLeagueRegionDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "region"
-        ]
-      },
-      "ClubNameRefDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "description": "Club ID",
-            "example": 1
-          },
-          "name": {
-            "type": "string",
-            "description": "Club name",
-            "example": "AS Monaco Basket"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ]
-      },
-      "CommitteeDetailResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "description": "Committee unique identifier",
-            "example": 1
-          },
-          "name": {
-            "type": "string",
-            "description": "Committee name",
-            "example": "COMITE DE L'AIN DE BASKET-BALL"
-          },
-          "address": {
-            "type": "string",
-            "nullable": true,
-            "description": "Committee address",
-            "example": "1 rue du Comité, 35000 Rennes"
-          },
-          "leagueId": {
-            "type": "number",
-            "description": "Associated league ID",
-            "example": 10
-          },
-          "department": {
-            "description": "Associated department information",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DepartmentResponseDto"
-              }
-            ]
-          },
-          "clubCount": {
-            "type": "number",
-            "description": "Number of clubs in this committee",
-            "example": 15
-          },
-          "ffbbUrl": {
-            "type": "string",
-            "nullable": true,
-            "description": "The committee's page on the FFBB competitions site, where its contact details are kept up to date",
-            "example": "https://competitions.ffbb.com/ligues/sud/comites/0013"
-          },
-          "league": {
-            "description": "The regional league the committee belongs to",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CommitteeLeagueRefDto"
-              }
-            ]
-          },
-          "clubs": {
-            "description": "Every club of the committee, by name",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ClubNameRefDto"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "address",
-          "leagueId",
-          "department",
-          "clubCount",
-          "ffbbUrl",
-          "league",
-          "clubs"
-        ]
-      },
-      "RegionDto": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "description": "Region code",
-            "example": "BRE"
-          },
-          "name": {
-            "type": "string",
-            "description": "Region name",
-            "example": "Bretagne"
-          }
-        },
-        "required": [
-          "code",
-          "name"
-        ]
-      },
-      "LeagueResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "description": "League unique identifier",
-            "example": 1
-          },
-          "name": {
-            "type": "string",
-            "description": "League name",
-            "example": "LIGUE REGIONALE BRETAGNE DE BASKET-BALL"
-          },
-          "address": {
-            "type": "string",
-            "nullable": true,
-            "description": "League address",
-            "example": "1 rue de la Ligue, 35000 Rennes"
-          },
-          "region": {
-            "description": "Region the league belongs to",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RegionDto"
-              }
-            ]
-          },
-          "clubCount": {
-            "type": "number",
-            "description": "Number of clubs in this league",
-            "example": 42
-          },
-          "committeeCount": {
-            "type": "number",
-            "description": "Number of departmental committees in this league",
-            "example": 6
-          },
-          "ffbbUrl": {
-            "type": "string",
-            "nullable": true,
-            "description": "The league's page on the FFBB competitions site, where its contact details are kept up to date",
-            "example": "https://competitions.ffbb.com/ligues/sud"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "address",
-          "region",
-          "clubCount",
-          "committeeCount",
-          "ffbbUrl"
-        ]
-      },
-      "ChampionshipPoolDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "example": 1
-          },
-          "letter": {
-            "type": "string",
-            "example": "A"
-          },
-          "nbMatchdays": {
-            "type": "number",
-            "example": 10
-          }
-        },
-        "required": [
-          "id",
-          "letter",
-          "nbMatchdays"
-        ]
-      },
-      "ChampionshipResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "description": "Unique championship identifier",
-            "example": 1
-          },
-          "category": {
-            "enum": [
-              "U11",
-              "U13",
-              "U15",
-              "U18",
-              "U21",
-              "Seniors"
-            ],
-            "type": "string",
-            "description": "Age category",
-            "example": "U18"
-          },
-          "gender": {
-            "enum": [
-              "male",
-              "female"
-            ],
-            "type": "string",
-            "description": "Gender",
-            "example": "male"
-          },
-          "seasonYear": {
-            "type": "string",
-            "description": "Season year (e.g., 2024-2025)",
-            "example": "2024-2025"
-          },
-          "level": {
-            "enum": [
-              "departmental",
-              "regional",
-              "national"
-            ],
-            "type": "string",
-            "description": "Competition level",
-            "example": "regional"
-          },
-          "division": {
-            "type": "number",
-            "description": "Division number",
-            "example": 1
-          },
-          "leagueId": {
-            "type": "number",
-            "nullable": true,
-            "description": "Regional league ID",
-            "example": 1
-          },
-          "committeeId": {
-            "type": "number",
-            "nullable": true,
-            "description": "Departmental committee ID",
-            "example": 3
-          },
-          "committeeName": {
-            "type": "string",
-            "nullable": true
-          },
-          "leagueName": {
-            "type": "string",
-            "nullable": true
-          },
-          "regionName": {
-            "type": "string",
-            "nullable": true,
-            "description": "Name of the organising league's region, as written in the reference data",
-            "example": "Auvergne-Rhône-Alpes"
-          },
-          "departmentName": {
-            "type": "string",
-            "nullable": true,
-            "description": "Name of the organising committee's department, as written in the reference data",
-            "example": "Ain"
-          },
-          "pools": {
-            "description": "Pools in this championship",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ChampionshipPoolDto"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "category",
-          "gender",
-          "seasonYear",
-          "level",
-          "division",
-          "leagueId",
-          "committeeId",
-          "committeeName",
-          "leagueName",
-          "regionName",
-          "departmentName",
-          "pools"
-        ]
-      },
-      "RecentPoolResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "number",
-            "description": "Unique pool identifier",
-            "example": 1
-          },
-          "letter": {
-            "type": "string",
-            "description": "Pool letter designation",
-            "example": "A"
-          },
-          "championshipId": {
-            "type": "number",
-            "description": "Associated championship ID",
-            "example": 1
-          },
-          "nbMatchdays": {
-            "type": "number",
-            "description": "Number of matchdays in this pool",
-            "example": 10
-          },
-          "matchday": {
-            "type": "number",
-            "description": "Matchday this pool played in the most recent round",
-            "example": 4
-          },
-          "playedAt": {
-            "type": "string",
-            "description": "Tip-off instant of the most recent round, as an ISO 8601 UTC timestamp",
-            "example": "2026-10-17T20:00:00Z"
-          }
-        },
-        "required": [
-          "id",
-          "letter",
-          "championshipId",
-          "nbMatchdays",
-          "matchday",
-          "playedAt"
-        ]
-      },
-      "FormGameDto": {
-        "type": "object",
-        "properties": {
-          "matchId": {
-            "type": "number",
-            "description": "The match",
-            "example": 4021
-          },
-          "result": {
-            "enum": [
-              "W",
-              "L",
-              "F"
-            ],
-            "type": "string",
-            "description": "How it went for the team: W for a win, L for a loss, F for a forfeit",
-            "example": "W"
-          }
-        },
-        "required": [
-          "matchId",
-          "result"
-        ]
-      },
-      "StandingRowDto": {
-        "type": "object",
-        "properties": {
-          "teamId": {
-            "type": "number",
-            "description": "Team ID",
-            "example": 5
-          },
-          "rank": {
-            "type": "number",
-            "description": "Position in the pool standings",
-            "example": 1
-          },
-          "teamNumber": {
-            "type": "number",
-            "description": "Team number within the club",
-            "example": 1
-          },
-          "clubName": {
-            "type": "string",
-            "description": "Club name",
-            "example": "AS Monaco Basket"
-          },
-          "points": {
-            "type": "number",
-            "description": "Total points earned",
-            "example": 12
-          },
-          "gamesPlayed": {
-            "type": "number",
-            "description": "Number of games played",
-            "example": 8
-          },
-          "gamesWon": {
-            "type": "number",
-            "description": "Number of games won",
-            "example": 6
-          },
-          "gamesLost": {
-            "type": "number",
-            "description": "Number of games lost",
-            "example": 2
-          },
-          "gamesForfeited": {
-            "type": "number",
-            "description": "Number of games forfeited",
-            "example": 0
-          },
-          "pointsFor": {
-            "type": "number",
-            "description": "Total points scored",
-            "example": 645
-          },
-          "pointsAgainst": {
-            "type": "number",
-            "description": "Total points conceded",
-            "example": 580
-          },
-          "pointDifference": {
-            "type": "number",
-            "description": "Point difference (pointsFor - pointsAgainst)",
-            "example": 65
-          },
-          "form": {
-            "description": "The team's last 5 games in the pool, oldest first. Shorter early in the season, empty before the team's first game.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FormGameDto"
-            }
-          }
-        },
-        "required": [
-          "teamId",
-          "rank",
-          "teamNumber",
-          "clubName",
-          "points",
-          "gamesPlayed",
-          "gamesWon",
-          "gamesLost",
-          "gamesForfeited",
-          "pointsFor",
-          "pointsAgainst",
-          "pointDifference",
-          "form"
-        ]
-      },
       "MatchChampionshipRefDto": {
         "type": "object",
         "properties": {
@@ -3582,6 +3080,25 @@
         "required": [
           "previous",
           "next"
+        ]
+      },
+      "ClubNameRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Club ID",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "Club name",
+            "example": "AS Monaco Basket"
+          }
+        },
+        "required": [
+          "id",
+          "name"
         ]
       },
       "TeamRefDto": {
@@ -4292,6 +3809,540 @@
           "stats",
           "homeTeamStats",
           "awayTeamStats"
+        ]
+      },
+      "DepartmentResponseDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Department name",
+            "example": "Ain"
+          },
+          "code": {
+            "type": "string",
+            "description": "Department code",
+            "example": "01"
+          }
+        },
+        "required": [
+          "name",
+          "code"
+        ]
+      },
+      "CommitteeResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Committee unique identifier",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "Committee name",
+            "example": "COMITE DE L'AIN DE BASKET-BALL"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true,
+            "description": "Committee address",
+            "example": "1 rue du Comité, 35000 Rennes"
+          },
+          "leagueId": {
+            "type": "number",
+            "description": "Associated league ID",
+            "example": 10
+          },
+          "department": {
+            "description": "Associated department information",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DepartmentResponseDto"
+              }
+            ]
+          },
+          "clubCount": {
+            "type": "number",
+            "description": "Number of clubs in this committee",
+            "example": 15
+          },
+          "ffbbUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "The committee's page on the FFBB competitions site, where its contact details are kept up to date",
+            "example": "https://competitions.ffbb.com/ligues/sud/comites/0013"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "leagueId",
+          "department",
+          "clubCount",
+          "ffbbUrl"
+        ]
+      },
+      "CommitteeLeagueRegionDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Region name",
+            "example": "Auvergne-Rhône-Alpes"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "CommitteeLeagueRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "League ID",
+            "example": 1
+          },
+          "region": {
+            "description": "The region the league is named after",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommitteeLeagueRegionDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "region"
+        ]
+      },
+      "CommitteeDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Committee unique identifier",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "Committee name",
+            "example": "COMITE DE L'AIN DE BASKET-BALL"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true,
+            "description": "Committee address",
+            "example": "1 rue du Comité, 35000 Rennes"
+          },
+          "leagueId": {
+            "type": "number",
+            "description": "Associated league ID",
+            "example": 10
+          },
+          "department": {
+            "description": "Associated department information",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DepartmentResponseDto"
+              }
+            ]
+          },
+          "clubCount": {
+            "type": "number",
+            "description": "Number of clubs in this committee",
+            "example": 15
+          },
+          "ffbbUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "The committee's page on the FFBB competitions site, where its contact details are kept up to date",
+            "example": "https://competitions.ffbb.com/ligues/sud/comites/0013"
+          },
+          "league": {
+            "description": "The regional league the committee belongs to",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommitteeLeagueRefDto"
+              }
+            ]
+          },
+          "clubs": {
+            "description": "Every club of the committee, by name",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClubNameRefDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "leagueId",
+          "department",
+          "clubCount",
+          "ffbbUrl",
+          "league",
+          "clubs"
+        ]
+      },
+      "RegionDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Region code",
+            "example": "BRE"
+          },
+          "name": {
+            "type": "string",
+            "description": "Region name",
+            "example": "Bretagne"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "LeagueResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "League unique identifier",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "League name",
+            "example": "LIGUE REGIONALE BRETAGNE DE BASKET-BALL"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true,
+            "description": "League address",
+            "example": "1 rue de la Ligue, 35000 Rennes"
+          },
+          "region": {
+            "description": "Region the league belongs to",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RegionDto"
+              }
+            ]
+          },
+          "clubCount": {
+            "type": "number",
+            "description": "Number of clubs in this league",
+            "example": 42
+          },
+          "committeeCount": {
+            "type": "number",
+            "description": "Number of departmental committees in this league",
+            "example": 6
+          },
+          "ffbbUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "The league's page on the FFBB competitions site, where its contact details are kept up to date",
+            "example": "https://competitions.ffbb.com/ligues/sud"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "region",
+          "clubCount",
+          "committeeCount",
+          "ffbbUrl"
+        ]
+      },
+      "ChampionshipPoolDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "letter": {
+            "type": "string",
+            "example": "A"
+          },
+          "nbMatchdays": {
+            "type": "number",
+            "example": 10
+          }
+        },
+        "required": [
+          "id",
+          "letter",
+          "nbMatchdays"
+        ]
+      },
+      "ChampionshipResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Unique championship identifier",
+            "example": 1
+          },
+          "category": {
+            "enum": [
+              "U11",
+              "U13",
+              "U15",
+              "U18",
+              "U21",
+              "Seniors"
+            ],
+            "type": "string",
+            "description": "Age category",
+            "example": "U18"
+          },
+          "gender": {
+            "enum": [
+              "male",
+              "female"
+            ],
+            "type": "string",
+            "description": "Gender",
+            "example": "male"
+          },
+          "seasonYear": {
+            "type": "string",
+            "description": "Season year (e.g., 2024-2025)",
+            "example": "2024-2025"
+          },
+          "level": {
+            "enum": [
+              "departmental",
+              "regional",
+              "national"
+            ],
+            "type": "string",
+            "description": "Competition level",
+            "example": "regional"
+          },
+          "division": {
+            "type": "number",
+            "description": "Division number",
+            "example": 1
+          },
+          "leagueId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Regional league ID",
+            "example": 1
+          },
+          "committeeId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Departmental committee ID",
+            "example": 3
+          },
+          "committeeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "leagueName": {
+            "type": "string",
+            "nullable": true
+          },
+          "regionName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Name of the organising league's region, as written in the reference data",
+            "example": "Auvergne-Rhône-Alpes"
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Name of the organising committee's department, as written in the reference data",
+            "example": "Ain"
+          },
+          "pools": {
+            "description": "Pools in this championship",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChampionshipPoolDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "gender",
+          "seasonYear",
+          "level",
+          "division",
+          "leagueId",
+          "committeeId",
+          "committeeName",
+          "leagueName",
+          "regionName",
+          "departmentName",
+          "pools"
+        ]
+      },
+      "RecentPoolResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Unique pool identifier",
+            "example": 1
+          },
+          "letter": {
+            "type": "string",
+            "description": "Pool letter designation",
+            "example": "A"
+          },
+          "championshipId": {
+            "type": "number",
+            "description": "Associated championship ID",
+            "example": 1
+          },
+          "nbMatchdays": {
+            "type": "number",
+            "description": "Number of matchdays in this pool",
+            "example": 10
+          },
+          "matchday": {
+            "type": "number",
+            "description": "Matchday this pool played in the most recent round",
+            "example": 4
+          },
+          "playedAt": {
+            "type": "string",
+            "description": "Tip-off instant of the most recent round, as an ISO 8601 UTC timestamp",
+            "example": "2026-10-17T20:00:00Z"
+          }
+        },
+        "required": [
+          "id",
+          "letter",
+          "championshipId",
+          "nbMatchdays",
+          "matchday",
+          "playedAt"
+        ]
+      },
+      "FormGameDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "number",
+            "description": "The match",
+            "example": 4021
+          },
+          "result": {
+            "enum": [
+              "W",
+              "L",
+              "F"
+            ],
+            "type": "string",
+            "description": "How it went for the team: W for a win, L for a loss, F for a forfeit",
+            "example": "W"
+          }
+        },
+        "required": [
+          "matchId",
+          "result"
+        ]
+      },
+      "StandingRowDto": {
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "number",
+            "description": "Team ID",
+            "example": 5
+          },
+          "rank": {
+            "type": "number",
+            "description": "Position in the pool standings",
+            "example": 1
+          },
+          "teamNumber": {
+            "type": "number",
+            "description": "Team number within the club",
+            "example": 1
+          },
+          "clubName": {
+            "type": "string",
+            "description": "Club name",
+            "example": "AS Monaco Basket"
+          },
+          "points": {
+            "type": "number",
+            "description": "Total points earned",
+            "example": 12
+          },
+          "gamesPlayed": {
+            "type": "number",
+            "description": "Number of games played",
+            "example": 8
+          },
+          "gamesWon": {
+            "type": "number",
+            "description": "Number of games won",
+            "example": 6
+          },
+          "gamesLost": {
+            "type": "number",
+            "description": "Number of games lost",
+            "example": 2
+          },
+          "gamesForfeited": {
+            "type": "number",
+            "description": "Number of games forfeited",
+            "example": 0
+          },
+          "pointsFor": {
+            "type": "number",
+            "description": "Total points scored",
+            "example": 645
+          },
+          "pointsAgainst": {
+            "type": "number",
+            "description": "Total points conceded",
+            "example": 580
+          },
+          "pointDifference": {
+            "type": "number",
+            "description": "Point difference (pointsFor - pointsAgainst)",
+            "example": 65
+          },
+          "form": {
+            "description": "The team's last 5 games in the pool, oldest first. Shorter early in the season, empty before the team's first game.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormGameDto"
+            }
+          }
+        },
+        "required": [
+          "teamId",
+          "rank",
+          "teamNumber",
+          "clubName",
+          "points",
+          "gamesPlayed",
+          "gamesWon",
+          "gamesLost",
+          "gamesForfeited",
+          "pointsFor",
+          "pointsAgainst",
+          "pointDifference",
+          "form"
         ]
       },
       "LeagueRefDto": {

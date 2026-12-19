@@ -35,6 +35,7 @@
     "searchLabel": "Rechercher un club",
     "closeMenu": "Fermer le menu",
     "mapAriaLabel": "Carte des clubs de basket en France",
-    "attribution": "© les contributeurs d’OpenStreetMap"
+    "attribution": "© les contributeurs d’OpenStreetMap",
+    "liveOnly": "En direct ({count, plural, one {# club} other {# clubs}})"
   }
 }

@@ -179,7 +179,9 @@ on the `QueryClient`, and no query overrides it. `refetchOnMount` is `true`, so 
 stale query refetches when a component mounts and not before. Beside that, two
 queries poll, every 5 s (`LIVE_POLL_MS` in `matchesQueries.ts`) and only while
 what they show is being played: one match on its page, and the day page's
-championships while any of their matches is live.
+championships while any of their matches is live. The map asks which clubs are playing
+(`/clubs/live`) every 30 s while it is open (`LIVE_CLUBS_POLL_MS` in
+`clubsQueries.ts`): that set changes only at tip-off and the final whistle.
 
 On the server, the same question is answered by the Data Cache, with tiers
 declared as `ServerRevalidate` in `shared/api/request.ts` and passed through

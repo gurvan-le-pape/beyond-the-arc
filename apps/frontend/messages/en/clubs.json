@@ -35,6 +35,7 @@
     "searchLabel": "Search clubs",
     "closeMenu": "Close menu",
     "mapAriaLabel": "Map of basketball clubs in France",
-    "attribution": "© OpenStreetMap contributors"
+    "attribution": "© OpenStreetMap contributors",
+    "liveOnly": "Live now ({count, plural, one {# club} other {# clubs}})"
   }
 }

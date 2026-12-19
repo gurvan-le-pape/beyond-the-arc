@@ -7,6 +7,7 @@ import type { ClubBasic } from "../types/ClubBasic";
 import type { ClubDetailed } from "../types/ClubDetailed";
 import type { ClubFilters } from "../types/ClubFilters";
 import type { ClubsPaginatedResponse } from "../types/ClubsPaginatedResponse";
+import type { LiveClubs } from "../types/LiveClubs";
 import { clubsQueries } from "./clubsQueries";
 
 /**
@@ -92,4 +93,14 @@ export function useClub(id: number | undefined) {
     ...clubsQueries.detail(id ?? 0),
     enabled: id !== undefined,
   });
+}
+
+/**
+ * The clubs playing now, followed every 30 seconds while the caller is
+ * mounted.
+ *
+ * @returns TanStack's query result; `data.clubIds` once answered
+ */
+export function useLiveClubs() {
+  return useQuery<LiveClubs, ApiError>(clubsQueries.live());
 }

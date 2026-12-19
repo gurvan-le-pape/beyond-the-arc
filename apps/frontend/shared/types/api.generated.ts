@@ -40,6 +40,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/clubs/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the clubs playing now
+         * @description Retrieves the IDs of the clubs with a team in a match being played, home or away, for the map to show them. Results are cached for 5 seconds.
+         */
+        get: operations["ClubsController_getLiveClubs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/clubs": {
         parameters: {
             query?: never;
@@ -72,6 +92,106 @@ export interface paths {
          * @description Retrieves detailed information about a specific club including all teams, pools, and each team's standing
          */
         get: operations["ClubsController_getClubById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get all matches with filters
+         * @description Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. A live match has its score so far. Results are cached for 60 seconds, or 5 seconds when they hold a live match.
+         */
+        get: operations["MatchesController_getMatches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/by-championship": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one day's matches, grouped by championship
+         * @description Retrieves the matches of one competition day (Europe/Paris), grouped by championship and paginated by championship, most prominent first: level (national, regional, departmental), then category (Seniors, then U21 down to U11), then division, then championship ID. Within a championship, by pool letter, then tip-off, then match ID. Takes the matches list's competition filters. A live match has its score so far. Results are cached for 60 seconds, or 5 seconds when they hold a live match.
+         */
+        get: operations["MatchesController_getMatchDay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the match days around a date
+         * @description Retrieves the latest competition day before the date with a match, and the earliest after it (Europe/Paris), for a page with no match that day to look back and ahead. Results are cached for 1 minute.
+         */
+        get: operations["MatchesController_getMatchDays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get match by ID
+         * @description Retrieves detailed information about a specific match including teams, pool, and events. A live match is sent with `Cache-Control: public, s-maxage=5`: it changes with every tick of the engine.
+         */
+        get: operations["MatchesController_getMatchById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/matches/{id}/player-stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get player stats for a match
+         * @description Retrieves all player statistics for a specific match, grouped by team
+         */
+        get: operations["MatchesController_getPlayerMatchStats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -252,106 +372,6 @@ export interface paths {
          * @description Retrieves all matches of a pool without pagination, ordered by date ascending. A live match has its score so far. An unknown pool returns an empty list. Results are cached for 60 seconds, or 5 seconds when they hold a live match.
          */
         get: operations["PoolsController_getMatchesByPoolId"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/matches": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get all matches with filters
-         * @description Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. A live match has its score so far. Results are cached for 60 seconds, or 5 seconds when they hold a live match.
-         */
-        get: operations["MatchesController_getMatches"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/matches/by-championship": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get one day's matches, grouped by championship
-         * @description Retrieves the matches of one competition day (Europe/Paris), grouped by championship and paginated by championship, most prominent first: level (national, regional, departmental), then category (Seniors, then U21 down to U11), then division, then championship ID. Within a championship, by pool letter, then tip-off, then match ID. Takes the matches list's competition filters. A live match has its score so far. Results are cached for 60 seconds, or 5 seconds when they hold a live match.
-         */
-        get: operations["MatchesController_getMatchDay"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/matches/days": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get the match days around a date
-         * @description Retrieves the latest competition day before the date with a match, and the earliest after it (Europe/Paris), for a page with no match that day to look back and ahead. Results are cached for 1 minute.
-         */
-        get: operations["MatchesController_getMatchDays"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/matches/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get match by ID
-         * @description Retrieves detailed information about a specific match including teams, pool, and events. A live match is sent with `Cache-Control: public, s-maxage=5`: it changes with every tick of the engine.
-         */
-        get: operations["MatchesController_getMatchById"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/matches/{id}/player-stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get player stats for a match
-         * @description Retrieves all player statistics for a specific match, grouped by team
-         */
-        get: operations["MatchesController_getPlayerMatchStats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -637,6 +657,17 @@ export interface components {
              */
             leagueId: number;
         };
+        LiveClubsResponseDto: {
+            /**
+             * @description IDs of the clubs with a team in a match being played, home or away, ascending
+             * @example [
+             *       12,
+             *       340,
+             *       1873
+             *     ]
+             */
+            clubIds: number[];
+        };
         PaginatedResponseDto: {
             /** @description Page of result items */
             items: Record<string, never>[];
@@ -847,340 +878,6 @@ export interface components {
             /** @description Teams belonging to this club */
             teams: components["schemas"]["TeamInfoDto"][];
         };
-        DepartmentResponseDto: {
-            /**
-             * @description Department name
-             * @example Ain
-             */
-            name: string;
-            /**
-             * @description Department code
-             * @example 01
-             */
-            code: string;
-        };
-        CommitteeResponseDto: {
-            /**
-             * @description Committee unique identifier
-             * @example 1
-             */
-            id: number;
-            /**
-             * @description Committee name
-             * @example COMITE DE L'AIN DE BASKET-BALL
-             */
-            name: string;
-            /**
-             * @description Committee address
-             * @example 1 rue du Comité, 35000 Rennes
-             */
-            address: string | null;
-            /**
-             * @description Associated league ID
-             * @example 10
-             */
-            leagueId: number;
-            /** @description Associated department information */
-            department: components["schemas"]["DepartmentResponseDto"];
-            /**
-             * @description Number of clubs in this committee
-             * @example 15
-             */
-            clubCount: number;
-            /**
-             * @description The committee's page on the FFBB competitions site, where its contact details are kept up to date
-             * @example https://competitions.ffbb.com/ligues/sud/comites/0013
-             */
-            ffbbUrl: string | null;
-        };
-        CommitteeLeagueRegionDto: {
-            /**
-             * @description Region name
-             * @example Auvergne-Rhône-Alpes
-             */
-            name: string;
-        };
-        CommitteeLeagueRefDto: {
-            /**
-             * @description League ID
-             * @example 1
-             */
-            id: number;
-            /** @description The region the league is named after */
-            region: components["schemas"]["CommitteeLeagueRegionDto"];
-        };
-        ClubNameRefDto: {
-            /**
-             * @description Club ID
-             * @example 1
-             */
-            id: number;
-            /**
-             * @description Club name
-             * @example AS Monaco Basket
-             */
-            name: string;
-        };
-        CommitteeDetailResponseDto: {
-            /**
-             * @description Committee unique identifier
-             * @example 1
-             */
-            id: number;
-            /**
-             * @description Committee name
-             * @example COMITE DE L'AIN DE BASKET-BALL
-             */
-            name: string;
-            /**
-             * @description Committee address
-             * @example 1 rue du Comité, 35000 Rennes
-             */
-            address: string | null;
-            /**
-             * @description Associated league ID
-             * @example 10
-             */
-            leagueId: number;
-            /** @description Associated department information */
-            department: components["schemas"]["DepartmentResponseDto"];
-            /**
-             * @description Number of clubs in this committee
-             * @example 15
-             */
-            clubCount: number;
-            /**
-             * @description The committee's page on the FFBB competitions site, where its contact details are kept up to date
-             * @example https://competitions.ffbb.com/ligues/sud/comites/0013
-             */
-            ffbbUrl: string | null;
-            /** @description The regional league the committee belongs to */
-            league: components["schemas"]["CommitteeLeagueRefDto"];
-            /** @description Every club of the committee, by name */
-            clubs: components["schemas"]["ClubNameRefDto"][];
-        };
-        RegionDto: {
-            /**
-             * @description Region code
-             * @example BRE
-             */
-            code: string;
-            /**
-             * @description Region name
-             * @example Bretagne
-             */
-            name: string;
-        };
-        LeagueResponseDto: {
-            /**
-             * @description League unique identifier
-             * @example 1
-             */
-            id: number;
-            /**
-             * @description League name
-             * @example LIGUE REGIONALE BRETAGNE DE BASKET-BALL
-             */
-            name: string;
-            /**
-             * @description League address
-             * @example 1 rue de la Ligue, 35000 Rennes
-             */
-            address: string | null;
-            /** @description Region the league belongs to */
-            region: components["schemas"]["RegionDto"];
-            /**
-             * @description Number of clubs in this league
-             * @example 42
-             */
-            clubCount: number;
-            /**
-             * @description Number of departmental committees in this league
-             * @example 6
-             */
-            committeeCount: number;
-            /**
-             * @description The league's page on the FFBB competitions site, where its contact details are kept up to date
-             * @example https://competitions.ffbb.com/ligues/sud
-             */
-            ffbbUrl: string | null;
-        };
-        ChampionshipPoolDto: {
-            /** @example 1 */
-            id: number;
-            /** @example A */
-            letter: string;
-            /** @example 10 */
-            nbMatchdays: number;
-        };
-        ChampionshipResponseDto: {
-            /**
-             * @description Unique championship identifier
-             * @example 1
-             */
-            id: number;
-            /**
-             * @description Age category
-             * @example U18
-             * @enum {string}
-             */
-            category: "U11" | "U13" | "U15" | "U18" | "U21" | "Seniors";
-            /**
-             * @description Gender
-             * @example male
-             * @enum {string}
-             */
-            gender: "male" | "female";
-            /**
-             * @description Season year (e.g., 2024-2025)
-             * @example 2024-2025
-             */
-            seasonYear: string;
-            /**
-             * @description Competition level
-             * @example regional
-             * @enum {string}
-             */
-            level: "departmental" | "regional" | "national";
-            /**
-             * @description Division number
-             * @example 1
-             */
-            division: number;
-            /**
-             * @description Regional league ID
-             * @example 1
-             */
-            leagueId: number | null;
-            /**
-             * @description Departmental committee ID
-             * @example 3
-             */
-            committeeId: number | null;
-            committeeName: string | null;
-            leagueName: string | null;
-            /**
-             * @description Name of the organising league's region, as written in the reference data
-             * @example Auvergne-Rhône-Alpes
-             */
-            regionName: string | null;
-            /**
-             * @description Name of the organising committee's department, as written in the reference data
-             * @example Ain
-             */
-            departmentName: string | null;
-            /** @description Pools in this championship */
-            pools: components["schemas"]["ChampionshipPoolDto"][];
-        };
-        RecentPoolResponseDto: {
-            /**
-             * @description Unique pool identifier
-             * @example 1
-             */
-            id: number;
-            /**
-             * @description Pool letter designation
-             * @example A
-             */
-            letter: string;
-            /**
-             * @description Associated championship ID
-             * @example 1
-             */
-            championshipId: number;
-            /**
-             * @description Number of matchdays in this pool
-             * @example 10
-             */
-            nbMatchdays: number;
-            /**
-             * @description Matchday this pool played in the most recent round
-             * @example 4
-             */
-            matchday: number;
-            /**
-             * @description Tip-off instant of the most recent round, as an ISO 8601 UTC timestamp
-             * @example 2026-10-17T20:00:00Z
-             */
-            playedAt: string;
-        };
-        FormGameDto: {
-            /**
-             * @description The match
-             * @example 4021
-             */
-            matchId: number;
-            /**
-             * @description How it went for the team: W for a win, L for a loss, F for a forfeit
-             * @example W
-             * @enum {string}
-             */
-            result: "W" | "L" | "F";
-        };
-        StandingRowDto: {
-            /**
-             * @description Team ID
-             * @example 5
-             */
-            teamId: number;
-            /**
-             * @description Position in the pool standings
-             * @example 1
-             */
-            rank: number;
-            /**
-             * @description Team number within the club
-             * @example 1
-             */
-            teamNumber: number;
-            /**
-             * @description Club name
-             * @example AS Monaco Basket
-             */
-            clubName: string;
-            /**
-             * @description Total points earned
-             * @example 12
-             */
-            points: number;
-            /**
-             * @description Number of games played
-             * @example 8
-             */
-            gamesPlayed: number;
-            /**
-             * @description Number of games won
-             * @example 6
-             */
-            gamesWon: number;
-            /**
-             * @description Number of games lost
-             * @example 2
-             */
-            gamesLost: number;
-            /**
-             * @description Number of games forfeited
-             * @example 0
-             */
-            gamesForfeited: number;
-            /**
-             * @description Total points scored
-             * @example 645
-             */
-            pointsFor: number;
-            /**
-             * @description Total points conceded
-             * @example 580
-             */
-            pointsAgainst: number;
-            /**
-             * @description Point difference (pointsFor - pointsAgainst)
-             * @example 65
-             */
-            pointDifference: number;
-            /** @description The team's last 5 games in the pool, oldest first. Shorter early in the season, empty before the team's first game. */
-            form: components["schemas"]["FormGameDto"][];
-        };
         MatchChampionshipRefDto: {
             /**
              * @description Championship ID
@@ -1361,6 +1058,18 @@ export interface components {
              * @example 2026-12-19
              */
             next: string | null;
+        };
+        ClubNameRefDto: {
+            /**
+             * @description Club ID
+             * @example 1
+             */
+            id: number;
+            /**
+             * @description Club name
+             * @example AS Monaco Basket
+             */
+            name: string;
         };
         TeamRefDto: {
             /**
@@ -1752,6 +1461,328 @@ export interface components {
             homeTeamStats: components["schemas"]["TeamMatchStatsDto"];
             /** @description Aggregated totals for the away team */
             awayTeamStats: components["schemas"]["TeamMatchStatsDto"];
+        };
+        DepartmentResponseDto: {
+            /**
+             * @description Department name
+             * @example Ain
+             */
+            name: string;
+            /**
+             * @description Department code
+             * @example 01
+             */
+            code: string;
+        };
+        CommitteeResponseDto: {
+            /**
+             * @description Committee unique identifier
+             * @example 1
+             */
+            id: number;
+            /**
+             * @description Committee name
+             * @example COMITE DE L'AIN DE BASKET-BALL
+             */
+            name: string;
+            /**
+             * @description Committee address
+             * @example 1 rue du Comité, 35000 Rennes
+             */
+            address: string | null;
+            /**
+             * @description Associated league ID
+             * @example 10
+             */
+            leagueId: number;
+            /** @description Associated department information */
+            department: components["schemas"]["DepartmentResponseDto"];
+            /**
+             * @description Number of clubs in this committee
+             * @example 15
+             */
+            clubCount: number;
+            /**
+             * @description The committee's page on the FFBB competitions site, where its contact details are kept up to date
+             * @example https://competitions.ffbb.com/ligues/sud/comites/0013
+             */
+            ffbbUrl: string | null;
+        };
+        CommitteeLeagueRegionDto: {
+            /**
+             * @description Region name
+             * @example Auvergne-Rhône-Alpes
+             */
+            name: string;
+        };
+        CommitteeLeagueRefDto: {
+            /**
+             * @description League ID
+             * @example 1
+             */
+            id: number;
+            /** @description The region the league is named after */
+            region: components["schemas"]["CommitteeLeagueRegionDto"];
+        };
+        CommitteeDetailResponseDto: {
+            /**
+             * @description Committee unique identifier
+             * @example 1
+             */
+            id: number;
+            /**
+             * @description Committee name
+             * @example COMITE DE L'AIN DE BASKET-BALL
+             */
+            name: string;
+            /**
+             * @description Committee address
+             * @example 1 rue du Comité, 35000 Rennes
+             */
+            address: string | null;
+            /**
+             * @description Associated league ID
+             * @example 10
+             */
+            leagueId: number;
+            /** @description Associated department information */
+            department: components["schemas"]["DepartmentResponseDto"];
+            /**
+             * @description Number of clubs in this committee
+             * @example 15
+             */
+            clubCount: number;
+            /**
+             * @description The committee's page on the FFBB competitions site, where its contact details are kept up to date
+             * @example https://competitions.ffbb.com/ligues/sud/comites/0013
+             */
+            ffbbUrl: string | null;
+            /** @description The regional league the committee belongs to */
+            league: components["schemas"]["CommitteeLeagueRefDto"];
+            /** @description Every club of the committee, by name */
+            clubs: components["schemas"]["ClubNameRefDto"][];
+        };
+        RegionDto: {
+            /**
+             * @description Region code
+             * @example BRE
+             */
+            code: string;
+            /**
+             * @description Region name
+             * @example Bretagne
+             */
+            name: string;
+        };
+        LeagueResponseDto: {
+            /**
+             * @description League unique identifier
+             * @example 1
+             */
+            id: number;
+            /**
+             * @description League name
+             * @example LIGUE REGIONALE BRETAGNE DE BASKET-BALL
+             */
+            name: string;
+            /**
+             * @description League address
+             * @example 1 rue de la Ligue, 35000 Rennes
+             */
+            address: string | null;
+            /** @description Region the league belongs to */
+            region: components["schemas"]["RegionDto"];
+            /**
+             * @description Number of clubs in this league
+             * @example 42
+             */
+            clubCount: number;
+            /**
+             * @description Number of departmental committees in this league
+             * @example 6
+             */
+            committeeCount: number;
+            /**
+             * @description The league's page on the FFBB competitions site, where its contact details are kept up to date
+             * @example https://competitions.ffbb.com/ligues/sud
+             */
+            ffbbUrl: string | null;
+        };
+        ChampionshipPoolDto: {
+            /** @example 1 */
+            id: number;
+            /** @example A */
+            letter: string;
+            /** @example 10 */
+            nbMatchdays: number;
+        };
+        ChampionshipResponseDto: {
+            /**
+             * @description Unique championship identifier
+             * @example 1
+             */
+            id: number;
+            /**
+             * @description Age category
+             * @example U18
+             * @enum {string}
+             */
+            category: "U11" | "U13" | "U15" | "U18" | "U21" | "Seniors";
+            /**
+             * @description Gender
+             * @example male
+             * @enum {string}
+             */
+            gender: "male" | "female";
+            /**
+             * @description Season year (e.g., 2024-2025)
+             * @example 2024-2025
+             */
+            seasonYear: string;
+            /**
+             * @description Competition level
+             * @example regional
+             * @enum {string}
+             */
+            level: "departmental" | "regional" | "national";
+            /**
+             * @description Division number
+             * @example 1
+             */
+            division: number;
+            /**
+             * @description Regional league ID
+             * @example 1
+             */
+            leagueId: number | null;
+            /**
+             * @description Departmental committee ID
+             * @example 3
+             */
+            committeeId: number | null;
+            committeeName: string | null;
+            leagueName: string | null;
+            /**
+             * @description Name of the organising league's region, as written in the reference data
+             * @example Auvergne-Rhône-Alpes
+             */
+            regionName: string | null;
+            /**
+             * @description Name of the organising committee's department, as written in the reference data
+             * @example Ain
+             */
+            departmentName: string | null;
+            /** @description Pools in this championship */
+            pools: components["schemas"]["ChampionshipPoolDto"][];
+        };
+        RecentPoolResponseDto: {
+            /**
+             * @description Unique pool identifier
+             * @example 1
+             */
+            id: number;
+            /**
+             * @description Pool letter designation
+             * @example A
+             */
+            letter: string;
+            /**
+             * @description Associated championship ID
+             * @example 1
+             */
+            championshipId: number;
+            /**
+             * @description Number of matchdays in this pool
+             * @example 10
+             */
+            nbMatchdays: number;
+            /**
+             * @description Matchday this pool played in the most recent round
+             * @example 4
+             */
+            matchday: number;
+            /**
+             * @description Tip-off instant of the most recent round, as an ISO 8601 UTC timestamp
+             * @example 2026-10-17T20:00:00Z
+             */
+            playedAt: string;
+        };
+        FormGameDto: {
+            /**
+             * @description The match
+             * @example 4021
+             */
+            matchId: number;
+            /**
+             * @description How it went for the team: W for a win, L for a loss, F for a forfeit
+             * @example W
+             * @enum {string}
+             */
+            result: "W" | "L" | "F";
+        };
+        StandingRowDto: {
+            /**
+             * @description Team ID
+             * @example 5
+             */
+            teamId: number;
+            /**
+             * @description Position in the pool standings
+             * @example 1
+             */
+            rank: number;
+            /**
+             * @description Team number within the club
+             * @example 1
+             */
+            teamNumber: number;
+            /**
+             * @description Club name
+             * @example AS Monaco Basket
+             */
+            clubName: string;
+            /**
+             * @description Total points earned
+             * @example 12
+             */
+            points: number;
+            /**
+             * @description Number of games played
+             * @example 8
+             */
+            gamesPlayed: number;
+            /**
+             * @description Number of games won
+             * @example 6
+             */
+            gamesWon: number;
+            /**
+             * @description Number of games lost
+             * @example 2
+             */
+            gamesLost: number;
+            /**
+             * @description Number of games forfeited
+             * @example 0
+             */
+            gamesForfeited: number;
+            /**
+             * @description Total points scored
+             * @example 645
+             */
+            pointsFor: number;
+            /**
+             * @description Total points conceded
+             * @example 580
+             */
+            pointsAgainst: number;
+            /**
+             * @description Point difference (pointsFor - pointsAgainst)
+             * @example 65
+             */
+            pointDifference: number;
+            /** @description The team's last 5 games in the pool, oldest first. Shorter early in the season, empty before the team's first game. */
+            form: components["schemas"]["FormGameDto"][];
         };
         LeagueRefDto: {
             /**
@@ -2568,6 +2599,28 @@ export interface operations {
             };
         };
     };
+    ClubsController_getLiveClubs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The clubs playing now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LiveClubsResponseDto"];
+                    };
+                };
+            };
+        };
+    };
     ClubsController_getClubs: {
         parameters: {
             query?: {
@@ -2647,6 +2700,234 @@ export interface operations {
                 };
             };
             /** @description Club not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MatchesController_getMatches: {
+        parameters: {
+            query?: {
+                /** @description Page number */
+                page?: number;
+                /** @description Items per page */
+                limit?: number;
+                /** @description Competition level filter */
+                level?: "departmental" | "regional" | "national";
+                /** @description Committee ID: clubs of that committee, at any competition level */
+                committeeId?: number;
+                /** @description League ID: clubs in that league's area, at any competition level */
+                leagueId?: number;
+                /** @description Age category filter */
+                category?: "U11" | "U13" | "U15" | "U18" | "U21" | "Seniors";
+                /** @description Gender filter */
+                gender?: "male" | "female";
+                /** @description Division number to filter matches */
+                division?: number;
+                /** @description Pool ID to filter matches */
+                poolId?: number;
+                /** @description Matchday number */
+                matchday?: number;
+                /** @description Date filter (YYYY-MM-DD format) */
+                date?: string;
+                /** @description Search by club name (case-insensitive partial match) */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description List of matches successfully retrieved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PaginatedResponseDto"] & {
+                            items: components["schemas"]["MatchResponseDto"][];
+                        };
+                    };
+                };
+            };
+            /** @description Invalid query parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MatchesController_getMatchDay: {
+        parameters: {
+            query: {
+                /** @description Page number */
+                page?: number;
+                /** @description Items per page */
+                limit?: number;
+                /** @description Competition level filter */
+                level?: "departmental" | "regional" | "national";
+                /** @description Committee ID: clubs of that committee, at any competition level */
+                committeeId?: number;
+                /** @description League ID: clubs in that league's area, at any competition level */
+                leagueId?: number;
+                /** @description Age category filter */
+                category?: "U11" | "U13" | "U15" | "U18" | "U21" | "Seniors";
+                /** @description Gender filter */
+                gender?: "male" | "female";
+                /** @description The competition day (YYYY-MM-DD), in the competition's time zone (Europe/Paris) */
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The day's championships with their matches (may be empty) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PaginatedResponseDto"] & {
+                            items: components["schemas"]["ChampionshipMatchesDto"][];
+                        };
+                    };
+                };
+            };
+            /** @description Invalid query parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MatchesController_getMatchDays: {
+        parameters: {
+            query: {
+                /** @description The day to look around (YYYY-MM-DD), in the competition's time zone (Europe/Paris) */
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The nearest match days on either side */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MatchDaysResponseDto"];
+                    };
+                };
+            };
+            /** @description Invalid query parameters */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MatchesController_getMatchById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Match ID */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Match successfully retrieved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MatchDetailResponseDto"];
+                    };
+                };
+            };
+            /** @description Invalid ID format */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Match not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MatchesController_getPlayerMatchStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Match ID */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Player stats successfully retrieved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MatchPlayerStatsResponseDto"];
+                    };
+                };
+            };
+            /** @description Invalid ID format */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+            /** @description Match not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -2971,234 +3252,6 @@ export interface operations {
             };
             /** @description Invalid ID format */
             400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
-    MatchesController_getMatches: {
-        parameters: {
-            query?: {
-                /** @description Page number */
-                page?: number;
-                /** @description Items per page */
-                limit?: number;
-                /** @description Competition level filter */
-                level?: "departmental" | "regional" | "national";
-                /** @description Committee ID: clubs of that committee, at any competition level */
-                committeeId?: number;
-                /** @description League ID: clubs in that league's area, at any competition level */
-                leagueId?: number;
-                /** @description Age category filter */
-                category?: "U11" | "U13" | "U15" | "U18" | "U21" | "Seniors";
-                /** @description Gender filter */
-                gender?: "male" | "female";
-                /** @description Division number to filter matches */
-                division?: number;
-                /** @description Pool ID to filter matches */
-                poolId?: number;
-                /** @description Matchday number */
-                matchday?: number;
-                /** @description Date filter (YYYY-MM-DD format) */
-                date?: string;
-                /** @description Search by club name (case-insensitive partial match) */
-                search?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description List of matches successfully retrieved */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PaginatedResponseDto"] & {
-                            items: components["schemas"]["MatchResponseDto"][];
-                        };
-                    };
-                };
-            };
-            /** @description Invalid query parameters */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
-    MatchesController_getMatchDay: {
-        parameters: {
-            query: {
-                /** @description Page number */
-                page?: number;
-                /** @description Items per page */
-                limit?: number;
-                /** @description Competition level filter */
-                level?: "departmental" | "regional" | "national";
-                /** @description Committee ID: clubs of that committee, at any competition level */
-                committeeId?: number;
-                /** @description League ID: clubs in that league's area, at any competition level */
-                leagueId?: number;
-                /** @description Age category filter */
-                category?: "U11" | "U13" | "U15" | "U18" | "U21" | "Seniors";
-                /** @description Gender filter */
-                gender?: "male" | "female";
-                /** @description The competition day (YYYY-MM-DD), in the competition's time zone (Europe/Paris) */
-                date: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The day's championships with their matches (may be empty) */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PaginatedResponseDto"] & {
-                            items: components["schemas"]["ChampionshipMatchesDto"][];
-                        };
-                    };
-                };
-            };
-            /** @description Invalid query parameters */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
-    MatchesController_getMatchDays: {
-        parameters: {
-            query: {
-                /** @description The day to look around (YYYY-MM-DD), in the competition's time zone (Europe/Paris) */
-                date: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The nearest match days on either side */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["MatchDaysResponseDto"];
-                    };
-                };
-            };
-            /** @description Invalid query parameters */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
-    MatchesController_getMatchById: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Match ID */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Match successfully retrieved */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["MatchDetailResponseDto"];
-                    };
-                };
-            };
-            /** @description Invalid ID format */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            /** @description Match not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-        };
-    };
-    MatchesController_getPlayerMatchStats: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Match ID */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Player stats successfully retrieved */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["MatchPlayerStatsResponseDto"];
-                    };
-                };
-            };
-            /** @description Invalid ID format */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorResponseDto"];
-                };
-            };
-            /** @description Match not found */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
