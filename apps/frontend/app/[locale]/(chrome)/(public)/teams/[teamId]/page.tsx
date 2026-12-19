@@ -26,9 +26,10 @@ export function generateStaticParams() {
 }
 
 export const dynamicParams = true;
-// 60s because every fetch here is `ServerRevalidate.LIVE` and the lowest
-// revalidate in a route sets the frequency for the whole route.
-export const revalidate = 60;
+// 5s because the match history is `ServerRevalidate.SCORES` (a live match's
+// score so far) and the lowest revalidate in a route sets the frequency for
+// the whole route. The team's own fetch keeps its 60 s in the Data Cache.
+export const revalidate = 5;
 
 /** Title and description from the team itself; a failed fetch throws, as in the page. */
 export async function generateMetadata({

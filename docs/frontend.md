@@ -32,7 +32,7 @@ The boundary between server and client is drawn around interactivity, not data. 
 - **No directives**: the page fetches nothing server-side, so it prerenders as a static shell. Its data arrives client-side through TanStack Query. Used by: championships list, clubs list, search, product, architecture, docs.
 - **`dynamic = "force-dynamic"`**: the page fetches server-side, so it must stay out of the prerender pass. Rendering per request is cheap: the backend call underneath is served from the Data Cache (see [Cache timing policy](#cache-timing-policy)), so a render is a cache read rather than a query. Used by: home, about and organizations landing (platform counts), map, committees list, leagues list.
 - **No directive, rendered per request anyway**: championship detail reads `?pool=`, a request-time API that already keeps the route out of the prerender pass, so it carries no `force-dynamic`.
-- **`generateStaticParams` returning `[]` + `dynamicParams = true` + `revalidate`**: dynamic routes with far too many IDs to enumerate. Nothing is pre-built; each page is generated on first request and the rendered HTML is cached for the window. Used by the six detail pages: **club, committee and league at 1 hour; match, player and team at 60 seconds**, because each of those three fetches at least one `ServerRevalidate.LIVE` endpoint and **the lowest `revalidate` anywhere in a route sets the frequency for the whole route**. A segment `revalidate` is a default, not a ceiling: it "does not override the `revalidate` value set by individual `fetch` requests".
+- **`generateStaticParams` returning `[]` + `dynamicParams = true` + `revalidate`**: dynamic routes with far too many IDs to enumerate. Nothing is pre-built; each page is generated on first request and the rendered HTML is cached for the window. Used by the six detail pages: **club, committee and league at 1 hour; match and player at 60 seconds, team at 5 seconds**, because match and player fetch at least one `ServerRevalidate.LIVE` endpoint and team a `ServerRevalidate.SCORES` one (its match history) and **the lowest `revalidate` anywhere in a route sets the frequency for the whole route**. A segment `revalidate` is a default, not a ceiling: it "does not override the `revalidate` value set by individual `fetch` requests".
 
 **The empty array is required.** `generateStaticParams` returning `[]` is what opts a route into ISR without pre-building anything. Upstream: _"You must always return an array from `generateStaticParams`, even if it's empty. Otherwise, the route will be dynamically rendered."_ Without the export, `dynamicParams` and `revalidate` are dead config and every request runs a full server render. The six routes are listed in `.next/prerender-manifest.json` → `dynamicRoutes`, which is the only place this is observable.
 
@@ -188,8 +188,8 @@ endpoint:
 | ----------- | ------ | ------------------------------------------------------------------------------------------ |
 | `REFERENCE` | 24 h   | `/clubs*`, `/committees*`, `/leagues*`                                                     |
 | `DEFAULT`   | 1 h    | `/players`, `/players/:id`, `/teams`, `/championships*`, `/stats`                          |
-| `LIVE`      | 60 s   | `/matches/:id*`, `/pools/:id/standings`, `/pools/recent`, `/teams/:id/matches`, `*/shots`, `/teams/:id` |
-| `SCORES`    | 5 s    | `/matches`, `/pools/:id/matches` — a live match's score so far, which the API keeps as long |
+| `LIVE`      | 60 s   | `/matches/:id*`, `/pools/:id/standings`, `/pools/recent`, `*/shots`, `/teams/:id` |
+| `SCORES`    | 5 s    | `/matches`, `/pools/:id/matches`, `/teams/:id/matches` — a live match's score so far, which moves every 5 s |
 
 `DEFAULT` applies to any call that does not ask for something else, so a new
 endpoint is cached whether or not its author thought about it.

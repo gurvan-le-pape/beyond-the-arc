@@ -1,4 +1,5 @@
 // apps/backend/test/integration/team-match-history.integration.spec.ts
+import { MatchesService } from "@modules/matches/matches.service";
 import { TeamsService } from "@modules/teams/teams.service";
 import type { Client } from "pg";
 import { PrismaService } from "prisma/prisma.service";
@@ -71,7 +72,10 @@ describe("team match history", () => {
     await completeMatch(client, awayWin, 50, 66);
     await completeMatch(client, notTheirs, 70, 71);
 
-    const history = await new TeamsService(prisma).findTeamMatchHistory(a);
+    const history = await new TeamsService(
+      prisma,
+      new MatchesService(prisma),
+    ).findTeamMatchHistory(a);
 
     expect(history.map((match) => match.id)).toEqual([
       upcomingAway,

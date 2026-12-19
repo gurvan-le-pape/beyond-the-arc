@@ -153,6 +153,25 @@ describe("TeamMatches", () => {
       expect(resultOf("Delta")).toBe("LLoss0–20forfeit");
       expect(resultOf("Echo")).toBe("Result unavailable");
     });
+
+    it("heads the results with a live match, marked Live and scored so far from the team's side", () => {
+      renderWithIntl(
+        <TeamMatches
+          teamId={TEAM_ID}
+          matches={[
+            played("Foxtrot", "away", [31, 28], {
+              status: "live",
+              startsAt: "2026-10-10T18:00:00Z",
+            }),
+            played("Alpha", "home", [80, 70]),
+          ]}
+        />,
+      );
+
+      expect(resultOf("Foxtrot")).toBe("Live31–28");
+      const [, firstRow] = screen.getAllByRole("row");
+      expect(firstRow).toHaveTextContent("at Foxtrot");
+    });
   });
 
   it("dates a played match by its day, a fixture by its weekday and time, and gives a fixture no result", () => {

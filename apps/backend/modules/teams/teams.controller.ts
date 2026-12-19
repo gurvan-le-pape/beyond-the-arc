@@ -66,7 +66,7 @@ export class TeamsController {
   @ApiOperation({
     summary: "Get team match history",
     description:
-      "Retrieves all matches for a specific team, ordered by date (most recent first)",
+      "Retrieves all matches for a specific team, ordered by date (most recent first). A live match carries its score so far, added up from its events, as every list gives it.",
   })
   @ApiIdParam("id", "Team")
   @ApiEnvelopeList(

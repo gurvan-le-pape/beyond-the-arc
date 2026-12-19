@@ -1,5 +1,6 @@
 // apps/backend/test/integration/live-scores.integration.spec.ts
 import { MatchesService } from "@modules/matches/matches.service";
+import { TeamsService } from "@modules/teams/teams.service";
 import type { Client } from "pg";
 import { PrismaService } from "prisma/prisma.service";
 
@@ -124,6 +125,27 @@ describe("live scores", () => {
       homeTeamScore: null,
       awayTeamScore: null,
       periodScores: [],
+    });
+  });
+
+  it("gives the same score in each side's team history, and leaves a scheduled one unscored", async () => {
+    const teams = new TeamsService(prisma, service);
+    const [home, away] = pool.teamIds;
+
+    const homeHistory = await teams.findTeamMatchHistory(home);
+    const awayHistory = await teams.findTeamMatchHistory(away);
+
+    expect(homeHistory.find((m) => m.id === live)).toMatchObject({
+      homeTeamScore: 5,
+      awayTeamScore: 3,
+    });
+    expect(awayHistory.find((m) => m.id === live)).toMatchObject({
+      homeTeamScore: 5,
+      awayTeamScore: 3,
+    });
+    expect(homeHistory.find((m) => m.id === scheduled)).toMatchObject({
+      homeTeamScore: null,
+      awayTeamScore: null,
     });
   });
 

@@ -4,11 +4,11 @@ import { MatchStatus } from "@/shared/constants/matchStatuses";
 import type { TeamMatchHistory } from "../../../types/TeamMatchHistory";
 
 /**
- * Splits a team's season into the matches that are over and those still to
- * come.
+ * Splits a team's season into the matches that have tipped off and those
+ * still to come.
  *
- * A live match is not over yet, so it goes with the fixtures, at their head.
- * A failed match is over: it will not be played, so it goes with the results,
+ * A live match goes with the results, at their head: it has a score so far,
+ * which only the results show, beside a Live badge. A failed match is over: it will not be played, so it goes with the results,
  * where its row says the result is unavailable. Past matches keep the backend's
  * order, latest first; upcoming ones are reversed so the next match comes
  * first. Mixing the two would bury results under fixtures, since a season in
@@ -23,8 +23,7 @@ export function splitMatchHistory(matches: TeamMatchHistory[]): {
 } {
   const isUpcoming = (match: TeamMatchHistory) =>
     match.status === MatchStatus.SCHEDULED ||
-    match.status === MatchStatus.GENERATING ||
-    match.status === MatchStatus.LIVE;
+    match.status === MatchStatus.GENERATING;
 
   return {
     past: matches.filter((match) => !isUpcoming(match)),

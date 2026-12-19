@@ -129,7 +129,10 @@ describe("list filters, one at a time", () => {
   // The fixture rows are the only players, teams, matches and championships
   // in the test database, so each list must hold exactly one pool's.
   it.each(CASES)("filters teams by %s", async (_, filters, pool) => {
-    const result = await new TeamsService(prisma).findTeams({
+    const result = await new TeamsService(
+      prisma,
+      new MatchesService(prisma),
+    ).findTeams({
       ...filters(),
       limit: 100,
     });

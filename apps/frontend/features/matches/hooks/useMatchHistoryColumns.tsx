@@ -33,6 +33,7 @@ interface ResultLabels {
   readonly lossShort: string;
   readonly forfeit: string;
   readonly unavailable: string;
+  readonly live: string;
 }
 
 /**
@@ -91,7 +92,8 @@ function buildOpponentColumn<T extends MatchWithTeams>(
  *
  * The badge shows one letter; its full word is what a screen reader hears.
  * Basketball has no draws, so a level score cannot occur in a completed match.
- * A forfeit's score is followed by the word, since 20–0 reads as played.
+ * A forfeit's score is followed by the word, since 20–0 reads as played. A
+ * live match shows its score so far beside a Live badge.
  */
 function buildResultColumn<T extends MatchWithScore>(
   header: ReactNode,
@@ -103,11 +105,27 @@ function buildResultColumn<T extends MatchWithScore>(
     header,
     render: (match: T) => {
       if (match.status === MatchStatus.FAILED) return labels.unavailable;
-      if (match.status !== MatchStatus.COMPLETED) return "—";
+      const isLive = match.status === MatchStatus.LIVE;
+      if (!isLive && match.status !== MatchStatus.COMPLETED) return "—";
 
       const isHome = match.homeTeam.id === currentTeamId;
       const own = isHome ? match.homeTeamScore : match.awayTeamScore;
       const opponent = isHome ? match.awayTeamScore : match.homeTeamScore;
+
+      // A live match has a leader, not a winner: its score so far is marked
+      // Live where a final one gets its W or L.
+      if (isLive) {
+        return (
+          <span className="inline-flex items-center gap-2 whitespace-nowrap">
+            <Badge variant="error" size="sm">
+              {labels.live}
+            </Badge>
+            <span className="tabular-nums">
+              {own}–{opponent}
+            </span>
+          </span>
+        );
+      }
       const won =
         matchWinner(match.homeTeamScore, match.awayTeamScore) ===
         (isHome ? "home" : "away");
@@ -183,6 +201,7 @@ export function useMatchHistoryColumns<T extends MatchWithScore>(
         lossShort: t("matchHistory.lossShort"),
         forfeit: t("matchHistory.forfeit"),
         unavailable: tMatches("resultUnavailable"),
+        live: tMatches("live"),
       }),
     ];
   }, [t, tMatches, locale, currentTeamId, withTime, withResult]);

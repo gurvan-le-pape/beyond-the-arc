@@ -38,7 +38,11 @@ import type {
   PlayerWithStatsDto,
   ShotDto,
 } from "./dto/matches.response.dto";
-import { foldLiveScores, type LivePeriodRow } from "./live-score";
+import {
+  foldLiveScores,
+  type LivePeriodRow,
+  type LiveScore,
+} from "./live-score";
 import { gameSecondsOf, type MatchClock, matchClock } from "./match-period";
 
 const MATCH_LIST_SELECT = {
@@ -420,25 +424,24 @@ export class MatchesService {
   }
 
   /**
-   * Gives each live match its score so far and the score of each period it
-   * has begun, added up from its events: the stored scores are written at the
+   * The score so far of each match being played, and of each period it has
+   * begun, added up from its events: the stored scores are written at the
    * final whistle, and until then ADR 0008 derives the score on read rather
-   * than storing it. One query serves every live match of the response;
-   * a response with none makes no query.
+   * than storing it. One query serves every match asked for; none asked for
+   * makes no query.
    *
    * A point goes to its shooter's team, the event's player for a made shot or
-   * free throw, as the scheduler's period scores count it.
+   * free throw, as the scheduler's period scores count it. Every list that
+   * shows a live match reads its score from here, so they all agree.
    *
-   * @param matches - the response's matches, in their order
-   * @returns the same matches, in the same order, each live one scored
+   * @param liveIds - the ids of the live matches to score
+   * @returns each match's score by id; a match tipped off with no event
+   *   written yet stands at 0–0 with no period
    */
-  private async withLiveScores<T extends MatchResponseDto>(
-    matches: T[],
-  ): Promise<T[]> {
-    const liveIds = matches
-      .filter((match) => match.status === MatchStatus.LIVE)
-      .map((match) => match.id);
-    if (liveIds.length === 0) return matches;
+  async liveScores(
+    liveIds: readonly number[],
+  ): Promise<Map<number, LiveScore>> {
+    if (liveIds.length === 0) return new Map();
 
     const twos = [...MADE_SHOT_TYPES].filter(
       (type) => !THREE_POINT_SHOT_TYPES.has(type),
@@ -451,7 +454,7 @@ export class MatchesService {
       WITH live AS MATERIALIZED (
         SELECT id, home_team_id, away_team_id
         FROM matches
-        WHERE id = ANY(${liveIds}::int[])
+        WHERE id = ANY(${[...liveIds]}::int[])
       )
       SELECT e.match_id AS "matchId",
              e.period,
@@ -475,11 +478,33 @@ export class MatchesService {
       ORDER BY e.match_id, e.period
     `;
     const scores = foldLiveScores(rows);
+    return new Map(
+      liveIds.map((id) => [
+        id,
+        scores.get(id) ?? { home: 0, away: 0, periods: [] },
+      ]),
+    );
+  }
+
+  /**
+   * Gives each live match of a response its score so far and its periods'
+   * (`liveScores`).
+   *
+   * @param matches - the response's matches, in their order
+   * @returns the same matches, in the same order, each live one scored
+   */
+  private async withLiveScores<T extends MatchResponseDto>(
+    matches: T[],
+  ): Promise<T[]> {
+    const scores = await this.liveScores(
+      matches
+        .filter((match) => match.status === MatchStatus.LIVE)
+        .map((match) => match.id),
+    );
 
     return matches.map((match) => {
-      if (match.status !== MatchStatus.LIVE) return match;
-      // A match tipped off with no event written yet stands at 0–0.
-      const score = scores.get(match.id) ?? { home: 0, away: 0, periods: [] };
+      const score = scores.get(match.id);
+      if (!score) return match;
       return {
         ...match,
         homeTeamScore: score.home,
