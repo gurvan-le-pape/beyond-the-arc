@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Championship } from "@/features/competitions/championships/types/Championship";
 import type { RecentPool } from "@/features/competitions/pools/types/RecentPool";
+import type { LiveStandingRow } from "@/features/competitions/standings/types/LiveStandingRow";
 import type { StandingRow } from "@/features/competitions/standings/types/StandingRow";
 import type { Match } from "@/features/matches/types/Match";
 import { MatchStatus } from "@/shared/constants/matchStatuses";
@@ -51,6 +52,10 @@ const standing = (teamId: number, rank: number) =>
     form: [],
   }) as StandingRow;
 
+/** The table as it stands with nobody playing: the official one. */
+const asItStands = (rows: StandingRow[]): LiveStandingRow[] =>
+  rows.map((row) => ({ ...row, officialRank: row.rank, isPlaying: false }));
+
 function match(id: number, matchday: number, status: MatchStatus): Match {
   const isPlayed =
     status === MatchStatus.COMPLETED || status === MatchStatus.LIVE;
@@ -93,6 +98,7 @@ describe("LatestRound", () => {
         pool={POOL}
         matches={matches}
         standings={[]}
+        liveStandings={[]}
       />,
     );
 
@@ -117,6 +123,7 @@ describe("LatestRound", () => {
         pool={POOL}
         matches={matches}
         standings={[]}
+        liveStandings={[]}
       />,
     );
 
@@ -138,6 +145,7 @@ describe("LatestRound", () => {
         pool={POOL}
         matches={[]}
         standings={standings}
+        liveStandings={asItStands(standings)}
       />,
     );
 
@@ -148,5 +156,37 @@ describe("LatestRound", () => {
       "href",
       expect.stringContaining("/championships/238?pool=665"),
     );
+  });
+
+  it("previews the top five as they stand while the round is played, with the switch", () => {
+    const standings = [1, 2, 3, 4, 5, 6, 7].map((id) => standing(id, id));
+    // Team 6 leads its match and passes team 5, which trails in its own.
+    const live = asItStands(standings).map((row) =>
+      row.teamId === 6
+        ? { ...row, rank: 5, isPlaying: true }
+        : row.teamId === 5
+          ? { ...row, rank: 6, isPlaying: true }
+          : row,
+    );
+    live.sort((a, b) => a.rank - b.rank);
+
+    renderWithIntl(
+      <LatestRound
+        championship={CHAMPIONSHIP}
+        pool={POOL}
+        matches={[]}
+        standings={standings}
+        liveStandings={live}
+      />,
+    );
+
+    expect(screen.getByRole("switch", { name: "As it stands" })).toBeChecked();
+    expect(
+      screen.getByRole("link", { name: /Club 6\b.*, up from 6th/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Club 5/ })).toBeNull();
+    expect(
+      screen.getByRole("link", { name: /Full table/ }),
+    ).toBeInTheDocument();
   });
 });
