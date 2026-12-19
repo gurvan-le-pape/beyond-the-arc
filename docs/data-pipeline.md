@@ -165,7 +165,7 @@ The `compute_divisions_and_pools` utility then determines how many divisions and
 
 ### 3. Match schedule
 
-For every pool, a full **round-robin schedule** is generated — one home leg and one return leg. Each matchday is assigned a datetime: a Saturday or Sunday slot (14:00, 19:00 or 22:00 Paris time), fixed per pool and matchday so a rerun produces the same schedule, starting from the configured season start week.
+For every pool, a full **round-robin schedule** is generated — one home leg and one return leg. Each matchday is played on a weekend, starting from the configured season start week, at its category's slot (Paris time): U11 Saturday 13:30, U13 Saturday 15:30, U15 Saturday 17:30, U18 Sunday 10:30, U21 Sunday 13:30, and seniors Saturday 20:30 or Sunday 15:30, half the pools each. The slots are two hours apart and a match lasts under 1h45, so the live engine plays one category at a time, about 4,000 matches at most (`CATEGORY_SLOTS` in `utils/schedule_utils.py`).
 
 Match shells are inserted into the database with `status = 'scheduled'` and a `starts_at` tip-off instant. They have no result yet — the scheduler will fill them in as their tip-off arrives.
 

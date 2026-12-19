@@ -156,7 +156,7 @@ def _create_championships(
                 cursor, [(pool_id, club_id, number) for club_id, number in pool_entries]
             )
             _generate_players(cursor, team_ids, gender, category)
-            _schedule_pool(cursor, pool_id, team_ids)
+            _schedule_pool(cursor, pool_id, team_ids, category)
 
 
 def _generate_players(
@@ -182,7 +182,7 @@ def _generate_players(
     team_repository.insert_players(cursor, rows)
 
 
-def _schedule_pool(cursor, pool_id: int, team_ids: list[int]) -> None:
+def _schedule_pool(cursor, pool_id: int, team_ids: list[int], category: str) -> None:
     """Inserts the pool's full round-robin schedule as match shells."""
     if len(team_ids) < 2:
         logger.warning("Pool %s has fewer than 2 teams, skipping schedule.", pool_id)
@@ -190,7 +190,7 @@ def _schedule_pool(cursor, pool_id: int, team_ids: list[int]) -> None:
 
     match_rows: list[tuple] = []
     for matchday, pairs in enumerate(build_round_robin_schedule(team_ids), start=1):
-        starts_at = compute_matchday_datetime(SEASON_START_WEEK, SEASON_START_YEAR, matchday, pool_id)
+        starts_at = compute_matchday_datetime(SEASON_START_WEEK, SEASON_START_YEAR, matchday, pool_id, category)
         for home_id, away_id in pairs:
             match_rows.append((matchday, starts_at, home_id, away_id))
 
