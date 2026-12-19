@@ -1,5 +1,6 @@
 // apps/backend/test/integration/pools.integration.spec.ts
 import { PoolsService } from "@modules/competitions/pools/pools.service";
+import { MatchesService } from "@modules/matches/matches.service";
 import type { Client } from "pg";
 import { PrismaService } from "prisma/prisma.service";
 
@@ -47,7 +48,7 @@ describe("pools", () => {
     client = await connect();
     prisma = new PrismaService();
     await prisma.onModuleInit();
-    service = new PoolsService(prisma);
+    service = new PoolsService(prisma, new MatchesService(prisma));
   });
 
   afterAll(async () => {

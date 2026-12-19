@@ -1,4 +1,5 @@
 // apps/backend/modules/competitions/pools/pools.service.spec.ts
+import type { MatchesService } from "@modules/matches/matches.service";
 import type { PrismaService } from "prisma/prisma.service";
 
 import { PoolsService } from "./pools.service";
@@ -20,7 +21,10 @@ describe("PoolsService", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    service = new PoolsService(mockPrismaService as unknown as PrismaService);
+    service = new PoolsService(
+      mockPrismaService as unknown as PrismaService,
+      {} as MatchesService,
+    );
   });
 
   describe("findRecentPools", () => {
@@ -147,7 +151,10 @@ describe("PoolsService.findStandings", () => {
       matches: { findMany: jest.fn() },
     },
   };
-  const service = new PoolsService(prisma as unknown as PrismaService);
+  const service = new PoolsService(
+    prisma as unknown as PrismaService,
+    {} as MatchesService,
+  );
 
   beforeEach(() => {
     prisma.client.teams.findMany.mockResolvedValue([]);

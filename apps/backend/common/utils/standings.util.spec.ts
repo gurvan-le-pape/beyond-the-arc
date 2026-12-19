@@ -1,5 +1,9 @@
 // apps/backend/common/utils/standings.util.spec.ts
-import { computeStandings, type StandingMatch } from "./standings.util";
+import {
+  computeLiveStandings,
+  computeStandings,
+  type StandingMatch,
+} from "./standings.util";
 
 const HOME = 1;
 const AWAY = 2;
@@ -162,5 +166,54 @@ describe("computeStandings", () => {
       { teamId: 3, rank: 3 },
       { teamId: 4, rank: 3 },
     ]);
+  });
+});
+
+describe("computeLiveStandings", () => {
+  // Team 3 beat team 4 earlier; teams 1 and 2, and 3 and 4, are playing now.
+  const TEAMS = [1, 2, 3, 4];
+  const COMPLETED = [match(3, 4, 80, 70)];
+  const rows = (live: StandingMatch[]) =>
+    Object.fromEntries(
+      computeLiveStandings(TEAMS, COMPLETED, live).map((row) => [
+        row.teamId,
+        {
+          rank: row.rank,
+          officialRank: row.officialRank,
+          points: row.points,
+          isPlaying: row.isPlaying,
+        },
+      ]),
+    );
+
+  it("counts a live match at its current score, keeping each team's official rank", () => {
+    // Team 2 leads team 1, and team 4 leads team 3 by more than 3 beat it by.
+    expect(rows([match(1, 2, 30, 41), match(3, 4, 40, 61)])).toEqual({
+      1: { rank: 4, officialRank: 3, points: 1, isPlaying: true },
+      2: { rank: 3, officialRank: 3, points: 2, isPlaying: true },
+      3: { rank: 2, officialRank: 1, points: 3, isPlaying: true },
+      4: { rank: 1, officialRank: 2, points: 3, isPlaying: true },
+    });
+  });
+
+  it("counts a tied live match for neither team, though both are playing", () => {
+    expect(rows([match(1, 2, 33, 33)])).toEqual({
+      1: { rank: 3, officialRank: 3, points: 0, isPlaying: true },
+      2: { rank: 3, officialRank: 3, points: 0, isPlaying: true },
+      3: { rank: 1, officialRank: 1, points: 2, isPlaying: false },
+      4: { rank: 2, officialRank: 2, points: 1, isPlaying: false },
+    });
+  });
+
+  it("is the official table with nothing being played", () => {
+    const official = computeStandings(TEAMS, COMPLETED);
+    const live = computeLiveStandings(TEAMS, COMPLETED, []);
+
+    expect(
+      live.map(
+        ({ officialRank: _official, isPlaying: _playing, ...row }) => row,
+      ),
+    ).toEqual(official);
+    expect(live.every((row) => !row.isPlaying)).toBe(true);
   });
 });

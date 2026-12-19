@@ -443,7 +443,7 @@ describe("list queries", () => {
 
   describe("PoolsService.findStandings", () => {
     it("ranks the pool's teams from its matches, with each team's form", async () => {
-      const service = new PoolsService(prisma);
+      const service = new PoolsService(prisma, new MatchesService(prisma));
       const [first, second, third] = regional.teamIds;
 
       const entries = await service.findStandings(regional.poolId);
@@ -460,7 +460,7 @@ describe("list queries", () => {
     });
 
     it("counts only completed matches, and a forfeit as the loser's", async () => {
-      const service = new PoolsService(prisma);
+      const service = new PoolsService(prisma, new MatchesService(prisma));
       const standings = await createPool(client, {
         level: "regional",
         category: "U13",

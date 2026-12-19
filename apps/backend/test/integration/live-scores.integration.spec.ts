@@ -1,4 +1,5 @@
 // apps/backend/test/integration/live-scores.integration.spec.ts
+import { PoolsService } from "@modules/competitions/pools/pools.service";
 import { MatchesService } from "@modules/matches/matches.service";
 import { TeamsService } from "@modules/teams/teams.service";
 import type { Client } from "pg";
@@ -164,5 +165,46 @@ describe("live scores", () => {
     expect(clubIds).toEqual(expect.arrayContaining(pool.clubIds.slice(0, 4)));
     expect(clubIds).not.toContain(pool.clubIds[4]);
     expect(clubIds).toEqual([...new Set(clubIds)].sort((a, b) => a - b));
+  });
+
+  it("ranks the pool as it stands: the 5–3 match counted, the 0–0 one not, every playing team marked", async () => {
+    const pools = new PoolsService(prisma, service);
+    const [home, away, third, fourth, fifth] = pool.teamIds;
+
+    const rows = await pools.findLiveStandings(pool.poolId);
+    const byTeam = new Map(rows.map((row) => [row.teamId, row]));
+
+    expect(byTeam.get(home)).toMatchObject({
+      rank: 1,
+      points: 2,
+      gamesWon: 1,
+      pointsFor: 5,
+      pointsAgainst: 3,
+      officialRank: 1,
+      isPlaying: true,
+    });
+    expect(byTeam.get(away)).toMatchObject({
+      rank: 2,
+      points: 1,
+      gamesLost: 1,
+      isPlaying: true,
+    });
+    for (const team of [third, fourth]) {
+      expect(byTeam.get(team)).toMatchObject({
+        gamesPlayed: 0,
+        isPlaying: true,
+      });
+    }
+    expect(byTeam.get(fifth)).toMatchObject({
+      gamesPlayed: 0,
+      isPlaying: false,
+    });
+    // The official table has no result yet: every team shares first place.
+    expect(rows.every((row) => row.officialRank === 1)).toBe(true);
+    expect(
+      (await pools.findStandings(pool.poolId)).every(
+        (row) => row.gamesPlayed === 0,
+      ),
+    ).toBe(true);
   });
 });

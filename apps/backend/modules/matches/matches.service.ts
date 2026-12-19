@@ -21,6 +21,7 @@ import {
   nameContains,
   parseBoxScore,
   resolvePagination,
+  type StandingMatch,
   toPage,
 } from "@common/utils";
 import { Injectable, NotFoundException } from "@nestjs/common";
@@ -420,6 +421,43 @@ export class MatchesService {
       ]),
     );
     return [...clubIds].sort((a, b) => a - b);
+  }
+
+  /**
+   * The matches being played in some pools, each with its score so far, as
+   * standings count a result: for a table "as it stands".
+   *
+   * @param poolIds - the pools to read
+   * @returns one entry per live match, with its pool; 0–0 before any basket
+   */
+  async findLiveResults(
+    poolIds: readonly number[],
+  ): Promise<(StandingMatch & { poolId: number })[]> {
+    const live = await this.prisma.client.matches.findMany({
+      where: {
+        status: MatchStatus.LIVE,
+        homeTeam: { poolId: { in: [...poolIds] } },
+      },
+      select: {
+        id: true,
+        homeTeamId: true,
+        awayTeamId: true,
+        homeTeam: { select: { poolId: true } },
+      },
+    });
+    const scores = await this.liveScores(live.map((match) => match.id));
+
+    return live.map((match) => {
+      const score = scores.get(match.id);
+      return {
+        poolId: match.homeTeam.poolId,
+        homeTeamId: match.homeTeamId,
+        awayTeamId: match.awayTeamId,
+        homeTeamScore: score?.home ?? 0,
+        awayTeamScore: score?.away ?? 0,
+        forfeit: false,
+      };
+    });
   }
 
   async findMatchById(matchId: number): Promise<MatchDetailResponseDto> {

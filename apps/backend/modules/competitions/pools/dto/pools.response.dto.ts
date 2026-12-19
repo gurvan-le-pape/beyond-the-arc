@@ -159,3 +159,24 @@ export class StandingRowDto {
   })
   form!: FormGameDto[];
 }
+
+/**
+ * A team's row in its pool's table as it stands: each match being played
+ * counted as if it ended at its current score, a tied one not counted.
+ */
+export class LiveStandingRowDto extends StandingRowDto {
+  @ApiProperty({
+    description:
+      "The team's rank in the official table, which counts completed matches only; the rank above is as it stands",
+    example: 4,
+    type: Number,
+  })
+  officialRank!: number;
+
+  @ApiProperty({
+    description: "Whether the team is in a match being played",
+    example: true,
+    type: Boolean,
+  })
+  isPlaying!: boolean;
+}
