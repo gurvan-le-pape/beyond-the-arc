@@ -56,13 +56,15 @@ async function Home({ params }: LocalePageProps) {
     ? await Promise.all([
         championshipsService.getById(featuredPool.championshipId),
         standingsService.getByPoolId(featuredPool.id),
+        standingsService.getLiveByPoolId(featuredPool.id),
         matchesService.getByPoolId(featuredPool.id),
       ])
-        .then(([championship, standings, matches]) => ({
+        .then(([championship, standings, liveStandings, matches]) => ({
           championship,
           pool: featuredPool,
           matches,
           standings,
+          liveStandings,
         }))
         .catch(handleServerError)
     : null;

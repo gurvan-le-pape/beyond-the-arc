@@ -6,7 +6,8 @@ import type { Championship } from "@/features/competitions/championships/types/C
 import { buildChampionshipHeading } from "@/features/competitions/championships/utils/buildChampionshipHeading";
 import { buildChampionshipOrganizer } from "@/features/competitions/championships/utils/buildChampionshipOrganizer";
 import type { RecentPool } from "@/features/competitions/pools/types/RecentPool";
-import { StandingsTable } from "@/features/competitions/standings/components/standings-table";
+import { LiveStandings } from "@/features/competitions/standings/components/live-standings";
+import type { LiveStandingRow } from "@/features/competitions/standings/types/LiveStandingRow";
 import type { StandingRow } from "@/features/competitions/standings/types/StandingRow";
 import type { Match } from "@/features/matches/types/Match";
 import { TextLink } from "@/shared/components/primitives/TextLink";
@@ -26,6 +27,8 @@ interface LatestRoundProps {
   /** Every match of the pool; the section keeps the round's live and played ones. */
   readonly matches: Match[];
   readonly standings: StandingRow[];
+  /** The same table as it stands, live matches counted, shown while the pool plays. */
+  readonly liveStandings: LiveStandingRow[];
 }
 
 /**
@@ -44,6 +47,7 @@ export function LatestRound({
   pool,
   matches,
   standings,
+  liveStandings,
 }: LatestRoundProps) {
   const t = useTranslations("home.latestRound");
   const tCommon = useTranslations("common");
@@ -116,8 +120,9 @@ export function LatestRound({
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <RoundResults matches={roundResults} action={onward(t("allResults"))} />
 
-        <StandingsTable
-          standings={standings.slice(0, STANDINGS_PREVIEW_ROWS)}
+        <LiveStandings
+          official={standings.slice(0, STANDINGS_PREVIEW_ROWS)}
+          live={liveStandings.slice(0, STANDINGS_PREVIEW_ROWS)}
           variant="summary"
           action={onward(t("fullStandings"))}
         />
