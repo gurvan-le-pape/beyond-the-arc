@@ -1,4 +1,4 @@
-// apps/frontend/features/matches/components/list/matches-by-round/match-row/ExpandButton.tsx
+// apps/frontend/features/matches/components/list/matches-section/match-row/ExpandButton.tsx
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 

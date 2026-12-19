@@ -1,4 +1,4 @@
-// apps/frontend/features/matches/components/list/matches-by-round/match-row/QuarterScoresTable.tsx
+// apps/frontend/features/matches/components/list/matches-section/match-row/QuarterScoresTable.tsx
 import { useTranslations } from "next-intl";
 
 import { usePeriodLabel } from "@/features/matches/hooks/usePeriodLabel";

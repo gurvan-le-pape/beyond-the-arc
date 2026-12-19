@@ -11,7 +11,7 @@ import { Section } from "@/shared/components/blocks/Section";
 import { Card } from "@/shared/components/primitives/Card";
 import { groupBy } from "@/shared/utils/grouping";
 
-import { MatchesSection } from "./MatchesSection";
+import { MatchesSection } from "../matches-section";
 import { RoundSelector } from "./RoundSelector";
 
 interface MatchesByRoundProps {

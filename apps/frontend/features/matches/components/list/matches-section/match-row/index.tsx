@@ -1,4 +1,4 @@
-// apps/frontend/features/matches/components/list/matches-by-round/match-row/index.tsx
+// apps/frontend/features/matches/components/list/matches-section/match-row/index.tsx
 "use client";
 
 import { useTranslations } from "next-intl";

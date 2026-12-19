@@ -3,7 +3,10 @@ import { request, ServerRevalidate } from "@/shared/api/request";
 import type { PaginatedResponse } from "@/shared/types/Pagination";
 import type { ShotEvent } from "@/shared/types/ShotEvent";
 
+import type { ChampionshipMatches } from "../types/ChampionshipMatches";
 import type { Match } from "../types/Match";
+import type { MatchDayFilters } from "../types/MatchDayFilters";
+import type { MatchDays } from "../types/MatchDays";
 import type { MatchDetail } from "../types/MatchDetail";
 import type { MatchFilters } from "../types/MatchFilters";
 import type { MatchPlayerStatsResponse } from "../types/MatchPlayerStats";
@@ -45,6 +48,36 @@ export const matchesService = {
       revalidate: listRevalidate,
       signal,
     });
+  },
+
+  /**
+   * One competition day's matches, grouped by championship, a page of
+   * championships at a time, most prominent first.
+   *
+   * @param filters - the day, the competition filters and the page
+   * @param signal - TanStack Query's `queryFn` signal
+   * @returns the page of championships, each with its matches of the day
+   */
+  getDay(
+    filters: MatchDayFilters,
+    signal?: AbortSignal,
+  ): Promise<PaginatedResponse<ChampionshipMatches>> {
+    return request("/matches/by-championship", {
+      params: filters,
+      revalidate: listRevalidate,
+      signal,
+    });
+  },
+
+  /**
+   * The nearest competition days with a match before and after a date.
+   *
+   * @param date - the day to look around, `YYYY-MM-DD` in the competition's zone
+   * @param signal - TanStack Query's `queryFn` signal
+   * @returns the previous and next match days, `null` on a side with none
+   */
+  getDays(date: string, signal?: AbortSignal): Promise<MatchDays> {
+    return request("/matches/days", { params: { date }, revalidate, signal });
   },
 
   /**

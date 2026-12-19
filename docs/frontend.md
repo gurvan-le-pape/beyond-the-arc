@@ -18,7 +18,7 @@ How feature code is organized on disk — component folder structure, hooks/type
 
 Two route groups under `app/[locale]/` split the app by the shell it needs. Groups add no URL segment, so the split is invisible in the URLs:
 
-- **`(chrome)/`** — everything with the standard shell. Its layout renders the header, footer and page background; a page contributes only its `<main>`, through `PageLayout`. Inside it, `(public)/` groups the basketball data pages (championships, matches, players, teams, organisations, search); the informational pages (`about`, `architecture`, `docs`, `product`) and the home page sit beside it. `(public)/` holds no layout or `error.tsx` of its own: every page in the group shares `(chrome)/error.tsx`.
+- **`(chrome)/`** — everything with the standard shell. Its layout renders the header, footer and page background; a page contributes only its `<main>`, through `PageLayout`. Inside it, `(public)/` groups the basketball data pages (championships, the day's matches at `live`, matches, players, teams, organisations, search); the informational pages (`about`, `architecture`, `docs`, `product`) and the home page sit beside it. `(public)/` holds no layout or `error.tsx` of its own: every page in the group shares `(chrome)/error.tsx`.
 - **`(fullscreen)/`** — the clubs map, and only the map. Header, no footer, pinned to the viewport height so the map fills what is left. It is a map application rather than a document, and a footer under it would either be unreachable or shrink the map.
 
 **The chrome is a layout, not part of `PageLayout`, because Next renders `error.tsx` and `not-found.tsx` _instead of_ the page.** As a layout, the header and footer stay on screen on an error card, a 404 and a `loading.tsx`, and no boundary has to rebuild them. The home page still uses `PageLayout`'s `edgeToEdge` variant for its bento sections.
@@ -157,7 +157,7 @@ a genuinely new answer to "how often does this change?":
 | Anything that sets neither (`QueryClient` default)                 | —             | 1 min       | 5 min    | A floor, not a policy — every tier below states its own                                                             |
 | One match, on its page                                             | `live`        | 0           | 1 min    | Asked for again every 5 s while the match is being played, and refetched on mount over the server copy, which can be 60 s old |
 | Name-search results (clubs, teams, players)                        | `nameSearch`  | 1 min       | 2 min    | A result set is consulted once and rarely returned to                                                               |
-| Matches — list                                                     | `matches`     | 5 s         | 5 min    | A live match's score so far moves every 5 s; asked for again on mount past that, never polled                     |
+| Matches — list                                                     | `matches`     | 5 s         | 5 min    | A live match's score so far moves every 5 s; asked for again on mount past that. The day page (`/live`) asks again every 5 s while it shows a live match |
 | One player's detail, with their season stats                       | `playerStats` | 2 min       | 10 min   | Changes with every match the player plays, kept as long as other player data                                        |
 | Entity metadata — championships, players, teams, clubs, committees | `entity`      | 5 min       | 10 min   | Changes rarely within a session                                                                                     |
 | Leagues                                                            | `leagues`     | 5 min       | 15 min   | Reference data, loaded early and reused across features                                                             |
@@ -176,8 +176,10 @@ whole render in memory until it fires; see `ServerQueryClient` in
 
 **Background refetching on window focus is off** — `refetchOnWindowFocus: false`
 on the `QueryClient`, and no query overrides it. `refetchOnMount` is `true`, so a
-stale query refetches when a component mounts and not before. That is the only
-automatic refetch in the client half; nothing polls.
+stale query refetches when a component mounts and not before. Beside that, two
+queries poll, every 5 s (`LIVE_POLL_MS` in `matchesQueries.ts`) and only while
+what they show is being played: one match on its page, and the day page's
+championships while any of their matches is live.
 
 On the server, the same question is answered by the Data Cache, with tiers
 declared as `ServerRevalidate` in `shared/api/request.ts` and passed through

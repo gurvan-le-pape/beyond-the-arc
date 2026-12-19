@@ -1,12 +1,12 @@
-// apps/frontend/features/matches/components/list/matches-by-round/match-row/QuarterScoresTable.spec.tsx
+// apps/frontend/features/matches/components/list/matches-section/match-row/QuarterScoresTable.spec.tsx
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { playedMatch } from "@/features/matches/utils/matchRowFixtures";
 import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { formatTeamName } from "@/shared/utils/teamName";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
-import { playedMatch } from "./matchRowFixtures";
 import { QuarterScoresTable } from "./QuarterScoresTable";
 
 const HOME = formatTeamName("Home Club", 1);

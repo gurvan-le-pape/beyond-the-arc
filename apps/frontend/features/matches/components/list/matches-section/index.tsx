@@ -1,4 +1,4 @@
-// apps/frontend/features/matches/components/list/matches-by-round/MatchesSection.tsx
+// apps/frontend/features/matches/components/list/matches-section/index.tsx
 import { useLocale, useTranslations } from "next-intl";
 
 import type { Match } from "@/features/matches/types/Match";
@@ -12,6 +12,8 @@ interface MatchesSectionProps {
   readonly currentMatches: Match[];
   readonly expandedMatchIds: number[];
   readonly onToggleExpand: (matchId: number) => void;
+  /** The start times' heading level: one below the heading the list sits under. */
+  readonly timeHeading?: "h3" | "h4";
 }
 
 /**
@@ -28,6 +30,7 @@ export function MatchesSection({
   currentMatches,
   expandedMatchIds,
   onToggleExpand,
+  timeHeading: TimeHeading = "h3",
 }: MatchesSectionProps) {
   const tCommon = useTranslations("common");
   const locale = useLocale();
@@ -48,11 +51,11 @@ export function MatchesSection({
     <div className="divide-y divide-divide border-t border-divide">
       {byStart.map(([startsAt, matches]) => (
         <section key={startsAt}>
-          <h3 className="border-b border-divide bg-surface-subtle px-4 py-2 text-sm font-semibold text-text-secondary">
+          <TimeHeading className="border-b border-divide bg-surface-subtle px-4 py-2 text-sm font-semibold text-text-secondary">
             <time dateTime={startsAt}>
               {formatMatchDayTime(startsAt, locale)}
             </time>
-          </h3>
+          </TimeHeading>
           <ul className="divide-y divide-divide">
             {matches.map((match) => (
               <MatchRow

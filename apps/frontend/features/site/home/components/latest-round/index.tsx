@@ -81,9 +81,9 @@ export function LatestRound({
     (match) => match.status === MatchStatus.LIVE,
   );
 
-  const onward = (label: string) => (
+  const onward = (label: string, href = championshipHref) => (
     <span className="text-sm">
-      <TextLink href={championshipHref}>
+      <TextLink href={href}>
         {label}
         <ArrowRight aria-hidden="true" className="ml-1 inline h-4 w-4" />
       </TextLink>
@@ -108,6 +108,9 @@ export function LatestRound({
         <Text variant="body" className="mt-1">
           {championshipDetails}
         </Text>
+        {isBeingPlayed && (
+          <p className="mt-3">{onward(t("allLive"), "/live")}</p>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">

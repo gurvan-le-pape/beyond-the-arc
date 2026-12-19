@@ -1,11 +1,13 @@
 {
   "nav": {
+    "live": "Live",
     "championships": "Championships",
     "organizations": "Organizations",
     "explore": "Explore",
     "map": "Map"
   },
   "navHints": {
+    "live": "Today's matches, as played",
     "championships": "National to departmental",
     "organizations": "Leagues, committees, clubs",
     "explore": "Players, teams, matches",

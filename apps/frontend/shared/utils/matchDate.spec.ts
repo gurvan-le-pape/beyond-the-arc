@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  competitionToday,
   formatMatchDate,
   formatMatchDay,
   formatMatchDayMonth,
@@ -62,5 +63,20 @@ describe("formatMatchTime", () => {
 
   it("uses the locale's clock", () => {
     expect(formatMatchTime(BEFORE_DST_END, "en")).toMatch(/^07:00\sPM$/);
+  });
+});
+
+describe("competitionToday", () => {
+  it("is the day in Paris, not in UTC: late evening UTC is already tomorrow there", () => {
+    expect(competitionToday(new Date("2026-12-19T22:59:00Z"))).toBe(
+      "2026-12-19",
+    );
+    expect(competitionToday(new Date("2026-12-19T23:00:00Z"))).toBe(
+      "2026-12-20",
+    );
+    // Summer time: midnight in Paris is 22:00 UTC.
+    expect(competitionToday(new Date("2026-06-19T22:00:00Z"))).toBe(
+      "2026-06-20",
+    );
   });
 });

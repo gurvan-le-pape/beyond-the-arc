@@ -4,7 +4,10 @@ import type { Query, QueryFunctionContext } from "@tanstack/react-query";
 import { CACHE_TIERS } from "@/shared/constants/cacheTiers";
 import { MatchStatus } from "@/shared/constants/matchStatuses";
 import type { ApiError } from "@/shared/types/Api";
+import type { PaginatedResponse } from "@/shared/types/Pagination";
 
+import type { ChampionshipMatches } from "../types/ChampionshipMatches";
+import type { MatchDayFilters } from "../types/MatchDayFilters";
 import type { MatchDetail } from "../types/MatchDetail";
 import type { MatchFilters } from "../types/MatchFilters";
 import { matchesService } from "./matches.service";
@@ -48,6 +51,42 @@ export const matchesQueries = {
    * @param id - the match's id
    * @returns query options to spread into `useQuery` — key, fetcher, polling and cache policy together
    */
+  /**
+   * Query options for one competition day's matches by championship, asked
+   * for again every 5 s while the page holds a live match, whose score moves
+   * with every tick, and never once it holds none.
+   *
+   * @param filters - the day, the competition filters and the page; part of the cache key
+   * @returns query options to spread into `useQuery` — key, fetcher, polling and cache policy together
+   */
+  day: (filters: MatchDayFilters) => ({
+    queryKey: matchesKeys.day(filters),
+    queryFn: ({ signal }: QueryFunctionContext) =>
+      matchesService.getDay(filters, signal),
+    refetchInterval: (
+      query: Query<PaginatedResponse<ChampionshipMatches>, ApiError>,
+    ) =>
+      query.state.data?.items.some((group) =>
+        group.matches.some((match) => match.status === MatchStatus.LIVE),
+      )
+        ? LIVE_POLL_MS
+        : false,
+    ...CACHE_TIERS.matches,
+  }),
+
+  /**
+   * Query options for the match days around a date.
+   *
+   * @param date - the day to look around
+   * @returns query options to spread into `useQuery`
+   */
+  days: (date: string) => ({
+    queryKey: matchesKeys.days(date),
+    queryFn: ({ signal }: QueryFunctionContext) =>
+      matchesService.getDays(date, signal),
+    ...CACHE_TIERS.matches,
+  }),
+
   detail: (id: number) => ({
     queryKey: matchesKeys.detail(id),
     queryFn: ({ signal }: QueryFunctionContext) =>

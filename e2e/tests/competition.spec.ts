@@ -20,8 +20,12 @@ test("home → standings → team → player", async ({ page }) => {
   await expect(playerLinks).toHaveCount(12);
   await playerLinks.first().click();
   await expect(page).toHaveURL(/\/en\/players\/\d+/);
-  await expect(page.getByRole("heading", { name: "Season statistics" })).toBeVisible();
-  await expect(page.getByRole("main").locator('a[href*="/matches/"]').first()).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Season statistics" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("main").locator('a[href*="/matches/"]').first(),
+  ).toBeVisible();
 });
 
 test("player: compares with a team-mate found by name", async ({ page }) => {
@@ -42,9 +46,16 @@ test("player: compares with a team-mate found by name", async ({ page }) => {
   await expect(page).toHaveURL(/\/en\/players\/\d+/);
   await page.getByRole("button", { name: /Player to compare/ }).click();
   await page.keyboard.type(mate!);
-  await page.getByRole("option", { name: new RegExp(mate!) }).first().click();
+  await page
+    .getByRole("option", { name: new RegExp(mate!) })
+    .first()
+    .click();
 
-  await expect(page.getByRole("button", { name: new RegExp(`Player to compare.*${mate}`) })).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: new RegExp(`Player to compare.*${mate}`),
+    }),
+  ).toBeVisible();
 });
 
 test("match: box scores and play-by-play", async ({ page }) => {
@@ -83,7 +94,10 @@ test("match: the play-by-play ends on the official score", async ({ page }) => {
   await expect(page).toHaveURL(/\/en\/matches\/\d+/);
 
   // The header's score: home, a dash of its own, away.
-  const hero = page.getByRole("main").locator(":has(> span:text-is('–'))").first();
+  const hero = page
+    .getByRole("main")
+    .locator(":has(> span:text-is('–'))")
+    .first();
   const official = ((await hero.innerText()).match(/\d+/g) ?? []).join("–");
   expect(official).toMatch(/^\d+–\d+$/);
 
@@ -96,19 +110,58 @@ test("match: the play-by-play ends on the official score", async ({ page }) => {
 
 test("championships picker → a regional championship", async ({ page }) => {
   await page.goto("/en/championships");
-  await page.getByRole("main").getByRole("link", { name: "Corse", exact: true }).first().click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Corse", exact: true })
+    .first()
+    .click();
   await expect(page).toHaveURL(/league=5/);
   await expect(page.getByRole("heading", { name: "Corse" })).toBeVisible();
 
-  await page.getByRole("main").locator('a[href*="/championships/"]').first().click();
+  await page
+    .getByRole("main")
+    .locator('a[href*="/championships/"]')
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/en\/championships\/\d+/);
   await expect(page.getByRole("heading", { name: "Standings" })).toBeVisible();
-  await expect(page.getByRole("main").locator('a[href*="/teams/"]').nth(1)).toBeVisible();
+  await expect(
+    page.getByRole("main").locator('a[href*="/teams/"]').nth(1),
+  ).toBeVisible();
 });
 
-test("championships picker drops its map on a phone and keeps the list", async ({ page, isMobile }) => {
+test("championships picker drops its map on a phone and keeps the list", async ({
+  page,
+  isMobile,
+}) => {
   await page.goto("/en/championships");
-  await expect(page.getByRole("main").getByRole("link", { name: "Corse", exact: true }).first()).toBeVisible();
-  const map = page.getByText("Click a region to see its league's championships.");
+  await expect(
+    page
+      .getByRole("main")
+      .getByRole("link", { name: "Corse", exact: true })
+      .first(),
+  ).toBeVisible();
+  const map = page.getByText(
+    "Click a region to see its league's championships.",
+  );
   await (isMobile ? expect(map).toBeHidden() : expect(map).toBeVisible());
+});
+
+test("live: the day's matches → a championship", async ({ page }) => {
+  await page.goto("/en/live");
+  const championships = page.getByRole("main").getByRole("region");
+  const noMatches = page.getByText("No matches on this day");
+  await expect(championships.first().or(noMatches)).toBeVisible();
+
+  // A day without matches is one step from the last results.
+  if (await noMatches.isVisible()) {
+    await page.getByRole("button", { name: /^Previous match day/ }).click();
+    await expect(page).toHaveURL(/date=\d{4}-\d{2}-\d{2}/);
+  }
+
+  await expect(
+    championships.first().locator('a[href*="/matches/"]').first(),
+  ).toBeVisible();
+  await championships.first().locator('a[href*="/championships/"]').click();
+  await expect(page).toHaveURL(/\/en\/championships\/\d+/);
 });

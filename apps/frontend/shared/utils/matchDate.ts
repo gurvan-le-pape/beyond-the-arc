@@ -56,6 +56,22 @@ function formatIn(
   }).format(toDate(date));
 }
 
+/**
+ * Today's date in the competition's zone, as `YYYY-MM-DD`: the day a
+ * competition day starts and ends by, whatever the viewer's or the server's
+ * zone. `en-CA` is used for its ISO-ordered numeric date, not for wording.
+ *
+ * @param now - the instant to read, now by default
+ * @returns the competition day `now` falls in
+ */
+export function competitionToday(now: Date = new Date()): string {
+  return formatIn(now, "en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+}
+
 /** Just the date, in the competition's zone and the viewer's locale. *
  * @param date - the instant, as a `Date` or an ISO string
  * @param locale - BCP 47 tag, from `useLocale()` or the route params
