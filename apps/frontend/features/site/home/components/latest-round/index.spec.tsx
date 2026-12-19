@@ -52,7 +52,8 @@ const standing = (teamId: number, rank: number) =>
   }) as StandingRow;
 
 function match(id: number, matchday: number, status: MatchStatus): Match {
-  const isPlayed = status === MatchStatus.COMPLETED;
+  const isPlayed =
+    status === MatchStatus.COMPLETED || status === MatchStatus.LIVE;
   return {
     id,
     matchday,
@@ -75,7 +76,7 @@ function shownMatchIds() {
 }
 
 describe("LatestRound", () => {
-  it("shows only the matchday's finished matches while the round is simulated", () => {
+  it("shows the matchday's finished matches while the round is simulated, as the latest round", () => {
     const matches = [
       match(1, 4, MatchStatus.COMPLETED),
       match(2, 4, MatchStatus.GENERATING),
@@ -96,6 +97,28 @@ describe("LatestRound", () => {
     );
 
     expect(shownMatchIds()).toEqual(["1", "5"]);
+    expect(screen.getByText(/^Latest round · Matchday 4/)).toBeInTheDocument();
+  });
+
+  it("shows the matchday's live matches beside its finished ones, and says it is being played", () => {
+    const matches = [
+      match(1, 4, MatchStatus.LIVE),
+      match(2, 4, MatchStatus.COMPLETED),
+      match(3, 4, MatchStatus.SCHEDULED),
+      match(4, 3, MatchStatus.COMPLETED),
+    ];
+
+    renderWithIntl(
+      <LatestRound
+        championship={CHAMPIONSHIP}
+        pool={POOL}
+        matches={matches}
+        standings={[]}
+      />,
+    );
+
+    expect(shownMatchIds()).toEqual(["1", "2"]);
+    expect(screen.getByText(/^Being played · Matchday 4/)).toBeInTheDocument();
   });
 
   it("previews the top five of the pool's standings, linking to the full table", () => {

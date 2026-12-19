@@ -14,6 +14,8 @@ import {
 
 /** Later than any other suite's fixture, so it is the latest round. */
 const ROUND = "2101-03-07T20:00:00Z";
+/** A round after every other one here, tipped off and being played. */
+const LIVE_ROUND = "2101-03-21T20:00:00Z";
 
 /**
  * The home page's latest round and a pool's standings form, through real
@@ -111,6 +113,33 @@ describe("pools", () => {
       matchday: 2,
       playedAt: new Date(ROUND),
     });
+  });
+
+  it("features the round being played, not only its forfeits: a live match counts as played", async () => {
+    // A later round: one regional match live, one departmental match already
+    // completed, as a forfeit is at tip-off. Counting completed matches only,
+    // the completed one's pool alone would be the round.
+    const live = await poolWithMatch(
+      { level: "regional", category: "Seniors", letter: "H" },
+      LIVE_ROUND,
+      false,
+    );
+    await client.query(
+      "UPDATE matches SET status = 'live' WHERE home_team_id = $1",
+      [live.teamIds[0]],
+    );
+    const forfeited = await poolWithMatch(
+      { level: "departmental", category: "Seniors", letter: "I" },
+      LIVE_ROUND,
+    );
+
+    const recent = await service.findRecentPools();
+
+    expect(recent.map((pool) => pool.id)).toEqual([
+      live.poolId,
+      forfeited.poolId,
+    ]);
+    expect(recent[0]).toMatchObject({ playedAt: new Date(LIVE_ROUND) });
   });
 
   it("gives each of the pool's teams its last five games played, home and away, oldest first, with a forfeit marked", async () => {

@@ -16,6 +16,7 @@
   },
   "latestRound": {
     "eyebrow": "Latest round · Matchday {matchday} · {date}",
+    "eyebrowLive": "Being played · Matchday {matchday} · {date}",
     "resultsTitle": "Results",
     "allResults": "All results",
     "fullStandings": "Full table"

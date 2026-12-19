@@ -59,10 +59,13 @@ export class PoolsService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Finds the pools that played the most recent completed round.
+   * Finds the pools of the most recent round, being played or played.
    *
    * @remarks
-   * The round is the latest tip-off instant of any completed match. Thousands
+   * The round is the latest tip-off instant of any live or completed match:
+   * while a round is being played, it is that one, not the round before. A
+   * forfeit is completed at tip-off, so only counting completed matches would
+   * feature a pool whose one finished match is a forfeit. Thousands
    * of matches share that instant, so pools are ordered deterministically:
    * level (national first), category (seniors first, then youngest last),
    * division (lower first), then pool id. Same data, same answer.
@@ -70,11 +73,14 @@ export class PoolsService {
    * The categories are strings with no database order, so the candidates'
    * sort keys are fetched and sorted here; only the winners are loaded in full.
    *
-   * @returns At most {@link RECENT_POOLS_LIMIT} pools, or `[]` before any match is completed
+   * @returns At most {@link RECENT_POOLS_LIMIT} pools, or `[]` before any match tips off
    */
   async findRecentPools(): Promise<RecentPoolResponseDto[]> {
+    const tippedOff = {
+      status: { in: [MatchStatus.LIVE, MatchStatus.COMPLETED] },
+    };
     const latest = await this.prisma.client.matches.findFirst({
-      where: { status: MatchStatus.COMPLETED },
+      where: tippedOff,
       orderBy: { startsAt: "desc" },
       select: { startsAt: true },
     });
@@ -84,7 +90,7 @@ export class PoolsService {
     }
 
     const playedAt = latest.startsAt;
-    const playedInRound = { status: MatchStatus.COMPLETED, startsAt: playedAt };
+    const playedInRound = { ...tippedOff, startsAt: playedAt };
 
     const candidates = await this.prisma.client.pools.findMany({
       where: { teams: { some: { homeMatches: { some: playedInRound } } } },
@@ -133,7 +139,7 @@ export class PoolsService {
       roundMatches.map((match) => [match.homeTeam.poolId, match.matchday]),
     );
 
-    // Every id here came from a pool with a completed match at playedAt —
+    // Every id here came from a pool with a match played at playedAt —
     // that is the filter that selected it — so both lookups always hit.
     return recentIds.map((id) => {
       const pool = poolById.get(id)!;
