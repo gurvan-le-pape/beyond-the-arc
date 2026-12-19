@@ -3,12 +3,13 @@
 
 import { CalendarX } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 import { useMatchDay } from "@/features/matches/api/useMatchDay";
 import { useCompetitionToday } from "@/features/matches/hooks/useCompetitionToday";
 import { useMatchDayFilterState } from "@/features/matches/hooks/useMatchDayFilterState";
 import { EmptyState } from "@/shared/components/feedback/EmptyState";
+import { LoadingBlock } from "@/shared/components/feedback/LoadingBlock";
 import { PaginatedResults } from "@/shared/components/navigation/PaginatedResults";
 
 import { ChampionshipSection } from "./ChampionshipSection";
@@ -22,9 +23,11 @@ import { MatchDayFilters } from "./MatchDayFilters";
  * every 5 seconds, so its score moves (`matchesQueries.day`).
  *
  * Today is read in the browser, so a cached page never shows yesterday: until
- * then nothing is asked for.
+ * then nothing is asked for. The day and filters live in the query string, and
+ * reading it needs a Suspense boundary to keep the route prerendered: the
+ * shell carries the loading spinner.
  */
-export function MatchDay() {
+function MatchDayContent() {
   const t = useTranslations("matches");
   const today = useCompetitionToday();
   const { filters, set, page, pageSize, setPage, setPageSize, reset } =
@@ -90,5 +93,14 @@ export function MatchDay() {
         </div>
       </PaginatedResults>
     </div>
+  );
+}
+
+/** The day's matches, behind the boundary its query-string state needs. */
+export function MatchDay() {
+  return (
+    <Suspense fallback={<LoadingBlock />}>
+      <MatchDayContent />
+    </Suspense>
   );
 }
