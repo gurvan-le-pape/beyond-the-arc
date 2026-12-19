@@ -446,36 +446,41 @@ export class MatchesService {
     const twos = [...MADE_SHOT_TYPES].filter(
       (type) => !THREE_POINT_SHOT_TYPES.has(type),
     );
-    // The matches are looked up first, and each scoring play's shooter by
-    // primary key: joined plainly, the planner misjudges how few rows the
-    // events leave and scans the whole matches and players tables, about
-    // three times slower for one pool's round (measured on staging).
+    // Each live match reads its own events, through the match_id index, and
+    // each scoring play's shooter by primary key. The aggregate sits inside
+    // the lateral subquery so the planner cannot flatten it into one join
+    // over the whole events table: joined plainly, its estimates led it to
+    // scan the table, 1.3–2 s for staging's 167 live matches against
+    // 37–69 ms this way (same rows on one snapshot), 4.2 s against 165 ms
+    // for 285 locally.
     const rows = await this.prisma.client.$queryRaw<LivePeriodRow[]>`
       WITH live AS MATERIALIZED (
         SELECT id, home_team_id, away_team_id
         FROM matches
         WHERE id = ANY(${[...liveIds]}::int[])
       )
-      SELECT e.match_id AS "matchId",
-             e.period,
-             COALESCE(SUM(points.value) FILTER (WHERE shooter.team_id = live.home_team_id), 0)::int AS home,
-             COALESCE(SUM(points.value) FILTER (WHERE shooter.team_id = live.away_team_id), 0)::int AS away
+      SELECT live.id AS "matchId", p.period, p.home, p.away
       FROM live
-      JOIN match_events e ON e.match_id = live.id
       CROSS JOIN LATERAL (
-        SELECT CASE
-                 WHEN e.event_type = ANY(${[...THREE_POINT_SHOT_TYPES]}::text[]) THEN 3
-                 WHEN e.event_type = ANY(${twos}::text[]) THEN 2
-                 WHEN e.event_type = ${EventType.FREE_THROW_MADE} THEN 1
-                 ELSE 0
-               END AS value
-      ) points
-      LEFT JOIN LATERAL (
-        SELECT team_id FROM players WHERE id = e.player_id AND points.value > 0
-      ) shooter ON true
-      WHERE e.period IS NOT NULL
-      GROUP BY e.match_id, e.period
-      ORDER BY e.match_id, e.period
+        SELECT e.period,
+               COALESCE(SUM(points.value) FILTER (WHERE shooter.team_id = live.home_team_id), 0)::int AS home,
+               COALESCE(SUM(points.value) FILTER (WHERE shooter.team_id = live.away_team_id), 0)::int AS away
+        FROM match_events e
+        CROSS JOIN LATERAL (
+          SELECT CASE
+                   WHEN e.event_type = ANY(${[...THREE_POINT_SHOT_TYPES]}::text[]) THEN 3
+                   WHEN e.event_type = ANY(${twos}::text[]) THEN 2
+                   WHEN e.event_type = ${EventType.FREE_THROW_MADE} THEN 1
+                   ELSE 0
+                 END AS value
+        ) points
+        LEFT JOIN LATERAL (
+          SELECT team_id FROM players WHERE id = e.player_id AND points.value > 0
+        ) shooter ON true
+        WHERE e.match_id = live.id AND e.period IS NOT NULL
+        GROUP BY e.period
+      ) p
+      ORDER BY live.id, p.period
     `;
     const scores = foldLiveScores(rows);
     return new Map(
