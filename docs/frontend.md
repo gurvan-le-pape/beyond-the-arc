@@ -157,7 +157,7 @@ a genuinely new answer to "how often does this change?":
 | Anything that sets neither (`QueryClient` default)                 | —             | 1 min       | 5 min    | A floor, not a policy — every tier below states its own                                                             |
 | One match, on its page                                             | `live`        | 0           | 1 min    | Asked for again every 5 s while the match is being played, and refetched on mount over the server copy, which can be 60 s old |
 | Name-search results (clubs, teams, players)                        | `nameSearch`  | 1 min       | 2 min    | A result set is consulted once and rarely returned to                                                               |
-| Matches — list                                                     | `matches`     | 2 min       | 5 min    | The scheduler writes results continuously                                                                           |
+| Matches — list                                                     | `matches`     | 5 s         | 5 min    | A live match's score so far moves every 5 s; asked for again on mount past that, never polled                     |
 | One player's detail, with their season stats                       | `playerStats` | 2 min       | 10 min   | Changes with every match the player plays, kept as long as other player data                                        |
 | Entity metadata — championships, players, teams, clubs, committees | `entity`      | 5 min       | 10 min   | Changes rarely within a session                                                                                     |
 | Leagues                                                            | `leagues`     | 5 min       | 15 min   | Reference data, loaded early and reused across features                                                             |
@@ -188,7 +188,8 @@ endpoint:
 | ----------- | ------ | ------------------------------------------------------------------------------------------ |
 | `REFERENCE` | 24 h   | `/clubs*`, `/committees*`, `/leagues*`                                                     |
 | `DEFAULT`   | 1 h    | `/players`, `/players/:id`, `/teams`, `/championships*`, `/stats`                          |
-| `LIVE`      | 60 s   | `/matches*`, `/pools/:id/standings`, `/pools/recent`, `*/matches`, `*/shots`, `/teams/:id` |
+| `LIVE`      | 60 s   | `/matches/:id*`, `/pools/:id/standings`, `/pools/recent`, `/teams/:id/matches`, `*/shots`, `/teams/:id` |
+| `SCORES`    | 5 s    | `/matches`, `/pools/:id/matches` — a live match's score so far, which the API keeps as long |
 
 `DEFAULT` applies to any call that does not ask for something else, so a new
 endpoint is cached whether or not its author thought about it.

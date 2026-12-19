@@ -1,12 +1,9 @@
 // apps/frontend/features/matches/components/detail/match-body/LiveMatchEvents.tsx
 "use client";
 
-import { useMemo } from "react";
-
 import { useMatch } from "@/features/matches/api/useMatch";
 import type { MatchDetail } from "@/features/matches/types/MatchDetail";
 import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
-import { periodScoresFromEvents } from "@/features/matches/utils/periodScoresFromEvents";
 import { MatchStatus } from "@/shared/constants/matchStatuses";
 
 import { MatchEvents } from "./match-summary-tabs/match-events";
@@ -24,7 +21,7 @@ interface LiveMatchEventsProps {
  *
  * Only the play-by-play: the team and player stats come from the box score,
  * which is written at the final whistle, when the page is replaced by the
- * finished match's. Until then the period scores are added up from the events.
+ * finished match's. The period scores are the API's, each period's so far.
  */
 export function LiveMatchEvents({
   initialMatch,
@@ -32,20 +29,10 @@ export function LiveMatchEvents({
   awayTeam,
 }: LiveMatchEventsProps) {
   const { data: match } = useMatch(initialMatch);
-  const periodScores = useMemo(
-    () =>
-      periodScoresFromEvents(
-        match.matchEvents,
-        homeTeam.teamId,
-        awayTeam.teamId,
-      ),
-    [match.matchEvents, homeTeam.teamId, awayTeam.teamId],
-  );
-
   return (
     <MatchEvents
       events={match.matchEvents}
-      periodScores={periodScores}
+      periodScores={match.periodScores}
       homeTeam={homeTeam}
       awayTeam={awayTeam}
       isLive={match.status === MatchStatus.LIVE}

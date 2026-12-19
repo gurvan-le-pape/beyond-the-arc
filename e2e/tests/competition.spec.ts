@@ -50,10 +50,12 @@ test("player: compares with a team-mate found by name", async ({ page }) => {
 test("match: box scores and play-by-play", async ({ page }) => {
   await page.goto("/en");
   // A forfeit has no box scores and no play-by-play, and the seed makes some.
+  // A live match has no box scores until its whistle.
   await page
     .getByRole("main")
     .locator('a[href*="/matches/"]')
     .filter({ hasNotText: "Forfeit" })
+    .filter({ hasNot: page.getByText("Live", { exact: true }) })
     .first()
     .click();
   await expect(page).toHaveURL(/\/en\/matches\/\d+/);
@@ -75,6 +77,7 @@ test("match: the play-by-play ends on the official score", async ({ page }) => {
     .getByRole("main")
     .locator('a[href*="/matches/"]')
     .filter({ hasNotText: "Forfeit" })
+    .filter({ hasNot: page.getByText("Live", { exact: true }) })
     .first()
     .click();
   await expect(page).toHaveURL(/\/en\/matches\/\d+/);

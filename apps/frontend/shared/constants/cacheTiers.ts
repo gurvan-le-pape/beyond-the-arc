@@ -11,7 +11,7 @@ const MINUTE = 60 * 1000;
 export const CACHE_TIERS = {
   live: { staleTime: 0, gcTime: MINUTE },
   nameSearch: { staleTime: MINUTE, gcTime: 2 * MINUTE },
-  matches: { staleTime: 2 * MINUTE, gcTime: 5 * MINUTE },
+  matches: { staleTime: 5 * 1000, gcTime: 5 * MINUTE },
   playerStats: { staleTime: 2 * MINUTE, gcTime: 10 * MINUTE },
   entity: { staleTime: 5 * MINUTE, gcTime: 10 * MINUTE },
   leagues: { staleTime: 5 * MINUTE, gcTime: 15 * MINUTE },

@@ -12,6 +12,7 @@ import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { isMatchLinkable } from "@/shared/utils/isMatchLinkable";
 
 import { ForfeitBadge } from "../../../ForfeitBadge";
+import { LiveBadge } from "../../../LiveBadge";
 import { ExpandButton } from "./ExpandButton";
 import { QuarterScoresTable } from "./QuarterScoresTable";
 
@@ -28,6 +29,9 @@ interface MatchRowProps {
  *
  * Controlled expansion — `expanded` and `onToggleExpand` belong to the parent,
  * which is what lets several rows stay open together.
+ *
+ * A match being played is marked Live beside its score so far, and its
+ * quarters expand as far as they have been played.
  *
  * The matchup links to the match page unless the match failed, as every match
  * list does (`isMatchLinkable`). A forfeit was never played, so it has no
@@ -66,6 +70,7 @@ export function MatchRow({ match, expanded, onToggleExpand }: MatchRowProps) {
             {tMatches("resultUnavailable")}
           </Badge>
         )}
+        {match.status === MatchStatus.LIVE && <LiveBadge />}
         {match.overtime && (
           <Badge variant="warning" size="sm">
             {tMatches("overtimeShort")}

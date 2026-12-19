@@ -41,7 +41,10 @@ const AWAY: MatchTeam = {
   score: null,
 };
 
-// Q1 and Q2 so far: 3–2 to the home side, the clock at 1:21 in Q2.
+// The last plays of Q2 so far, the clock at 1:21. The score is the API's
+// (SO_FAR), which in a real match covers every play from tip-off: these few
+// add up to 3–2, so a page summing them would show that instead.
+const SO_FAR = { homeTeamScore: 31, awayTeamScore: 28 };
 const SECOND_QUARTER = [
   basket(1, EventType.MADE_LAYUP, 1, 400),
   basket(2, EventType.MADE_DUNK, 2, 200),
@@ -92,13 +95,13 @@ beforeEach(() => {
 });
 
 describe("LiveMatchup", () => {
-  it("adds the score up from the events and gives the latest event's clock", () => {
-    const initial = match({ matchEvents: SECOND_QUARTER });
+  it("shows the API's score so far and the latest event's clock", () => {
+    const initial = match({ ...SO_FAR, matchEvents: SECOND_QUARTER });
     vi.mocked(request).mockResolvedValue(initial);
 
     renderLive(initial);
 
-    expect(document.body).toHaveTextContent("3–2");
+    expect(document.body).toHaveTextContent("31–28");
     expect(screen.getByText("Q2 · 1:21")).toBeVisible();
     expect(refresh).not.toHaveBeenCalled();
   });
@@ -106,6 +109,8 @@ describe("LiveMatchup", () => {
   it("follows the match: the copy it fetches replaces the server's", async () => {
     vi.mocked(request).mockResolvedValue(
       match({
+        homeTeamScore: 31,
+        awayTeamScore: 30,
         matchEvents: [
           ...SECOND_QUARTER,
           basket(2, EventType.MADE_DUNK, 2, 10),
@@ -114,23 +119,23 @@ describe("LiveMatchup", () => {
       }),
     );
 
-    renderLive(match({ matchEvents: SECOND_QUARTER }));
+    renderLive(match({ ...SO_FAR, matchEvents: SECOND_QUARTER }));
 
     expect(await screen.findByText("Half-time")).toBeVisible();
-    expect(document.body).toHaveTextContent("3–4");
+    expect(document.body).toHaveTextContent("31–30");
     expect(request).toHaveBeenCalledWith("/matches/7", expect.anything());
   });
 
   it("says the updates are paused when a poll fails, and keeps the latest copy", async () => {
     vi.mocked(request).mockRejectedValue(new Error("network"));
 
-    renderLive(match({ matchEvents: SECOND_QUARTER }));
+    renderLive(match({ ...SO_FAR, matchEvents: SECOND_QUARTER }));
 
     expect(
       await screen.findByText("Updates paused, trying again"),
     ).toBeVisible();
     expect(screen.getByText("Q2 · 1:21")).toBeVisible();
-    expect(document.body).toHaveTextContent("3–2");
+    expect(document.body).toHaveTextContent("31–28");
   });
 
   it("shows the final score at the whistle and asks the server for the finished page", async () => {
@@ -143,7 +148,7 @@ describe("LiveMatchup", () => {
       }),
     );
 
-    renderLive(match({ matchEvents: SECOND_QUARTER }));
+    renderLive(match({ ...SO_FAR, matchEvents: SECOND_QUARTER }));
 
     expect(await screen.findByText("Final")).toBeVisible();
     expect(document.body).toHaveTextContent("71–64");

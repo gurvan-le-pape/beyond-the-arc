@@ -55,6 +55,30 @@ describe("MatchRow", () => {
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 
+  it("marks a live match beside its score so far, and only a live one", () => {
+    const live = playedMatch({
+      status: MatchStatus.LIVE,
+      homeTeamScore: 31,
+      awayTeamScore: 28,
+    });
+    const { unmount } = renderWithIntl(
+      <MatchRow match={live} expanded={false} onToggleExpand={vi.fn()} />,
+    );
+
+    expect(screen.getByText("Live")).toBeVisible();
+    expect(screen.getByRole("link")).toHaveTextContent(/31.*28/);
+    unmount();
+
+    renderWithIntl(
+      <MatchRow
+        match={playedMatch()}
+        expanded={false}
+        onToggleExpand={vi.fn()}
+      />,
+    );
+    expect(screen.queryByText("Live")).not.toBeInTheDocument();
+  });
+
   it("links a scheduled match to its page", () => {
     renderWithIntl(
       <MatchRow
