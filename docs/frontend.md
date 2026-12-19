@@ -193,7 +193,7 @@ endpoint:
 | `REFERENCE` | 24 h   | `/clubs*`, `/committees*`, `/leagues*`                                                     |
 | `DEFAULT`   | 1 h    | `/players`, `/players/:id`, `/teams`, `/championships*`, `/stats`                          |
 | `LIVE`      | 60 s   | `/matches/:id*`, `/pools/:id/standings`, `/pools/recent`, `*/shots`, `/teams/:id` |
-| `SCORES`    | 5 s    | `/matches`, `/pools/:id/matches`, `/teams/:id/matches` — a live match's score so far, which moves every 5 s |
+| `SCORES`    | 5 s    | `/matches`, `/pools/:id/matches`, `/teams/:id/matches`, `/pools/:id/standings/live` — a live match's score so far, which moves every 5 s |
 
 `DEFAULT` applies to any call that does not ask for something else, so a new
 endpoint is cached whether or not its author thought about it.

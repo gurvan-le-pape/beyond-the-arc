@@ -43,5 +43,12 @@
   "mapCaptionDepartmental": "Click a department to see its committee's championships.",
   "listColumns": {
     "category": "Category"
+  },
+  "asItStands": {
+    "label": "As it stands",
+    "note": "Matches being played count at their current score; a tied one counts for neither team yet. The arrows compare with the official table.",
+    "officialNote": "The official table: completed matches only.",
+    "rankUp": "up from {rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+    "rankDown": "down from {rank, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}"
   }
 }

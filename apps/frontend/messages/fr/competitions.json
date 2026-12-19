@@ -43,5 +43,12 @@
   "mapCaptionDepartmental": "Cliquez sur un département pour voir les championnats de son comité.",
   "listColumns": {
     "category": "Catégorie"
+  },
+  "asItStands": {
+    "label": "En direct",
+    "note": "Les matchs en cours comptent à leur score actuel ; un match à égalité ne compte pour aucune des deux équipes. Les flèches comparent au classement officiel.",
+    "officialNote": "Le classement officiel : matchs terminés uniquement.",
+    "rankUp": "en hausse, {rank, selectordinal, one {#er} other {#e}} au classement officiel",
+    "rankDown": "en baisse, {rank, selectordinal, one {#er} other {#e}} au classement officiel"
   }
 }

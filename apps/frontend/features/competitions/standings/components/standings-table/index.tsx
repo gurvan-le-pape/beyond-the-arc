@@ -1,19 +1,28 @@
 // apps/frontend/features/competitions/standings/components/standings-table/index.tsx
 import { useFormatter, useTranslations } from "next-intl";
 
+import type { LiveStandingRow } from "@/features/competitions/standings/types/LiveStandingRow";
 import type { StandingRow } from "@/features/competitions/standings/types/StandingRow";
 import { Section } from "@/shared/components/blocks/Section";
+import { Badge } from "@/shared/components/primitives/Badge";
 import {
   DataTable,
   type TableColumn,
 } from "@/shared/components/table/DataTable";
+import { Text } from "@/shared/components/typography/Text";
 import { formatRecord } from "@/shared/utils/formatRecord";
 import { formatTeamName } from "@/shared/utils/teamName";
 
 import { FormGuide } from "./FormGuide";
+import { RankMove } from "./RankMove";
+
+/** An official row, or a row as it stands, with its move and whether it is playing. */
+type Row = StandingRow | LiveStandingRow;
+
+const isLive = (row: Row): row is LiveStandingRow => "officialRank" in row;
 
 interface StandingsTableProps {
-  readonly standings: StandingRow[];
+  readonly standings: Row[];
   /**
    * `full` is the pool's table, every column. `summary` is a glance at it
    * beside other content: rank, team, record, point difference and points,
@@ -22,6 +31,8 @@ interface StandingsTableProps {
   readonly variant?: "full" | "summary";
   /** Beside the title: a link onward, such as to the full table. */
   readonly action?: React.ReactNode;
+  /** A line under the table, such as how a table as it stands counts. */
+  readonly note?: React.ReactNode;
 }
 
 /**
@@ -37,8 +48,11 @@ export function StandingsTable({
   standings,
   variant = "full",
   action,
+  note,
 }: StandingsTableProps) {
   const tCommon = useTranslations("common");
+  const tMatches = useTranslations("matches");
+  const tAsItStands = useTranslations("competitions.asItStands");
   const tCompetitions = useTranslations("competitions");
   const format = useFormatter();
 
@@ -56,24 +70,40 @@ export function StandingsTable({
   const signed = (value: number) =>
     format.number(value, { signDisplay: "exceptZero" });
 
-  const rankColumn: TableColumn<StandingRow> = {
+  const rankColumn: TableColumn<Row> = {
     key: "rank",
     header: tCommon("table.rank"),
     numeric: true,
-    render: (row) => row.rank,
+    render: (row) => (
+      <span className="whitespace-nowrap">
+        {row.rank}
+        {isLive(row) && (
+          <RankMove rank={row.rank} officialRank={row.officialRank} />
+        )}
+      </span>
+    ),
     emphasis: true,
   };
 
-  const teamColumn: TableColumn<StandingRow> = {
+  const teamColumn: TableColumn<Row> = {
     key: "team",
     header: tCommon("table.team"),
     align: "left",
-    render: (row) => formatTeamName(row.clubName, row.teamNumber),
+    render: (row) => (
+      <>
+        {formatTeamName(row.clubName, row.teamNumber)}
+        {isLive(row) && row.isPlaying && (
+          <Badge variant="error" size="sm" className="ml-2">
+            {tMatches("live")}
+          </Badge>
+        )}
+      </>
+    ),
   };
 
   // Points close the summary, so it emphasises them; the full table leads
   // with them after the team.
-  const pointsColumn = (emphasis: boolean): TableColumn<StandingRow> => ({
+  const pointsColumn = (emphasis: boolean): TableColumn<Row> => ({
     key: "points",
     header: abbreviation(
       tCommon("stats.points.abbr"),
@@ -84,7 +114,7 @@ export function StandingsTable({
     emphasis,
   });
 
-  const summaryColumns: TableColumn<StandingRow>[] = [
+  const summaryColumns: TableColumn<Row>[] = [
     rankColumn,
     teamColumn,
     {
@@ -110,7 +140,7 @@ export function StandingsTable({
     pointsColumn(true),
   ];
 
-  const fullColumns: TableColumn<StandingRow>[] = [
+  const fullColumns: TableColumn<Row>[] = [
     rankColumn,
     teamColumn,
     pointsColumn(false),
@@ -180,10 +210,22 @@ export function StandingsTable({
         rows={standings}
         getRowKey={(row) => row.teamId}
         getRowHref={(row) => `/teams/${row.teamId}`}
-        getRowLabel={(row) => formatTeamName(row.clubName, row.teamNumber)}
+        getRowLabel={(row) => {
+          // The rank cell is the row's link, named by this label, so a move
+          // is said here: a screen reader would not reach the arrow.
+          const name = formatTeamName(row.clubName, row.teamNumber);
+          if (!isLive(row) || row.rank === row.officialRank) return name;
+          const move = row.rank < row.officialRank ? "rankUp" : "rankDown";
+          return `${name}, ${tAsItStands(move, { rank: row.officialRank })}`;
+        }}
         density="cozy"
         emptyMessage={tCompetitions("standingsEmpty")}
       />
+      {note && (
+        <Text variant="caption" as="p" className="mt-2">
+          {note}
+        </Text>
+      )}
     </Section>
   );
 }
