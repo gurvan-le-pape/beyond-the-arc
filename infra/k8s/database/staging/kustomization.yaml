@@ -4,6 +4,8 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../base
+  - database-engine.sealed.yaml
+  - database-api.sealed.yaml
 # Two leagues (../../app/staging) stay under 1 GB at the end of a season, on a 40 GB disk.
 patches:
   - target:

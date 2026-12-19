@@ -183,6 +183,14 @@ database, owned by the `bta` role, and writes that role's credentials and connec
 strings to the `database-app` Secret; the `postgres` superuser has no password and is
 reached only from inside the pod.
 
+It also creates two login roles, `bta_engine` for the scheduler and `bta_api` for the
+API. Both read every table, through PostgreSQL's predefined `pg_read_all_data` role, and
+write only what a migration grants them, so the database refuses a write the API should
+never make. Their passwords come from the `database-engine` and `database-api`
+SealedSecrets of the staging and production overlays, generated inside the sealing pipe
+(the command is in each file's header). The lab has neither: the Cluster's status then
+reports the two roles unreconciled.
+
 The data is production's, from the latest backup in R2:
 
 ```bash
