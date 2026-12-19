@@ -194,7 +194,7 @@ describe("list filters, one at a time", () => {
   });
 
   it("filters clubs by level, committee and league", async () => {
-    const service = new ClubsService(prisma);
+    const service = new ClubsService(prisma, new MatchesService(prisma));
     const { committeeId, leagueId } = pools.otherLeague;
     // The seeded clubs of that committee and of that league, counted in SQL.
     const {

@@ -25,6 +25,20 @@ const isOrHoldsLive = (entry: unknown): boolean => {
  * @param response - the route's return value: a page or an array
  * @returns the TTL in milliseconds, for `CacheInterceptor`
  */
+/**
+ * A table as it stands moves with every basket while one of its teams is
+ * playing, and only at the whistle otherwise: a pool's rows, or a club's
+ * teams' ranks.
+ *
+ * @param rows - the response, rows each saying whether their team is playing
+ * @returns the cache lifetime in milliseconds
+ */
+export const liveStandingsCacheTtl = (rows: unknown): number =>
+  Array.isArray(rows) &&
+  rows.some((row) => (row as { isPlaying?: unknown }).isPlaying === true)
+    ? CACHE_TTL.LIVE_DATA
+    : CACHE_TTL.DYNAMIC_DATA;
+
 export function matchesCacheTtl(response: unknown): number {
   const entries = Array.isArray(response)
     ? response

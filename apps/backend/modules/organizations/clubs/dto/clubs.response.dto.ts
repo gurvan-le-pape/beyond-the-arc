@@ -106,6 +106,30 @@ export class TeamStandingDto {
 }
 
 /**
+ * One of a club's teams, ranked in its pool as it stands: each match being
+ * played counted at its current score, a tied one for neither team.
+ */
+export class ClubTeamStandingDto extends TeamStandingDto {
+  @ApiProperty({ description: "Team ID", example: 42, type: Number })
+  teamId!: number;
+
+  @ApiProperty({
+    description:
+      "Position in the official pool standings, completed matches only; differs from rank while a match of the pool is being played",
+    example: 2,
+    type: Number,
+  })
+  officialRank!: number;
+
+  @ApiProperty({
+    description: "Whether the team is playing a match right now",
+    example: false,
+    type: Boolean,
+  })
+  isPlaying!: boolean;
+}
+
+/**
  * Team information for club details.
  */
 export class TeamInfoDto {

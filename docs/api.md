@@ -203,6 +203,7 @@ Leagues are the top level of the French basketball hierarchy. The list is stable
 | GET    | `/clubs/all` | All clubs unfiltered (for map initialisation) | 5 min  |
 | GET    | `/clubs/live` | The IDs of the clubs playing now (for the map) | 5 sec  |
 | GET    | `/clubs/:id` | Single club with full team detail             | No     |
+| GET    | `/clubs/:id/standings` | The club's teams' ranks as they stand | 60 sec, 5 sec while a team plays |
 
 `GET /clubs` supports filtering by `level` (clubs with a team at that level), `committeeId`, `leagueId`, and `search` (club name, case-insensitive), with `page` and `limit` for pagination.
 
@@ -211,6 +212,8 @@ Leagues are the top level of the French basketball hierarchy. The list is stable
 `GET /clubs/live` gives `{ clubIds }`: the clubs with a team in a match being played, home or away, ascending, which the map draws as live. It is a matches query, read from the live matches through the partial index on `status`, so the clubs controller calls `MatchesService.findLiveClubIds`, as the pools controller does for a pool's matches. During a slot it holds a few thousand IDs, and outside one it is empty.
 
 `GET /clubs/:id` returns full detail including all of the club's teams, their pool, championship, and current rank and record in that pool.
+
+`GET /clubs/:id/standings` gives each of the club's teams ranked in its pool as it stands, the rows of `GET /pools/:id/standings/live` for the club's teams: rank, record, `poolSize`, `officialRank` and `isPlaying`, by team id. It changes with every basket while a team plays, so it is apart from the club, which hardly changes at all. An unknown club gives `[]`.
 
 **Note:** the `/clubs/all` route must be registered before `/:id` in the controller to avoid NestJS interpreting `all` as an ID parameter. It is.
 

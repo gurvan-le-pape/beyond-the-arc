@@ -1,6 +1,7 @@
 // apps/backend/test/integration/live-scores.integration.spec.ts
 import { PoolsService } from "@modules/competitions/pools/pools.service";
 import { MatchesService } from "@modules/matches/matches.service";
+import { ClubsService } from "@modules/organizations/clubs/clubs.service";
 import { TeamsService } from "@modules/teams/teams.service";
 import type { Client } from "pg";
 import { PrismaService } from "prisma/prisma.service";
@@ -206,5 +207,33 @@ describe("live scores", () => {
         (row) => row.gamesPlayed === 0,
       ),
     ).toBe(true);
+  });
+
+  it("ranks a club's teams as they stand, the same as the pool table", async () => {
+    const [home, , , , fifth] = pool.teamIds;
+    const clubs = new ClubsService(prisma, service);
+    const teamClub = async (teamId: number) =>
+      (await prisma.client.teams.findUniqueOrThrow({ where: { id: teamId } }))
+        .clubId;
+
+    const leading = await clubs.findTeamStandings(await teamClub(home));
+    const idle = await clubs.findTeamStandings(await teamClub(fifth));
+
+    expect(leading.find((row) => row.teamId === home)).toMatchObject({
+      poolId: pool.poolId,
+      poolSize: 5,
+      rank: 1,
+      officialRank: 1,
+      points: 2,
+      gamesPlayed: 1,
+      isPlaying: true,
+    });
+    expect(idle.find((row) => row.teamId === fifth)).toMatchObject({
+      rank: 3,
+      officialRank: 1,
+      gamesPlayed: 0,
+      isPlaying: false,
+    });
+    expect(await clubs.findTeamStandings(2_000_000_000)).toEqual([]);
   });
 });

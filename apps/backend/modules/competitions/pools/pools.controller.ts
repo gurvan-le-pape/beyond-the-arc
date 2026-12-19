@@ -4,7 +4,10 @@ import { ApiEnvelopeList, ApiIdParam } from "@common/decorators";
 import { CacheInterceptor } from "@common/interceptors";
 import { ParseEntityIdPipe } from "@common/pipes";
 import { MatchResponseDto } from "@modules/matches/dto/matches.response.dto";
-import { matchesCacheTtl } from "@modules/matches/live-cache-ttl";
+import {
+  liveStandingsCacheTtl,
+  matchesCacheTtl,
+} from "@modules/matches/live-cache-ttl";
 import { MatchesService } from "@modules/matches/matches.service";
 import { Controller, Get, Param, UseInterceptors } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
@@ -15,16 +18,6 @@ import {
   StandingRowDto,
 } from "./dto/pools.response.dto";
 import { PoolsService } from "./pools.service";
-
-/**
- * A live table moves with every basket while one of its teams is playing,
- * and only at the whistle otherwise.
- */
-const liveStandingsCacheTtl = (rows: unknown): number =>
-  Array.isArray(rows) &&
-  rows.some((row) => (row as Partial<LiveStandingRowDto>).isPlaying === true)
-    ? CACHE_TTL.LIVE_DATA
-    : CACHE_TTL.DYNAMIC_DATA;
 
 /**
  * Every `/pools` route: the pools of the latest round, and one pool's
