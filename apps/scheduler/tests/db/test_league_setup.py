@@ -44,11 +44,11 @@ class Interruption:
         self.scheduled = 0
         self._schedule_pool = season_generator._schedule_pool
 
-    def schedule_pool(self, cursor, pool_id, team_ids) -> None:
+    def schedule_pool(self, cursor, pool_id, team_ids, category) -> None:
         self.scheduled += 1
         if self.scheduled == 4:
             raise RuntimeError("interrupted")
-        self._schedule_pool(cursor, pool_id, team_ids)
+        self._schedule_pool(cursor, pool_id, team_ids, category)
 
 
 @pytest.fixture

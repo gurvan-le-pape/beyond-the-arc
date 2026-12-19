@@ -2,37 +2,43 @@
 Schedule computation for a basketball season.
 
 At the start of a season, every pool plays a round-robin schedule (home + away legs).
-All matches for a given matchday fall on the same weekend.
-The exact slot (day + time) is picked randomly from a fixed set of options.
+All matches for a given matchday fall on the same weekend, at its category's slot.
 """
 
-import random
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 PARIS = ZoneInfo("Europe/Paris")
 UTC = ZoneInfo("UTC")
 
-# Available slots: (weekday, hour, minute), local Paris time.
-# weekday is ISO: 6 = Saturday, 7 = Sunday.
-SLOT_OPTIONS: list[tuple[int, int, int]] = [
-    (6, 14, 0),   # Saturday 14:00
-    (6, 19, 0),   # Saturday 19:00
-    (6, 22, 0),   # Saturday 22:00
-    (7, 14, 0),   # Sunday 14:00
-    (7, 19, 0),   # Sunday 19:00
-    (7, 22, 0),   # Sunday 22:00
-]
+# Each category's tip-off, local Paris time, as (ISO weekday, hour, minute):
+# 6 = Saturday, 7 = Sunday. Youth on Saturday afternoon and Sunday morning,
+# seniors on Saturday evening and Sunday afternoon, as French amateur clubs play.
+# Slots are at least two hours apart and a match lasts under 1h45, so the live
+# engine never plays two categories at once: about 4,000 matches at most, under
+# the 4,600 it was load-tested with (docs/data-pipeline.md).
+CATEGORY_SLOTS: dict[str, list[tuple[int, int, int]]] = {
+    "U11": [(6, 13, 30)],
+    "U13": [(6, 15, 30)],
+    "U15": [(6, 17, 30)],
+    "U18": [(7, 10, 30)],
+    "U21": [(7, 13, 30)],
+    # Half the pools on each day, by pool: a pool always plays at the same time.
+    "Seniors": [(6, 20, 30), (7, 15, 30)],
+}
 
 
-def compute_matchday_datetime(season_start_week: int, season_start_year: int, matchday: int, pool_id: int) -> datetime:
-    """
-    Compute the scheduled datetime (UTC) for a given matchday.
-    Slot is deterministic per (pool_id, matchday) — reruns produce identical schedules.
-    """
+def compute_matchday_datetime(
+    season_start_week: int,
+    season_start_year: int,
+    matchday: int,
+    pool_id: int,
+    category: str,
+) -> datetime:
+    """The tip-off (UTC) of a pool's matchday: its category's slot, in the matchday's week."""
     monday = date.fromisocalendar(season_start_year, season_start_week, 1) + timedelta(weeks=matchday - 1)
-    rng = random.Random(pool_id * 10000 + matchday)
-    weekday, hour, minute = rng.choice(SLOT_OPTIONS)
+    slots = CATEGORY_SLOTS[category]
+    weekday, hour, minute = slots[pool_id % len(slots)]
     day = monday + timedelta(days=weekday - 1)
     return datetime.combine(day, time(hour, minute), tzinfo=PARIS).astimezone(UTC)
 
