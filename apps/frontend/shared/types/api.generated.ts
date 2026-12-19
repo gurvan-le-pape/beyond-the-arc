@@ -360,6 +360,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pools/{id}/standings/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a pool's standings as they stand
+         * @description Retrieves a pool's table as it stands: its completed matches, and each match being played counted as if it ended at its current score; a tied live match counts for neither team. Each row has the team's official rank and whether it is playing. With nothing being played it is the official table. An unknown pool returns an empty list. Results are cached for 60 seconds, or 5 seconds while a team of the pool is playing.
+         */
+        get: operations["PoolsController_getLiveStandings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/pools/{id}/matches": {
         parameters: {
             query?: never;
@@ -1783,6 +1803,80 @@ export interface components {
             pointDifference: number;
             /** @description The team's last 5 games in the pool, oldest first. Shorter early in the season, empty before the team's first game. */
             form: components["schemas"]["FormGameDto"][];
+        };
+        LiveStandingRowDto: {
+            /**
+             * @description Team ID
+             * @example 5
+             */
+            teamId: number;
+            /**
+             * @description Position in the pool standings
+             * @example 1
+             */
+            rank: number;
+            /**
+             * @description Team number within the club
+             * @example 1
+             */
+            teamNumber: number;
+            /**
+             * @description Club name
+             * @example AS Monaco Basket
+             */
+            clubName: string;
+            /**
+             * @description Total points earned
+             * @example 12
+             */
+            points: number;
+            /**
+             * @description Number of games played
+             * @example 8
+             */
+            gamesPlayed: number;
+            /**
+             * @description Number of games won
+             * @example 6
+             */
+            gamesWon: number;
+            /**
+             * @description Number of games lost
+             * @example 2
+             */
+            gamesLost: number;
+            /**
+             * @description Number of games forfeited
+             * @example 0
+             */
+            gamesForfeited: number;
+            /**
+             * @description Total points scored
+             * @example 645
+             */
+            pointsFor: number;
+            /**
+             * @description Total points conceded
+             * @example 580
+             */
+            pointsAgainst: number;
+            /**
+             * @description Point difference (pointsFor - pointsAgainst)
+             * @example 65
+             */
+            pointDifference: number;
+            /** @description The team's last 5 games in the pool, oldest first. Shorter early in the season, empty before the team's first game. */
+            form: components["schemas"]["FormGameDto"][];
+            /**
+             * @description The team's rank in the official table, which counts completed matches only; the rank above is as it stands
+             * @example 4
+             */
+            officialRank: number;
+            /**
+             * @description Whether the team is in a match being played
+             * @example true
+             */
+            isPlaying: boolean;
         };
         LeagueRefDto: {
             /**
@@ -3213,6 +3307,40 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["StandingRowDto"][];
+                    };
+                };
+            };
+            /** @description Invalid ID format */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PoolsController_getLiveStandings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Pool ID */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Standings as they stand */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LiveStandingRowDto"][];
                     };
                 };
             };

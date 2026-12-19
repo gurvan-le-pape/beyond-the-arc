@@ -124,3 +124,46 @@ export function computeStandings(
     return previous;
   });
 }
+
+/** A team's row in its pool's table as it stands, live matches counted. */
+export type LiveStanding = Standing & {
+  rank: number;
+  /** The team's rank in the official table, completed matches only. */
+  officialRank: number;
+  /** Whether the team is in a match being played. */
+  isPlaying: boolean;
+};
+
+/**
+ * A pool's table as it stands: its completed matches, and each match being
+ * played as if it ended at its current score. Basketball has no draws, so a
+ * live match that is tied counts for neither team until one of them leads.
+ *
+ * @param teamIds - the pool's teams; each gets a row
+ * @param completed - the pool's completed matches
+ * @param live - the pool's matches being played, with their scores so far
+ * @returns one row per team, ranked as `computeStandings` ranks, each with its
+ *   official rank and whether it is playing now
+ */
+export function computeLiveStandings(
+  teamIds: readonly number[],
+  completed: readonly StandingMatch[],
+  live: readonly StandingMatch[],
+): LiveStanding[] {
+  const officialRank = new Map(
+    computeStandings(teamIds, completed).map((row) => [row.teamId, row.rank]),
+  );
+  const playing = new Set(
+    live.flatMap((match) => [match.homeTeamId, match.awayTeamId]),
+  );
+  const decided = live.filter(
+    (match) => match.homeTeamScore !== match.awayTeamScore,
+  );
+
+  return computeStandings(teamIds, [...completed, ...decided]).map((row) => ({
+    ...row,
+    // Every row's team is one of teamIds, which the official table ranks.
+    officialRank: officialRank.get(row.teamId)!,
+    isPlaying: playing.has(row.teamId),
+  }));
+}

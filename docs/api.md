@@ -233,6 +233,7 @@ Leagues are the top level of the French basketball hierarchy. The list is stable
 | ------ | ---------------------------- | ------------------------------------------------ | ------ |
 | GET    | `/pools/recent`              | Up to 10 pools that played the most recent round | 60 sec |
 | GET    | `/pools/:id/standings`   | A pool's standings                               | 60 sec |
+| GET    | `/pools/:id/standings/live` | A pool's standings as they stand, live matches counted | 60 sec, 5 sec while a team plays |
 | GET    | `/pools/:id/matches`     | All matches of a pool, unpaginated, by date      | 60 sec |
 
 A championship's pools come with it: `GET /championships/:id` lists each one's `id`, `letter` and `nbMatchdays`, by letter.
@@ -244,6 +245,8 @@ Every `/pools` route is served by `PoolsController`: each URL prefix has one con
 ### Standings — `/api/pools/:id/standings`
 
 Each row is a team's record in the pool — games played, won, lost and forfeited, points for and against, and competition points (2 for a win, 1 for a loss, 0 for a forfeit) — with its rank and recent form. Nothing stores the standings: `computeStandings` (`common/utils/standings.util.ts`) builds them from the pool's teams and completed matches on each request, sorted by competition points, then point difference. Tied teams share a rank. A club's detail ranks its teams with the same function.
+
+`GET /pools/:id/standings/live` is the table **as it stands**: the completed matches, and each match being played counted as if it ended at its current score, from `liveScores`. Basketball has no draws, so a live match that is tied counts for neither team until one leads. Each row adds `officialRank`, the team's rank in the table above, and `isPlaying`. With nothing being played, it is the official table, `isPlaying` false throughout. `computeLiveStandings` (`common/utils/standings.util.ts`) builds it from `computeStandings`, so the two tables rank by one rule.
 
 ---
 

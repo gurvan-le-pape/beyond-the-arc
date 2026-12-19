@@ -2,14 +2,18 @@
 import { MatchStatus } from "@common/constants";
 import {
   byProminence,
+  computeLiveStandings,
   computeStandings,
   countMatchdays,
+  type Standing,
   STANDING_MATCH_SELECT,
 } from "@common/utils";
+import { MatchesService } from "@modules/matches/matches.service";
 import { Injectable } from "@nestjs/common";
 import { PrismaService } from "prisma/prisma.service";
 
 import {
+  LiveStandingRowDto,
   RecentPoolResponseDto,
   StandingRowDto,
 } from "./dto/pools.response.dto";
@@ -31,7 +35,10 @@ const STANDING_TEAM_SELECT = {
  */
 @Injectable()
 export class PoolsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly matchesService: MatchesService,
+  ) {}
 
   /**
    * Finds the pools of the most recent round, being played or played.
@@ -126,7 +133,37 @@ export class PoolsService {
    * @returns One row per team, empty for an unknown pool
    */
   async findStandings(poolId: number): Promise<StandingRowDto[]> {
-    const [teams, completedMatches] = await Promise.all([
+    const { teamIds, completed, toRow } = await this.readPool(poolId);
+    return computeStandings(teamIds, completed).map(toRow);
+  }
+
+  /**
+   * Finds a pool's table as it stands: its completed matches, and each match
+   * being played counted as if it ended at its current score, a tied one not
+   * counted. Each row says whether its team is playing, and its rank in the
+   * official table. With nothing being played, it is the official table.
+   *
+   * @param poolId - The pool ID
+   * @returns One row per team, empty for an unknown pool
+   */
+  async findLiveStandings(poolId: number): Promise<LiveStandingRowDto[]> {
+    const [{ teamIds, completed, toRow }, live] = await Promise.all([
+      this.readPool(poolId),
+      this.matchesService.findLiveResults([poolId]),
+    ]);
+    return computeLiveStandings(teamIds, completed, live).map((standing) => ({
+      ...toRow(standing),
+      officialRank: standing.officialRank,
+      isPlaying: standing.isPlaying,
+    }));
+  }
+
+  /**
+   * Reads a pool's teams and completed matches, latest first, and how to turn
+   * a computed standing into a row: the team's name and its recent form.
+   */
+  private async readPool(poolId: number) {
+    const [teams, completed] = await Promise.all([
       this.prisma.client.teams.findMany({
         where: { poolId },
         select: STANDING_TEAM_SELECT,
@@ -138,19 +175,18 @@ export class PoolsService {
       }),
     ]);
     const teamById = new Map(teams.map((team) => [team.id, team]));
-    const formByTeam = buildRecentForm(completedMatches);
+    const formByTeam = buildRecentForm(completed);
 
-    return computeStandings([...teamById.keys()], completedMatches).map(
-      (standing) => {
-        // Every row comes from a key of this map.
-        const team = teamById.get(standing.teamId)!;
-        return {
-          ...standing,
-          teamNumber: team.number,
-          clubName: team.club.name,
-          form: formByTeam.get(standing.teamId) ?? [],
-        } satisfies StandingRowDto;
-      },
-    );
+    const toRow = (standing: Standing & { rank: number }): StandingRowDto => {
+      // Every standing comes from one of these teams.
+      const team = teamById.get(standing.teamId)!;
+      return {
+        ...standing,
+        teamNumber: team.number,
+        clubName: team.club.name,
+        form: formByTeam.get(standing.teamId) ?? [],
+      };
+    };
+    return { teamIds: [...teamById.keys()], completed, toRow };
   }
 }
