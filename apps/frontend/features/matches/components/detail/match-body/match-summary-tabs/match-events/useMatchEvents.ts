@@ -32,6 +32,7 @@ const HIGHLIGHT_MS = 2000;
  * @param events - the match's events, in order
  * @param homeTeamId - the home side's team id
  * @param awayTeamId - the away side's team id
+ * @param startLatestFirst - start with the newest play on top, as a match being played does; the reader can still turn it off
  * @returns every play of the match, in match order; the plays to show, in
  *   display order; the current reveal and how to start one; and the
  *   filter values and setters for the panel, with how many rows are shown out
@@ -41,9 +42,10 @@ export function useMatchEvents(
   events: readonly MatchEvent[],
   homeTeamId: number,
   awayTeamId: number,
+  startLatestFirst = false,
 ) {
   const [selectedQuarter, setSelectedQuarter] = useState<Quarter>(Quarter.ALL);
-  const [latestFirst, setLatestFirst] = useState(false);
+  const [latestFirst, setLatestFirst] = useState(startLatestFirst);
   const [selectedCategories, setSelectedCategories] =
     useState<ReadonlySet<EventCategory>>(DEFAULT_CATEGORIES);
   const [selectedPlayerIds, setSelectedPlayerIds] = useState<Set<number>>(

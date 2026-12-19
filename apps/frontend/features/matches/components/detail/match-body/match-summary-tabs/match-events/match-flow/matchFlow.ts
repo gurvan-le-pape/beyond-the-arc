@@ -1,5 +1,6 @@
 // apps/frontend/features/matches/components/detail/match-body/match-summary-tabs/match-events/match-flow/matchFlow.ts
 import type { MatchEvent } from "@/features/matches/types/MatchEvent";
+import { REGULATION_PERIODS } from "@/features/matches/utils/periods";
 
 import { type Play, type Run, scoringStreaks } from "../plays";
 
@@ -27,6 +28,32 @@ export function periodEnds(events: readonly MatchEvent[]): PeriodEnd[] {
   return [...ends]
     .sort(([a], [b]) => a - b)
     .map(([period, seconds]) => ({ period, seconds }));
+}
+
+/**
+ * The period buzzers of a match being played: those of the periods it has
+ * reached, then those of the regulation periods still to come, each as long
+ * as the first. Quarters are of one length within a match, so the time axis
+ * spans the whole match from tip-off and fills as it is played. An overtime is
+ * added once its first event is.
+ *
+ * @param events - the match's events so far
+ * @returns one entry per period reached or still to come in regulation, in period order
+ */
+export function livePeriodEnds(events: readonly MatchEvent[]): PeriodEnd[] {
+  const ends = periodEnds(events);
+  const first = ends[0];
+  // `noUncheckedIndexedAccess` is off, so the type hides that a match with no
+  // event yet has no first period.
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+  if (first === undefined) return ends;
+  const upcoming: PeriodEnd[] = [];
+  let last = ends[ends.length - 1];
+  for (let period = last.period + 1; period <= REGULATION_PERIODS; period++) {
+    last = { period, seconds: last.seconds + first.seconds };
+    upcoming.push(last);
+  }
+  return [...ends, ...upcoming];
 }
 
 /** The shape of the match, in the figures above the timeline. */

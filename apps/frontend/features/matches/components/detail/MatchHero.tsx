@@ -7,8 +7,10 @@ import { Text } from "@/shared/components/typography/Text";
 import type { MatchStatus } from "@/shared/constants/matchStatuses";
 import { formatMatchDate, formatMatchTime } from "@/shared/utils/matchDate";
 
+import type { MatchDetail } from "../../types/MatchDetail";
 import type { MatchTeam } from "../../types/MatchTeam";
 import { ForfeitBadge } from "../ForfeitBadge";
+import { LiveMatchup } from "./live-matchup";
 
 interface MatchHeroProps {
   readonly homeTeam: MatchTeam;
@@ -19,6 +21,11 @@ interface MatchHeroProps {
   readonly poolLetter: string;
   /** Marks the score as a forfeit's rather than a played result. */
   readonly forfeit: boolean;
+  /**
+   * The match, when it is being played: the teams and score then follow it
+   * live instead of showing the server's copy.
+   */
+  readonly liveMatch: MatchDetail | null;
 }
 
 /**
@@ -38,6 +45,7 @@ export function MatchHero({
   matchday,
   poolLetter,
   forfeit,
+  liveMatch,
 }: MatchHeroProps) {
   const tMatches = useTranslations("matches");
   const locale = useLocale();
@@ -64,14 +72,22 @@ export function MatchHero({
         <Text variant="caption" as="p" className="text-center">
           {meta.join(" · ")}
         </Text>
-        <Matchup
-          home={homeTeam}
-          away={awayTeam}
-          status={status}
-          size="hero"
-          linked
-          belowScore={forfeit && <ForfeitBadge />}
-        />
+        {liveMatch ? (
+          <LiveMatchup
+            initialMatch={liveMatch}
+            homeTeam={homeTeam}
+            awayTeam={awayTeam}
+          />
+        ) : (
+          <Matchup
+            home={homeTeam}
+            away={awayTeam}
+            status={status}
+            size="hero"
+            linked
+            belowScore={forfeit && <ForfeitBadge />}
+          />
+        )}
       </Card>
     </>
   );

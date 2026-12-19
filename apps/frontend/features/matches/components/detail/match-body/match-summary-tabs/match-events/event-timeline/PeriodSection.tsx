@@ -11,14 +11,15 @@ import { SIDE_CHUNKS, type TeamNames } from "../sides";
 import type { PeriodScore } from "./periods";
 import { RunDivider } from "./RunDivider";
 import { TimelineEventRow } from "./TimelineEventRow";
+import type { PeriodStanding } from "./types";
 
 interface PeriodSectionProps {
   /** 1-based; 5 and above are overtimes. */
   readonly period: number;
   /** The period's score; absent only if the match has no event in it. */
   readonly score: PeriodScore | undefined;
-  /** The last period played: its header shows the final score. */
-  readonly isLast: boolean;
+  /** How the period stands, which says what its header gives after its points. */
+  readonly standing: PeriodStanding;
   readonly plays: readonly Play[];
   /** The plays run newest first: a run's band then goes above its last basket. */
   readonly latestFirst: boolean;
@@ -39,7 +40,7 @@ interface PeriodSectionProps {
 export function PeriodSection({
   period,
   score,
-  isLast,
+  standing,
   plays,
   latestFirst,
   teamNames,
@@ -67,12 +68,14 @@ export function PeriodSection({
                 ...SIDE_CHUNKS,
               })}
             </Text>
-            <Text variant="caption" as="span" className="ml-auto">
-              {t(isLast ? "finalScore" : "periodEndScore", {
-                home: score.homeTotal,
-                away: score.awayTotal,
-              })}
-            </Text>
+            {standing !== "running" && (
+              <Text variant="caption" as="span" className="ml-auto">
+                {t(standing === "final" ? "finalScore" : "periodEndScore", {
+                  home: score.homeTotal,
+                  away: score.awayTotal,
+                })}
+              </Text>
+            )}
           </>
         )}
       </div>

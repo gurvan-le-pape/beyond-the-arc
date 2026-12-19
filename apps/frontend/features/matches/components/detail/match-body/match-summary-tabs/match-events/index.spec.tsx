@@ -30,6 +30,60 @@ function team(id: number, name: string): MatchTeamWithStats {
 }
 
 describe("MatchEvents", () => {
+  it("while the match is being played, gives the current period no end score and puts the newest play first", () => {
+    renderWithIntl(
+      <MatchEvents
+        events={EVENTS}
+        periodScores={PERIOD_SCORES}
+        homeTeam={team(HOME, "Home Club")}
+        awayTeam={team(AWAY, "Away Club")}
+        isLive
+      />,
+    );
+
+    // Q3 is still being played: it has no "Final", the periods before it end.
+    expect(screen.queryByText(/^Final/)).not.toBeInTheDocument();
+    expect(screen.getAllByText("End 2–3")).toHaveLength(2);
+    // The side ahead now may not stay ahead, so nobody is ahead for good yet.
+    expect(screen.queryByText("Ahead for good")).not.toBeInTheDocument();
+    // The latest basket, Q3's home layup at 4–3, heads the list.
+    expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("4–3");
+  });
+
+  it("between periods of a match being played, gives the last one its end score, never the final one", () => {
+    // Level after Q4 and waiting for overtime, the score is not final.
+    const atBuzzer = [
+      ...EVENTS,
+      eventOf({ id: 6, type: EventType.QUARTER_END, period: 3 }),
+    ];
+    renderWithIntl(
+      <MatchEvents
+        events={atBuzzer}
+        periodScores={PERIOD_SCORES}
+        homeTeam={team(HOME, "Home Club")}
+        awayTeam={team(AWAY, "Away Club")}
+        isLive
+      />,
+    );
+
+    expect(screen.getByText("End 4–3")).toBeInTheDocument();
+    expect(screen.queryByText(/^Final/)).not.toBeInTheDocument();
+  });
+
+  it("offers no player filter while the box score, which lists the players, is not written", () => {
+    renderWithIntl(
+      <MatchEvents
+        events={EVENTS}
+        periodScores={PERIOD_SCORES}
+        homeTeam={team(HOME, "Home Club")}
+        awayTeam={team(AWAY, "Away Club")}
+        isLive
+      />,
+    );
+
+    expect(screen.queryByText("All players")).not.toBeInTheDocument();
+  });
+
   it("heads each period with the match's own score for it", () => {
     renderWithIntl(
       <MatchEvents

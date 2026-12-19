@@ -145,6 +145,9 @@ scheduled ──tip-off──▶ live ──final whistle──▶ completed
 - To verify on staging, not assumed: that Cloudflare honours a 5-second `s-maxage` on this
   plan. Checked on 2026-12-18: `/api/*` is not behind the managed challenge that covers
   `/en/players/…` and `/en/matches/…`, so a background request is not blocked.
+  **Verified 2026-12-19:** on staging, two requests for a live match 4 s apart got
+  `cf-cache-status: EXPIRED` and then `HIT` with `age: 4` and the first one's
+  `x-request-id`, so the API answered once. A finished match is `BYPASS`.
 - **SSE or WebSockets** come back only if a measurement shows polling falls short. Behind
   Cloudflare they need a heartbeat under ~100 s and an uncompressed stream, and they hold
   a connection per viewer on one node.

@@ -14,6 +14,15 @@
   "startsAt": "{date} à {time}",
   "noResults": "Aucun match trouvé",
   "upcoming": "À venir",
+  "live": "En direct",
+  "liveStatus": {
+    "clock": "{period} · {clock}",
+    "halfTime": "Mi-temps",
+    "periodEnd": "Fin {period}",
+    "tipOff": "Coup d'envoi",
+    "final": "Terminé",
+    "paused": "Mises à jour interrompues, nouvel essai en cours"
+  },
   "upcomingMatch": {
     "title": "Match à venir",
     "body": "Coup d'envoi le {date} à {time}. Les statistiques et le déroulé du match apparaîtront une fois la rencontre jouée."

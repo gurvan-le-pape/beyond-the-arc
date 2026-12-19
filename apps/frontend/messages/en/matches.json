@@ -14,6 +14,15 @@
   "startsAt": "{date} at {time}",
   "noResults": "No matches found",
   "upcoming": "Upcoming",
+  "live": "Live",
+  "liveStatus": {
+    "clock": "{period} · {clock}",
+    "halfTime": "Half-time",
+    "periodEnd": "End of {period}",
+    "tipOff": "Tip-off",
+    "final": "Final",
+    "paused": "Updates paused, trying again"
+  },
   "upcomingMatch": {
     "title": "Upcoming match",
     "body": "Tip-off on {date} at {time}. Stats and the play-by-play appear once the match has been played."

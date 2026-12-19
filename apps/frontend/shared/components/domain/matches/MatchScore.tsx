@@ -36,6 +36,31 @@ function scoreClasses(variant: MatchScoreVariant, isWinner: boolean): string {
   }
 }
 
+interface StatusBadgeProps {
+  readonly status: MatchStatus;
+}
+
+/** What a match with no score to show says instead. */
+function StatusBadge({ status }: StatusBadgeProps) {
+  const tMatches = useTranslations("matches");
+
+  if (status === MatchStatus.LIVE) {
+    return (
+      <Badge variant="error" size="md">
+        {tMatches("live")}
+      </Badge>
+    );
+  }
+
+  return (
+    <Badge variant="outline" size="md">
+      {tMatches(
+        status === MatchStatus.FAILED ? "resultUnavailable" : "upcoming",
+      )}
+    </Badge>
+  );
+}
+
 interface MatchScoreProps {
   readonly homeScore: number | null;
   readonly awayScore: number | null;
@@ -46,8 +71,10 @@ interface MatchScoreProps {
 /**
  * Shared home/away score pair, used by match cards and rows and the match
  * detail hero. `variant` reproduces each call site's existing look
- * (size + winner emphasis). A match that is not completed has no score to show,
- * so it shows a badge saying why, at every variant.
+ * (size + winner emphasis). A match being played shows its running score when
+ * it is given one, both sides at the winner's weight, since it has a leader
+ * and no winner yet. Any other match that is not completed, or a live one given no
+ * score, shows a badge saying why instead, at every variant.
  */
 export function MatchScore({
   homeScore,
@@ -55,26 +82,26 @@ export function MatchScore({
   status,
   variant,
 }: MatchScoreProps) {
-  const tMatches = useTranslations("matches");
+  const isLive = status === MatchStatus.LIVE;
+  const hasScore =
+    (isLive || status === MatchStatus.COMPLETED) &&
+    homeScore !== null &&
+    awayScore !== null;
 
-  if (status !== MatchStatus.COMPLETED) {
-    return (
-      <Badge variant="outline" size="md">
-        {tMatches(
-          status === MatchStatus.FAILED ? "resultUnavailable" : "upcoming",
-        )}
-      </Badge>
-    );
-  }
+  if (!hasScore) return <StatusBadge status={status} />;
 
+  // Both scores of a match being played carry the winner's weight: it has a
+  // leader, not a winner, and neither side is the loser yet.
   const winner = matchWinner(homeScore, awayScore);
-  const isHomeWinner = winner === "home";
-  const isAwayWinner = winner === "away";
   const homeSpan = (
-    <span className={scoreClasses(variant, isHomeWinner)}>{homeScore}</span>
+    <span className={scoreClasses(variant, isLive || winner === "home")}>
+      {homeScore}
+    </span>
   );
   const awaySpan = (
-    <span className={scoreClasses(variant, isAwayWinner)}>{awayScore}</span>
+    <span className={scoreClasses(variant, isLive || winner === "away")}>
+      {awayScore}
+    </span>
   );
 
   return (

@@ -9,6 +9,7 @@ const MINUTE = 60 * 1000;
  * fresh number.
  */
 export const CACHE_TIERS = {
+  live: { staleTime: 0, gcTime: MINUTE },
   nameSearch: { staleTime: MINUTE, gcTime: 2 * MINUTE },
   matches: { staleTime: 2 * MINUTE, gcTime: 5 * MINUTE },
   playerStats: { staleTime: 2 * MINUTE, gcTime: 10 * MINUTE },

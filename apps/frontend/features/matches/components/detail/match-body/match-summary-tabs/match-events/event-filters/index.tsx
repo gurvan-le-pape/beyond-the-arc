@@ -31,6 +31,11 @@ interface EventFiltersProps {
   readonly setSelectedPlayerIds: (ids: Set<number>) => void;
   readonly latestFirst: boolean;
   readonly setLatestFirst: (b: boolean) => void;
+  /**
+   * The match is being played: plays keep arriving, so the row count is not
+   * announced as it changes, which would be every few seconds.
+   */
+  readonly isLive: boolean;
 }
 
 /**
@@ -54,8 +59,12 @@ export function EventFilters({
   setSelectedPlayerIds,
   latestFirst,
   setLatestFirst,
+  isLive,
 }: EventFiltersProps) {
   const t = useTranslations("matches");
+  // The players come from the box score, which a match being played does not
+  // have yet: an empty list would be a control with nothing to pick.
+  const hasPlayers = homeTeam.players.length + awayTeam.players.length > 0;
 
   return (
     <div className="flex flex-col gap-3">
@@ -66,12 +75,14 @@ export function EventFilters({
           hasOvertime={hasOvertime}
         />
 
-        <PlayerDropdownFilter
-          homeTeam={homeTeam}
-          awayTeam={awayTeam}
-          selectedPlayerIds={selectedPlayerIds}
-          setSelectedPlayerIds={setSelectedPlayerIds}
-        />
+        {hasPlayers && (
+          <PlayerDropdownFilter
+            homeTeam={homeTeam}
+            awayTeam={awayTeam}
+            selectedPlayerIds={selectedPlayerIds}
+            setSelectedPlayerIds={setSelectedPlayerIds}
+          />
+        )}
 
         <div className="ml-auto">
           <Switch
@@ -90,7 +101,7 @@ export function EventFilters({
       />
 
       <div className="flex flex-wrap items-center gap-x-1">
-        <Text variant="caption" as="p" aria-live="polite">
+        <Text variant="caption" as="p" aria-live={isLive ? "off" : "polite"}>
           {t("matchEvents.shownRows", { shown: shownRows, total: totalRows })}
         </Text>
         {selectedCategories.size < categoryCounts.size && (

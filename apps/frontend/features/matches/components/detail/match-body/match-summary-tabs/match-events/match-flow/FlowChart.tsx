@@ -29,6 +29,11 @@ interface FlowChartProps {
   readonly teamNames: TeamNames;
   /** Called with the play the reader asked to go to. */
   readonly onGoTo: (play: Play) => void;
+  /**
+   * For a match being played, the game second of its latest event: the line
+   * stops there, at a "now" line, short of the axis's end.
+   */
+  readonly until?: number;
 }
 
 /**
@@ -51,6 +56,7 @@ export function FlowChart({
   periodEnds,
   teamNames,
   onGoTo,
+  until,
 }: FlowChartProps) {
   const t = useTranslations("matches.matchEvents");
   const periodAbbr = usePeriodLabel().short;
@@ -62,6 +68,7 @@ export function FlowChart({
   const { duration, x, y, vx, ticks, periods, line, area } = flowGeometry(
     points,
     periodEnds,
+    until,
   );
 
   const describe = (index: number) => {
@@ -230,6 +237,14 @@ export function FlowChart({
               vectorEffect="non-scaling-stroke"
             />
           </svg>
+
+          {until !== undefined && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 w-0.5 bg-solid-error"
+              style={{ left: `${x(until)}%` }}
+            />
+          )}
 
           {hoveredPoint && hovered !== picked && (
             <span

@@ -12,6 +12,7 @@ import type { TeamNames } from "../sides";
 import { groupByPeriod, scorePeriods } from "./periods";
 import { PeriodSection } from "./PeriodSection";
 import { TimelineLegend } from "./TimelineLegend";
+import type { PeriodStanding } from "./types";
 
 interface EventTimelineProps {
   /** The match's points per period, which head the period sections. */
@@ -24,6 +25,12 @@ interface EventTimelineProps {
   readonly teamNames: TeamNames;
   /** The jump the reader just made to a play, if any. */
   readonly reveal: PlayReveal | null;
+  /**
+   * Where the match's last period stands: `final` once the match is over,
+   * `ended` between periods of a match being played (before an overtime too),
+   * `running` while it is being played.
+   */
+  readonly lastPeriod: PeriodStanding;
 }
 
 /**
@@ -42,6 +49,7 @@ export function EventTimeline({
   latestFirst,
   teamNames,
   reveal,
+  lastPeriod: lastPeriodStanding,
 }: EventTimelineProps) {
   const tMatches = useTranslations("matches");
   const periods = useMemo(() => groupByPeriod(shownPlays), [shownPlays]);
@@ -69,7 +77,7 @@ export function EventTimeline({
               key={period}
               period={period}
               score={periodScores.get(period)}
-              isLast={period === lastPeriod}
+              standing={period === lastPeriod ? lastPeriodStanding : "ended"}
               plays={plays}
               latestFirst={latestFirst}
               teamNames={teamNames}
