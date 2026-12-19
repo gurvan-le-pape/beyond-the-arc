@@ -65,6 +65,11 @@ export const ServerRevalidate = {
   DEFAULT: 3_600,
   /** Anything the match scheduler writes: results, stats, standings. */
   LIVE: 60,
+  /**
+   * Lists of matches, which carry a live match's score so far: the engine
+   * moves it every 5 s, and the API keeps such a list for the same 5 s.
+   */
+  SCORES: 5,
 } as const;
 
 interface RequestOptions {

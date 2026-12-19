@@ -26,6 +26,17 @@ describe("getCurrentRound", () => {
     );
   });
 
+  it("is the round being played, though its only result so far is a forfeit's", () => {
+    // A forfeit is completed at tip-off; the round before it is all played.
+    expect(
+      getCurrentRound({
+        12: [completed, completed],
+        13: [match("live"), match("live"), completed],
+      }),
+    ).toBe(13);
+    expect(getCurrentRound({ 12: [completed], 13: [match("live")] })).toBe(13);
+  });
+
   it("orders rounds numerically, not as object keys", () => {
     expect(getCurrentRound({ 2: [completed], 10: [completed] })).toBe(10);
   });

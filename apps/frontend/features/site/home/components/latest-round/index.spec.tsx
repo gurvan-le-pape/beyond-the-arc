@@ -119,6 +119,8 @@ describe("LatestRound", () => {
 
     expect(shownMatchIds()).toEqual(["1", "2"]);
     expect(screen.getByText(/^Being played · Matchday 4/)).toBeInTheDocument();
+    // Only the live one is marked: its score so far reads as a final one.
+    expect(screen.getAllByText("Live")).toHaveLength(1);
   });
 
   it("previews the top five of the pool's standings, linking to the full table", () => {

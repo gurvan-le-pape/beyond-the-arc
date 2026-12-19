@@ -11,11 +11,13 @@ import {
 import { Matchup } from "@/shared/components/domain/matches/Matchup";
 import { Badge } from "@/shared/components/primitives/Badge";
 import { Text } from "@/shared/components/typography/Text";
+import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { cn } from "@/shared/utils/cn";
 import { isMatchLinkable } from "@/shared/utils/isMatchLinkable";
 import { formatMatchDate, formatMatchTime } from "@/shared/utils/matchDate";
 
 import { ForfeitBadge } from "../ForfeitBadge";
+import { LiveBadge } from "../LiveBadge";
 
 interface MatchesCardProps {
   readonly match: Match;
@@ -73,7 +75,13 @@ export function MatchesCard({ match }: MatchesCardProps) {
           away={matchupSide(match.awayTeam, match.awayTeamScore)}
           status={match.status}
           size="card"
-          belowScore={match.forfeit && <ForfeitBadge />}
+          belowScore={
+            match.forfeit ? (
+              <ForfeitBadge />
+            ) : (
+              match.status === MatchStatus.LIVE && <LiveBadge />
+            )
+          }
         />
       </div>
     </ListEntityCard>

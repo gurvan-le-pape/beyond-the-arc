@@ -3,11 +3,13 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { ForfeitBadge } from "@/features/matches/components/ForfeitBadge";
+import { LiveBadge } from "@/features/matches/components/LiveBadge";
 import type { Match } from "@/features/matches/types/Match";
 import { matchupSide } from "@/features/matches/utils/matchupSide";
 import { Section } from "@/shared/components/blocks/Section";
 import { Matchup } from "@/shared/components/domain/matches/Matchup";
 import { Card } from "@/shared/components/primitives/Card";
+import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { cn } from "@/shared/utils/cn";
 
 /**
@@ -17,7 +19,7 @@ import { cn } from "@/shared/utils/cn";
 const PHONE_RESULTS = 3;
 
 interface RoundResultsProps {
-  /** The round's played matches, in display order. */
+  /** The round's live and played matches, in display order. */
   readonly matches: Match[];
   /** The link beside the title, to the round's full results. */
   readonly action: ReactNode;
@@ -54,6 +56,9 @@ export function RoundResults({ matches, action }: RoundResultsProps) {
                 size="line"
               />
               {match.forfeit && <ForfeitBadge className="mt-2" />}
+              {match.status === MatchStatus.LIVE && (
+                <LiveBadge className="mt-2" />
+              )}
             </Card>
           </li>
         ))}

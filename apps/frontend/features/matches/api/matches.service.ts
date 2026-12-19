@@ -10,6 +10,12 @@ import type { MatchPlayerStatsResponse } from "../types/MatchPlayerStats";
 
 /** Everything here is written by the match scheduler. */
 const revalidate = ServerRevalidate.LIVE;
+/**
+ * The lists, which give a live match its score so far. One match's page
+ * refetches it in the browser and follows it from there, so `getById` keeps
+ * the longer window.
+ */
+const listRevalidate = ServerRevalidate.SCORES;
 
 /**
  * The matches endpoints, callable from a server component or from a query
@@ -34,7 +40,11 @@ export const matchesService = {
     filters?: MatchFilters,
     signal?: AbortSignal,
   ): Promise<PaginatedResponse<Match>> {
-    return request("/matches", { params: filters, revalidate, signal });
+    return request("/matches", {
+      params: filters,
+      revalidate: listRevalidate,
+      signal,
+    });
   },
 
   /**
@@ -60,7 +70,10 @@ export const matchesService = {
    * @returns every match in the pool — the caller slices for display
    */
   getByPoolId(poolId: number, signal?: AbortSignal): Promise<Match[]> {
-    return request(`/pools/${poolId}/matches`, { revalidate, signal });
+    return request(`/pools/${poolId}/matches`, {
+      revalidate: listRevalidate,
+      signal,
+    });
   },
 
   /**

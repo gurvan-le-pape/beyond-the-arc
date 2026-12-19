@@ -5,7 +5,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { MatchDetail } from "@/features/matches/types/MatchDetail";
 import type { MatchTeamWithStats } from "@/features/matches/types/MatchTeam";
+import { eventOf } from "@/features/matches/utils/matchEventFixtures";
 import { request } from "@/shared/api/request";
+import { EventType } from "@/shared/constants/eventTypes";
 import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { renderWithIntl } from "@/testing/renderWithIntl";
 
@@ -20,12 +22,14 @@ const HOME = {
   teamId: 1,
   teamName: "Home Club",
   score: 20,
-} as MatchTeamWithStats;
+  players: [],
+} as unknown as MatchTeamWithStats;
 const AWAY = {
   teamId: 2,
   teamName: "Away Club",
   score: 0,
-} as MatchTeamWithStats;
+  players: [],
+} as unknown as MatchTeamWithStats;
 
 function renderBody(match: Partial<MatchDetail>) {
   const client = new QueryClient({
@@ -71,6 +75,7 @@ describe("MatchBody", () => {
       id: 7,
       status: MatchStatus.LIVE,
       matchEvents: [],
+      periodScores: [],
     } as unknown as MatchDetail;
     vi.mocked(request).mockResolvedValue(live);
 
@@ -78,6 +83,22 @@ describe("MatchBody", () => {
 
     expect(screen.getByRole("heading", { name: "Play-by-play" })).toBeVisible();
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+  });
+
+  it("heads a live match's period with the API's score for it so far", () => {
+    // One play in Q1 here, worth 2; the API's 18–15 counts all of Q1's.
+    const live = {
+      id: 7,
+      status: MatchStatus.LIVE,
+      matchEvents: [eventOf({ type: EventType.MADE_LAYUP, period: 1 })],
+      periodScores: [{ period: 1, home: 18, away: 15 }],
+    } as unknown as MatchDetail;
+    vi.mocked(request).mockResolvedValue(live);
+
+    renderBody(live);
+
+    const q1 = screen.getByRole("region", { name: "Quarter 1" });
+    expect(q1).toHaveTextContent(/18.*15/);
   });
 
   it("says when an upcoming match tips off", () => {
