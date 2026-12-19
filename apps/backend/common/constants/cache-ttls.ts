@@ -20,6 +20,12 @@ export const CACHE_TTL = {
 
   /** 1 minute: data that moves with every simulated round. */
   DYNAMIC_DATA: 60_000,
+
+  /**
+   * 5 seconds, the live engine's tick: a response holding a match being
+   * played, whose score moves with every tick.
+   */
+  LIVE_DATA: 5_000,
 } as const;
 
 /**

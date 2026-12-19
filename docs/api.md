@@ -117,15 +117,18 @@ Validation errors return an array of messages:
 
 ## Caching
 
-Response caching is applied at the route level using a custom `CacheInterceptor` backed by NestJS's global `CacheModule` (in-memory, bounded at `CACHE_MAX_ENTRIES` = 500 entries). Three TTL tiers are in use:
+Response caching is applied at the route level using a custom `CacheInterceptor` backed by NestJS's global `CacheModule` (in-memory, bounded at `CACHE_MAX_ENTRIES` = 500 entries). Four TTL tiers are in use:
 
 | Tier            | TTL        | Applied to                                                             |
 | --------------- | ---------- | ---------------------------------------------------------------------- |
 | `STATIC_DATA`   | 10 minutes | Leagues and platform stats — change only when a season is set up       |
 | `MODERATE_DATA` | 5 minutes  | List endpoints                                                         |
 | `DYNAMIC_DATA`  | 60 seconds | Recent pools, a pool's standings and matches, the matches list — they move with every simulated round |
+| `LIVE_DATA`     | 5 seconds  | A pool's matches and the matches list, when the response holds a live match: its score moves with every tick of the engine (`matchesCacheTtl`) |
 
 Endpoints that return a single resource by ID (e.g. `GET /clubs/:id`, `GET /matches/:id`) are generally not cached, as they are accessed less frequently and may reflect recent changes.
+
+**A live match's score is added up on read.** The stored scores are written at the final whistle. Until then, every response holding a live match (`GET /matches`, `GET /pools/:id/matches`, `GET /matches/:id`) gives it the score so far and each period's, from one query over the live matches' events (`withLiveScores` in `matches.service.ts`), as [ADR 0008](./adr/0008-live-match-engine.md) decides. Every page therefore shows one match's score from the same code, a few seconds old at most: measured on staging, one pool's round of 6 live matches costs 17–26 ms, a page of 100 about 150 ms, at most once per URL per 5 seconds.
 
 **A live match is cached at the edge, not in the API.** `GET /matches/:id` answers a match whose status is `live` with `Cache-Control: public, s-maxage=5` (`LIVE_MATCH_CACHE_CONTROL`), and any other match with no `Cache-Control`. A Cloudflare cache rule on `/api/matches/` (`infra/terraform/cloudflare/cache.tf`) keeps a response as long as that header says and bypasses one without it: a live match's page polls every 5 seconds, and its viewers cost the API one request per 5 seconds between them. Worst-case lag is about 15 seconds (a 5 s tick, 5 s at the edge, a 5 s poll; [ADR 0008](./adr/0008-live-match-engine.md)). Without the rule, the header does nothing and every poll reaches the API.
 

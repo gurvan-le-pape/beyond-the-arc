@@ -189,7 +189,8 @@ export class MatchResponseDto {
   status!: MatchStatus;
 
   @ApiProperty({
-    description: "Home team score",
+    description:
+      "Home team score: null before tip-off, the score so far while the match is live (added up from its events), the final score once completed",
     example: 85,
     type: Number,
     nullable: true,
@@ -197,7 +198,8 @@ export class MatchResponseDto {
   homeTeamScore!: number | null;
 
   @ApiProperty({
-    description: "Away team score",
+    description:
+      "Away team score: null before tip-off, the score so far while the match is live (added up from its events), the final score once completed",
     example: 72,
     type: Number,
     nullable: true,
@@ -220,7 +222,7 @@ export class MatchResponseDto {
 
   @ApiProperty({
     description:
-      "Each period's points, in order: Q1–Q4, then each overtime. Empty until the match is played, and for a forfeit.",
+      "Each period's points, in order: Q1–Q4, then each overtime. While the match is live, each period begun, the current one so far. Empty before tip-off, and for a forfeit.",
     type: [PeriodScoreDto],
   })
   periodScores!: PeriodScoreDto[];

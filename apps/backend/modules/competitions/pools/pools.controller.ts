@@ -4,6 +4,7 @@ import { ApiEnvelopeList, ApiIdParam } from "@common/decorators";
 import { CacheInterceptor } from "@common/interceptors";
 import { ParseEntityIdPipe } from "@common/pipes";
 import { MatchResponseDto } from "@modules/matches/dto/matches.response.dto";
+import { matchesCacheTtl } from "@modules/matches/live-cache-ttl";
 import { MatchesService } from "@modules/matches/matches.service";
 import { Controller, Get, Param, UseInterceptors } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
@@ -67,11 +68,11 @@ export class PoolsController {
   }
 
   @Get(":id/matches")
-  @UseInterceptors(CacheInterceptor(CACHE_TTL.DYNAMIC_DATA))
+  @UseInterceptors(CacheInterceptor(matchesCacheTtl))
   @ApiOperation({
     summary: "Get a pool's matches",
     description:
-      "Retrieves all matches of a pool without pagination, ordered by date ascending. An unknown pool returns an empty list.",
+      "Retrieves all matches of a pool without pagination, ordered by date ascending. A live match has its score so far. An unknown pool returns an empty list. Results are cached for 60 seconds, or 5 seconds when they hold a live match.",
   })
   @ApiIdParam("id", "Pool")
   // No 404 is documented because none is sent: this is a list endpoint, so an

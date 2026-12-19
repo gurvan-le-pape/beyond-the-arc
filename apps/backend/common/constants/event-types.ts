@@ -68,3 +68,15 @@ export const MADE_SHOT_TYPES: ReadonlySet<EventType> = new Set<EventType>([
   EventType.TWO_POINT_EXT_AND_1,
   EventType.TWO_POINT_INT_AND_1,
 ]);
+
+/**
+ * The made shots worth three points; every other made shot is worth two, and
+ * a made free throw one. The same values as `MADE_SHOTS` in the scheduler's
+ * `apps/scheduler/event_rules.py`, which its spec reads.
+ */
+export const THREE_POINT_SHOT_TYPES: ReadonlySet<EventType> =
+  new Set<EventType>([
+    EventType.MADE_CATCH_AND_SHOOT_THREE,
+    EventType.MADE_STEP_BACK_THREE,
+    EventType.THREE_POINT_AND_1,
+  ]);
