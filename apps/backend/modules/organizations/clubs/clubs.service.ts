@@ -9,6 +9,7 @@ import { PaginatedResponseDto } from "@common/dto";
 import {
   buildChampionshipWhere,
   buildClubOrganizationWhere,
+  computeLiveStandings,
   computeStandings,
   ffbbClubUrl,
   nameContains,
@@ -16,6 +17,7 @@ import {
   STANDING_MATCH_SELECT,
   toPage,
 } from "@common/utils";
+import { MatchesService } from "@modules/matches/matches.service";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "prisma/prisma.service";
 
@@ -24,6 +26,7 @@ import type { GetClubsQueryDto } from "./dto/clubs.query.dto";
 import {
   ClubBasicResponseDto,
   ClubDetailedResponseDto,
+  ClubTeamStandingDto,
   TeamStandingDto,
 } from "./dto/clubs.response.dto";
 
@@ -95,7 +98,10 @@ type RankedStanding = ReturnType<typeof computeStandings>[number] & {
 
 @Injectable()
 export class ClubsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly matchesService: MatchesService,
+  ) {}
 
   /**
    * Retrieves all clubs without filtering.
@@ -177,15 +183,49 @@ export class ClubsService {
   }
 
   /**
-   * Computes the standings of every pool the given teams play in, and returns
-   * each of those teams' ranked row, keyed by team id.
+   * A club's teams, each ranked in its pool as it stands: the pool's
+   * completed matches and, at their current score, its matches being played,
+   * ranked by `computeLiveStandings`, the function behind the pool table as it
+   * stands, so the two cannot disagree. A club with no team, or no club,
+   * gives none.
+   *
+   * @param clubId - the club's id
+   * @returns the club's teams' rows, by team id
    */
-  private async findRankedStandings(
-    teams: { id: number; poolId: number }[],
-  ): Promise<Map<number, RankedStanding>> {
+  async findTeamStandings(clubId: number): Promise<ClubTeamStandingDto[]> {
+    const teams = await this.prisma.client.teams.findMany({
+      where: { clubId },
+      select: { id: true, poolId: true },
+      orderBy: { id: "asc" },
+    });
     const poolIds = [...new Set(teams.map((team) => team.poolId))];
-    if (poolIds.length === 0) return new Map();
+    if (poolIds.length === 0) return [];
 
+    const [pools, live] = await Promise.all([
+      this.readPools(poolIds),
+      this.matchesService.findLiveResults(poolIds),
+    ]);
+
+    const rows = new Map<number, ClubTeamStandingDto>();
+    for (const [poolId, { teamIds, completed }] of pools) {
+      const playing = live.filter((match) => match.poolId === poolId);
+      for (const row of computeLiveStandings(teamIds, completed, playing)) {
+        rows.set(row.teamId, {
+          ...this.mapStanding({ ...row, poolId, poolSize: teamIds.length }),
+          teamId: row.teamId,
+          officialRank: row.officialRank,
+          isPlaying: row.isPlaying,
+        });
+      }
+    }
+    return teams.map((team) => rows.get(team.id)!);
+  }
+
+  /**
+   * The teams and completed matches of each of the given pools, read in two
+   * queries.
+   */
+  private async readPools(poolIds: number[]) {
     const [poolTeams, poolMatches] = await Promise.all([
       this.prisma.client.teams.findMany({
         where: { poolId: { in: poolIds } },
@@ -202,17 +242,37 @@ export class ClubsService {
         },
       }),
     ]);
+    return new Map(
+      poolIds.map((poolId) => [
+        poolId,
+        {
+          teamIds: poolTeams
+            .filter((team) => team.poolId === poolId)
+            .map((team) => team.id),
+          completed: poolMatches.filter(
+            (match) => match.homeTeam.poolId === poolId,
+          ),
+        },
+      ]),
+    );
+  }
+
+  /**
+   * Computes the standings of every pool the given teams play in, and returns
+   * each of those teams' ranked row, keyed by team id.
+   */
+  private async findRankedStandings(
+    teams: { id: number; poolId: number }[],
+  ): Promise<Map<number, RankedStanding>> {
+    const poolIds = [...new Set(teams.map((team) => team.poolId))];
+    if (poolIds.length === 0) return new Map();
 
     const clubTeamIds = new Set(teams.map((team) => team.id));
     const ranked = new Map<number, RankedStanding>();
-    for (const poolId of poolIds) {
-      const teamIds = poolTeams
-        .filter((team) => team.poolId === poolId)
-        .map((team) => team.id);
-      const matches = poolMatches.filter(
-        (match) => match.homeTeam.poolId === poolId,
-      );
-      for (const standing of computeStandings(teamIds, matches)) {
+    for (const [poolId, { teamIds, completed }] of await this.readPools(
+      poolIds,
+    )) {
+      for (const standing of computeStandings(teamIds, completed)) {
         if (clubTeamIds.has(standing.teamId)) {
           ranked.set(standing.teamId, {
             ...standing,

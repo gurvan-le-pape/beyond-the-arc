@@ -293,7 +293,7 @@ describe("list queries", () => {
 
   describe("ClubsService.findClubsByFilters", () => {
     it("keeps the clubs with a matching team", async () => {
-      const service = new ClubsService(prisma);
+      const service = new ClubsService(prisma, new MatchesService(prisma));
 
       const { items } = await service.findClubsByFilters({
         level: CompetitionLevel.DEPARTMENTAL,
@@ -313,7 +313,7 @@ describe("list queries", () => {
         ],
       );
       try {
-        const { items } = await new ClubsService(prisma).findClubsByFilters({
+        const { items } = await new ClubsService(prisma, new MatchesService(prisma)).findClubsByFilters({
           search: "Orderfix",
         });
 

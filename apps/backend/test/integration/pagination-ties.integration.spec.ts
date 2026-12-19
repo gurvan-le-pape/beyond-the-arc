@@ -99,7 +99,7 @@ describe("pagination over tied sort keys", () => {
 
   it("pages clubs that share a name by id", async () => {
     const walked = await walk((page) =>
-      new ClubsService(prisma).findClubsByFilters({
+      new ClubsService(prisma, new MatchesService(prisma)).findClubsByFilters({
         search: "Pagefix Twin",
         page,
         limit: PAGE,

@@ -100,6 +100,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/clubs/{id}/standings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a club's teams' ranks as they stand
+         * @description Retrieves each of the club's teams, ranked in its pool as it stands: each match being played counted at its current score, a tied one for neither team, with its official rank and whether it is playing. Cached for 5 seconds while one of the teams is playing, 60 otherwise. An unknown club has no teams.
+         */
+        get: operations["ClubsController_getClubTeamStandings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/matches": {
         parameters: {
             query?: never;
@@ -897,6 +917,68 @@ export interface components {
             ffbbUrl: string | null;
             /** @description Teams belonging to this club */
             teams: components["schemas"]["TeamInfoDto"][];
+        };
+        ClubTeamStandingDto: {
+            /**
+             * @description Position in pool standings
+             * @example 1
+             */
+            rank: number;
+            /**
+             * @description Total number of teams in the pool
+             * @example 8
+             */
+            poolSize: number;
+            /**
+             * @description Points earned
+             * @example 12
+             */
+            points: number;
+            /**
+             * @description Games played
+             * @example 8
+             */
+            gamesPlayed: number;
+            /**
+             * @description Games won
+             * @example 6
+             */
+            gamesWon: number;
+            /**
+             * @description Games lost
+             * @example 2
+             */
+            gamesLost: number;
+            /**
+             * @description Games forfeited: lost by not playing, for no points
+             * @example 0
+             */
+            gamesForfeited: number;
+            /**
+             * @description Point difference
+             * @example 45
+             */
+            pointDifference: number;
+            /**
+             * @description Pool ID
+             * @example 1
+             */
+            poolId: number;
+            /**
+             * @description Team ID
+             * @example 42
+             */
+            teamId: number;
+            /**
+             * @description Position in the official pool standings, completed matches only; differs from rank while a match of the pool is being played
+             * @example 2
+             */
+            officialRank: number;
+            /**
+             * @description Whether the team is playing a match right now
+             * @example false
+             */
+            isPlaying: boolean;
         };
         MatchChampionshipRefDto: {
             /**
@@ -2795,6 +2877,40 @@ export interface operations {
             };
             /** @description Club not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ClubsController_getClubTeamStandings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Club ID */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The club's teams' ranks as they stand */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ClubTeamStandingDto"][];
+                    };
+                };
+            };
+            /** @description Invalid ID format */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

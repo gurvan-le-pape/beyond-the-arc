@@ -8,6 +8,7 @@
  */
 
 import { CompetitionLevel } from "@common/constants";
+import type { MatchesService } from "@modules/matches/matches.service";
 import { NotFoundException } from "@nestjs/common";
 import type { PrismaService } from "prisma/prisma.service";
 
@@ -64,7 +65,10 @@ describe("ClubsService", () => {
       },
     };
 
-    service = new ClubsService(prisma as unknown as PrismaService);
+    service = new ClubsService(
+      prisma as unknown as PrismaService,
+      {} as MatchesService,
+    );
   });
 
   afterEach(() => {

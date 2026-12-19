@@ -273,6 +273,61 @@
         ]
       }
     },
+    "/api/clubs/{id}/standings": {
+      "get": {
+        "description": "Retrieves each of the club's teams, ranked in its pool as it stands: each match being played counted at its current score, a tied one for neither team, with its official rank and whether it is playing. Cached for 5 seconds while one of the teams is playing, 60 otherwise. An unknown club has no teams.",
+        "operationId": "ClubsController_getClubTeamStandings",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Club ID",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The club's teams' ranks as they stand",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ClubTeamStandingDto"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid ID format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get a club's teams' ranks as they stand",
+        "tags": [
+          "clubs"
+        ]
+      }
+    },
     "/api/matches": {
       "get": {
         "description": "Retrieves a paginated list of matches with optional filtering by level, division, category, gender, and more. A live match has its score so far. Results are cached for 60 seconds, or 5 seconds when they hold a live match.",
@@ -2805,6 +2860,85 @@
           "committee",
           "ffbbUrl",
           "teams"
+        ]
+      },
+      "ClubTeamStandingDto": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "number",
+            "description": "Position in pool standings",
+            "example": 1
+          },
+          "poolSize": {
+            "type": "number",
+            "description": "Total number of teams in the pool",
+            "example": 8
+          },
+          "points": {
+            "type": "number",
+            "description": "Points earned",
+            "example": 12
+          },
+          "gamesPlayed": {
+            "type": "number",
+            "description": "Games played",
+            "example": 8
+          },
+          "gamesWon": {
+            "type": "number",
+            "description": "Games won",
+            "example": 6
+          },
+          "gamesLost": {
+            "type": "number",
+            "description": "Games lost",
+            "example": 2
+          },
+          "gamesForfeited": {
+            "type": "number",
+            "description": "Games forfeited: lost by not playing, for no points",
+            "example": 0
+          },
+          "pointDifference": {
+            "type": "number",
+            "description": "Point difference",
+            "example": 45
+          },
+          "poolId": {
+            "type": "number",
+            "description": "Pool ID",
+            "example": 1
+          },
+          "teamId": {
+            "type": "number",
+            "description": "Team ID",
+            "example": 42
+          },
+          "officialRank": {
+            "type": "number",
+            "description": "Position in the official pool standings, completed matches only; differs from rank while a match of the pool is being played",
+            "example": 2
+          },
+          "isPlaying": {
+            "type": "boolean",
+            "description": "Whether the team is playing a match right now",
+            "example": false
+          }
+        },
+        "required": [
+          "rank",
+          "poolSize",
+          "points",
+          "gamesPlayed",
+          "gamesWon",
+          "gamesLost",
+          "gamesForfeited",
+          "pointDifference",
+          "poolId",
+          "teamId",
+          "officialRank",
+          "isPlaying"
         ]
       },
       "MatchChampionshipRefDto": {

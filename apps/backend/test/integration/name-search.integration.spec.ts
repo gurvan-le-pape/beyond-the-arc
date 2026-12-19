@@ -1,4 +1,5 @@
 // apps/backend/test/integration/name-search.integration.spec.ts
+import { MatchesService } from "@modules/matches/matches.service";
 import { ClubsService } from "@modules/organizations/clubs/clubs.service";
 import { PlayersService } from "@modules/players/players.service";
 import type { Client } from "pg";
@@ -72,7 +73,7 @@ describe("name search", () => {
   });
 
   it("matches a wildcard literally in club names too", async () => {
-    const clubs = new ClubsService(prisma);
+    const clubs = new ClubsService(prisma, new MatchesService(prisma));
     // The seeded clubs, counted without LIKE.
     const {
       rows: [{ percent, underscore }],

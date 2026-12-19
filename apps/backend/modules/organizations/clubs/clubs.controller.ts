@@ -11,6 +11,7 @@ import {
 import { PaginatedResponseDto } from "@common/dto";
 import { CacheInterceptor } from "@common/interceptors";
 import { ParseEntityIdPipe } from "@common/pipes";
+import { liveStandingsCacheTtl } from "@modules/matches/live-cache-ttl";
 import { MatchesService } from "@modules/matches/matches.service";
 import { Controller, Get, Param, Query, UseInterceptors } from "@nestjs/common";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
@@ -20,6 +21,7 @@ import { GetClubsQueryDto } from "./dto/clubs.query.dto";
 import {
   ClubBasicResponseDto,
   ClubDetailedResponseDto,
+  ClubTeamStandingDto,
   LiveClubsResponseDto,
 } from "./dto/clubs.response.dto";
 
@@ -86,5 +88,20 @@ export class ClubsController {
     @Param("id", ParseEntityIdPipe) id: number,
   ): Promise<ClubDetailedResponseDto> {
     return this.clubsService.findClubById(id);
+  }
+
+  @Get(":id/standings")
+  @UseInterceptors(CacheInterceptor(liveStandingsCacheTtl))
+  @ApiOperation({
+    summary: "Get a club's teams' ranks as they stand",
+    description:
+      "Retrieves each of the club's teams, ranked in its pool as it stands: each match being played counted at its current score, a tied one for neither team, with its official rank and whether it is playing. Cached for 5 seconds while one of the teams is playing, 60 otherwise. An unknown club has no teams.",
+  })
+  @ApiIdParam("id", "Club")
+  @ApiEnvelopeList(ClubTeamStandingDto, "The club's teams' ranks as they stand")
+  async getClubTeamStandings(
+    @Param("id", ParseEntityIdPipe) id: number,
+  ): Promise<ClubTeamStandingDto[]> {
+    return this.clubsService.findTeamStandings(id);
   }
 }
