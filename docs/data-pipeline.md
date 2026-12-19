@@ -117,7 +117,7 @@ A match interrupted by the database (a restart, a lost connection: psycopg's `Op
 
 ## Live engine
 
-`engine.py`, run with `ENGINE_MODE=live`: the runtime of [ADR 0008](./adr/0008-live-match-engine.md). Production stays in `batch` mode until the season is regenerated under it.
+`engine.py`, run with `ENGINE_MODE=live`: the runtime of [ADR 0008](./adr/0008-live-match-engine.md). Staging runs it (`infra/k8s/app/staging`); production stays in `batch` mode until its season is regenerated under it.
 
 **Start.** It resets any `generating` match, sets up the season, then opens its own connection and takes a session advisory lock on it (`pg_try_advisory_lock`). A second engine waits for the lock and writes nothing. It then rebuilds every `live` match from its events (`LiveMatch.resume`) and pauses it until now (`stop_until`): the time it was down is a stoppage, not play.
 
