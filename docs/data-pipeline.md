@@ -86,7 +86,7 @@ The database schema and modelling decisions are covered in → [`data-model.md`]
 
 ## Scheduler — entry point
 
-`run_scheduler.py` is the service entry point. It initialises the connection pool, then hands off by the `ENGINE_MODE` environment variable: `batch`, the default and production's mode, to `Scheduler`, described in the rest of this section; `live` to the live engine ([below](#live-engine)), which plays matches as time passes ([ADR 0008](./adr/0008-live-match-engine.md)). Both set up the season the same way.
+`run_scheduler.py` is the service entry point. It initialises the connection pool, then hands off by the `ENGINE_MODE` environment variable: `batch`, the default, to `Scheduler`, described in the rest of this section; `live` to the live engine ([below](#live-engine)), which plays matches as time passes ([ADR 0008](./adr/0008-live-match-engine.md)). Both set up the season the same way.
 
 `Scheduler` does two things on startup, then enters a poll loop:
 
@@ -117,7 +117,7 @@ A match interrupted by the database (a restart, a lost connection: psycopg's `Op
 
 ## Live engine
 
-`engine.py`, run with `ENGINE_MODE=live`: the runtime of [ADR 0008](./adr/0008-live-match-engine.md). Staging runs it (`infra/k8s/app/staging`); production stays in `batch` mode until its season is regenerated under it.
+`engine.py`, run with `ENGINE_MODE=live`: the runtime of [ADR 0008](./adr/0008-live-match-engine.md). Both clusters run it (`infra/k8s/app/<cluster>`). Production switched with the regeneration of its season (`20261220170000_regenerate_season`), which empties the generated tables for the engine to set the season up again and replay its past: every match more than 3 hours past is played whole, its events dated from its kickoff and inserted when written.
 
 **Start.** It resets any `generating` match, sets up the season, then opens its own connection and takes a session advisory lock on it (`pg_try_advisory_lock`). A second engine waits for the lock and writes nothing. It then rebuilds every `live` match from its events (`LiveMatch.resume`) and pauses it until now (`stop_until`): the time it was down is a stoppage, not play.
 
