@@ -207,7 +207,7 @@ const mocks = new Map<Type, Record<string, Stub>>(
 
 function stub(route: RouteCase): Stub {
   // Every route's method was put in its service's mock just above.
-  return mocks.get(route.service)![route.method];
+  return mocks.get(route.service)![route.method]!;
 }
 
 describe("API routes (composed, services mocked)", () => {

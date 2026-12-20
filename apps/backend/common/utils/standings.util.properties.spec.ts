@@ -47,8 +47,9 @@ const pool: fc.Arbitrary<Pool> = fc
     fc.array(result(teamIds.length), { maxLength: 60 }).map((results) => ({
       teamIds,
       matches: results.map((drawn) => ({
-        homeTeamId: teamIds[drawn.home],
-        awayTeamId: teamIds[drawn.away],
+        // Both indices are drawn below teamIds.length.
+        homeTeamId: teamIds[drawn.home]!,
+        awayTeamId: teamIds[drawn.away]!,
         homeTeamScore: drawn.homeScore,
         awayTeamScore: drawn.awayScore,
         forfeit: drawn.forfeit,

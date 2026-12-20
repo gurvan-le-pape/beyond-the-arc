@@ -21,7 +21,7 @@ export interface MappedPlayerMatchStats {
   };
   steals: number;
   blocks: number;
-  playtimeIntervals: number[][];
+  playtimeIntervals: [number, number][];
 }
 
 /** A box-score line with the player it belongs to. */
@@ -77,7 +77,7 @@ function isInterval(value: unknown): value is [number, number] {
   );
 }
 
-function parseIntervals(value: unknown, where: string): number[][] {
+function parseIntervals(value: unknown, where: string): [number, number][] {
   if (!Array.isArray(value) || !value.every(isInterval)) {
     throw new Error(
       `${where}: playtime_intervals is not a list of [start, end] seconds`,

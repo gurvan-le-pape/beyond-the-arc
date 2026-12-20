@@ -8,7 +8,7 @@ import { TeamsService } from "@modules/teams/teams.service";
 import type { Client } from "pg";
 import { PrismaService } from "prisma/prisma.service";
 
-import { connect, createPool, type PoolFixture } from "./harness";
+import { connect, createPool, type PoolFixture, take } from "./harness";
 
 /** One page of a paginated list, as the services return it. */
 interface Page {
@@ -150,7 +150,7 @@ describe("pagination over tied sort keys", () => {
 
   it("pages matches that tip off together by id", async () => {
     const ids = await reserveIds("matches", TIED);
-    const [home, away] = pool.teamIds;
+    const [home, away] = take(pool.teamIds, 2);
     await client.query(
       `INSERT INTO matches (id, matchday, starts_at, home_team_id, away_team_id)
        SELECT id, 1, '2099-05-01T18:00:00Z', $2, $3

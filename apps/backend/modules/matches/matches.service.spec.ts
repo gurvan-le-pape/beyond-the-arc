@@ -221,9 +221,9 @@ describe("MatchesService", () => {
       const result = await service.findMatches({ page: 1, limit: 1 });
 
       expect(result.items).toHaveLength(1);
-      expect(result.items[0].id).toBe(1);
-      expect(result.items[0].status).toBe("completed");
-      expect(result.items[0].homeTeam.number).toBe(1);
+      expect(result.items[0]?.id).toBe(1);
+      expect(result.items[0]?.status).toBe("completed");
+      expect(result.items[0]?.homeTeam.number).toBe(1);
       expect(result.total).toBe(1);
       expect(result.page).toBe(1);
       expect(result.limit).toBe(1);
@@ -238,7 +238,7 @@ describe("MatchesService", () => {
 
       const result = await service.findMatches({ page: 1, limit: 1 });
 
-      expect(result.items[0].periodScores).toEqual([
+      expect(result.items[0]?.periodScores).toEqual([
         { period: 1, home: 20, away: 15 },
         { period: 2, home: 25, away: 20 },
         { period: 3, home: 18, away: 17 },
@@ -261,7 +261,7 @@ describe("MatchesService", () => {
 
       const result = await service.findMatches({ page: 1, limit: 1 });
 
-      expect(result.items[0].periodScores).toEqual([]);
+      expect(result.items[0]?.periodScores).toEqual([]);
     });
 
     it.each([
@@ -288,7 +288,7 @@ describe("MatchesService", () => {
 
         const result = await service.findMatches({ page: 1, limit: 1 });
 
-        expect(result.items[0].pool.championship).toMatchObject({
+        expect(result.items[0]?.pool.championship).toMatchObject({
           seasonYear: "2026-2027",
           regionName,
           departmentName,
@@ -308,9 +308,9 @@ describe("MatchesService", () => {
       expect(result.id).toBe(1);
       expect(result.homeTeam.number).toBe(1);
       expect(result.matchEvents).toHaveLength(1);
-      expect(result.matchEvents[0].shotLocation?.x).toBe(5.5);
-      expect(result.matchEvents[0].shotLocation?.y).toBe(3.2);
-      expect(result.matchEvents[0].period).toBe(1);
+      expect(result.matchEvents[0]?.shotLocation?.x).toBe(5.5);
+      expect(result.matchEvents[0]?.shotLocation?.y).toBe(3.2);
+      expect(result.matchEvents[0]?.period).toBe(1);
     });
 
     /** The match's events, mapped, for a detail that has the given ones. */
@@ -365,7 +365,7 @@ describe("MatchesService", () => {
       ]);
 
       expect(events.map((e) => e.players.length)).toEqual([1, 0]);
-      expect(events[1].shotLocation).toBeNull();
+      expect(events[1]?.shotLocation).toBeNull();
     });
 
     it("gives each event its period, counted from the match's tip-off", async () => {
@@ -394,7 +394,7 @@ describe("MatchesService", () => {
         },
       ]);
 
-      expect([event.period, event.secondsLeft]).toEqual([2, 137]);
+      expect([event?.period, event?.secondsLeft]).toEqual([2, 137]);
     });
 
     it("counts each event's game time from its clock, not from its timestamp", async () => {
@@ -456,7 +456,7 @@ describe("MatchesService", () => {
       const result = await service.findMatchesByPoolId(1);
 
       expect(result).toHaveLength(1);
-      expect(result[0].id).toBe(1);
+      expect(result[0]?.id).toBe(1);
       expect(mockPrismaService.client.matches.findMany).toHaveBeenCalledWith(
         expect.objectContaining({ where: { homeTeam: { poolId: 1 } } }),
       );
@@ -486,13 +486,13 @@ describe("MatchesService", () => {
       );
       expect(result.homeTeamId).toBe(1);
       expect(result.awayTeamId).toBe(2);
-      expect(result.stats[0].player.name).toBe("Player One");
-      expect(result.stats[0].player.position).toBe("PG");
-      expect(result.stats[0].stats.points).toBe(20);
-      expect(result.stats[0].stats.rebounds.total).toBe(5);
-      expect(result.stats[0].stats.rebounds.offensive).toBe(2);
-      expect(result.stats[0].stats.rebounds.defensive).toBe(3);
-      expect(result.stats[0].stats.playtimeSeconds).toBe(20);
+      expect(result.stats[0]?.player.name).toBe("Player One");
+      expect(result.stats[0]?.player.position).toBe("PG");
+      expect(result.stats[0]?.stats.points).toBe(20);
+      expect(result.stats[0]?.stats.rebounds.total).toBe(5);
+      expect(result.stats[0]?.stats.rebounds.offensive).toBe(2);
+      expect(result.stats[0]?.stats.rebounds.defensive).toBe(3);
+      expect(result.stats[0]?.stats.playtimeSeconds).toBe(20);
     });
 
     it("aggregates team totals partitioned by the player's team id", async () => {
@@ -618,7 +618,7 @@ describe("MatchesService", () => {
 
       const [shot] = await service.findShotsByTeamId(1);
 
-      expect(shot.made).toBe(made);
+      expect(shot?.made).toBe(made);
     });
 
     it("should return empty array when the team has no shots", async () => {
@@ -804,10 +804,10 @@ describe("MatchesService", () => {
 
       const result = await service.findMatches({ page: 1, limit: 1 });
 
-      expect(result.items[0].homeTeam.club.committeeId).toBe(1);
-      expect(result.items[0].homeTeam.club.leagueId).toBe(1);
-      expect(result.items[0].awayTeam.club.committeeId).toBe(2);
-      expect(result.items[0].awayTeam.club.leagueId).toBe(1);
+      expect(result.items[0]?.homeTeam.club.committeeId).toBe(1);
+      expect(result.items[0]?.homeTeam.club.leagueId).toBe(1);
+      expect(result.items[0]?.awayTeam.club.committeeId).toBe(2);
+      expect(result.items[0]?.awayTeam.club.leagueId).toBe(1);
     });
   });
 });

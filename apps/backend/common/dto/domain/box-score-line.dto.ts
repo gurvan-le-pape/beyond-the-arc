@@ -126,5 +126,5 @@ export class BoxScoreLineDto {
     type: "array",
     items: { type: "array", items: { type: "number" } },
   })
-  playtimeIntervals!: number[][];
+  playtimeIntervals!: [number, number][];
 }

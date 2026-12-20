@@ -151,7 +151,8 @@ export function CacheInterceptor(
      * keys at 512 MB); do not reintroduce a replace.
      */
     private generateCacheKey(url: string): string {
-      const [path, query] = url.split("?");
+      // `split` always returns at least one element: the path.
+      const [path, query] = url.split("?") as [string, string?];
 
       const normalizedQuery = query
         ? new URLSearchParams(

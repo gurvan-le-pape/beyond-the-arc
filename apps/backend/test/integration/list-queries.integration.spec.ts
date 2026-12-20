@@ -14,7 +14,9 @@ import {
   connect,
   createPool,
   insertScheduledMatch,
+  only,
   type PoolFixture,
+  take,
 } from "./harness";
 
 /**
@@ -27,7 +29,10 @@ describe("list queries", () => {
   let regional: PoolFixture;
   let departmental: PoolFixture;
   let clubName: string;
-  const matches: Record<string, number> = {};
+  const matches = {} as Record<
+    "departmental" | "earlyOn29" | "lateOn29" | "on30",
+    number
+  >;
   const fixturePools: PoolFixture[] = [];
 
   const ids = (result: { items: { id: number }[] }) =>
@@ -55,7 +60,7 @@ describe("list queries", () => {
     });
     fixturePools.push(regional, departmental);
 
-    const [first, second, third] = regional.teamIds;
+    const [first, second, third] = take(regional.teamIds, 3);
     // 23:30 UTC on 28 March 2026 is already 29 March in Paris, where the
     // clocks change that night: 22:00 UTC on the 29th is midnight on the 30th.
     matches.earlyOn29 = await insertScheduledMatch(
@@ -76,10 +81,11 @@ describe("list queries", () => {
       first,
       "2026-03-29T22:00:00Z",
     );
+    const [departmentalHome, departmentalAway] = take(departmental.teamIds, 2);
     matches.departmental = await insertScheduledMatch(
       client,
-      departmental.teamIds[0],
-      departmental.teamIds[1],
+      departmentalHome,
+      departmentalAway,
       "2026-04-01T12:00:00Z",
     );
     // Every fixture match is matchday 1; this one is the second round.
@@ -90,11 +96,12 @@ describe("list queries", () => {
     await completeMatch(client, matches.earlyOn29, 80, 70);
     await completeMatch(client, matches.lateOn29, 60, 75);
 
-    const { rows } = await client.query<{ name: string }>(
-      "SELECT name FROM clubs WHERE id = $1",
-      [regional.clubIds[2]],
-    );
-    clubName = rows[0].name;
+    ({ name: clubName } = only(
+      await client.query<{ name: string }>(
+        "SELECT name FROM clubs WHERE id = $1",
+        [regional.clubIds[2]],
+      ),
+    ));
 
     await client.query(
       `INSERT INTO players (name, number, position, height_cm, weight_kg, birthdate, team_id)
@@ -215,11 +222,11 @@ describe("list queries", () => {
     });
 
     it("keeps a club's team and a team number within a pool", async () => {
-      const {
-        rows: [{ number }],
-      } = await client.query<{ number: number }>(
-        "SELECT number FROM teams WHERE id = $1",
-        [regional.teamIds[1]],
+      const { number } = only(
+        await client.query<{ number: number }>(
+          "SELECT number FROM teams WHERE id = $1",
+          [regional.teamIds[1]],
+        ),
       );
 
       const byClub = await service().findTeams({
@@ -258,11 +265,11 @@ describe("list queries", () => {
     });
 
     it("keeps the players of a club and of a team number", async () => {
-      const {
-        rows: [{ number }],
-      } = await client.query<{ number: number }>(
-        "SELECT number FROM teams WHERE id = $1",
-        [regional.teamIds[0]],
+      const { number } = only(
+        await client.query<{ number: number }>(
+          "SELECT number FROM teams WHERE id = $1",
+          [regional.teamIds[0]],
+        ),
       );
       // The fixture clubs are real seeded clubs, so the search narrows the
       // result to the two fixture players.
@@ -287,7 +294,7 @@ describe("list queries", () => {
       });
 
       expect(items.map((player) => player.name)).toEqual(["Other Person"]);
-      expect(items[0].team.club.name).toEqual(expect.any(String));
+      expect(items[0]?.team.club.name).toEqual(expect.any(String));
     });
   });
 
@@ -447,7 +454,7 @@ describe("list queries", () => {
   describe("PoolsService.findStandings", () => {
     it("ranks the pool's teams from its matches, with each team's form", async () => {
       const service = new PoolsService(prisma, new MatchesService(prisma));
-      const [first, second, third] = regional.teamIds;
+      const [first, second, third] = take(regional.teamIds, 3);
 
       const entries = await service.findStandings(regional.poolId);
 
@@ -473,7 +480,7 @@ describe("list queries", () => {
         teamCount: 3,
       });
       fixturePools.push(standings);
-      const [first, second, third] = standings.teamIds;
+      const [first, second, third] = take(standings.teamIds, 3);
       const insert = (home: number, away: number) =>
         insertScheduledMatch(client, home, away);
 
