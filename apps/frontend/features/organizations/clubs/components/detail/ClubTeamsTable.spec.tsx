@@ -9,14 +9,10 @@ import { renderWithIntl } from "@/testing/renderWithIntl";
 
 import { ClubTeamsTable } from "./ClubTeamsTable";
 
-/** The record the club detail still carries: stale, so it must not show. */
-const STALE = {
-  rank: 9,
+/** A row's numbers before its rank, record and live state. */
+const NUMBERS = {
   poolSize: 10,
   points: 0,
-  gamesPlayed: 0,
-  gamesWon: 0,
-  gamesLost: 0,
   gamesForfeited: 0,
   pointDifference: 0,
   poolId: 1,
@@ -35,7 +31,6 @@ const TEAMS = [1, 2].map(
         letter: "A",
         championship: { level: "regional", division: 1 },
       },
-      standing: STALE,
     }) as unknown as ClubTeamInfo,
 );
 
@@ -46,7 +41,7 @@ function standing(
   isPlaying: boolean,
 ): ClubTeamStanding {
   return {
-    ...STALE,
+    ...NUMBERS,
     teamId,
     rank,
     officialRank,
@@ -79,7 +74,6 @@ describe("ClubTeamsTable", () => {
     expect(within(rowOf(2)).getByText("2 / 10")).toBeInTheDocument();
     expect(within(rowOf(2)).getByText("Live")).toBeInTheDocument();
     expect(within(rowOf(2)).getAllByText("7–6–0")).not.toHaveLength(0);
-    expect(screen.queryByText("9 / 10")).not.toBeInTheDocument();
     expect(linkOf(2)).toHaveAccessibleName(
       `${formatTeamName("Club", 2)} · Seniors · Men · up from 3rd`,
     );

@@ -162,12 +162,6 @@ export class TeamInfoDto {
     type: PoolRefDto,
   })
   pool!: PoolRefDto;
-
-  @ApiProperty({
-    description: "The team's row in its pool's standings",
-    type: TeamStandingDto,
-  })
-  standing!: TeamStandingDto;
 }
 
 /**

@@ -2676,67 +2676,6 @@
           "championship"
         ]
       },
-      "TeamStandingDto": {
-        "type": "object",
-        "properties": {
-          "rank": {
-            "type": "number",
-            "description": "Position in pool standings",
-            "example": 1
-          },
-          "poolSize": {
-            "type": "number",
-            "description": "Total number of teams in the pool",
-            "example": 8
-          },
-          "points": {
-            "type": "number",
-            "description": "Points earned",
-            "example": 12
-          },
-          "gamesPlayed": {
-            "type": "number",
-            "description": "Games played",
-            "example": 8
-          },
-          "gamesWon": {
-            "type": "number",
-            "description": "Games won",
-            "example": 6
-          },
-          "gamesLost": {
-            "type": "number",
-            "description": "Games lost",
-            "example": 2
-          },
-          "gamesForfeited": {
-            "type": "number",
-            "description": "Games forfeited: lost by not playing, for no points",
-            "example": 0
-          },
-          "pointDifference": {
-            "type": "number",
-            "description": "Point difference",
-            "example": 45
-          },
-          "poolId": {
-            "type": "number",
-            "description": "Pool ID",
-            "example": 1
-          }
-        },
-        "required": [
-          "rank",
-          "poolSize",
-          "points",
-          "gamesPlayed",
-          "gamesWon",
-          "gamesLost",
-          "gamesForfeited",
-          "pointDifference",
-          "poolId"
-        ]
-      },
       "TeamInfoDto": {
         "type": "object",
         "properties": {
@@ -2779,14 +2718,6 @@
                 "$ref": "#/components/schemas/PoolRefDto"
               }
             ]
-          },
-          "standing": {
-            "description": "The team's row in its pool's standings",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/TeamStandingDto"
-              }
-            ]
           }
         },
         "required": [
@@ -2794,8 +2725,7 @@
           "number",
           "category",
           "gender",
-          "pool",
-          "standing"
+          "pool"
         ]
       },
       "ClubDetailedResponseDto": {
