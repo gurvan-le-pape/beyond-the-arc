@@ -40,7 +40,7 @@ describe("team constraints", () => {
     await expect(
       client.query(
         "INSERT INTO teams (pool_id, club_id, number) VALUES ($1, $2, $3)",
-        [pool.poolId, pool.clubIds[0], rows[0].number],
+        [pool.poolId, pool.clubIds[0], rows[0]?.number],
       ),
     ).rejects.toThrow("teams_pool_id_club_id_number_key");
   });

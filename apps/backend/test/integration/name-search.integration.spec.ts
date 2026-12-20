@@ -5,7 +5,7 @@ import { PlayersService } from "@modules/players/players.service";
 import type { Client } from "pg";
 import { PrismaService } from "prisma/prisma.service";
 
-import { connect, createPool, type PoolFixture } from "./harness";
+import { connect, createPool, only, type PoolFixture } from "./harness";
 
 /**
  * Name search through real Prisma and PostgreSQL. `contains` becomes ILIKE,
@@ -75,12 +75,12 @@ describe("name search", () => {
   it("matches a wildcard literally in club names too", async () => {
     const clubs = new ClubsService(prisma, new MatchesService(prisma));
     // The seeded clubs, counted without LIKE.
-    const {
-      rows: [{ percent, underscore }],
-    } = await client.query<{ percent: number; underscore: number }>(
-      `SELECT count(*) FILTER (WHERE strpos(name, '%') > 0)::int AS percent,
+    const { percent, underscore } = only(
+      await client.query<{ percent: number; underscore: number }>(
+        `SELECT count(*) FILTER (WHERE strpos(name, '%') > 0)::int AS percent,
               count(*) FILTER (WHERE strpos(name, '_') > 0)::int AS underscore
          FROM clubs`,
+      ),
     );
 
     const percentResult = await clubs.findClubsByFilters({ search: "%" });

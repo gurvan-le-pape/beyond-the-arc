@@ -7,7 +7,9 @@ import {
   connect,
   createPool,
   insertScheduledMatch,
+  only,
   type PoolFixture,
+  take,
 } from "./harness";
 
 const TIP_OFF = "2099-01-01T12:00:00Z";
@@ -24,15 +26,17 @@ describe("match reads", () => {
   let service: MatchesService;
   let pool: PoolFixture;
   let otherPool: PoolFixture;
-  const players: Record<string, number> = {};
+  const players = {} as Record<"shooter" | "fouler" | "sub", number>;
 
   const insertPlayer = async (teamId: number, number: number) => {
-    const { rows } = await client.query<{ id: number }>(
-      `INSERT INTO players (name, number, position, height_cm, weight_kg, birthdate, team_id)
+    const { id } = only(
+      await client.query<{ id: number }>(
+        `INSERT INTO players (name, number, position, height_cm, weight_kg, birthdate, team_id)
        VALUES ($1, $2, 'SF', 190, 85, '2008-01-01', $3) RETURNING id`,
-      [`Fixture ${number}`, number, teamId],
+        [`Fixture ${number}`, number, teamId],
+      ),
     );
-    return rows[0].id;
+    return id;
   };
 
   /** Inserts an event `second` seconds after tip-off; returns its id. */
@@ -43,14 +47,16 @@ describe("match reads", () => {
     playerId: number,
     otherPlayerId: number | null = null,
   ) => {
-    const { rows } = await client.query<{ id: number }>(
-      `INSERT INTO match_events
+    const { id } = only(
+      await client.query<{ id: number }>(
+        `INSERT INTO match_events
          (match_id, event_type, occurred_at, player_id, other_player_id)
        VALUES ($1, $2, $3::timestamptz + make_interval(secs => $4), $5, $6)
        RETURNING id`,
-      [matchId, eventType, TIP_OFF, second, playerId, otherPlayerId],
+        [matchId, eventType, TIP_OFF, second, playerId, otherPlayerId],
+      ),
     );
-    return rows[0].id;
+    return id;
   };
 
   beforeAll(async () => {
@@ -61,7 +67,7 @@ describe("match reads", () => {
 
     pool = await createPool(client, { letter: "P", teamCount: 3 });
     otherPool = await createPool(client, { letter: "Q", category: "U15" });
-    const [teamA, teamB] = pool.teamIds;
+    const [teamA, teamB] = take(pool.teamIds, 2);
     players.shooter = await insertPlayer(teamA, 4);
     players.fouler = await insertPlayer(teamB, 5);
     players.sub = await insertPlayer(teamB, 6);
@@ -81,7 +87,7 @@ describe("match reads", () => {
   });
 
   it("plays a match back in time order, and in insertion order within a second", async () => {
-    const [teamA, teamB] = pool.teamIds;
+    const [teamA, teamB] = take(pool.teamIds, 2);
     const matchId = await insertScheduledMatch(client, teamA, teamB, TIP_OFF);
 
     // Inserted out of time order: the foul's second first, as the scheduler
@@ -151,8 +157,8 @@ describe("match reads", () => {
   });
 
   it("lists a pool's matches by tip-off, ties by id, and none from another pool", async () => {
-    const [teamA, teamB, teamC] = pool.teamIds;
-    const [otherHome, otherAway] = otherPool.teamIds;
+    const [teamA, teamB, teamC] = take(pool.teamIds, 3);
+    const [otherHome, otherAway] = take(otherPool.teamIds, 2);
     const lastWeek = await insertScheduledMatch(
       client,
       teamA,

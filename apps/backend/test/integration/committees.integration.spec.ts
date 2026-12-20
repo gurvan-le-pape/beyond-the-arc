@@ -3,7 +3,7 @@ import { CommitteesService } from "@modules/organizations/committees/committees.
 import type { Client } from "pg";
 import { PrismaService } from "prisma/prisma.service";
 
-import { connect } from "./harness";
+import { connect, only } from "./harness";
 
 /**
  * A league's committees and a committee's page, through real Prisma: the
@@ -22,12 +22,12 @@ describe("committees", () => {
 
   /** Inserts a committee of the fixture league and returns its id. */
   const insertCommittee = async (name: string, departmentCode: string) => {
-    const {
-      rows: [{ id }],
-    } = await client.query<{ id: number }>(
-      `INSERT INTO committees (name, department_code, department_name, league_id)
+    const { id } = only(
+      await client.query<{ id: number }>(
+        `INSERT INTO committees (name, department_code, department_name, league_id)
        VALUES ($1, $2, $1, $3) RETURNING id`,
-      [name, departmentCode, leagueId],
+        [name, departmentCode, leagueId],
+      ),
     );
     return id;
   };
@@ -38,11 +38,11 @@ describe("committees", () => {
     await prisma.onModuleInit();
     service = new CommitteesService(prisma);
 
-    ({
-      rows: [{ id: leagueId }],
-    } = await client.query<{ id: number }>(
-      `INSERT INTO leagues (name, region_code, region_name)
+    ({ id: leagueId } = only(
+      await client.query<{ id: number }>(
+        `INSERT INTO leagues (name, region_code, region_name)
        VALUES ('Commfix League', 'CFX', 'Commfix') RETURNING id`,
+      ),
     ));
     // Created Z first, so ids do not give the order away.
     zeta = await insertCommittee("Commfix Zeta", "CFZ");
@@ -101,11 +101,11 @@ describe("committees", () => {
   });
 
   it("lists every club of the committee with the most, unpaginated", async () => {
-    const {
-      rows: [{ committee_id: committeeId, clubs }],
-    } = await client.query<{ committee_id: number; clubs: number }>(
-      `SELECT committee_id, count(*)::int AS clubs FROM clubs
+    const { committee_id: committeeId, clubs } = only(
+      await client.query<{ committee_id: number; clubs: number }>(
+        `SELECT committee_id, count(*)::int AS clubs FROM clubs
         GROUP BY committee_id ORDER BY count(*) DESC LIMIT 1`,
+      ),
     );
 
     const committee = await service.findCommitteeById(committeeId);

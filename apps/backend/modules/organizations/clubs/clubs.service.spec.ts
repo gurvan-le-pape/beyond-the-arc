@@ -144,8 +144,8 @@ describe("ClubsService", () => {
 
       const result = await service.findClubsByFilters({});
 
-      expect(result.items[0].latitude).toBeNull();
-      expect(result.items[0].longitude).toBeNull();
+      expect(result.items[0]?.latitude).toBeNull();
+      expect(result.items[0]?.longitude).toBeNull();
     });
   });
 
@@ -318,7 +318,7 @@ describe("ClubsService", () => {
 
       const [row] = await service.findTeamStandings(1);
 
-      expect(row.rank).toBe(1);
+      expect(row?.rank).toBe(1);
     });
 
     it("should read every pool of the club in one query each", async () => {
@@ -362,7 +362,7 @@ describe("ClubsService", () => {
       const rows = await service.findTeamStandings(1);
 
       expect(rows).toHaveLength(1);
-      expect(rows[0].gamesPlayed).toBe(1);
+      expect(rows[0]?.gamesPlayed).toBe(1);
     });
 
     it("should give no rows for a club with no teams", async () => {

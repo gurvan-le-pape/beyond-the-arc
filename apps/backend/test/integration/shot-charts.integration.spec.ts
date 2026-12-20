@@ -7,7 +7,9 @@ import {
   connect,
   createPool,
   insertScheduledMatch,
+  only,
   type PoolFixture,
+  take,
 } from "./harness";
 
 /**
@@ -23,15 +25,20 @@ describe("shot charts", () => {
   let pool: PoolFixture;
   let home: number;
   let away: number;
-  const players: Record<string, number> = {};
+  const players = {} as Record<
+    "shooter" | "passer" | "opponent" | "blocker",
+    number
+  >;
 
   const insertPlayer = async (teamId: number, number: number) => {
-    const { rows } = await client.query<{ id: number }>(
-      `INSERT INTO players (name, number, position, height_cm, weight_kg, birthdate, team_id)
+    const { id } = only(
+      await client.query<{ id: number }>(
+        `INSERT INTO players (name, number, position, height_cm, weight_kg, birthdate, team_id)
        VALUES ($1, $2, 'SF', 190, 85, '2008-01-01', $3) RETURNING id`,
-      [`Fixture ${number}`, number, teamId],
+        [`Fixture ${number}`, number, teamId],
+      ),
     );
-    return rows[0].id;
+    return id;
   };
 
   const insertEvent = async (
@@ -66,7 +73,7 @@ describe("shot charts", () => {
     service = new MatchesService(prisma);
 
     pool = await createPool(client, { letter: "S" });
-    [home, away] = pool.teamIds;
+    [home, away] = take(pool.teamIds, 2);
     players.shooter = await insertPlayer(home, 4);
     players.passer = await insertPlayer(home, 5);
     players.opponent = await insertPlayer(away, 6);

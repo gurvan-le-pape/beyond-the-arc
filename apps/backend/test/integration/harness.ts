@@ -31,6 +31,46 @@ export async function connect(): Promise<Client> {
   return client;
 }
 
+/** A tuple of `N` items of `T`. */
+type Tuple<T, N extends number, R extends T[] = []> = R["length"] extends N
+  ? R
+  : Tuple<T, N, [...R, T]>;
+
+/**
+ * The first `count` items of a fixture's list, typed as present.
+ *
+ * @param list - ids a fixture created, such as a pool's teams
+ * @param count - how many the test needs
+ * @returns the first `count` items
+ * @throws Error if the list is shorter, so a fixture that created too little
+ *   fails the setup instead of passing undefined ids along
+ */
+export function take<T, N extends number>(
+  list: readonly T[],
+  count: N,
+): Tuple<T, N> {
+  if (list.length < count) {
+    throw new Error(`Expected at least ${count} items, got ${list.length}.`);
+  }
+  return list.slice(0, count) as Tuple<T, N>;
+}
+
+/**
+ * The row of a query that returns exactly one, such as an INSERT … RETURNING
+ * of one row or an aggregate.
+ *
+ * @param result - the query's result
+ * @returns its only row
+ * @throws Error if the query returned no row or several
+ */
+export function only<T>(result: { rows: T[] }): T {
+  const [row] = take(result.rows, 1);
+  if (result.rows.length > 1) {
+    throw new Error(`Expected one row, got ${result.rows.length}.`);
+  }
+  return row;
+}
+
 /** Ids of a championship's pool and the teams assigned to it. */
 export interface PoolFixture {
   championshipId: number;
@@ -91,22 +131,22 @@ export async function createPool(
       ORDER BY c.id LIMIT $1`,
     [teamCount, fromCommittee ?? null],
   );
-  const { committee_id: committeeId, league_id: leagueId } = clubs[0];
+  const [{ committee_id: committeeId, league_id: leagueId }] = take(clubs, 1);
 
-  const {
-    rows: [{ id: championshipId }],
-  } = await client.query<{ id: number }>(
-    `INSERT INTO championships
+  const { id: championshipId } = only(
+    await client.query<{ id: number }>(
+      `INSERT INTO championships
        (category, season_year, level, division, gender)
      VALUES ($1, '2099-2100', $2, $3, $4) RETURNING id`,
-    [category, level, division, gender],
+      [category, level, division, gender],
+    ),
   );
-  const {
-    rows: [{ id: poolId }],
-  } = await client.query<{ id: number }>(
-    `INSERT INTO pools (championship_id, letter)
+  const { id: poolId } = only(
+    await client.query<{ id: number }>(
+      `INSERT INTO pools (championship_id, letter)
      VALUES ($1, $2) RETURNING id`,
-    [championshipId, letter],
+      [championshipId, letter],
+    ),
   );
 
   // RETURNING carries no order guarantee, so the ids are put back in the
@@ -146,12 +186,12 @@ export async function insertScheduledMatch(
   awayTeamId: number,
   startsAt = "2099-01-01T12:00:00Z",
 ): Promise<number> {
-  const {
-    rows: [{ id }],
-  } = await client.query<{ id: number }>(
-    `INSERT INTO matches (matchday, starts_at, home_team_id, away_team_id)
+  const { id } = only(
+    await client.query<{ id: number }>(
+      `INSERT INTO matches (matchday, starts_at, home_team_id, away_team_id)
      VALUES (1, $1, $2, $3) RETURNING id`,
-    [startsAt, homeTeamId, awayTeamId],
+      [startsAt, homeTeamId, awayTeamId],
+    ),
   );
   return id;
 }

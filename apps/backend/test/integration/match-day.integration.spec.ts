@@ -8,7 +8,9 @@ import {
   connect,
   createPool,
   insertScheduledMatch,
+  only,
   type PoolFixture,
+  take,
 } from "./harness";
 
 /** A Saturday after every other fixture's dates, and the days around it. */
@@ -34,7 +36,16 @@ describe("match day", () => {
   let departmental: PoolFixture;
   let regionalSeniors: PoolFixture;
   let regionalU18: PoolFixture;
-  const ids: Record<string, number> = {};
+  const ids = {} as Record<
+    | "departmental"
+    | "nextDay"
+    | "poolAEarly"
+    | "poolALate"
+    | "poolBEarly"
+    | "u18"
+    | "weekBefore",
+    number
+  >;
 
   const pool = async (options: Parameters<typeof createPool>[1]) => {
     const created = await createPool(client, options);
@@ -57,11 +68,11 @@ describe("match day", () => {
       letter: "B",
     });
     // Pool A of the same championship, created after B.
-    const {
-      rows: [{ id: poolA }],
-    } = await client.query<{ id: number }>(
-      "INSERT INTO pools (championship_id, letter) VALUES ($1, 'A') RETURNING id",
-      [regionalSeniors.championshipId],
+    const { id: poolA } = only(
+      await client.query<{ id: number }>(
+        "INSERT INTO pools (championship_id, letter) VALUES ($1, 'A') RETURNING id",
+        [regionalSeniors.championshipId],
+      ),
     );
     const { rows: teamsA } = await client.query<{ id: number }>(
       `INSERT INTO teams (pool_id, club_id, number)
@@ -72,10 +83,10 @@ describe("match day", () => {
     );
     extraTeams.push(...teamsA.map((team) => team.id));
 
-    const [dHome, dAway] = departmental.teamIds;
-    const [uHome, uAway] = regionalU18.teamIds;
-    const [bHome, bAway] = regionalSeniors.teamIds;
-    const [aHome, aAway] = extraTeams;
+    const [dHome, dAway] = take(departmental.teamIds, 2);
+    const [uHome, uAway] = take(regionalU18.teamIds, 2);
+    const [bHome, bAway] = take(regionalSeniors.teamIds, 2);
+    const [aHome, aAway] = take(extraTeams, 2);
     ids.departmental = await insertScheduledMatch(
       client,
       dHome,
@@ -140,19 +151,19 @@ describe("match day", () => {
       departmental.championshipId,
     ]);
     expect(day.total).toBe(3);
-    expect(day.items[0].matches.map((match) => match.id)).toEqual([
+    expect(day.items[0]?.matches.map((match) => match.id)).toEqual([
       ids.poolAEarly,
       ids.poolALate,
       ids.poolBEarly,
     ]);
     // 23:30 in Paris is the day's; 00:30 the next day is not.
-    expect(day.items[1].matches.map((match) => match.id)).toEqual([ids.u18]);
+    expect(day.items[1]?.matches.map((match) => match.id)).toEqual([ids.u18]);
   });
 
   it("gives a live match its score so far", async () => {
     const day = await service.findMatchDay({ date: DAY });
 
-    expect(day.items[0].matches[0]).toMatchObject({
+    expect(day.items[0]?.matches[0]).toMatchObject({
       id: ids.poolAEarly,
       status: "live",
       homeTeamScore: 0,

@@ -80,7 +80,7 @@ export class LeaguesService {
       clubCount,
       committeeCount: league.committees.length,
       ffbbUrl: ffbbLeagueUrl(
-        league.committees.find((c) => c.clubs.length)?.clubs[0].code ?? null,
+        league.committees.flatMap((c) => c.clubs)[0]?.code ?? null,
       ),
     } satisfies LeagueResponseDto;
   }

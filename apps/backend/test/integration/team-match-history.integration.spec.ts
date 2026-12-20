@@ -10,6 +10,7 @@ import {
   createPool,
   insertScheduledMatch,
   type PoolFixture,
+  take,
 } from "./harness";
 
 /**
@@ -42,7 +43,7 @@ describe("team match history", () => {
   });
 
   it("lists a team's home and away games, played and to come, newest first", async () => {
-    const [a, b, c] = pool.teamIds;
+    const [a, b, c] = take(pool.teamIds, 3);
     // Inserted out of date order, so ids do not follow the dates.
     const awayWin = await insertScheduledMatch(
       client,

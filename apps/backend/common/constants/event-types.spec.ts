@@ -16,7 +16,7 @@ function schedulerMadeShotPoints(): Map<string, number> {
       ...block
         .slice(0, block.indexOf("\n}"))
         .matchAll(/^\s+"([^"]+)": \("[a-z_]+", (\d)\)/gm),
-    ].map(([, type, points]) => [type, Number(points)]),
+    ].map(([, type, points]) => [type!, Number(points)]),
   );
 }
 

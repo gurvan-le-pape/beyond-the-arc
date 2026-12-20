@@ -17,7 +17,10 @@ function schedulerTable(): Record<string, [string | null, string | null]> {
   const role = (value: string) =>
     value === "None" ? null : value.slice(1, -1);
   return Object.fromEntries(
-    [...rows].map(([, type, main, other]) => [type, [role(main), role(other)]]),
+    [...rows].map(([, type, main, other]) => [
+      type!,
+      [role(main!), role(other!)],
+    ]),
   );
 }
 
