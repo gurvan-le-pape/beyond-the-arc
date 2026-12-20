@@ -77,13 +77,22 @@ for (const [path, { get: operation }] of Object.entries(paths)) {
   const id = ids[path.split("/")[2]];
   // Its list failed, which is reported already.
   if (path.includes("{id}") && id === undefined) continue;
+  // A required parameter goes on every request, the bare one included: without
+  // it the answer is a 400 whatever the schema.
+  const query = (parameters) =>
+    parameters
+      .map((p) => `${p.name}=${encodeURIComponent(value(p))}`)
+      .join("&");
+  const queryParameters = (operation.parameters ?? []).filter(
+    (parameter) => parameter.in === "query",
+  );
+  const required = queryParameters.filter((parameter) => parameter.required);
   const url = path.replace("{id}", id);
-  requests.push(url);
-  for (const parameter of operation.parameters ?? []) {
-    if (parameter.in === "query")
-      requests.push(
-        `${url}?${parameter.name}=${encodeURIComponent(value(parameter))}`,
-      );
+  const bare = required.length ? `${url}?${query(required)}` : url;
+  requests.push(bare);
+  for (const parameter of queryParameters) {
+    if (!parameter.required)
+      requests.push(`${url}?${query([...required, parameter])}`);
   }
 }
 
