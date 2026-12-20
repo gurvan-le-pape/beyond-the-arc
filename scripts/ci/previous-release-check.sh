@@ -121,7 +121,19 @@ hint="The deployed release breaks on this commit's schema. Add what the new code
 started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 docker restart -t 1 "$app" > /dev/null
 retry docker exec "$app" wget -q -O /dev/null http://127.0.0.1:4000/api/health/live || fail "$hint"
+# A migration may empty the generated tables on purpose, for the season to be set up
+# again (20261220170000_regenerate_season). The previous release's scheduler then sets
+# it up, as it would after the deploy, and the backend is probed on what it wrote: with
+# no data left there is nothing to request by id.
+matches=$(docker exec "$database" psql -Atq -U postgres -d boot -c 'SELECT count(*) FROM matches')
+if [ "$matches" -eq 0 ]; then
+  echo "The migrations emptied the generated tables: its scheduler sets the season up again"
+  quiet run "$previous/scheduler:$tag" python -m scripts.e2e_seed || fail "$hint"
+  echo "Its scheduler set the season up and generated the matches due"
+fi
 probe || fail "$hint"
-quiet run "$previous/scheduler:$tag" python -m scripts.e2e_seed || fail "$hint"
-echo "Its scheduler generated the matches due"
+if [ "$matches" -gt 0 ]; then
+  quiet run "$previous/scheduler:$tag" python -m scripts.e2e_seed || fail "$hint"
+  echo "Its scheduler generated the matches due"
+fi
 echo "previous release check passed"
