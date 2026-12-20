@@ -60,7 +60,7 @@ export function flowGeometry(
 
   const periods = periodEnds.map((end, index) => ({
     period: end.period,
-    start: index === 0 ? 0 : periodEnds[index - 1].seconds,
+    start: periodEnds[index - 1]?.seconds ?? 0,
     end: end.seconds,
   }));
 
@@ -87,12 +87,12 @@ export function nearestPoint(
   seconds: number,
 ): number {
   let best = 0;
+  let bestDistance = Number.POSITIVE_INFINITY;
   points.forEach((point, index) => {
-    if (
-      Math.abs(point.seconds - seconds) <
-      Math.abs(points[best].seconds - seconds)
-    ) {
+    const distance = Math.abs(point.seconds - seconds);
+    if (distance < bestDistance) {
       best = index;
+      bestDistance = distance;
     }
   });
   return best;

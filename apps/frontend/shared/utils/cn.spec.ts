@@ -7,7 +7,12 @@ import { cn } from "./cn";
 
 const require = createRequire(import.meta.url);
 const { theme } = require("../../tailwind.config.js") as {
-  theme: { extend: Record<string, Record<string, unknown>> };
+  theme: {
+    extend: Record<
+      "fontSize" | "boxShadow" | "animation" | "zIndex",
+      Record<string, unknown>
+    >;
+  };
 };
 
 /** Each custom scale in tailwind.config.js, its class prefix, and a stock class of the same group. */

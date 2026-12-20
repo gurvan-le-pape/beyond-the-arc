@@ -138,7 +138,8 @@ function centroid(ring: Point[]): Point {
   let cx = 0;
   let cy = 0;
   ring.forEach(([x0, y0], i) => {
-    const [x1, y1] = ring[(i + 1) % ring.length];
+    // The index wraps within the ring: the last vertex pairs with the first.
+    const [x1, y1] = ring[(i + 1) % ring.length] as Point;
     const cross = x0 * y1 - x1 * y0;
     area += cross;
     cx += (x0 + x1) * cross;
@@ -171,12 +172,12 @@ const sided = (
   label?: (side: Side) => Pick<HotspotZone, "labelAt" | "labelAnchor">,
 ): HotspotZone[] =>
   (["left", "right"] as const).map((side) => {
-    const rings = [side === "left" ? ring : mirror(ring)];
+    const outline = side === "left" ? ring : mirror(ring);
     return {
       key: `${name}_${side}` as const,
-      rings,
+      rings: [outline],
       ...(label?.(side) ?? {
-        labelAt: centroid(rings[0]),
+        labelAt: centroid(outline),
         labelAnchor: "middle",
       }),
     };
@@ -184,7 +185,7 @@ const sided = (
 
 const centred = (
   key: HotspotZoneKey,
-  rings: Point[][],
+  rings: [Point[], ...Point[][]],
   labelAt: Point = centroid(rings[0]),
 ): HotspotZone => ({ key, rings, labelAt, labelAnchor: "middle" });
 

@@ -3,6 +3,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { renderWithIntl } from "@/testing/renderWithIntl";
+import { take } from "@/testing/take";
 
 import type { TeamMatchHistory } from "../../../types/TeamMatchHistory";
 import { TeamMatches } from "./index";
@@ -123,7 +124,7 @@ describe("TeamMatches", () => {
     const resultOf = (opponent: string) => {
       const row = screen.getByRole("row", { name: new RegExp(opponent) });
       const cells = within(row).getAllByRole("cell");
-      return cells[cells.length - 1].textContent;
+      return cells[cells.length - 1]?.textContent;
     };
 
     it("gives each played match its venue, its outcome and the team's score first", () => {
@@ -190,7 +191,7 @@ describe("TeamMatches", () => {
       />,
     );
 
-    const [history, upcoming] = screen.getAllByRole("table");
+    const [history, upcoming] = take(screen.getAllByRole("table"), 2);
     const headers = (table: HTMLElement) =>
       within(table)
         .getAllByRole("columnheader")
@@ -198,7 +199,7 @@ describe("TeamMatches", () => {
     const dateOf = (opponent: string) =>
       within(
         screen.getByRole("row", { name: new RegExp(opponent) }),
-      ).getAllByRole("cell")[0].textContent;
+      ).getAllByRole("cell")[0]?.textContent;
     expect(headers(history)).toEqual(["Date", "Opponent", "Result"]);
     expect(headers(upcoming)).toEqual(["Date", "Opponent"]);
     // 18:00 UTC is 20:00 in Paris, the time zone every page shows.

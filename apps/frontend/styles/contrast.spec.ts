@@ -45,7 +45,7 @@ function parsePalette(block: string): Palette {
   for (const [, name, r, g, b] of block.matchAll(
     /--color-([\w-]+):\s*(\d+) (\d+) (\d+);/g,
   )) {
-    palette[name] = [Number(r), Number(g), Number(b)];
+    palette[name!] = [Number(r), Number(g), Number(b)];
   }
   return palette;
 }

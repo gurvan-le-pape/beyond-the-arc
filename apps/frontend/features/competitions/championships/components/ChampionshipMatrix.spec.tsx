@@ -16,7 +16,9 @@ function cell(category: string, gender: "Men" | "Women") {
     .findIndex((header) => header.textContent === gender);
   const row = within(table).getByRole("rowheader", { name: category })
     .parentElement as HTMLElement;
-  return within(row).getAllByRole("cell")[column];
+  const found = within(row).getAllByRole("cell")[column];
+  if (!found) throw new Error(`no ${gender} cell for ${category}`);
+  return found;
 }
 
 describe("ChampionshipMatrix", () => {

@@ -8,6 +8,7 @@ import type {
   MatchTeamWithStats,
 } from "@/features/matches/types/MatchTeam";
 import { renderWithIntl } from "@/testing/renderWithIntl";
+import { take } from "@/testing/take";
 
 import { PlayerMatchStats } from "./index";
 
@@ -111,7 +112,7 @@ describe("PlayerMatchStats", () => {
   it("lists the players by jersey number, with their stat line", () => {
     renderStats();
 
-    const [first, second] = bodyRows();
+    const [first, second] = take(bodyRows(), 2);
     expect(within(first).getByRole("link", { name: "Ana" })).toHaveAttribute(
       "href",
       expect.stringContaining(`/players/${ANA}`),

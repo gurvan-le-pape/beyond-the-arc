@@ -122,6 +122,7 @@ export function useClubSelection({
       const f = e.features?.[0];
       if (f?.source !== "clubs" || f.geometry.type !== "Point") return;
       const [longitude, latitude] = f.geometry.coordinates;
+      if (longitude === undefined || latitude === undefined) return;
 
       if (f.properties.cluster) {
         const source = e.target.getSource<GeoJSONSource>("clubs");

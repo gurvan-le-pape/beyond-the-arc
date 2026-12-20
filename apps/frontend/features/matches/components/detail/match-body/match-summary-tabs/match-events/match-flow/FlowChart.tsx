@@ -72,7 +72,9 @@ export function FlowChart({
   );
 
   const describe = (index: number) => {
-    const { play } = points[index];
+    const point = points[index];
+    if (!point) return "";
+    const { play } = point;
     const clock = formatClock(play.lead.secondsLeft);
     return t("flowPoint", {
       period: periodAbbr(play.period),
@@ -101,7 +103,8 @@ export function FlowChart({
       picked !== null
     ) {
       event.preventDefault();
-      onGoTo(points[picked].play);
+      const point = points[picked];
+      if (point) onGoTo(point.play);
     }
   };
 

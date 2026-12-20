@@ -126,8 +126,14 @@ export function BottomSheet({
             type="button"
             aria-label={labels.dragToClose}
             className="flex justify-center pt-3 pb-1 cursor-grab active:cursor-grabbing touch-none w-full"
-            onTouchStart={(e) => handleDragStart(e.touches[0].clientY)}
-            onTouchMove={(e) => handleDragMove(e.touches[0].clientY)}
+            onTouchStart={(e) => {
+              const touch = e.touches[0];
+              if (touch) handleDragStart(touch.clientY);
+            }}
+            onTouchMove={(e) => {
+              const touch = e.touches[0];
+              if (touch) handleDragMove(touch.clientY);
+            }}
             onTouchEnd={handleDragEnd}
             // The system took the touch: the reader never let go, so nothing closes.
             onTouchCancel={resetDrag}

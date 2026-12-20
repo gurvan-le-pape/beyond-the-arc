@@ -21,8 +21,8 @@ export const sortCategories = (categories: Category[]) => {
   return categories.sort((a, b) => {
     const extractNumber = (cat: Category) => {
       const regex = /U(\d+)/;
-      const match = regex.exec(cat);
-      return match ? Number.parseInt(match[1]) : 999;
+      const age = regex.exec(cat)?.[1];
+      return age ? Number.parseInt(age) : 999;
     };
     return extractNumber(a) - extractNumber(b);
   });

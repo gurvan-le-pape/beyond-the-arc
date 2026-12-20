@@ -45,9 +45,10 @@ export function clubInitials(clubName: string): string {
   const distinctive = words.filter((word) => !GENERIC_WORDS.has(word));
   const pool = distinctive.length > 0 ? distinctive : words;
 
-  if (pool.length === 0) return "?";
-  if (pool.length === 1) return pool[0].slice(0, 2);
-  return pool[0][0] + pool[1][0];
+  const [first, second] = pool;
+  if (first === undefined) return "?";
+  if (second === undefined) return first.slice(0, 2);
+  return first.charAt(0) + second.charAt(0);
 }
 
 /**

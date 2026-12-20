@@ -72,7 +72,7 @@ export function OrganiserList({ organisers, ...link }: OrganiserListProps) {
   const sorted = [...groups].sort(([a], [b]) => a.localeCompare(b));
 
   // Leagues have no groups: one list, laid out in a grid.
-  if (sorted.length === 1 && sorted[0][0] === "") {
+  if (sorted.length === 1 && sorted[0]?.[0] === "") {
     return (
       <ul className="grid sm:grid-cols-2 gap-x-6 border border-divide rounded-xl p-3">
         {organisers.map((organiser) => (

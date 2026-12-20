@@ -189,15 +189,15 @@ function completes(
 export function groupPlays(events: readonly ScoredMatchEvent[]): Play[] {
   const plays: Play[] = [];
   let index = 0;
-  while (index < events.length) {
-    const lead = events[index];
+  let lead = events[index];
+  while (lead) {
     const followers: ScoredMatchEvent[] = [];
-    index += 1;
     let last = lead;
-    while (index < events.length && completes(lead, last, events[index])) {
-      last = events[index];
+    let next = events[++index];
+    while (next && completes(lead, last, next)) {
+      last = next;
       followers.push(last);
-      index += 1;
+      next = events[++index];
     }
 
     const scorer = [lead, ...followers].find(
@@ -218,6 +218,7 @@ export function groupPlays(events: readonly ScoredMatchEvent[]): Play[] {
       swing: null,
       runEnded: null,
     });
+    lead = next;
   }
   return markSwingsAndRuns(plays);
 }
