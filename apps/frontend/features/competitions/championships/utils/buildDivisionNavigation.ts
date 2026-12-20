@@ -21,7 +21,6 @@ export function buildDivisionNavigation(
   formatLabel: (division: number) => string,
 ): ChampionshipNavLink[] {
   const { level, category, gender, division } = championship;
-  if (!category || !gender) return [];
 
   const idByDivision = new Map<number, number>();
   for (const sibling of championships) {

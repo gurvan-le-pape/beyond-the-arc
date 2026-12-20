@@ -52,7 +52,7 @@ export function TimelineEventRow({
   // widens the filters to include it when they hid it.
   useEffect(() => {
     if (reveal === null) return;
-    const reduceMotion = globalThis.matchMedia?.(
+    const reduceMotion = globalThis.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
     row.current?.scrollIntoView({

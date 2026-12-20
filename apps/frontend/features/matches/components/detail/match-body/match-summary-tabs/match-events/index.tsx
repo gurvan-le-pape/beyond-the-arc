@@ -35,7 +35,7 @@ function lastPeriodStanding(
   if (!isLive) return "final";
   // `noUncheckedIndexedAccess` is off, so the cast says what the type hides:
   // a match with no event yet has no latest one.
-  const latest = events[events.length - 1] as MatchEvent | undefined;
+  const latest = events[events.length - 1];
   return latest?.eventType === EventType.QUARTER_END ? "ended" : "running";
 }
 
@@ -75,7 +75,7 @@ export function MatchEvents({
   );
   const teamNames = { home: homeTeam.teamName, away: awayTeam.teamName };
 
-  if (!events || events.length === 0) {
+  if (events.length === 0) {
     return (
       <Section title={tMatches("matchEvents.title")}>
         <EmptyState

@@ -473,7 +473,8 @@ export class MatchesService {
     const [detail] = await this.withLiveScores([
       this.mapMatchDetailToDto(match),
     ]);
-    return detail;
+    // One match in, one match out.
+    return detail!;
   }
 
   async findMatchesByPoolId(poolId: number): Promise<MatchResponseDto[]> {
@@ -701,11 +702,12 @@ export class MatchesService {
       awayTeamScore: match.awayTeamScore,
       forfeit: match.forfeit,
       overtime: match.overtime,
-      // The scheduler writes both sides' periods together.
+      // The scheduler writes both sides' periods together, and a CHECK keeps
+      // the two arrays the same length.
       periodScores: match.homePeriodScores.map((home, i) => ({
         period: i + 1,
         home,
-        away: match.awayPeriodScores[i],
+        away: match.awayPeriodScores[i]!,
       })),
       pool: {
         id: pool.id,

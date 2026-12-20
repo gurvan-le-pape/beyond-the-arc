@@ -10,7 +10,9 @@ import {
   connect,
   createPool,
   insertScheduledMatch,
+  only,
   type PoolFixture,
+  take,
 } from "./harness";
 
 const TIP_OFF = "2099-01-01T12:00:00Z";
@@ -28,15 +30,17 @@ describe("live scores", () => {
   let live: number;
   let justTippedOff: number;
   let scheduled: number;
-  const players: Record<string, number> = {};
+  const players = {} as Record<"home" | "away", number>;
 
   const insertPlayer = async (teamId: number, number: number) => {
-    const { rows } = await client.query<{ id: number }>(
-      `INSERT INTO players (name, number, position, height_cm, weight_kg, birthdate, team_id)
+    const { id } = only(
+      await client.query<{ id: number }>(
+        `INSERT INTO players (name, number, position, height_cm, weight_kg, birthdate, team_id)
        VALUES ($1, $2, 'SF', 190, 85, '2008-01-01', $3) RETURNING id`,
-      [`Fixture ${number}`, number, teamId],
+        [`Fixture ${number}`, number, teamId],
+      ),
     );
-    return rows[0].id;
+    return id;
   };
 
   /** Inserts an event with its clock, as the live engine writes one. */
@@ -62,7 +66,7 @@ describe("live scores", () => {
 
     // The fifth team plays nothing live.
     pool = await createPool(client, { letter: "L", teamCount: 5 });
-    const [home, away, third, fourth] = pool.teamIds;
+    const [home, away, third, fourth] = take(pool.teamIds, 4);
     players.home = await insertPlayer(home, 4);
     players.away = await insertPlayer(away, 5);
 
@@ -133,7 +137,7 @@ describe("live scores", () => {
 
   it("gives the same score in each side's team history, and leaves a scheduled one unscored", async () => {
     const teams = new TeamsService(prisma, service);
-    const [home, away] = pool.teamIds;
+    const [home, away] = take(pool.teamIds, 2);
 
     const homeHistory = await teams.findTeamMatchHistory(home);
     const awayHistory = await teams.findTeamMatchHistory(away);
@@ -157,7 +161,7 @@ describe("live scores", () => {
       "SELECT home_team_score FROM matches WHERE id = $1",
       [live],
     );
-    expect(rows[0].home_team_score).toBeNull();
+    expect(rows[0]?.home_team_score).toBeNull();
   });
 
   it("lists the clubs playing now, home and away, each once and ascending", async () => {
@@ -170,7 +174,7 @@ describe("live scores", () => {
 
   it("ranks the pool as it stands: the 5–3 match counted, the 0–0 one not, every playing team marked", async () => {
     const pools = new PoolsService(prisma, service);
-    const [home, away, third, fourth, fifth] = pool.teamIds;
+    const [home, away, third, fourth, fifth] = take(pool.teamIds, 5);
 
     const rows = await pools.findLiveStandings(pool.poolId);
     const byTeam = new Map(rows.map((row) => [row.teamId, row]));
@@ -210,7 +214,7 @@ describe("live scores", () => {
   });
 
   it("ranks a club's teams as they stand, the same as the pool table", async () => {
-    const [home, , , , fifth] = pool.teamIds;
+    const [home, , , , fifth] = take(pool.teamIds, 5);
     const clubs = new ClubsService(prisma, service);
     const teamClub = async (teamId: number) =>
       (await prisma.client.teams.findUniqueOrThrow({ where: { id: teamId } }))

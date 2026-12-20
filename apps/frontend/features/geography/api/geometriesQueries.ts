@@ -36,16 +36,20 @@ const FRANCE_LAT_RANGE = [41, 51.5] as const;
  * @returns the data unchanged when the order is right; throws otherwise, so a transposed file never reaches the map
  */
 function assertLngLatOrder(data: GeoJsonData, source: string): GeoJsonData {
+  // `data` is parsed JSON cast to GeoJsonData; this runs before anything
+  // trusts the cast, so it does not trust it either.
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
   const feature = data.features?.[0];
   if (!feature) return data;
 
   // Walk into the first ring of whatever geometry this is — Polygon nests one
   // level deeper than LineString, MultiPolygon one deeper still.
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- same cast as above
   let node: unknown = feature.geometry?.coordinates;
   while (Array.isArray(node) && Array.isArray(node[0])) node = node[0];
 
   if (!Array.isArray(node) || node.length < 2) return data;
-  const [lng, lat] = node as number[];
+  const [lng, lat] = node as [number, number];
 
   const inLng = lng >= FRANCE_LNG_RANGE[0] && lng <= FRANCE_LNG_RANGE[1];
   const inLat = lat >= FRANCE_LAT_RANGE[0] && lat <= FRANCE_LAT_RANGE[1];

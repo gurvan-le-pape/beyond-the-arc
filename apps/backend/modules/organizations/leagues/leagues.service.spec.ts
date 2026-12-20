@@ -73,13 +73,13 @@ describe("LeaguesService", () => {
 
       const result = await service.findAllLeagues();
 
-      expect(result[0].id).toBe(1);
-      expect(result[0].name).toBe(
+      expect(result[0]?.id).toBe(1);
+      expect(result[0]?.name).toBe(
         "LIGUE REGIONALE AUVERGNE-RHONE-ALPES DE BASKET-BALL",
       );
-      expect(result[0].clubCount).toBe(0);
-      expect(result[0].committeeCount).toBe(0);
-      expect(result[0].region).toEqual({
+      expect(result[0]?.clubCount).toBe(0);
+      expect(result[0]?.committeeCount).toBe(0);
+      expect(result[0]?.region).toEqual({
         name: "Auvergne-Rhône-Alpes",
         code: "ARA",
       });

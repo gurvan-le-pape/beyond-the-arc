@@ -36,7 +36,7 @@ const order = () =>
   screen
     .getAllByRole("row")
     .slice(1)
-    .map((row) => within(row).getAllByRole("cell")[1].textContent);
+    .map((row) => within(row).getAllByRole("cell")[1]?.textContent);
 
 describe("TeamRoster", () => {
   it("opens with the lowest shirt number first, numbers compared as numbers", () => {

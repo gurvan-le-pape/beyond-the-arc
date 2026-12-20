@@ -64,7 +64,7 @@ function declaredLocales(): { locales: string[]; defaultLocale: string } {
   }
 
   return {
-    locales: [...list.matchAll(/"(\w+)"/g)].map(([, name]) => name),
+    locales: [...list.matchAll(/"(\w+)"/g)].map(([, name]) => name!),
     defaultLocale: fallback,
   };
 }

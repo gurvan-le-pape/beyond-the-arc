@@ -6,6 +6,7 @@ import { eventOf } from "@/features/matches/utils/matchEventFixtures";
 import { EventCategory } from "@/shared/constants/eventCategories";
 import { EventType } from "@/shared/constants/eventTypes";
 import { Role } from "@/shared/constants/roles";
+import { take } from "@/testing/take";
 
 import { AWAY, event, EVENTS, HOME, playsOf } from "./matchEventsFixtures";
 import {
@@ -71,7 +72,7 @@ describe("filterPlays", () => {
   it("puts the latest first when asked, keeping the match's score", () => {
     const latest = filterPlays(plays, { ...NO_FILTER, latestFirst: true });
     expect(latest.map((p) => p.lead.id)).toEqual([5, 4, 3, 2, 1]);
-    expect(latest[0].homeScore).toBe(4);
+    expect(latest[0]?.homeScore).toBe(4);
   });
 
   it("narrows to every overtime period at once, and nothing of Q4", () => {
@@ -163,9 +164,9 @@ describe("filterPlays", () => {
 
   it("leaves out the end of each period", () => {
     const withQuarterEnd = playsOf([
-      EVENTS[0],
+      take(EVENTS, 3)[0],
       event(90, EventType.QUARTER_END, Role.SHOOTER, 0, 0, 1),
-      EVENTS[2],
+      take(EVENTS, 3)[2],
     ]);
     expect(
       filterPlays(withQuarterEnd, NO_FILTER).map((p) => p.lead.id),

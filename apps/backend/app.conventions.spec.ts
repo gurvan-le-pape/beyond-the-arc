@@ -166,7 +166,7 @@ function apiQueryNamesOfHandler(
 ): string[] {
   const prototype = metatype.prototype as Record<string, object>;
   const declared =
-    (Reflect.getMetadata(DECORATORS.API_PARAMETERS, prototype[handlerName]) as
+    (Reflect.getMetadata(DECORATORS.API_PARAMETERS, prototype[handlerName]!) as
       | { name?: string; in?: string }[]
       | undefined) ?? [];
 

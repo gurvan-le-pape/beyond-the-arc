@@ -59,8 +59,8 @@ describe("CommitteesService", () => {
       const result = await service.findCommittees({});
 
       expect(result).toHaveLength(2);
-      expect(result[0].name).toBe("Comité Departmental de l'Ain");
-      expect(result[0].department).toEqual({ name: "Ain", code: "01" });
+      expect(result[0]?.name).toBe("Comité Departmental de l'Ain");
+      expect(result[0]?.department).toEqual({ name: "Ain", code: "01" });
     });
 
     it("should return empty array when no committees exist", async () => {

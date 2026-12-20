@@ -31,11 +31,14 @@ function quarterColumns(
   periodScores: Match["periodScores"],
   side: TeamScoreRow["side"],
 ): number[] {
-  const quarters = Array.from({ length: REGULATION_PERIODS + 1 }, () => 0);
-  for (const score of periodScores) {
-    quarters[Math.min(score.period, REGULATION_PERIODS + 1) - 1] += score[side];
-  }
-  return quarters;
+  return Array.from({ length: REGULATION_PERIODS + 1 }, (_, column) =>
+    periodScores
+      .filter(
+        (score) =>
+          Math.min(score.period, REGULATION_PERIODS + 1) - 1 === column,
+      )
+      .reduce((total, score) => total + score[side], 0),
+  );
 }
 
 interface QuarterScoresTableProps {

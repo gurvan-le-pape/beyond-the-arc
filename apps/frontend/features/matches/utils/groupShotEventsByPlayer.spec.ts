@@ -58,7 +58,7 @@ describe("groupShotEventsByPlayer", () => {
       ]),
     ]);
 
-    expect(shots[ANA].map((s) => s.made)).toEqual([true, true]);
+    expect(shots[ANA]?.map((s) => s.made)).toEqual([true, true]);
   });
 
   it("gives a blocked shot, missed, to the player it was blocked on", () => {

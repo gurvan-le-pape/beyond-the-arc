@@ -13,7 +13,9 @@ import {
   connect,
   createPool,
   insertScheduledMatch,
+  only,
   type PoolFixture,
+  take,
 } from "./harness";
 
 /** The filters every competition-scoped list shares. */
@@ -32,12 +34,21 @@ interface ScopeFilters {
  * whose clubs belong to another league: a filter that is ignored, or reads the
  * wrong column, returns more than the one pool it names, or another one.
  */
+/** The fixture pools: a baseline, a variant per field, another league's. */
+type PoolName =
+  | "baseline"
+  | "departmental"
+  | "division2"
+  | "u15"
+  | "female"
+  | "otherLeague";
+
 describe("list filters, one at a time", () => {
   let client: Client;
   let prisma: PrismaService;
-  const pools: Record<string, PoolFixture> = {};
-  const players: Record<string, number[]> = {};
-  const matches: Record<string, number> = {};
+  const pools = {} as Record<PoolName, PoolFixture>;
+  const players = {} as Record<PoolName, number[]>;
+  const matches = {} as Record<PoolName | "awayInOtherLeague", number>;
 
   const ids = (result: { items: { id: number }[] }) =>
     result.items.map((item) => item.id).sort((a, b) => a - b);
@@ -57,14 +68,14 @@ describe("list filters, one at a time", () => {
     pools.female = await createPool(client, { letter: "E", gender: "female" });
 
     // A committee with two clubs, in another league than the baseline's.
-    const {
-      rows: [{ committee_id: elsewhere }],
-    } = await client.query<{ committee_id: number }>(
-      `SELECT c.committee_id FROM clubs c JOIN committees m ON m.id = c.committee_id
+    const { committee_id: elsewhere } = only(
+      await client.query<{ committee_id: number }>(
+        `SELECT c.committee_id FROM clubs c JOIN committees m ON m.id = c.committee_id
         WHERE m.league_id <> $1
         GROUP BY c.committee_id HAVING count(*) >= 2
         ORDER BY c.committee_id LIMIT 1`,
-      [pools.baseline.leagueId],
+        [pools.baseline.leagueId],
+      ),
     );
     pools.otherLeague = await createPool(client, {
       letter: "F",
@@ -73,15 +84,20 @@ describe("list filters, one at a time", () => {
 
     // A regional pool mixes committees, so a committee's away games have only
     // the away team in it: this one hosts the other league's team.
+    const [baselineHome] = take(pools.baseline.teamIds, 1);
+    const [otherLeagueAway] = take(pools.otherLeague.teamIds, 1);
     matches.awayInOtherLeague = await insertScheduledMatch(
       client,
-      pools.baseline.teamIds[0],
-      pools.otherLeague.teamIds[0],
+      baselineHome,
+      otherLeagueAway,
       "2099-01-02T12:00:00Z",
     );
 
-    for (const [name, pool] of Object.entries(pools)) {
-      const [home, away] = pool.teamIds;
+    for (const [name, pool] of Object.entries(pools) as [
+      PoolName,
+      PoolFixture,
+    ][]) {
+      const [home, away] = take(pool.teamIds, 2);
       matches[name] = await insertScheduledMatch(client, home, away);
       const { rows } = await client.query<{ id: number }>(
         `INSERT INTO players (name, number, position, height_cm, weight_kg, birthdate, team_id)
@@ -109,7 +125,7 @@ describe("list filters, one at a time", () => {
   });
 
   /** Each filter, and the one fixture pool it must keep. */
-  const CASES: [string, () => ScopeFilters, string][] = [
+  const CASES: [string, () => ScopeFilters, PoolName][] = [
     ["level", () => ({ level: CompetitionLevel.DEPARTMENTAL }), "departmental"],
     ["division", () => ({ division: 2 }), "division2"],
     ["category", () => ({ category: Category.U15 }), "u15"],
@@ -197,13 +213,13 @@ describe("list filters, one at a time", () => {
     const service = new ClubsService(prisma, new MatchesService(prisma));
     const { committeeId, leagueId } = pools.otherLeague;
     // The seeded clubs of that committee and of that league, counted in SQL.
-    const {
-      rows: [counts],
-    } = await client.query<{ committee: number; league: number }>(
-      `SELECT count(*) FILTER (WHERE c.committee_id = $1)::int AS committee,
+    const counts = only(
+      await client.query<{ committee: number; league: number }>(
+        `SELECT count(*) FILTER (WHERE c.committee_id = $1)::int AS committee,
               count(*) FILTER (WHERE m.league_id = $2)::int AS league
          FROM clubs c JOIN committees m ON m.id = c.committee_id`,
-      [committeeId, leagueId],
+        [committeeId, leagueId],
+      ),
     );
 
     const byLevel = await service.findClubsByFilters({
@@ -225,11 +241,11 @@ describe("list filters, one at a time", () => {
 
   it("filters committees by league", async () => {
     const { leagueId } = pools.otherLeague;
-    const {
-      rows: [{ count }],
-    } = await client.query<{ count: number }>(
-      "SELECT count(*)::int AS count FROM committees WHERE league_id = $1",
-      [leagueId],
+    const { count } = only(
+      await client.query<{ count: number }>(
+        "SELECT count(*)::int AS count FROM committees WHERE league_id = $1",
+        [leagueId],
+      ),
     );
 
     const committees = await new CommitteesService(prisma).findCommittees({

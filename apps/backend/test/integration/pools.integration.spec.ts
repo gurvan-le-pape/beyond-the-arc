@@ -11,6 +11,7 @@ import {
   insertScheduledMatch,
   type PoolFixture,
   type PoolOptions,
+  take,
 } from "./harness";
 
 /** Later than any other suite's fixture, so it is the latest round. */
@@ -38,7 +39,7 @@ describe("pools", () => {
   ) => {
     const pool = await createPool(client, options);
     pools.push(pool);
-    const [home, away] = pool.teamIds;
+    const [home, away] = take(pool.teamIds, 2);
     const matchId = await insertScheduledMatch(client, home, away, startsAt);
     if (completed) await completeMatch(client, matchId, 70, 60);
     return pool;
@@ -83,7 +84,7 @@ describe("pools", () => {
       ROUND,
     );
     // D played matchday 1 the week before; the round is its matchday 2.
-    const [dHome, dAway] = regionalU18First.teamIds;
+    const [dHome, dAway] = take(regionalU18First.teamIds, 2);
     await client.query(
       "UPDATE matches SET matchday = 2 WHERE home_team_id = $1 AND starts_at = $2",
       [dHome, ROUND],
@@ -146,7 +147,7 @@ describe("pools", () => {
   it("gives each of the pool's teams its last five games played, home and away, oldest first, with a forfeit marked", async () => {
     const pool = await createPool(client, { letter: "G", teamCount: 3 });
     pools.push(pool);
-    const [a, b, c] = pool.teamIds;
+    const [a, b, c] = take(pool.teamIds, 3);
 
     // A's season, inserted out of order so ids do not follow the dates:
     // [date, home, away, home score, away score, forfeit]
@@ -160,13 +161,14 @@ describe("pools", () => {
     ];
     const ids: Record<string, number> = {};
     for (const [date, home, away, homeScore, awayScore, forfeit] of season) {
-      ids[date] = await insertScheduledMatch(
+      const id = await insertScheduledMatch(
         client,
         home,
         away,
         `${date}T18:00:00Z`,
       );
-      await completeMatch(client, ids[date], homeScore, awayScore, forfeit);
+      ids[date] = id;
+      await completeMatch(client, id, homeScore, awayScore, forfeit);
     }
 
     // Not played yet: it counts for nobody.

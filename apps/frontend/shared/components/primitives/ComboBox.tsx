@@ -214,7 +214,6 @@ export function ComboBox<V extends OptionValue>({
                     // Aria's terms; here it only closes the panel.
                     const [picked] = keys === "all" ? [] : [...keys];
                     // The set is empty when the chosen option is pressed again.
-                    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
                     if (picked !== undefined) onChange(picked as V);
                     openChange(false);
                   }}

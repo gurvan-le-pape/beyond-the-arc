@@ -1,17 +1,7 @@
 {
-  "app/[locale]/(chrome)/page.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "features/competitions/championships/components/detail/ChampionshipHeader.tsx": {
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "features/competitions/championships/utils/buildDivisionNavigation.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
     }
   },
   "features/competitions/standings/components/standings-table/index.tsx": {
@@ -19,51 +9,13 @@
       "count": 1
     }
   },
-  "features/geography/api/geometriesQueries.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 3
-    }
-  },
   "features/matches/components/detail/match-body/match-summary-tabs/match-events/event-timeline/TimelineEventRow.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "features/matches/components/detail/match-body/match-summary-tabs/match-events/event-timeline/periods.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "features/matches/components/detail/match-body/match-summary-tabs/match-events/event-timeline/usePlayDescription.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "features/matches/components/detail/match-body/match-summary-tabs/match-events/index.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },
   "features/matches/components/detail/match-body/match-summary-tabs/match-events/match-flow/FlowChart.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "features/matches/components/detail/match-body/match-summary-tabs/match-events/match-flow/matchFlow.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "features/matches/components/detail/match-body/match-summary-tabs/match-events/playFilters.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "features/matches/components/detail/match-body/match-summary-tabs/match-events/plays.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },
@@ -82,26 +34,6 @@
       "count": 1
     }
   },
-  "features/matches/utils/eventDescription.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "features/matches/utils/eventHelpers.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
-    }
-  },
-  "features/matches/utils/getCurrentRound.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "features/matches/utils/groupShotEventsByPlayer.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "features/organizations/clubs/components/detail/ClubTeamsTable.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -117,11 +49,6 @@
       "count": 1
     }
   },
-  "features/shot-chart/components/shot-chart/useCourtSize.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "features/site/docs/components/docs-chapters/DataModel.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -134,11 +61,6 @@
   },
   "features/teams/components/list/TeamsFilters.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "shared/components/domain/ListEntityCard.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },
@@ -169,11 +91,6 @@
   },
   "shared/components/primitives/MultiSelect.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "shared/components/typography/Text.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   }

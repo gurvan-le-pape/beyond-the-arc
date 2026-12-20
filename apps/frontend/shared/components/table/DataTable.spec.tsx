@@ -3,6 +3,7 @@ import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { renderWithIntl } from "@/testing/renderWithIntl";
+import { take } from "@/testing/take";
 
 import { DataTable, type TableColumn } from "./DataTable";
 
@@ -40,7 +41,7 @@ describe("DataTable", () => {
         emptyMessage="No clubs"
       />,
     );
-    const [club, points] = screen.getAllByRole("columnheader");
+    const [club, points] = take(screen.getAllByRole("columnheader"), 2);
 
     expect(club).toHaveTextContent("Club");
     expect(points).toHaveAttribute("title", "Points");
@@ -57,14 +58,14 @@ describe("DataTable", () => {
         emptyMessage="No clubs"
       />,
     );
-    const header = screen.getAllByRole("columnheader")[1];
-    const cell = screen.getAllByRole("cell")[1];
+    const [, header] = take(screen.getAllByRole("columnheader"), 2);
+    const [, cell] = take(screen.getAllByRole("cell"), 2);
 
     for (const axis of ["text-right", "tabular-nums", "border-l"]) {
       expect(header.className).toContain(axis);
       expect(cell.className).toContain(axis);
     }
-    expect(screen.getAllByRole("cell")[0].className).toContain("font-bold");
+    expect(screen.getAllByRole("cell")[0]?.className).toContain("font-bold");
   });
 
   it("shows the empty message across every column when there are no rows", () => {
@@ -93,7 +94,7 @@ describe("DataTable", () => {
         getRowLabel={(r) => `Open ${r.name}`}
       />,
     );
-    const [, brest, rennes] = screen.getAllByRole("row");
+    const [, brest, rennes] = take(screen.getAllByRole("row"), 3);
 
     expect(
       within(brest).getByRole("link", { name: "Open Brest" }),

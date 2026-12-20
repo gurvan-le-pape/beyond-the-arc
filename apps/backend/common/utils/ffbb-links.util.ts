@@ -22,9 +22,9 @@ const CLUB_CODE = /^([A-Z]{3})\d{7}$/;
  * @returns the page URL, or null when the code is missing or malformed
  */
 export function ffbbLeagueUrl(clubCode: string | null): string | null {
-  const match = clubCode ? CLUB_CODE.exec(clubCode) : null;
-  if (!match) return null;
-  return `${FFBB_COMPETITIONS_URL}/ligues/${match[1].toLowerCase()}`;
+  const league = clubCode ? CLUB_CODE.exec(clubCode)?.[1] : undefined;
+  if (!league) return null;
+  return `${FFBB_COMPETITIONS_URL}/ligues/${league.toLowerCase()}`;
 }
 
 /**

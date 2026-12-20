@@ -709,8 +709,6 @@ export interface components {
             clubIds: number[];
         };
         PaginatedResponseDto: {
-            /** @description Page of result items */
-            items: Record<string, never>[];
             /**
              * @description Total number of items
              * @example 120

@@ -6,6 +6,7 @@ import {
   createPool,
   insertScheduledMatch,
   type PoolFixture,
+  take,
 } from "./harness";
 
 describe("match constraints", () => {
@@ -26,7 +27,7 @@ describe("match constraints", () => {
   beforeEach(async () => {
     await client.query("BEGIN");
     pool = await createPool(client);
-    [home, away] = pool.teamIds;
+    [home, away] = take(pool.teamIds, 2);
     match = await insertScheduledMatch(client, home, away);
   });
 

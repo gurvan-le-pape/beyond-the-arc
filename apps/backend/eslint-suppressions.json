@@ -1,7 +1,2 @@
 {
-  "common/filters/all-exceptions.filter.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  }
 }

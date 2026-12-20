@@ -10,7 +10,9 @@ import {
   connect,
   createPool,
   insertScheduledMatch,
+  only,
   type PoolFixture,
+  take,
 } from "./harness";
 
 /** A stored box-score line, as compute_box_score writes it. */
@@ -48,15 +50,17 @@ describe("box score reads", () => {
   let starter: number;
   let benched: number;
   let opponent: number;
-  const matches: Record<string, number> = {};
+  const matches = {} as Record<"first" | "second" | "upcoming", number>;
 
   const insertPlayer = async (teamId: number, number: number) => {
-    const { rows } = await client.query<{ id: number }>(
-      `INSERT INTO players (name, number, position, height_cm, weight_kg, birthdate, team_id)
+    const { id } = only(
+      await client.query<{ id: number }>(
+        `INSERT INTO players (name, number, position, height_cm, weight_kg, birthdate, team_id)
        VALUES ($1, $2, 'SF', 190, 85, '2008-01-01', $3) RETURNING id`,
-      [`Fixture ${number}`, number, teamId],
+        [`Fixture ${number}`, number, teamId],
+      ),
     );
-    return rows[0].id;
+    return id;
   };
 
   beforeAll(async () => {
@@ -65,7 +69,7 @@ describe("box score reads", () => {
     await prisma.onModuleInit();
 
     pool = await createPool(client, { letter: "Z" });
-    [home, away] = pool.teamIds;
+    [home, away] = take(pool.teamIds, 2);
     starter = await insertPlayer(home, 4);
     benched = await insertPlayer(home, 5);
     opponent = await insertPlayer(away, 6);
@@ -131,7 +135,7 @@ describe("box score reads", () => {
       homeTeam: { id: away, club: { id: pool.clubIds[1] } },
       awayTeam: { id: home, club: { id: pool.clubIds[0] } },
     });
-    expect(history[1].player.stats.playtimeIntervals).toEqual([
+    expect(history[1]?.player.stats.playtimeIntervals).toEqual([
       [0, 300],
       [600, 900],
     ]);
@@ -170,7 +174,7 @@ describe("box score reads", () => {
       [benched, home, 3],
       [opponent, away, 30],
     ]);
-    expect(boxScore.stats[0].stats.playtimeSeconds).toBe(600);
+    expect(boxScore.stats[0]?.stats.playtimeSeconds).toBe(600);
     expect(boxScore.homeTeamStats.assists).toBe(4);
   });
 

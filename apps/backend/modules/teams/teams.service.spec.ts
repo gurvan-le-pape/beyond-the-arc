@@ -109,7 +109,7 @@ describe("TeamsService", () => {
       });
 
       expect(result.items).toHaveLength(1);
-      expect(result.items[0].id).toBe(1);
+      expect(result.items[0]?.id).toBe(1);
       // Prisma's relation counts are not part of the response, nor queried.
       expect(result.items[0]).not.toHaveProperty("_count");
       expect(
@@ -271,9 +271,9 @@ describe("TeamsService", () => {
       const result = await service.findTeamMatchHistory(1);
 
       expect(result).toHaveLength(1);
-      expect(result[0].id).toBe(1);
-      expect(result[0].status).toBe("completed");
-      expect(result[0].forfeit).toBe(false);
+      expect(result[0]?.id).toBe(1);
+      expect(result[0]?.status).toBe("completed");
+      expect(result[0]?.forfeit).toBe(false);
       expect(result).not.toHaveProperty("seasonStats");
     });
 
@@ -322,9 +322,9 @@ describe("TeamsService", () => {
 
       const result = await service.findTeams({});
 
-      expect(result.items[0].pool).not.toBeNull();
-      expect(result.items[0].pool?.letter).toBe("A");
-      expect(result.items[0].pool?.championship.level).toBe("regional");
+      expect(result.items[0]?.pool).not.toBeNull();
+      expect(result.items[0]?.pool?.letter).toBe("A");
+      expect(result.items[0]?.pool?.championship.level).toBe("regional");
     });
 
     it("takes a team's season, category and gender from its championship", async () => {

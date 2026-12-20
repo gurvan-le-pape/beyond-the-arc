@@ -52,7 +52,8 @@ export function MatchesByRound({ matches }: MatchesByRoundProps) {
     );
   };
 
-  const currentMatches = selectedRound ? groupedMatches[selectedRound] : [];
+  const currentMatches =
+    (selectedRound ? groupedMatches[selectedRound] : undefined) ?? [];
 
   return (
     <Section title={t("label")}>
