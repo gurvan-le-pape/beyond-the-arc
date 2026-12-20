@@ -27,11 +27,6 @@
       "count": 1
     }
   },
-  "features/matches/components/detail/match-body/match-summary-tabs/match-events/event-timeline/usePlayDescription.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "features/matches/components/detail/match-body/match-summary-tabs/match-events/index.tsx": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
@@ -39,11 +34,6 @@
   },
   "features/matches/components/detail/match-body/match-summary-tabs/match-events/match-flow/FlowChart.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "features/matches/components/detail/match-body/match-summary-tabs/match-events/playFilters.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },
@@ -59,21 +49,6 @@
   },
   "features/matches/components/list/matches-filters/index.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "features/matches/utils/eventDescription.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "features/matches/utils/eventHelpers.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
-    }
-  },
-  "features/matches/utils/groupShotEventsByPlayer.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },

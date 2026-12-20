@@ -144,7 +144,7 @@ export function nameInRole(
   event: Pick<MatchEvent, "players">,
   role: string,
 ): string | undefined {
-  return event.players?.find((p) => p.role === role)?.player.name;
+  return event.players.find((p) => p.role === role)?.player.name;
 }
 
 /**
