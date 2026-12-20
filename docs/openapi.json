@@ -2499,14 +2499,6 @@
       "PaginatedResponseDto": {
         "type": "object",
         "properties": {
-          "items": {
-            "description": "Page of result items",
-            "additionalProperties": true,
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
-          },
           "total": {
             "type": "number",
             "description": "Total number of items",
@@ -2529,7 +2521,6 @@
           }
         },
         "required": [
-          "items",
           "total",
           "page",
           "limit",
