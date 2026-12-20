@@ -121,7 +121,7 @@ export function filterPlays(
     return (
       (!filterable.includes(category) || filter.categories.has(category)) &&
       (filter.playerIds.size === 0 ||
-        (event.players ?? []).some((p) => filter.playerIds.has(p.player.id)))
+        event.players.some((p) => filter.playerIds.has(p.player.id)))
     );
   };
 

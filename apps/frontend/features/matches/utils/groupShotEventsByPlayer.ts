@@ -24,7 +24,7 @@ export function groupShotEventsByPlayer(
   const shotEventsByPlayer: Record<number, ShotEvent[]> = {};
 
   for (const event of events) {
-    const shooter = event.players?.find(
+    const shooter = event.players.find(
       (p) => p.role === Role.SHOOTER || p.role === Role.BLOCKED,
     );
     if (event.shotLocation === null || !shooter) continue;

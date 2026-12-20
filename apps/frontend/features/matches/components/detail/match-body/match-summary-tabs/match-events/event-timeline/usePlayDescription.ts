@@ -49,7 +49,7 @@ export function usePlayDescription(
   const format = useFormatter();
 
   const events = [play.lead, ...play.followers];
-  const players = events.flatMap((event) => event.players ?? []);
+  const players = events.flatMap((event) => event.players);
   const tokenize = (text: string) =>
     text ? tokenizeEventDescription(text, players) : [];
 

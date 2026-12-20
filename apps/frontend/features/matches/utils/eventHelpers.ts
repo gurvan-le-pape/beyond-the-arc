@@ -53,14 +53,14 @@ export function getTeamIdFromEvent(event: MatchEvent): number | undefined {
 
   // Substitution events – either the exiting or entering player owns the team.
   if (event.eventType === EventType.SUBSTITUTION) {
-    const player = event.players?.find((p) =>
+    const player = event.players.find((p) =>
       ([Role.EXITING_PLAYER, Role.ENTERING_PLAYER] as Role[]).includes(p.role),
     );
     return player?.player.team.id;
   }
 
   // All other events – the "primary actor" owns the team.
-  const primaryPlayer = event.players?.find((p) =>
+  const primaryPlayer = event.players.find((p) =>
     (
       [
         Role.SHOOTER,
