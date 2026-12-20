@@ -86,7 +86,7 @@ The database schema and modelling decisions are covered in → [`data-model.md`]
 
 ## Scheduler — entry point
 
-`run_scheduler.py` is the service entry point. It initialises the connection pool, then hands off by the `ENGINE_MODE` environment variable: `batch`, the default, to `Scheduler`, described in the rest of this section; `live` to the live engine ([below](#live-engine)), which plays matches as time passes ([ADR 0008](./adr/0008-live-match-engine.md)). Both set up the season the same way.
+`run_scheduler.py` is the service entry point. It initialises the connection pool, then hands off by the `ENGINE_MODE` environment variable: `live`, the default, to the live engine ([below](#live-engine)), which plays matches as time passes ([ADR 0008](./adr/0008-live-match-engine.md)); `batch` to `Scheduler`, described in the rest of this section. Both set up the season the same way.
 
 `Scheduler` does two things on startup, then enters a poll loop:
 
@@ -117,7 +117,7 @@ A match interrupted by the database (a restart, a lost connection: psycopg's `Op
 
 ## Live engine
 
-`engine.py`, run with `ENGINE_MODE=live`: the runtime of [ADR 0008](./adr/0008-live-match-engine.md). Both clusters run it (`infra/k8s/app/<cluster>`). Production switched with the regeneration of its season (`20261220170000_regenerate_season`), which empties the generated tables for the engine to set the season up again and replay its past: every match more than 3 hours past is played whole, its events dated from its kickoff and inserted when written.
+`engine.py`, the default (`ENGINE_MODE=live`): the runtime of [ADR 0008](./adr/0008-live-match-engine.md). Both clusters run it, and so does a fresh clone: on an empty database it sets the season up and replays its past, so every page has data. Production switched with the regeneration of its season (`20261220170000_regenerate_season`), which empties the generated tables for the engine to set the season up again and replay its past: every match more than 3 hours past is played whole, its events dated from its kickoff and inserted when written.
 
 **Start.** It resets any `generating` match, sets up the season, then opens its own connection and takes a session advisory lock on it (`pg_try_advisory_lock`). A second engine waits for the lock and writes nothing. It then rebuilds every `live` match from its events (`LiveMatch.resume`) and pauses it until now (`stop_until`): the time it was down is a stoppage, not play.
 
@@ -298,7 +298,7 @@ Bulk inserts — scheduled matches, teams, players and a match's events — use 
 | Forfeit score      | `config.py`                   | 20–0                             |
 | Poll interval      | `scheduler.py`                | 60 seconds                       |
 | Worker processes   | `scheduler.py`                | 8                                |
-| Engine mode        | `ENGINE_MODE` (environment)   | `batch` (default) or `live`      |
+| Engine mode        | `ENGINE_MODE` (environment)   | `live` (default) or `batch`      |
 | Engine tick        | `engine.py`                   | 5 seconds; live window 3 hours; 200 reconstructed matches a tick at most |
 
 ---

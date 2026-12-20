@@ -1,23 +1,28 @@
 """
 Seeds a migrated, empty database for the end-to-end tests: one small league's
-season, with every match whose tip-off has passed played.
+season, played by the live engine up to now.
 
 The scheduler would set up every league, about 97,000 matches, before the first
-poll. The end-to-end journeys need one league with championships, teams,
+tick. The end-to-end journeys need one league with championships, teams,
 players and played matches, which Corse (two committees, 15 clubs) gives in
-seconds. Run in the scheduler image:
+seconds. The engine ticks at the database's clock until nothing more tips off:
+every match more than three hours past is played whole, as the service replays
+a season's past, and a match inside that window is played up to now and left
+live, as if the engine stopped there.
+
+Run in the scheduler image:
 
     python -m scripts.e2e_seed
 """
-
 import logging
+import os
+
+import psycopg
 
 from db import connection
-from db.repositories import match_repository
-from generation.match_generator import MatchGenerator
+from engine import Engine
 from generation.season_generator import setup_league
 from scheduler import configure_logging
-from simulation.match_simulator import MatchSimulator
 
 logger = logging.getLogger(__name__)
 
@@ -37,17 +42,19 @@ def seed() -> None:
         league_id = _league_id(cursor)
     setup_league(league_id)
 
-    with connection.get_pool().connection() as conn, conn.cursor() as cursor:
-        due = match_repository.claim_due_matches(cursor)
-    if not due:
+    with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as conn:
+        engine = Engine(conn)
+        played = 0
+        while True:
+            report = engine.tick(engine.now())
+            if report.failed:
+                raise RuntimeError(f"Matches failed: {report.failed}.")
+            played += report.completed
+            if not report.tipped_off:
+                break
+    if not played:
         raise RuntimeError("No match is due: the journeys need played matches.")
-
-    generator = MatchGenerator(MatchSimulator())
-    for match in due:
-        with connection.get_pool().connection() as conn, conn.cursor() as cursor:
-            generator.generate(cursor, match)
-    logger.info("Seeded league %s with %s played match(es).", LEAGUE_NAME, len(due))
-
+    logger.info("Seeded league %s with %s played match(es), %s left live.", LEAGUE_NAME, played, len(engine.running))
 
 if __name__ == "__main__":
     configure_logging()
