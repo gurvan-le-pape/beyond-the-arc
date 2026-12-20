@@ -807,53 +807,6 @@ export interface components {
             /** @description Championship the pool belongs to */
             championship: components["schemas"]["ChampionshipRefDto"];
         };
-        TeamStandingDto: {
-            /**
-             * @description Position in pool standings
-             * @example 1
-             */
-            rank: number;
-            /**
-             * @description Total number of teams in the pool
-             * @example 8
-             */
-            poolSize: number;
-            /**
-             * @description Points earned
-             * @example 12
-             */
-            points: number;
-            /**
-             * @description Games played
-             * @example 8
-             */
-            gamesPlayed: number;
-            /**
-             * @description Games won
-             * @example 6
-             */
-            gamesWon: number;
-            /**
-             * @description Games lost
-             * @example 2
-             */
-            gamesLost: number;
-            /**
-             * @description Games forfeited: lost by not playing, for no points
-             * @example 0
-             */
-            gamesForfeited: number;
-            /**
-             * @description Point difference
-             * @example 45
-             */
-            pointDifference: number;
-            /**
-             * @description Pool ID
-             * @example 1
-             */
-            poolId: number;
-        };
         TeamInfoDto: {
             /**
              * @description Team ID
@@ -879,8 +832,6 @@ export interface components {
             gender: "male" | "female";
             /** @description Pool information */
             pool: components["schemas"]["PoolRefDto"];
-            /** @description The team's row in its pool's standings */
-            standing: components["schemas"]["TeamStandingDto"];
         };
         ClubDetailedResponseDto: {
             /**

@@ -181,34 +181,8 @@ describe("ClubsService", () => {
       ],
     };
 
-    /** The teams of pool 10, as the standings query reads them. */
-    const poolTeams = (...ids: number[]) =>
-      ids.map((id) => ({ id, poolId: 10 }));
-
-    /** A completed match of pool 10. */
-    const poolMatch = (
-      homeTeamId: number,
-      awayTeamId: number,
-      homeTeamScore: number,
-      awayTeamScore: number,
-    ) => ({
-      homeTeam: { poolId: 10 },
-      homeTeamId,
-      awayTeamId,
-      homeTeamScore,
-      awayTeamScore,
-      forfeit: false,
-    });
-
-    it("should rank the team within its pool and report the pool size", async () => {
+    it("should return the club's teams and their pools, without ranks", async () => {
       prisma.client.clubs.findUnique.mockResolvedValue(mockPrismaClub);
-      prisma.client.teams.findMany.mockResolvedValue(poolTeams(1, 2, 3, 4));
-      prisma.client.matches.findMany.mockResolvedValue([
-        poolMatch(2, 3, 90, 60),
-        poolMatch(2, 4, 90, 60),
-        poolMatch(1, 4, 80, 70),
-        poolMatch(3, 1, 75, 70),
-      ]);
 
       const result = await service.findClubById(1);
 
@@ -219,92 +193,8 @@ describe("ClubsService", () => {
         ffbbUrl:
           "https://competitions.ffbb.com/ligues/sud/comites/0013/clubs/sud0013011",
       });
-      // Behind team 2 on points, ahead of team 3 on point difference.
-      expect(result.teams[0].standing).toEqual({
-        rank: 2,
-        poolSize: 4,
-        points: 3,
-        gamesPlayed: 2,
-        gamesWon: 1,
-        gamesLost: 1,
-        gamesForfeited: 0,
-        pointDifference: 5,
-        poolId: 10,
-      });
-    });
-
-    it("should share a rank between tied teams, like the pool standings", async () => {
-      prisma.client.clubs.findUnique.mockResolvedValue(mockPrismaClub);
-      prisma.client.teams.findMany.mockResolvedValue(poolTeams(1, 2, 3, 4));
-      prisma.client.matches.findMany.mockResolvedValue([
-        poolMatch(2, 3, 80, 70),
-        poolMatch(1, 4, 80, 70),
-      ]);
-
-      const result = await service.findClubById(1);
-
-      expect(result.teams[0].standing?.rank).toBe(1);
-    });
-
-    it("should read every pool of the club in one query each", async () => {
-      prisma.client.clubs.findUnique.mockResolvedValue({
-        ...mockPrismaClub,
-        teams: [
-          mockPrismaClub.teams[0],
-          { ...mockPrismaClub.teams[0], id: 2, poolId: 11 },
-          { ...mockPrismaClub.teams[0], id: 3, poolId: 10 },
-        ],
-      });
-      prisma.client.teams.findMany.mockResolvedValue([
-        { id: 1, poolId: 10 },
-        { id: 2, poolId: 11 },
-        { id: 3, poolId: 10 },
-      ]);
-      prisma.client.matches.findMany.mockResolvedValue([]);
-
-      await service.findClubById(1);
-
-      // The output is filtered by pool in memory, so only these arguments
-      // show the two queries read the club's pools and not the whole league.
-      expect(prisma.client.teams.findMany).toHaveBeenCalledTimes(1);
-      expect(prisma.client.teams.findMany).toHaveBeenCalledWith({
-        where: { poolId: { in: [10, 11] } },
-        select: expect.any(Object),
-      });
-      expect(prisma.client.matches.findMany).toHaveBeenCalledTimes(1);
-      expect(prisma.client.matches.findMany).toHaveBeenCalledWith({
-        where: { homeTeam: { poolId: { in: [10, 11] } }, status: "completed" },
-        select: expect.any(Object),
-      });
-    });
-
-    it("should keep only the club's teams and not count another pool's matches", async () => {
-      prisma.client.clubs.findUnique.mockResolvedValue(mockPrismaClub);
-      prisma.client.teams.findMany.mockResolvedValue([
-        { id: 1, poolId: 10 },
-        { id: 2, poolId: 10 },
-      ]);
-      prisma.client.matches.findMany.mockResolvedValue([
-        poolMatch(1, 2, 80, 70),
-        { ...poolMatch(1, 2, 80, 70), homeTeam: { poolId: 11 } },
-      ]);
-
-      const result = await service.findClubById(1);
-
-      expect(result.teams).toHaveLength(1);
-      expect(result.teams[0].standing?.gamesPlayed).toBe(1);
-    });
-
-    it("should handle club with no teams", async () => {
-      prisma.client.clubs.findUnique.mockResolvedValue({
-        ...mockPrismaClub,
-        teams: [],
-      });
-
-      const result = await service.findClubById(1);
-
-      expect(result.teams).toHaveLength(0);
-      expect(prisma.client.teams.findMany).not.toHaveBeenCalled();
+      expect(result.teams[0]).not.toHaveProperty("standing");
+      expect(prisma.client.matches.findMany).not.toHaveBeenCalled();
     });
 
     it("should handle club with null fields", async () => {
@@ -344,6 +234,143 @@ describe("ClubsService", () => {
       await expect(service.findClubById(999)).rejects.toThrow(
         new NotFoundException("Club with ID 999 not found"),
       );
+    });
+  });
+
+  // ============================================================================
+  // findTeamStandings
+  // ============================================================================
+  describe("findTeamStandings", () => {
+    let findLiveResults: jest.Mock;
+
+    /** The club's teams, then the pools' teams, as the two queries read them. */
+    const readsTeams = (
+      clubTeams: { id: number; poolId: number }[],
+      poolTeams: { id: number; poolId: number }[],
+    ) =>
+      prisma.client.teams.findMany
+        .mockResolvedValueOnce(clubTeams)
+        .mockResolvedValueOnce(poolTeams);
+
+    /** The teams of pool 10. */
+    const poolTeams = (...ids: number[]) =>
+      ids.map((id) => ({ id, poolId: 10 }));
+
+    /** A completed match of pool 10. */
+    const poolMatch = (
+      homeTeamId: number,
+      awayTeamId: number,
+      homeTeamScore: number,
+      awayTeamScore: number,
+    ) => ({
+      homeTeam: { poolId: 10 },
+      homeTeamId,
+      awayTeamId,
+      homeTeamScore,
+      awayTeamScore,
+      forfeit: false,
+    });
+
+    beforeEach(() => {
+      findLiveResults = jest.fn().mockResolvedValue([]);
+      service = new ClubsService(
+        prisma as unknown as PrismaService,
+        {
+          findLiveResults,
+        } as unknown as MatchesService,
+      );
+    });
+
+    it("should rank the team within its pool and report the pool size", async () => {
+      readsTeams([{ id: 1, poolId: 10 }], poolTeams(1, 2, 3, 4));
+      prisma.client.matches.findMany.mockResolvedValue([
+        poolMatch(2, 3, 90, 60),
+        poolMatch(2, 4, 90, 60),
+        poolMatch(1, 4, 80, 70),
+        poolMatch(3, 1, 75, 70),
+      ]);
+
+      // Behind team 2 on points, ahead of team 3 on point difference.
+      expect(await service.findTeamStandings(1)).toEqual([
+        {
+          teamId: 1,
+          rank: 2,
+          officialRank: 2,
+          isPlaying: false,
+          poolSize: 4,
+          points: 3,
+          gamesPlayed: 2,
+          gamesWon: 1,
+          gamesLost: 1,
+          gamesForfeited: 0,
+          pointDifference: 5,
+          poolId: 10,
+        },
+      ]);
+    });
+
+    it("should share a rank between tied teams, like the pool standings", async () => {
+      readsTeams([{ id: 1, poolId: 10 }], poolTeams(1, 2, 3, 4));
+      prisma.client.matches.findMany.mockResolvedValue([
+        poolMatch(2, 3, 80, 70),
+        poolMatch(1, 4, 80, 70),
+      ]);
+
+      const [row] = await service.findTeamStandings(1);
+
+      expect(row.rank).toBe(1);
+    });
+
+    it("should read every pool of the club in one query each", async () => {
+      readsTeams(
+        [
+          { id: 1, poolId: 10 },
+          { id: 2, poolId: 11 },
+          { id: 3, poolId: 10 },
+        ],
+        [
+          { id: 1, poolId: 10 },
+          { id: 2, poolId: 11 },
+          { id: 3, poolId: 10 },
+        ],
+      );
+      prisma.client.matches.findMany.mockResolvedValue([]);
+
+      await service.findTeamStandings(1);
+
+      // The output is filtered by pool in memory, so only these arguments
+      // show the queries read the club's pools and not the whole league.
+      expect(prisma.client.teams.findMany).toHaveBeenNthCalledWith(2, {
+        where: { poolId: { in: [10, 11] } },
+        select: expect.any(Object),
+      });
+      expect(prisma.client.matches.findMany).toHaveBeenCalledTimes(1);
+      expect(prisma.client.matches.findMany).toHaveBeenCalledWith({
+        where: { homeTeam: { poolId: { in: [10, 11] } }, status: "completed" },
+        select: expect.any(Object),
+      });
+      expect(findLiveResults).toHaveBeenCalledWith([10, 11]);
+    });
+
+    it("should keep only the club's teams and not count another pool's matches", async () => {
+      readsTeams([{ id: 1, poolId: 10 }], poolTeams(1, 2));
+      prisma.client.matches.findMany.mockResolvedValue([
+        poolMatch(1, 2, 80, 70),
+        { ...poolMatch(1, 2, 80, 70), homeTeam: { poolId: 11 } },
+      ]);
+
+      const rows = await service.findTeamStandings(1);
+
+      expect(rows).toHaveLength(1);
+      expect(rows[0].gamesPlayed).toBe(1);
+    });
+
+    it("should give no rows for a club with no teams", async () => {
+      prisma.client.teams.findMany.mockResolvedValueOnce([]);
+
+      expect(await service.findTeamStandings(1)).toEqual([]);
+      expect(prisma.client.teams.findMany).toHaveBeenCalledTimes(1);
+      expect(findLiveResults).not.toHaveBeenCalled();
     });
   });
 });

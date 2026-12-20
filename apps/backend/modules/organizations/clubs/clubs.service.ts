@@ -65,7 +65,6 @@ const CLUB_DETAILED_SELECT = {
     select: {
       id: true,
       number: true,
-      poolId: true,
       pool: {
         select: {
           id: true,
@@ -156,13 +155,9 @@ export class ClubsService {
   }
 
   /**
-   * Finds a club by its ID with detailed information including teams, each
-   * with its rank and record in its pool.
-   *
-   * The teams and completed matches of every pool the club plays in are read
-   * in two queries and ranked by `computeStandings`, the function behind the
-   * pool standings endpoint, so a team's rank here and in its pool's table
-   * cannot disagree. A pool holds at most twelve teams and 132 matches.
+   * Finds a club by its ID with detailed information including its teams and
+   * the pool each plays in. Their ranks, which move with every basket, are
+   * `findTeamStandings`'s.
    *
    * @param clubId - The club ID
    * @returns Detailed club information
@@ -177,9 +172,7 @@ export class ClubsService {
       throw new NotFoundException(`Club with ID ${clubId} not found`);
     }
 
-    const standings = await this.findRankedStandings(club.teams);
-
-    return this.mapToDetailedDto(club, standings);
+    return this.mapToDetailedDto(club);
   }
 
   /**
@@ -258,34 +251,6 @@ export class ClubsService {
   }
 
   /**
-   * Computes the standings of every pool the given teams play in, and returns
-   * each of those teams' ranked row, keyed by team id.
-   */
-  private async findRankedStandings(
-    teams: { id: number; poolId: number }[],
-  ): Promise<Map<number, RankedStanding>> {
-    const poolIds = [...new Set(teams.map((team) => team.poolId))];
-    if (poolIds.length === 0) return new Map();
-
-    const clubTeamIds = new Set(teams.map((team) => team.id));
-    const ranked = new Map<number, RankedStanding>();
-    for (const [poolId, { teamIds, completed }] of await this.readPools(
-      poolIds,
-    )) {
-      for (const standing of computeStandings(teamIds, completed)) {
-        if (clubTeamIds.has(standing.teamId)) {
-          ranked.set(standing.teamId, {
-            ...standing,
-            poolId,
-            poolSize: teamIds.length,
-          });
-        }
-      }
-    }
-    return ranked;
-  }
-
-  /**
    * Maps a basic club entity to a response DTO.
    * Converts Prisma Decimal types to numbers.
    *
@@ -306,16 +271,13 @@ export class ClubsService {
   }
 
   /**
-   * Maps a detailed club entity and its teams' ranked standings to a response
-   * DTO.
+   * Maps a detailed club entity to a response DTO.
    *
    * @param club - Prisma club select result
-   * @param standings - each team's ranked standings row, keyed by team id
    * @returns ClubDetailedResponseDto
    */
   private mapToDetailedDto(
     club: ClubDetailedSelectResult,
-    standings: Map<number, RankedStanding>,
   ): ClubDetailedResponseDto {
     return {
       id: club.id,
@@ -342,8 +304,6 @@ export class ClubsService {
             division: team.pool.championship.division,
           },
         },
-        // Every team of a pool has a row in its standings.
-        standing: this.mapStanding(standings.get(team.id)!),
       })),
     };
   }
