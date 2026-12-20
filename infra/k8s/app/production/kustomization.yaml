@@ -20,7 +20,18 @@ configMapGenerator:
       - FRONTEND_URL=https://beyondthearc.app
       - SENTRY_ENVIRONMENT=production
 # The backend reports to Sentry here: its DSN, sealed to this cluster's key (backend-sentry.sealed.yaml).
+# ENGINE_MODE=live plays matches live, on the wall clock, and replays the season's past
+# after the regeneration (apps/scheduler/engine.py, ADR 0008).
 patches:
+  - target:
+      kind: Deployment
+      name: scheduler
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: ENGINE_MODE
+          value: live
   - target:
       kind: Deployment
       name: backend
