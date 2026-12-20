@@ -94,6 +94,7 @@ const tones = JSON.parse(
  */
 function scaleOf(tone: string, theme: Theme): string {
   const entry = tones[tone];
+  if (entry === undefined) throw new Error(`tones.json has no "${tone}" tone`);
   if (typeof entry === "string") return entry;
   return (theme === HIGH_CONTRAST && entry[HIGH_CONTRAST]) || entry.default;
 }
@@ -107,7 +108,9 @@ function step(scale: string, theme: Theme, n: number): Rgb {
   const name = theme === "light" ? scale : `${scale}Dark`;
   const steps = radix[name];
   if (!steps) throw new Error(`@radix-ui/colors has no "${name}" scale`);
-  return rgb(steps[scale + n]);
+  const hex = steps[scale + n];
+  if (!hex) throw new Error(`"${name}" has no step ${n}`);
+  return rgb(hex);
 }
 
 const css = readFileSync(
@@ -177,10 +180,13 @@ function fromOklab([L, a, b]: Rgb): Rgb {
 }
 
 function mix(a: Rgb, b: Rgb, t: number): Rgb {
-  const [x, y] = [toOklab(a), toOklab(b)];
-  return fromOklab(
-    [0, 1, 2].map((i) => x[i] + (y[i] - x[i]) * t) as unknown as Rgb,
-  );
+  const [x0, x1, x2] = toOklab(a);
+  const [y0, y1, y2] = toOklab(b);
+  return fromOklab([
+    x0 + (y0 - x0) * t,
+    x1 + (y1 - x1) * t,
+    x2 + (y2 - x2) * t,
+  ]);
 }
 
 function inkColour(scale: string, theme: Theme, percent: number): Rgb {

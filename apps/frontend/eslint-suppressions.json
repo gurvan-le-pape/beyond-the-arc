@@ -1,9 +1,4 @@
 {
-  "app/[locale]/(chrome)/page.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "features/competitions/championships/components/detail/ChampionshipHeader.tsx": {
     "max-lines-per-function": {
       "count": 1
@@ -21,7 +16,7 @@
   },
   "features/geography/api/geometriesQueries.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 3
+      "count": 2
     }
   },
   "features/matches/components/detail/match-body/match-summary-tabs/match-events/event-timeline/TimelineEventRow.tsx": {
@@ -29,11 +24,6 @@
       "count": 1
     },
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "features/matches/components/detail/match-body/match-summary-tabs/match-events/event-timeline/periods.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },
@@ -52,17 +42,7 @@
       "count": 1
     }
   },
-  "features/matches/components/detail/match-body/match-summary-tabs/match-events/match-flow/matchFlow.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "features/matches/components/detail/match-body/match-summary-tabs/match-events/playFilters.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "features/matches/components/detail/match-body/match-summary-tabs/match-events/plays.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
@@ -92,11 +72,6 @@
       "count": 2
     }
   },
-  "features/matches/utils/getCurrentRound.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "features/matches/utils/groupShotEventsByPlayer.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
@@ -114,11 +89,6 @@
   },
   "features/shot-chart/components/shot-chart/index.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "features/shot-chart/components/shot-chart/useCourtSize.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },
@@ -169,11 +139,6 @@
   },
   "shared/components/primitives/MultiSelect.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "shared/components/typography/Text.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   }

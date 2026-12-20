@@ -21,7 +21,7 @@ export function getCurrentRound(
 ): number | null {
   const rounds = getSortedRounds(groupedMatches);
   const played = rounds.filter((round) =>
-    groupedMatches[round].some(
+    groupedMatches[round]?.some(
       (match) =>
         match.status === MatchStatus.LIVE ||
         match.status === MatchStatus.COMPLETED,

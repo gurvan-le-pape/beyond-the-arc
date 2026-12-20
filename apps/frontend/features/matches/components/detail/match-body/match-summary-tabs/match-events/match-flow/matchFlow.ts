@@ -43,12 +43,10 @@ export function periodEnds(events: readonly MatchEvent[]): PeriodEnd[] {
 export function livePeriodEnds(events: readonly MatchEvent[]): PeriodEnd[] {
   const ends = periodEnds(events);
   const first = ends[0];
-  // `noUncheckedIndexedAccess` is off, so the type hides that a match with no
-  // event yet has no first period.
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+  // A match with no event yet has no first period.
   if (first === undefined) return ends;
   const upcoming: PeriodEnd[] = [];
-  let last = ends[ends.length - 1];
+  let last = ends[ends.length - 1] ?? first;
   for (let period = last.period + 1; period <= REGULATION_PERIODS; period++) {
     last = { period, seconds: last.seconds + first.seconds };
     upcoming.push(last);

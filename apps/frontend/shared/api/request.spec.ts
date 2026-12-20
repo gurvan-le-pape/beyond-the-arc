@@ -119,7 +119,7 @@ describe("request — the HTTP contract", () => {
 
     await request("/teams");
 
-    expect(fetch.mock.calls[0][0]).toBe("http://backend:4000/api/teams");
+    expect(fetch.mock.calls[0]?.[0]).toBe("http://backend:4000/api/teams");
   });
 
   it("calls the API on the page's own origin in the browser", async () => {
@@ -129,7 +129,7 @@ describe("request — the HTTP contract", () => {
 
     await request("/teams");
 
-    expect(fetch.mock.calls[0][0]).toBe("/api/teams");
+    expect(fetch.mock.calls[0]?.[0]).toBe("/api/teams");
   });
 
   it("returns the envelope's data, or the body when it has none", async () => {
@@ -156,10 +156,10 @@ describe("request — the HTTP contract", () => {
     });
     await request("/matches", { params: { status: undefined } });
 
-    expect(fetch.mock.calls[0][0]).toBe(
+    expect(fetch.mock.calls[0]?.[0]).toBe(
       "http://backend:4000/api/matches?teamId=4&page=0",
     );
-    expect(fetch.mock.calls[1][0]).toBe("http://backend:4000/api/matches");
+    expect(fetch.mock.calls[1]?.[0]).toBe("http://backend:4000/api/matches");
   });
 
   it("caches on the server for an hour unless told otherwise", async () => {
@@ -170,8 +170,8 @@ describe("request — the HTTP contract", () => {
     await request("/teams");
     await request("/matches", { revalidate: 60 });
 
-    expect(fetch.mock.calls[0][1].next).toEqual({ revalidate: 3_600 });
-    expect(fetch.mock.calls[1][1].next).toEqual({ revalidate: 60 });
+    expect(fetch.mock.calls[0]?.[1]?.next).toEqual({ revalidate: 3_600 });
+    expect(fetch.mock.calls[1]?.[1]?.next).toEqual({ revalidate: 60 });
   });
 
   it("sends no Content-Type, so a browser GET needs no CORS preflight", async () => {
@@ -181,7 +181,7 @@ describe("request — the HTTP contract", () => {
 
     await request("/teams");
 
-    expect(fetch.mock.calls[0][1].headers).toBeUndefined();
+    expect(fetch.mock.calls[0]?.[1]?.headers).toBeUndefined();
   });
 
   it("throws an ApiError carrying the status, the envelope and the request id", async () => {

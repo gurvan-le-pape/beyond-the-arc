@@ -25,8 +25,8 @@ interface ClubsPopupProps {
  * point are in one town, so it holds for all of them.
  */
 export function ClubsPopup({ clubs, departments, onClose }: ClubsPopupProps) {
-  if (clubs.length === 0) return null;
   const [first] = clubs;
+  if (first === undefined) return null;
   if (first.longitude === null || first.latitude === null) return null;
   const departmentName =
     departments.find((d) => d.id === first.committeeId)?.department.name ??

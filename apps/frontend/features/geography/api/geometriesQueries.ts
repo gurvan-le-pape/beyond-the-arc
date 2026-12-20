@@ -45,7 +45,7 @@ function assertLngLatOrder(data: GeoJsonData, source: string): GeoJsonData {
   while (Array.isArray(node) && Array.isArray(node[0])) node = node[0];
 
   if (!Array.isArray(node) || node.length < 2) return data;
-  const [lng, lat] = node as number[];
+  const [lng, lat] = node as [number, number];
 
   const inLng = lng >= FRANCE_LNG_RANGE[0] && lng <= FRANCE_LNG_RANGE[1];
   const inLat = lat >= FRANCE_LAT_RANGE[0] && lat <= FRANCE_LAT_RANGE[1];

@@ -52,7 +52,10 @@ function drawnOver(zone: HotspotZone, x: number, y: number) {
   let inside = false;
   for (const ring of zone.rings) {
     ring.forEach(([x1, y1], i) => {
-      const [x2, y2] = ring[(i + ring.length - 1) % ring.length];
+      const [x2, y2] = ring[(i + ring.length - 1) % ring.length] as [
+        number,
+        number,
+      ];
       if (y1 > y !== y2 > y && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1) {
         inside = !inside;
       }
@@ -128,7 +131,7 @@ describe("HOTSPOT_ZONES", () => {
     for (let x = 0.025; x < COURT_WIDTH; x += 0.05) {
       for (let y = 0.025; y < HALF_COURT_HEIGHT; y += 0.05) {
         const drawn = HOTSPOT_ZONES.filter((z) => drawnOver(z, x, y));
-        const ok = drawn.length === 1 && drawn[0].key === classifyShot(x, y);
+        const ok = drawn.length === 1 && drawn[0]?.key === classifyShot(x, y);
         if (!ok && !nearCircle(x, y)) {
           mismatches.push(
             `(${x.toFixed(3)}, ${y.toFixed(3)}): drawn ${drawn.map((z) => z.key).join("+") || "none"}, counted ${classifyShot(x, y)}`,

@@ -5,6 +5,7 @@ import type { MatchEvent } from "@/features/matches/types/MatchEvent";
 import { eventOf } from "@/features/matches/utils/matchEventFixtures";
 import { EventType } from "@/shared/constants/eventTypes";
 import { Role } from "@/shared/constants/roles";
+import { take } from "@/testing/take";
 
 import {
   AWAY,
@@ -102,9 +103,9 @@ describe("groupPlays", () => {
 
   it("gives the play the score after its last free throw, and to the shooter", () => {
     const [foul] = playsOf(tripToTheLine);
-    expect([foul.homeScore, foul.awayScore]).toEqual([1, 0]);
-    expect(foul.side).toBe("home");
-    expect(foul.scoringSide).toBe("home");
+    expect([foul?.homeScore, foul?.awayScore]).toEqual([1, 0]);
+    expect(foul?.side).toBe("home");
+    expect(foul?.scoringSide).toBe("home");
   });
 
   // Taken from match 326: a miss, then the rebound two seconds later on the
@@ -124,8 +125,8 @@ describe("groupPlays", () => {
 
   it("keeps a miss with the shooter's side, whoever rebounds it", () => {
     const [miss] = playsOf(missAndRebound);
-    expect(miss.side).toBe("home");
-    expect(miss.scoringSide).toBeUndefined();
+    expect(miss?.side).toBe("home");
+    expect(miss?.scoringSide).toBeUndefined();
   });
 
   it("folds a rebound into a block, which is the miss's only event", () => {
@@ -148,8 +149,8 @@ describe("groupPlays", () => {
       [1, [2, 3, 5]],
     ]);
     const lastMade = [
-      tripToTheLine[0],
-      tripToTheLine[2],
+      take(tripToTheLine, 3)[0],
+      take(tripToTheLine, 3)[2],
       play(2, EventType.FREE_THROW_MADE, 2196.003, [[Role.SHOOTER, 6, HOME]]),
       rebound,
     ];
@@ -250,11 +251,11 @@ describe("groupPlays", () => {
 
   it("has no scoring side when every free throw missed", () => {
     const [foul] = playsOf([
-      tripToTheLine[0],
+      take(tripToTheLine, 3)[0],
       play(2, EventType.FREE_THROW_MISSED, 2196.001, [[Role.SHOOTER, 6, HOME]]),
     ]);
-    expect(foul.scoringSide).toBe(undefined);
-    expect(foul.side).toBe("home");
+    expect(foul?.scoringSide).toBe(undefined);
+    expect(foul?.side).toBe("home");
   });
 });
 
@@ -297,7 +298,7 @@ describe("lead changes, ties and runs", () => {
 
   it("closes a run at the end of the match", () => {
     const plays = baskets([HOME, 2], [AWAY, 3], [AWAY, 2], [AWAY, 2]);
-    expect(plays[plays.length - 1].runEnded).toEqual({
+    expect(plays[plays.length - 1]?.runEnded).toEqual({
       side: "away",
       points: 7,
     });
@@ -315,7 +316,7 @@ describe("lead changes, ties and runs", () => {
       event(3, EventType.MADE_STEP_BACK_THREE, Role.SHOOTER, 20, AWAY, 4),
       event(4, EventType.MADE_LAYUP, Role.SHOOTER, 20, AWAY, 4),
     ]);
-    expect(plays[plays.length - 1].runEnded).toEqual({
+    expect(plays[plays.length - 1]?.runEnded).toEqual({
       side: "away",
       points: 8,
     });

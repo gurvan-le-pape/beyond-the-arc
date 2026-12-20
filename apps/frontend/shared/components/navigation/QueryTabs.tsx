@@ -104,7 +104,7 @@ interface QueryTabsProps {
  * tabs placed first in a column down by one gap.
  */
 export function QueryTabs({ tabs, defaultTab, children }: QueryTabsProps) {
-  const fallbackTab = defaultTab ?? tabs[0].value;
+  const fallbackTab = defaultTab ?? tabs[0]?.value ?? "";
 
   return (
     <div>
