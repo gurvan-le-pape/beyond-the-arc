@@ -53,9 +53,7 @@ export function MatchFlow({
     () => (isLive ? livePeriodEnds(events) : periodEnds(events)),
     [events, isLive],
   );
-  const until = isLive
-    ? (events[events.length - 1] as MatchEvent | undefined)?.gameSeconds
-    : undefined;
+  const until = isLive ? events[events.length - 1]?.gameSeconds : undefined;
 
   return (
     <div className="flex flex-col gap-2">
