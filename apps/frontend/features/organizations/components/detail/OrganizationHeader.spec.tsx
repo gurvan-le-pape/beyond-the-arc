@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { ClubHeader } from "@/features/organizations/clubs/components/detail/ClubHeader";
 import type { ClubDetailed } from "@/features/organizations/clubs/types/ClubDetailed";
+import type { ClubTeamStanding } from "@/features/organizations/clubs/types/ClubTeamStanding";
 import { CommitteeHeader } from "@/features/organizations/committees/components/detail/CommitteeHeader";
 import type { CommitteeDetail } from "@/features/organizations/committees/types/Committee";
 import { renderWithIntl } from "@/testing/renderWithIntl";
@@ -85,12 +86,33 @@ describe("the club and committee headers", () => {
       teams: [],
       committee: { id: 4, department: { name: "Alpes-Maritimes" } },
     } as unknown as ClubDetailed;
-    renderWithIntl(<ClubHeader club={club} />);
+    renderWithIntl(<ClubHeader club={club} standings={[]} />);
 
     expect(subtitleLine().text).toBe("98000 · Alpes-Maritimes");
     expect(
       screen.getByRole("link", { name: "Alpes-Maritimes" }),
     ).toHaveAttribute("href", "/en/organizations/committees/4");
+  });
+
+  it("add up a club's record from its teams' records as they stand", () => {
+    const club = {
+      id: 9,
+      name: "AS MONACO BASKET",
+      city: null,
+      zipCode: null,
+      teams: [],
+      committee: { id: 4, department: { name: "Alpes-Maritimes" } },
+    } as unknown as ClubDetailed;
+    const record = (
+      gamesWon: number,
+      gamesLost: number,
+      gamesForfeited: number,
+    ) => ({ gamesWon, gamesLost, gamesForfeited }) as ClubTeamStanding;
+    renderWithIntl(
+      <ClubHeader club={club} standings={[record(7, 6, 0), record(2, 9, 1)]} />,
+    );
+
+    expect(screen.getByText("9–15–1")).toBeInTheDocument();
   });
 
   it("link a committee to its league", () => {

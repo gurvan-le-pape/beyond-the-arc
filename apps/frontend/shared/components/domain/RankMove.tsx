@@ -1,4 +1,4 @@
-// apps/frontend/features/competitions/standings/components/standings-table/RankMove.tsx
+// apps/frontend/shared/components/domain/RankMove.tsx
 import { ArrowDown, ArrowUp } from "lucide-react";
 
 interface RankMoveProps {
@@ -9,8 +9,8 @@ interface RankMoveProps {
 /**
  * Which way a team has moved, as it stands, from its rank in the official
  * table: an arrow up or down, nothing when it has not moved. The arrow is
- * hidden from screen readers: the rank sits inside the row's link, whose name
- * says the move instead (`StandingsTable`'s row label).
+ * hidden from screen readers, so the caller says the move in words, where
+ * one will hear it: in a table, the row link's name.
  */
 export function RankMove({ rank, officialRank }: RankMoveProps) {
   if (rank === officialRank) return null;

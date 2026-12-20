@@ -5,6 +5,7 @@ import type { ClubBasic } from "../types/ClubBasic";
 import type { ClubDetailed } from "../types/ClubDetailed";
 import type { ClubFilters } from "../types/ClubFilters";
 import type { ClubsPaginatedResponse } from "../types/ClubsPaginatedResponse";
+import type { ClubTeamStanding } from "../types/ClubTeamStanding";
 import type { LiveClubs } from "../types/LiveClubs";
 
 /** Clubs and their geography are static reference data. */
@@ -42,6 +43,19 @@ export const clubsService = {
    */
   getById(id: number, signal?: AbortSignal): Promise<ClubDetailed> {
     return request(`/clubs/${id}`, { revalidate, signal });
+  },
+
+  /**
+   * The club's teams' ranks as they stand, each match being played counted at
+   * its current score: they move every 5 s, so they are kept no longer.
+   *
+   * @param id - the club's id
+   * @returns a row per team, by team id; none for an unknown club
+   */
+  getStandings(id: number): Promise<ClubTeamStanding[]> {
+    return request(`/clubs/${id}/standings`, {
+      revalidate: ServerRevalidate.SCORES,
+    });
   },
 
   /**

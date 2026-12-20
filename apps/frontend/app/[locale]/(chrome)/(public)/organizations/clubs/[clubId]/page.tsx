@@ -51,14 +51,23 @@ export default async function ClubPage({
   const clubId = parseRouteId(routeParams.clubId);
   setRequestLocale(locale);
 
-  const club = await clubsService.getById(clubId).catch(handleServerError);
+  // The club hardly changes, its teams' ranks move with every basket while
+  // one plays: two requests, each kept as long as it holds.
+  const [club, standings] = await Promise.all([
+    clubsService.getById(clubId),
+    clubsService.getStandings(clubId),
+  ]).catch(handleServerError);
 
   return (
     <PageLayout>
       <OrganizationBreadcrumb kind="clubs" current={club.name} />
-      <ClubHeader club={club} />
+      <ClubHeader club={club} standings={standings} />
       <OrganizationInfo address={club.address} ffbbUrl={club.ffbbUrl} />
-      <ClubTeamsTable clubName={club.name} teams={club.teams} />
+      <ClubTeamsTable
+        clubName={club.name}
+        teams={club.teams}
+        standings={standings}
+      />
     </PageLayout>
   );
 }
