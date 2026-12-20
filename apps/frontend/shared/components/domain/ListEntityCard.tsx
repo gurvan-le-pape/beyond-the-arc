@@ -55,7 +55,7 @@ const LEVEL_CARD_STYLES = {
 
 /** The card styles for a competition level, or the neutral default. */
 export function getLevelCardStyles(level: CompetitionLevel | undefined) {
-  return (level && LEVEL_CARD_STYLES[level]) || LEVEL_CARD_STYLES.default;
+  return level ? LEVEL_CARD_STYLES[level] : LEVEL_CARD_STYLES.default;
 }
 
 interface ListEntityCardProps {

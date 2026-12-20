@@ -4,31 +4,13 @@
       "count": 1
     }
   },
-  "features/competitions/championships/utils/buildDivisionNavigation.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
-    }
-  },
   "features/competitions/standings/components/standings-table/index.tsx": {
     "max-lines-per-function": {
       "count": 1
     }
   },
-  "features/geography/api/geometriesQueries.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
-    }
-  },
   "features/matches/components/detail/match-body/match-summary-tabs/match-events/event-timeline/TimelineEventRow.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "features/matches/components/detail/match-body/match-summary-tabs/match-events/index.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },
@@ -79,11 +61,6 @@
   },
   "features/teams/components/list/TeamsFilters.tsx": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "shared/components/domain/ListEntityCard.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },

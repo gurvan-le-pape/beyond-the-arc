@@ -172,6 +172,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
     if (typeof exceptionResponse === "string") {
       return { message: exceptionResponse };
     }
+    // Typed `string | object`, but nothing stops an HttpException built on
+    // null, and the exception filter is the one place that must not throw.
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     if (typeof exceptionResponse !== "object" || exceptionResponse === null) {
       return {};
     }

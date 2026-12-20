@@ -38,7 +38,7 @@ export type LiveStatus =
 export function liveStatus(events: readonly MatchEvent[]): LiveStatus {
   // `noUncheckedIndexedAccess` is off, so the cast says what the type hides:
   // a match with no event yet has no latest one.
-  const latest = events[events.length - 1] as MatchEvent | undefined;
+  const latest = events[events.length - 1];
   if (latest === undefined) return { kind: "tipOff" };
   if (latest.eventType === EventType.QUARTER_END) {
     return {
