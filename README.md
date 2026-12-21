@@ -33,6 +33,8 @@ You need Docker with Compose and `make`.
 
    The Sentry, Grafana and SMTP values can stay empty.
 
+   Uncomment `SEASON_LEAGUE_IDS=2,5` to play two leagues instead of all 13: minutes instead of hours, and far less disk.
+
 2. Start everything:
 
    ```bash

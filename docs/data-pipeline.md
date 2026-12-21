@@ -153,7 +153,7 @@ They are the season's own matches, a few days early: the pool plays its followin
 
 `setup_season()` (`generation/season_generator.py`) runs once per season and builds the entire competition structure from scratch. It is **idempotent**: each league is set up in one transaction, and a league that already has teams in this season's championships is skipped, so an interrupted run resumes at the first league it had not committed.
 
-`SEASON_LEAGUE_IDS` limits it to some leagues, as ids separated by commas (`5,2`); unset, every league gets a season. The other leagues keep their committees and clubs, without teams or matches. An empty value, a value that is not a number or an unknown id stops the scheduler at startup. It only chooses which leagues are set up: a league that already has its season keeps it, and its matches are still played.
+`SEASON_LEAGUE_IDS` limits it to some leagues, as ids separated by commas (`5,2`); unset, every league gets a season. The other leagues keep their committees and clubs, without teams or matches. An empty value, a value that is not a number or an unknown id stops the scheduler at startup. It only chooses which leagues are set up: a league that already has its season keeps it, and its matches are still played. The dev stack takes it from `.env`.
 
 For each league, then each gender and category:
 
