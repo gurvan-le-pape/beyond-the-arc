@@ -210,6 +210,11 @@ is written:
    generated data, as `20261107120000_wipe_generated_data` did. Season setup rebuilds the
    season on the new schedule, and the engine reconstructs the past (~105M events) in
    batches. The site shows partial data until it finishes.
+   **Amended 2026-12-20:** steps 2 and 3 ran the same day, a Sunday. Staging had played live
+   since the day before, not over two weekends; its regeneration was the rehearsal: 14,514
+   past matches in 11 minutes, 1.43 GB of WAL, 0 failed. Production's migration ran at 17:51
+   UTC, with no match due within 3 hours. Season setup took 5 minutes and the replay of
+   328,392 past matches 4 h 15 (~1,300 a minute), 0 failed. Node CPU stayed at 50–67%.
 4. **Rollback before step 6** is the previous image. The old scheduler still works on the
    expanded schema: `generating` is allowed and the new columns are nullable.
 5. **Contract migration** once production has run live for a weekend. Drops `generating`;
@@ -251,9 +256,13 @@ is written:
 - **The regeneration writes ~105M rows at once:** ~35 GB of WAL by the measured rate of
   ~330 B per row. It goes to R2 and stays there for the 14 days of retention. It is timed
   on staging before production.
+  **Measured 2026-12-20:** 114.8M events and 44.9 GB of WAL, ~390 B per row. `pg_wal` stayed
+  at ~1.06 GB and archiving had no new failure.
 - **The node holds one season, not two.** At ~19 GB a season, a second season pushes the
   disk past 90%. Wave 5 (past seasons) needs a storage decision first: a Hetzner volume,
   older events archived to R2, or older events dropped while their box scores are kept.
+  **Measured 2026-12-20:** the database is 15 GB with 328,392 of the season's 518,856
+  matches played. In proportion, a full season would be ~24 GB, not 19.
 - **Autovacuum bursts stay.** The 122-segment burst on 12 Dec at 13:00 UTC was the
   insert-triggered autovacuum of `match_events` (13:03:56), whose full-page images are not
   compressed (`wal_compression` is off). The engine spreads the inserts, not the vacuum.
