@@ -66,7 +66,7 @@ The node's root filesystem is over 85% used. PostgreSQL is on the same disk, and
 The host's CPUs have been more than 80% busy for 30 minutes.
 
 1. `k top pods -A --sort-by=cpu` for who uses it.
-2. The frontend or backend: a crawler or a scraper is the usual cause. Traefik's logs in Loki, `{service="traefik"}`, by user agent; block or challenge it in Cloudflare's dashboard.
+2. The frontend or backend: a crawler or a scraper is the usual cause. Traefik's logs in Loki, `{service="traefik"}`, by user agent; block or challenge it in Cloudflare's dashboard, then copy the rule to `infra/terraform/cloudflare/waf.tf`, or the next apply removes it.
 3. The scheduler during a slot is expected for minutes, not for half an hour: see *Matches Overdue*.
 
 ## Endpoint Unreachable

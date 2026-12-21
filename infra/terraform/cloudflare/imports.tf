@@ -30,3 +30,14 @@ import {
   to = cloudflare_r2_bucket.db_backups
   id = "e093b1328feb8fef8d914c5e5351bc41/bta-db-backups/eu"
 }
+
+# Created in the dashboard, against the crawlers and scrapers of October and November 2026.
+import {
+  to = cloudflare_ruleset.firewall
+  id = "zones/a5f69dbbf3927ab4b24cde3ad4a8e005/e162f08952a0453ea71a249bae38f095"
+}
+
+import {
+  to = cloudflare_ruleset.rate_limit
+  id = "zones/a5f69dbbf3927ab4b24cde3ad4a8e005/73b0369c156d4a05a14a2fe559e8c97a"
+}
