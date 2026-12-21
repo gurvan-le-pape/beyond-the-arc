@@ -26,7 +26,7 @@ locals {
 
 resource "github_repository" "this" {
   name         = local.repository
-  description  = "Basketball federation management platform"
+  description  = "Basketball data platform modeling the French competition structure"
   homepage_url = "https://beyondthearc.app"
   visibility   = "public"
 
@@ -41,7 +41,7 @@ resource "github_repository" "this" {
   allow_rebase_merge          = true
   allow_auto_merge            = false
   allow_update_branch         = false
-  delete_branch_on_merge      = false
+  delete_branch_on_merge      = true
   web_commit_signoff_required = false
   merge_commit_title          = "MERGE_MESSAGE"
   merge_commit_message        = "PR_TITLE"
@@ -59,6 +59,7 @@ resource "github_repository" "this" {
       allow_merge_commit,
       allow_squash_merge,
       allow_rebase_merge,
+      delete_branch_on_merge,
       merge_commit_title,
       merge_commit_message,
       squash_merge_commit_title,
