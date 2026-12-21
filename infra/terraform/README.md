@@ -6,7 +6,7 @@ needs only its own token:
 | Stack | Manages | State key |
 |---|---|---|
 | `github/` | repository, `main` ruleset, repository variables, the `build` environment and its variables | `github/terraform.tfstate` |
-| `cloudflare/` | `beyondthearc.app` zone and its DNS records, the Access applications of Grafana and staging, with their policies, the `bta-db-backups` R2 bucket with its lock and lifecycle rules | `cloudflare/terraform.tfstate` |
+| `cloudflare/` | `beyondthearc.app` zone, its DNS records, cache, firewall and rate-limit rules, the Access applications of Grafana and staging, with their policies, the `bta-db-backups` R2 bucket with its lock and lifecycle rules | `cloudflare/terraform.tfstate` |
 | `hetzner/` | the two servers (`bta-prod-k3s`, `bta-staging-k3s`), their IPv4 primary IPs, the firewall they share | `hetzner/terraform.tfstate` |
 
 Terraform imports what exists. Nothing here creates a server, a volume, a bucket or a
@@ -37,8 +37,9 @@ Credentials live in `~/.config/bta-terraform/` (mode 600, outside the repository
   Environments, Variables and Metadata). Importing and planning only read; a write token
   is created for an apply that changes something, and only then. When a plan fails for
   lack of permission, add the read permission it names, nothing else.
-  `cloudflare.env`: `CLOUDFLARE_API_TOKEN`, read-only on the zone's DNS, on Access and
-  on R2 (Workers R2 Storage Read).
+  `cloudflare.env`: `CLOUDFLARE_API_TOKEN`, read-only on the zone (Zone, DNS, Cache Rules, Zone
+  WAF; Analytics too, for reading its traffic), on Access and on R2 (Workers R2 Storage
+  Read).
   `hetzner.env`: `HCLOUD_TOKEN`, a Read token of the one Hetzner project.
 - `<stack>.vars.env`: `TF_VAR_*` values that must not be in a public repository
   (`cloudflare.vars.env`: `TF_VAR_origin_ipv4` (`ssh -G bta-prod-k3s`),
