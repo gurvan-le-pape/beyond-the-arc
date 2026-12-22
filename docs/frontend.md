@@ -524,6 +524,8 @@ Inside the page, each fetch ends in `.catch(handleServerError)`. An `ApiError` w
 
 The detail pages that export `revalidate` (match, team, player, club, league, committee) use neither wrapper. Next caches whatever an ISR page returns, so a wrapped one would save the error card over the good copy and keep serving it once the backend is back. When the render throws, Next keeps the last good copy and tries again within 30 seconds. A page with no copy yet answers an uncached **500** with an empty document; the browser then renders `error.tsx`'s card, inside the chrome, so without JavaScript the page is blank. `withServerErrorState.spec.ts` fails when a page exporting `revalidate` uses a wrapper.
 
+A fetch the page can do without ends in `.catch(handleOptionalServerError)` instead: the failure is logged, the page gets `null` and says the information is unavailable. The standings of an upcoming match are the one case. That page is kept for its usual 60 seconds, so the standings come back with the next render.
+
 **A client render error, or an ISR page's server error: `error.tsx`**
 
 These are caught by the nearest route boundary: `(chrome)/error.tsx` for the data pages, the site pages and home, `(fullscreen)/error.tsx` for the map. Each renders inside its group's layout, so the chrome stays, and shows a translated error card with a retry button (Next's `retry` prop, which fetches the page again; `reset` would not). The error is captured to Sentry in a `useEffect`.

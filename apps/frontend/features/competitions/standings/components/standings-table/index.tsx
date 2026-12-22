@@ -1,6 +1,7 @@
 // apps/frontend/features/competitions/standings/components/standings-table/index.tsx
 import { useFormatter, useTranslations } from "next-intl";
 
+import { FormGuide } from "@/features/competitions/standings/components/FormGuide";
 import type { LiveStandingRow } from "@/features/competitions/standings/types/LiveStandingRow";
 import type { StandingRow } from "@/features/competitions/standings/types/StandingRow";
 import { Section } from "@/shared/components/blocks/Section";
@@ -13,8 +14,6 @@ import {
 import { Text } from "@/shared/components/typography/Text";
 import { formatRecord } from "@/shared/utils/formatRecord";
 import { formatTeamName } from "@/shared/utils/teamName";
-
-import { FormGuide } from "./FormGuide";
 
 /** An official row, or a row as it stands, with its move and whether it is playing. */
 type Row = StandingRow | LiveStandingRow;
