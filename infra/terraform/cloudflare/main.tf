@@ -89,8 +89,19 @@ resource "cloudflare_zero_trust_access_application" "grafana" {
   }
 }
 
-# Staging is reachable only through Access, for the same addresses as Grafana. Its
-# certificate is renewed by DNS-01, so no path needs to stay open.
+# CI's way into staging, for the promote job (docs/adr/0007): the service token
+# bta-staging-ci, made in the dashboard so that its secret is not in the state. It opens
+# nothing else.
+resource "cloudflare_zero_trust_access_policy" "staging_ci" {
+  account_id = local.account_id
+  name       = "CI on staging"
+  # "Service Auth" in the dashboard: any other decision asks for a login.
+  decision = "non_identity"
+  include  = [{ service_token = { token_id = var.staging_ci_token_id } }]
+}
+
+# Staging is reachable only through Access, for the same addresses as Grafana, and for
+# CI's service token. Its certificate is renewed by DNS-01, so no path needs to stay open.
 resource "cloudflare_zero_trust_access_application" "staging" {
   account_id                 = local.account_id
   name                       = "Staging"
@@ -103,7 +114,10 @@ resource "cloudflare_zero_trust_access_application" "staging" {
   enable_binding_cookie      = false
   http_only_cookie_attribute = false
   options_preflight_bypass   = false
-  policies                   = [{ id = cloudflare_zero_trust_access_policy.grafana_users.id, precedence = 1 }]
+  policies = [
+    { id = cloudflare_zero_trust_access_policy.grafana_users.id, precedence = 1 },
+    { id = cloudflare_zero_trust_access_policy.staging_ci.id, precedence = 2 },
+  ]
 
   # Deleting it leaves staging open to anyone who finds its address.
   lifecycle {
