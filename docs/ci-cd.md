@@ -16,7 +16,7 @@ A ruleset on `main` refuses direct pushes, force-pushes and deletion: every chan
 
 ## Pipeline structure
 
-`ci.yml` has nine jobs:
+`ci.yml` has ten jobs:
 
 ```
 backend ─────────┬── sonarcloud   (advisory)
@@ -26,6 +26,8 @@ images ──────────┼── gate
 contracts ───────┤
 infra ───────────┤
 scheduler ───────┘
+
+images ──────────── promote           (main, once PROMOTION_ENABLED)
 ```
 
 Jobs run in parallel, as many at once as there are runners, except `images`: on `main` it waits for `backend`, `frontend`, `contracts`, `infra` and `scheduler`, since pushing an image deploys it. `sonarcloud` needs `backend` and `frontend` for their coverage reports. `gate` lists in `needs:` every job that can stop a merge or a release, and leaves out `sonarcloud`, which is advisory. Advisory steps inside a job (squawk, knip and jscpd) are `continue-on-error`.
@@ -179,6 +181,25 @@ Lint output no longer shows baselined violations. `eslint-suppressions.json` is 
 
 **The frontend is measured.** `frontend` runs Vitest with `--coverage` and keeps `apps/frontend/coverage/lcov.info`, whose paths start at the repository root (`apps/frontend/app/…`) because that is where Sonar resolves them. Its harness renders components and hooks, so a pull request's new frontend lines are measured against Sonar's `new_coverage >= 80` like the backend's. The condition is advisory: `gate`, the required check, does not include Sonar's verdict, and tests are written to protect a rule, not to reach it (`docs/frontend-conventions.md`, *Tests*). Sonar's frontend coverage scope matches what Vitest measures — `app/`, `features/`, `lib/`, `shared/` — by excluding the root-level bootstrap and config files and the test support (`testing/`, `*Fixtures.ts`); `sonar-project.properties` gives the reasoning inline.
 
+### promote
+
+On `main`, once `images` has pushed: `scripts/ci/staging-check.sh` waits until staging serves the commit, both on `/api/health/live` and on `/version.json`, for at most 20 minutes, and runs the end-to-end journeys against `staging.beyondthearc.app`. When they pass, the job adds the tag `prod-<commit sha>` to the same four images, by digest. This is the promotion of [ADR 0007](./adr/0007-staging-ahead-of-production.md). It runs only while the repository variable `PROMOTION_ENABLED` is `true`.
+
+- **Access.** Staging is behind Cloudflare Access: the job enters with the service token `bta-staging-ci`, from the `staging` environment, which accepts `main` only. The journeys send it to staging's own origin and nowhere else, and record no trace, since a trace holds the request headers.
+- **The rate limit.** Cloudflare blocks an address past 30 player and match pages in 10 seconds, on staging too: on the Free plan that rule takes no hostname. The journeys drop Next's link prefetches there, which leaves 8 such pages in a run instead of 82.
+- **What it does not see.** The scheduler names no commit, so nothing checks that staging's is the new one; Argo CD moves it in the same sync.
+- **It is not in `gate`**, which a merge waits on. A failed run leaves the commit without its tag, and the next commit's promotion carries it.
+
+**Promoting by hand**, when staging is down or a journey fails for a reason that is not the commit's. Log in to GHCR with a token that has `write:packages`, then, from the repo root:
+
+```bash
+sha=<commit sha on main>
+for n in $(scripts/ci/images.sh); do
+  image=ghcr.io/gurvan-le-pape/beyond-the-arc/$n
+  docker buildx imagetools create --tag "$image:prod-$sha" "$image:$sha"
+done
+```
+
 ### gate
 
 Succeeds only if every job in its `needs:` ended in `success`; a failure, a cancellation or a skip fails it. The one exception is the images job the event does not run, which must be skipped: `images` outside `main`, `images-check` on it. It runs with `if: always()`: without it, a failed job would leave `gate` skipped, and GitHub counts a skipped required check as passed. A job absent from its `needs:` blocks nothing.
@@ -196,7 +217,7 @@ CI holds no credential to the cluster and no route to it. From merge to new pods
 
 "Most recently built" is each image's creation time, which `.github/actions/build-images` sets to the commit's timestamp in a second build that adds only a label on top of the cached image: the layers, and their cache, do not depend on the date. So re-running an older commit's pipeline deploys nothing.
 
-**Rolling back** is a revert merged on `main`: a new commit, new images, deployed like any other. GHCR keeps the images of the newest 30 commits of `main`, and those the overlays in `infra/k8s/app/` pin; `ghcr-cleanup.yml` deletes the rest on Sundays, at most 150 versions per package and run, while `GHCR_CLEANUP_ENABLED` is `true`.
+**Rolling back** is a revert merged on `main`: a new commit, new images, deployed like any other. GHCR keeps the images of the newest 30 commits of `main`, of the newest 10 promoted (`prod-<sha>`), and those the overlays in `infra/k8s/app/` pin; `ghcr-cleanup.yml` deletes the rest on Sundays, at most 150 versions per package and run, while `GHCR_CLEANUP_ENABLED` is `true`.
 
 One thing a rollback does not undo: **database migrations.** `prisma migrate deploy` only moves forward. Rolling the code back past a migration runs the old code against the new schema; a migration that drops or renames something the old code reads needs its own revert migration, shipped forward. And since the old pods keep serving while the migration runs, every migration must leave a schema the running code still works with.
 
@@ -211,6 +232,12 @@ The `build` environment accepts jobs from `main` only, and its secrets reach onl
 | `SENTRY_AUTH_TOKEN` (secret) | Source map upload, passed as a BuildKit secret |
 | `NEXT_PUBLIC_API_URL`, `FRONTEND_URL` (variables) | Frontend build args; public, since the site serves them. `NEXT_PUBLIC_API_URL` is the relative `/api`, so the image calls the API on whichever host serves it. The job fails if either is empty |
 
+The `staging` environment, which also accepts `main` only, is the `promote` job's.
+
+| `staging` secret | Purpose |
+| --- | --- |
+| `STAGING_ACCESS_CLIENT_ID`, `STAGING_ACCESS_CLIENT_SECRET` | The Cloudflare Access service token `bta-staging-ci`, which opens staging and nothing else. **Expires on 2027-12-22** |
+
 The rest are the repository's (Secrets and variables → Actions). `SONAR_TOKEN` is among them because pull requests use it. A secret of the same name on the repository is readable from any of its branches: the environment's take precedence in its job but do not hide it.
 
 | Repository secret | Purpose |
@@ -221,6 +248,7 @@ The rest are the repository's (Secrets and variables → Actions). `SONAR_TOKEN`
 | --- | --- |
 | `SONAR_ENABLED` | `sonarcloud` is skipped unless it is `true` |
 | `GHCR_CLEANUP_ENABLED` | `ghcr-cleanup.yml` only reports unless it is `true` |
+| `PROMOTION_ENABLED` | `promote` is skipped unless it is `true` |
 
 ---
 

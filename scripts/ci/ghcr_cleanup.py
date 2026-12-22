@@ -4,8 +4,9 @@ Every image is an index pointing at untagged manifests, so "untagged" does not
 mean unused: the manifests of a kept index are read from the registry and kept.
 Nothing is deleted from a package until all of its kept indexes have been read.
 
-Kept: every tag that is not a commit SHA (`latest`), the newest KEEP commits of
-origin/main that have an image, the digests infra/k8s/app/*/kustomization.yaml
+Kept: every tag that is neither a commit SHA nor `prod-<sha>` (`latest`), the newest
+KEEP commits of origin/main that have an image, the newest KEEP_PROMOTED that were
+promoted to production (`prod-<sha>`, ci.yml's promote job), however old, the digests infra/k8s/app/*/kustomization.yaml
 pin, whatever a kept index points at, and anything updated in the last
 MIN_AGE_DAYS, which covers a push in progress. A pinned digest that is not in
 the registry fails the run: a recreated `app` Application would start from it.
@@ -28,10 +29,11 @@ from pathlib import Path
 # The images scripts/ci/images.sh lists.
 PACKAGES = ("backend", "backend-migrate", "scheduler", "frontend")
 KEEP = 30
+KEEP_PROMOTED = 10
 MIN_AGE_DAYS = 2
 # Per package and run: GITHUB_TOKEN is limited to 1000 requests an hour.
 MAX_DELETIONS = 150
-SHA = re.compile(r"[0-9a-f]{40}")
+SHA = re.compile(r"(prod-)?[0-9a-f]{40}")
 OVERLAYS = Path(__file__).resolve().parents[2] / "infra/k8s/app"
 INDEX_TYPES = (
     "application/vnd.oci.image.index.v1+json, "
@@ -77,6 +79,7 @@ def select(versions, commits, pinned, children_of, now):
     keep_tags = set([c for c in commits if c in tagged][:KEEP])
     if not keep_tags:
         raise RuntimeError("no image belongs to a commit of main")
+    keep_tags.update([f"prod-{c}" for c in commits if f"prod-{c}" in tagged][:KEEP_PROMOTED])
     cutoff = now - timedelta(days=MIN_AGE_DAYS)
     kept = {
         v["digest"]
