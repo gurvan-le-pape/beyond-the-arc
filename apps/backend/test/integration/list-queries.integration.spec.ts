@@ -485,7 +485,7 @@ describe("list queries", () => {
         insertScheduledMatch(client, home, away);
 
       await insert(first, second);
-      for (const status of ["generating", "failed"]) {
+      for (const status of ["live", "failed"]) {
         const match = await insert(first, third);
         await client.query("UPDATE matches SET status = $1 WHERE id = $2", [
           status,

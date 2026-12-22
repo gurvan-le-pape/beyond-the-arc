@@ -7,7 +7,7 @@ scrape_configs:
       - targets: ["backend:4000"]
     metrics_path: "/metrics"
 
-  # The scheduler's /metrics: the live engine's, in ENGINE_MODE=live (apps/scheduler/engine.py).
+  # The scheduler's /metrics: the live engine's (apps/scheduler/engine.py).
   - job_name: "scheduler"
     static_configs:
       - targets: ["scheduler:9100"]

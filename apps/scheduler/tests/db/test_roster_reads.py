@@ -1,5 +1,5 @@
 """
-fetch_players_for_team against a real PostgreSQL: the roster the simulator
+fetch_players_for_teams against a real PostgreSQL: the roster the simulator
 plays a match with.
 """
 
@@ -25,7 +25,7 @@ def test_a_team_s_roster_is_its_own_players_as_id_and_position(connect, pool):
     conn.commit()
 
     with conn.cursor() as cursor:
-        roster = team_repository.fetch_players_for_team(cursor, team)
+        roster = team_repository.fetch_players_for_teams(cursor, [team])[team]
 
     own = [Player(pid, position) for pid, position, team_id in inserted if team_id == team]
     assert sorted(roster) == sorted(own)

@@ -19,8 +19,7 @@ def initialize() -> None:
     """
     Open this process's pool and wait for its first connection, so an
     unreachable database fails startup (and the container restarts) instead of
-    surfacing on the first query. Each process — the scheduler and each of its
-    workers — uses one connection at a time.
+    surfacing on the first query.
     """
     global _pool
     _pool = ConnectionPool(conninfo=os.environ["DATABASE_URL"], min_size=1, max_size=2, open=True)

@@ -82,7 +82,7 @@ Players belong to a team and carry a jersey `number`, unique per team. Names are
 
 ### Matches
 
-A match references its home and away teams; its pool is the home team's. Scores are nullable — a match starts with no result and the scheduler fills it in when it simulates the match. The `status` field tracks the match through its lifecycle (`scheduled → live → completed`, or `failed`), written by the live engine of [ADR 0008](./adr/0008-live-match-engine.md). A forfeit, or a past match played whole, is marked `live` and `completed` in one transaction, so a reader sees it go straight from `scheduled` to `completed`. Only the batch mode (`ENGINE_MODE=batch`) writes `generating`, in place of `live`.
+A match references its home and away teams; its pool is the home team's. Scores are nullable — a match starts with no result and the scheduler fills it in when it simulates the match. The `status` field tracks the match through its lifecycle (`scheduled → live → completed`, or `failed`), written by the live engine of [ADR 0008](./adr/0008-live-match-engine.md). A forfeit, or a past match played whole, is marked `live` and `completed` in one transaction, so a reader sees it go straight from `scheduled` to `completed`.
 
 A completed match also carries its **box score**: `box_score`, a JSONB object keyed by player id, each value one player's stat line — sixteen counters (points, fouls, made and attempted shots by zone, free throws, assists, turnovers, rebounds, steals, blocks) and `playtime_intervals`, the player's stints on court as `[start, end]` pairs in seconds. The scheduler computes it once from the match's events and writes it with the result (`compute_box_score`). It denormalises what the events already say, so that a box score, a player's history or a team's season totals never scan events.
 
@@ -92,7 +92,7 @@ The JSON has no schema in the database beyond being an object. The backend reads
 
 The rules a match row obeys are CHECK constraints, so a scheduler bug is rejected at the write rather than stored:
 
-- `matches_status_check` — `status` is one of `scheduled`, `generating`, `live`, `completed`, `failed`.
+- `matches_status_check` — `status` is one of `scheduled`, `live`, `completed`, `failed`.
 - `matches_scores_paired` and `matches_result_iff_completed` — a result is both scores and a box score, and a match has one exactly when it is `completed`.
 - `matches_box_score_is_object` — the box score is a JSON object.
 - `matches_period_scores_shape` — both sides have a score for the same periods, and only a played match (completed, not forfeited) has any.
@@ -128,12 +128,10 @@ A shot carries its location: `shot_x` and `shot_y`, in metres on a FIBA half-cou
 
 Three columns came with the live engine ([ADR 0008](./adr/0008-live-match-engine.md)):
 
-- `period` and `clock_seconds` — the event's game clock, written by the scheduler: the 1-based period and the whole seconds left in it. `match_events_clock_paired` sets both or neither, and `match_events_clock_range` keeps them in range. Events written before the scheduler stored them have neither; for those the API derives the clock from `occurred_at` ([`boundary.md`](./boundary.md) §1).
-- `inserted_at` — when the row was written: the instant of the engine's tick. It is null on an event written by the batch mode, which neither cluster runs. `match_events_not_ahead` requires `occurred_at <= inserted_at`: an event can be written late, never ahead of the moment it describes. It has no default, since the batch mode can write `occurred_at` ahead of the write; a null passes the rule.
+- `period` and `clock_seconds` — the event's game clock, written by the scheduler: the 1-based period and the whole seconds left in it. Every event has both, and `match_events_clock_range` keeps them in range.
+- `inserted_at` — when the row was written: the instant of the engine's tick. `match_events_not_ahead` requires `occurred_at <= inserted_at`: an event can be written late, never ahead of the moment it describes. It has no default: the engine writes it.
 
 - `team_id` — the team that called a timeout, the one event no player makes. `match_events_team_only_for_timeouts` sets it on every timeout and on nothing else, since a player's event is their team's. `ON DELETE RESTRICT`, like the match's own team references.
-
-These rules, the `team_id` foreign key, and `match_events_event_type_check` since it gained `timeout`, are `NOT VALID`: enforced on every write, not checked against the rows that predate them, which all pass. They are validated once the batch scheduler's events are gone.
 
 ---
 
@@ -143,7 +141,7 @@ Beyond the primary keys and unique constraints:
 
 - `idx_match_events_match_id` — on `match_events(match_id)`: a match's events, on every match page.
 - `idx_match_events_player_id_shots` — a partial index on `match_events(player_id)` `WHERE shot_x IS NOT NULL`: a player's or a team's shots, for the shot charts. Only shots carry a location, so it covers a fraction of the table.
-- `idx_matches_status_starts_at` — a partial index on `matches(status, starts_at)` `WHERE status <> 'completed'`: the scheduler's polling query, and the monitoring's counts of late and failed matches. It shrinks as matches complete.
+- `idx_matches_status_starts_at` — a partial index on `matches(status, starts_at)` `WHERE status <> 'completed'`: the engine's query for due matches, and the monitoring's counts of late and failed matches. It shrinks as matches complete.
 - `idx_matches_home_team_id` / `idx_matches_away_team_id` — a team's matches (`WHERE home_team_id = X OR away_team_id = X`), on every team page, and a pool's matches through its teams.
 - `idx_matches_starts_at` — on `matches(starts_at)`: the global match list (`ORDER BY starts_at DESC`, paginated) and date-range filters.
 - `idx_clubs_committee_id` — on `clubs(committee_id)`: committee- and league-scoped filters; clubs, teams, players and matches queries all join through it.
@@ -175,7 +173,7 @@ The migrations from `20261107120000_wipe_generated_data` on simplified the schem
 
 `1_seed_static_data` still inserts gyms, regions and departments on a fresh database; the migrations above fold them away right after.
 
-Later migrations changed data or added columns, not tables: `20261108150000_forfeit_result` (forfeits), the four `20261125…` ones (club positions, the entries that are not clubs, and `20261125150000_renumber_clubs`, which numbers the remaining clubs from 1 and re-adds `teams_club_id_fkey` with the cascades above; see [`data-pipeline.md`](./data-pipeline.md)), and `20261129120000_match_period_scores`.
+Later migrations changed data or added columns, not tables: `20261108150000_forfeit_result` (forfeits), the four `20261125…` ones (club positions, the entries that are not clubs, and `20261125150000_renumber_clubs`, which numbers the remaining clubs from 1 and re-adds `teams_club_id_fkey` with the cascades above; see [`data-pipeline.md`](./data-pipeline.md)), `20261129120000_match_period_scores`, and those of the live engine: `20261218140000_live_status_and_event_clock`, `20261218160000_match_event_team` and `20261218180000_timeout_event` made room for it, and `20261222120000_live_engine_contract` removed what only the batch scheduler before it wrote (the `generating` status, events with no clock or write time).
 
 ---
 

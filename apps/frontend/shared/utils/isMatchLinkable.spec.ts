@@ -6,12 +6,9 @@ import { MatchStatus } from "@/shared/constants/matchStatuses";
 import { isMatchLinkable } from "./isMatchLinkable";
 
 describe("isMatchLinkable", () => {
-  it.each([
-    MatchStatus.SCHEDULED,
-    MatchStatus.GENERATING,
-    MatchStatus.COMPLETED,
-  ])("links a %s match", (status) =>
-    expect(isMatchLinkable(status)).toBe(true),
+  it.each([MatchStatus.SCHEDULED, MatchStatus.COMPLETED])(
+    "links a %s match",
+    (status) => expect(isMatchLinkable(status)).toBe(true),
   );
 
   it("does not link a failed match", () => {

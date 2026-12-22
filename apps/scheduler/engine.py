@@ -19,7 +19,7 @@ One engine at a time: it holds a session advisory lock on the one connection
 it writes through, and exits if that connection drops, which releases it.
 
 Its metrics (ADR 0008, Observability) are served on METRICS_PORT by
-run_scheduler.py, in either mode; only this module sets them:
+run_scheduler.py:
 
 - `engine_tick_lag_seconds`: now minus the instant the last tick advanced to.
   It grows when ticks stop or fall behind.
@@ -41,7 +41,6 @@ import psycopg
 from prometheus_client import Counter, Gauge, Histogram
 
 from config import FORFEIT_SCORE
-from db import connection
 from db.repositories import match_repository, team_repository
 from db.repositories.match_repository import ScheduledMatch
 from generation.match_generator import SimulatedMatch, draw_forfeit, summarize
@@ -263,7 +262,6 @@ class Engine:
                 forfeit=False,
                 box_score=result.box_score,
                 period_scores=result.period_scores,
-                expected="live",
             )
 
     @staticmethod
@@ -278,7 +276,6 @@ class Engine:
             forfeit=True,
             box_score={},
             period_scores=([], []),
-            expected="live",
         )
 
     @staticmethod
@@ -300,10 +297,6 @@ class EngineProcess:
 
     def run(self) -> None:
         signal.signal(signal.SIGTERM, self._request_stop)
-        with connection.get_pool().connection() as conn, conn.cursor() as cursor:
-            reset = match_repository.reset_stuck_matches(cursor)
-        if reset:
-            logger.warning("Reset %s stuck 'generating' match(es) to 'scheduled'.", reset)
         setup_season()
 
         with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as conn:

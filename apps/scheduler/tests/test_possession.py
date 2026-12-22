@@ -14,7 +14,7 @@ import random
 
 import pytest
 
-from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, play_match, roster
 
 MADE_FIELD_GOALS = {
     "made_layup", "made_dunk", "made_fadeaway", "made_pull_up_jump_shot",
@@ -50,12 +50,11 @@ ATTACKER_ROLE = {
 @pytest.fixture(scope="module")
 def matches():
     random.seed(11)
-    generator = build_generator()
     played = []
     # The first match's ids start at 0: a falsy id must play like any other.
     for i in range(100):
         base = i * 100
-        result = generator.simulate(roster(base), roster(base + ROSTER_SIZE), STARTS_AT)
+        result = play_match(roster(base), roster(base + ROSTER_SIZE), STARTS_AT)
         played.append((result.events, base))
     return played
 

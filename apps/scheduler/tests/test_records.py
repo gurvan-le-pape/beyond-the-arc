@@ -1,19 +1,20 @@
 """The records the simulator produces: what an event and a player carry."""
 
+import math
 import random
 
 from event_rules import MADE_SHOTS, MISSED_SHOTS
 from records import Event, SimulationResult
-from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
+from simulation.match_simulator import LiveMatch
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, play_match, roster
 
 
 def simulated_events() -> list[Event]:
     random.seed(5)
-    generator = build_generator()
     events: list[Event] = []
     for index in range(10):
         home, away = roster(index * 100), roster(index * 100 + ROSTER_SIZE)
-        events += generator.simulate(home, away, STARTS_AT).events
+        events += play_match(home, away, STARTS_AT).events
     return events
 
 
@@ -41,9 +42,9 @@ def test_every_event_is_placed_on_the_match_clock():
 
 def test_a_simulation_returns_its_events_score_and_final_buzzer():
     random.seed(5)
-    simulator = build_generator().simulator
-    home, away = roster(0), roster(ROSTER_SIZE)
-    result = simulator.simulate_match(home, away, STARTS_AT)
+    match = LiveMatch(roster(0), roster(ROSTER_SIZE), STARTS_AT)
+    match.advance(math.inf)
+    result = match.result()
 
     assert isinstance(result, SimulationResult)
     assert result.home_score != result.away_score

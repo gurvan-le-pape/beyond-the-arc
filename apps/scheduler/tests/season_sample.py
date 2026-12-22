@@ -7,6 +7,7 @@ matches between two synthetic 12-player rosters, reduced to the per-team,
 per-game figures a box score would show.
 """
 
+import math
 import random
 import sys
 from collections import Counter
@@ -15,9 +16,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from config import FORFEIT_ODDS
-from generation.match_generator import STAT_COLUMNS, MatchGenerator, draw_forfeit
+from generation.match_generator import (
+    STAT_COLUMNS,
+    SimulatedMatch,
+    draw_forfeit,
+    summarize,
+)
 from records import Player
-from simulation.match_simulator import MatchSimulator
+from simulation.match_simulator import LiveMatch
 
 ROSTER_SIZE = 12
 
@@ -31,8 +37,11 @@ class SampleReport:
     per_position_player_game: dict[str, dict[str, float]]
 
 
-def build_generator() -> MatchGenerator:
-    return MatchGenerator(MatchSimulator())
+def play_match(home: list[Player], away: list[Player], starts_at: datetime) -> SimulatedMatch:
+    """A match played to its final whistle in one call, as the engine plays an overdue one."""
+    match = LiveMatch(home, away, starts_at)
+    match.advance(math.inf)
+    return summarize(match.result(), {player.id for player in home})
 
 
 # Two of each position, then a spare guard and forward: a balanced 12.
@@ -49,7 +58,6 @@ def roster(first_id: int) -> list[Player]:
 
 def simulate_sample(matches: int, seed: int) -> SampleReport:
     random.seed(seed)
-    generator = build_generator()
 
     stat_totals: Counter[str] = Counter()
     event_totals: Counter[str] = Counter()
@@ -59,7 +67,7 @@ def simulate_sample(matches: int, seed: int) -> SampleReport:
         base = index * 100
         home, away = roster(base), roster(base + ROSTER_SIZE)
         positions = {player.id: player.position for player in home + away}
-        result = generator.simulate(home, away, STARTS_AT)
+        result = play_match(home, away, STARTS_AT)
         for player_id, entry in result.box_score.items():
             position = positions[int(player_id)]
             position_games[position] += 1

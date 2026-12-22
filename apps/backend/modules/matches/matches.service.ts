@@ -51,7 +51,7 @@ import {
   type LivePeriodRow,
   type LiveScore,
 } from "./live-score";
-import { gameSecondsOf, type MatchClock, matchClock } from "./match-period";
+import { gameSecondsOf } from "./match-period";
 
 const MATCH_LIST_SELECT = {
   id: true,
@@ -161,25 +161,6 @@ const EVENT_ORDER: Prisma.MatchEventsOrderByWithRelationInput[] = [
   { occurredAt: "asc" },
   { id: "asc" },
 ];
-
-/**
- * An event's place on the game clock: the one the live engine stored with it
- * (ADR 0008), or, for an event the batch scheduler wrote without one, the one
- * its timestamp encodes.
- *
- * @param event - the event's time and stored clock, both or neither
- * @param startsAt - the match's tip-off
- * @returns the 1-based period and the whole seconds left in it
- */
-function eventClock(
-  event: Pick<MatchEventResult, "occurredAt" | "period" | "clockSeconds">,
-  startsAt: Date,
-): MatchClock {
-  if (event.period !== null && event.clockSeconds !== null) {
-    return { period: event.period, secondsLeft: event.clockSeconds };
-  }
-  return matchClock(event.occurredAt, startsAt);
-}
 
 /**
  * Extended select for match detail — includes events.
@@ -756,17 +737,12 @@ export class MatchesService {
   ): MatchDetailResponseDto {
     return {
       ...this.mapMatchToDto(match),
-      matchEvents: match.matchEvents.map((e) =>
-        this.mapEventToDto(e, match.startsAt),
-      ),
+      matchEvents: match.matchEvents.map((e) => this.mapEventToDto(e)),
     };
   }
 
-  private mapEventToDto(
-    event: MatchEventResult,
-    startsAt: Date,
-  ): MatchEventDto {
-    const clock = eventClock(event, startsAt);
+  private mapEventToDto(event: MatchEventResult): MatchEventDto {
+    const clock = { period: event.period, secondsLeft: event.clockSeconds };
     const eventType = event.eventType as EventType;
     const [mainRole, otherRole] = EVENT_PLAYER_ROLES[eventType];
     const named = [

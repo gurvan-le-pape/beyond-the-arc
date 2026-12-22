@@ -1,8 +1,6 @@
 """
-Status writes against a real PostgreSQL. A restart can hand a match back to
-`scheduled` while a worker is still simulating it, so two runs of one match can
-overlap: every write names the status it expects, and the later run must not
-replace the earlier one's result.
+Status writes against a real PostgreSQL: every write names the status it
+expects, so a match that has moved on keeps its result.
 """
 
 from datetime import UTC, datetime
@@ -29,11 +27,10 @@ def _row(conn, match_id: int) -> tuple:
         return cursor.fetchone()
 
 
-def _transition(conn, match_id: int, expected: str, new: str) -> bool:
+def _tip_off(conn, match_id: int) -> None:
     with conn.cursor() as cursor:
-        moved = match_repository.transition_match_status(cursor, match_id, expected, new)
+        match_repository.mark_live(cursor, [match_id])
     conn.commit()
-    return moved
 
 
 def _save_result(conn, match_id: int, home: int, away: int, periods: tuple) -> None:
@@ -48,21 +45,10 @@ def _save_result(conn, match_id: int, home: int, away: int, periods: tuple) -> N
         raise
 
 
-def test_a_transition_moves_a_match_only_from_the_expected_status(connect, insert_matches):
+def test_a_result_completes_a_live_match_with_its_period_scores(connect, insert_matches):
     conn = connect()
     [match_id] = insert_matches(conn, DUE)
-
-    assert not _transition(conn, match_id, "generating", "failed")
-    assert _row(conn, match_id)[0] == "scheduled"
-
-    assert _transition(conn, match_id, "scheduled", "generating")
-    assert _row(conn, match_id)[0] == "generating"
-
-
-def test_a_result_completes_a_generating_match_with_its_period_scores(connect, insert_matches):
-    conn = connect()
-    [match_id] = insert_matches(conn, DUE)
-    _transition(conn, match_id, "scheduled", "generating")
+    _tip_off(conn, match_id)
 
     _save_result(conn, match_id, 80, 70, ([20, 20, 20, 20], [15, 20, 15, 20]))
 
@@ -74,7 +60,7 @@ def test_a_result_completes_a_generating_match_with_its_period_scores(connect, i
 def test_a_second_result_raises_and_leaves_the_first(connect, insert_matches):
     conn = connect()
     [match_id] = insert_matches(conn, DUE)
-    _transition(conn, match_id, "scheduled", "generating")
+    _tip_off(conn, match_id)
     _save_result(conn, match_id, 80, 70, ([20, 20, 20, 20], [15, 20, 15, 20]))
     first = _row(conn, match_id)
 
@@ -84,8 +70,7 @@ def test_a_second_result_raises_and_leaves_the_first(connect, insert_matches):
     assert _row(conn, match_id) == first
 
 
-def test_a_result_for_a_match_handed_back_to_scheduled_raises(connect, insert_matches):
-    """A restart reset the match while this run was simulating it."""
+def test_a_result_for_a_match_that_has_not_tipped_off_raises(connect, insert_matches):
     conn = connect()
     [match_id] = insert_matches(conn, DUE)
 
@@ -96,13 +81,14 @@ def test_a_result_for_a_match_handed_back_to_scheduled_raises(connect, insert_ma
 
 
 def test_a_completed_match_cannot_be_marked_failed(connect, insert_matches):
-    """A worker whose run raised after another run saved the result."""
     conn = connect()
     [match_id] = insert_matches(conn, DUE)
-    _transition(conn, match_id, "scheduled", "generating")
+    _tip_off(conn, match_id)
     _save_result(conn, match_id, 80, 70, ([20, 20, 20, 20], [15, 20, 15, 20]))
 
-    assert not _transition(conn, match_id, "generating", "failed")
+    with conn.cursor() as cursor:
+        assert not match_repository.mark_failed(cursor, match_id)
+    conn.commit()
     assert _row(conn, match_id)[0] == "completed"
 
 
@@ -116,8 +102,11 @@ def test_events_are_written_with_their_game_clock_and_team(connect, insert_match
     with conn.cursor() as cursor:
         cursor.execute("SELECT home_team_id, away_team_id FROM matches WHERE id = %s", (match_id,))
         home_id, away_id = cursor.fetchone()
-        match_repository.insert_match_events_bulk(
-            cursor, match_id, [tip_off, timeout, buzzer], {"home": home_id, "away": away_id}
+        team_ids = {"home": home_id, "away": away_id}
+        match_repository.copy_match_events(
+            cursor,
+            [(match_id, event, team_ids) for event in (tip_off, timeout, buzzer)],
+            datetime(2000, 1, 1, 13, tzinfo=UTC),
         )
         cursor.execute(
             "SELECT event_type, period, clock_seconds, team_id FROM match_events WHERE match_id = %s ORDER BY id",

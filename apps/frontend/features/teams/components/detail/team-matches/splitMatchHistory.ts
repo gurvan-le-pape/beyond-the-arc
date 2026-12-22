@@ -22,8 +22,7 @@ export function splitMatchHistory(matches: TeamMatchHistory[]): {
   upcoming: TeamMatchHistory[];
 } {
   const isUpcoming = (match: TeamMatchHistory) =>
-    match.status === MatchStatus.SCHEDULED ||
-    match.status === MatchStatus.GENERATING;
+    match.status === MatchStatus.SCHEDULED;
 
   return {
     past: matches.filter((match) => !isUpcoming(match)),

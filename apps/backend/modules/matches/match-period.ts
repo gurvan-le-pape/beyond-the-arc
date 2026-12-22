@@ -37,32 +37,3 @@ function periodEndSeconds(period: number): number {
 export function gameSecondsOf(clock: MatchClock): number {
   return periodEndSeconds(clock.period) - clock.secondsLeft;
 }
-
-/**
- * The period an event belongs to, and the time left in it.
- *
- * The simulator encodes the game clock in the timestamp — `occurredAt` is
- * `startsAt` plus game seconds, with no stoppages — so both are functions of
- * elapsed time. Each period is `(start, buzzer]`: the `quarter_end` emitted
- * on a buzzer belongs to the period it closes, with 0 s left, and the tip-off
- * at 0 s to the first quarter, with all of it left. The lengths are the
- * simulator's (`apps/scheduler/simulation/match_simulator.py`), which the spec
- * checks.
- *
- * @param occurredAt - when the event happened
- * @param startsAt - the match's tip-off
- * @returns the 1-based period and the whole seconds left in it; an event
- *   before tip-off is put at the start of the first quarter
- */
-export function matchClock(occurredAt: Date, startsAt: Date): MatchClock {
-  const elapsed = Math.max(
-    0,
-    Math.floor((occurredAt.getTime() - startsAt.getTime()) / 1000),
-  );
-  const period =
-    elapsed <= REGULATION_SECONDS
-      ? Math.max(1, Math.ceil(elapsed / QUARTER_SECONDS))
-      : REGULATION_QUARTERS +
-        Math.ceil((elapsed - REGULATION_SECONDS) / OVERTIME_SECONDS);
-  return { period, secondsLeft: periodEndSeconds(period) - elapsed };
-}

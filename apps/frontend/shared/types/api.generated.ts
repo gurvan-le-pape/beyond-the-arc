@@ -1068,7 +1068,7 @@ export interface components {
              * @example completed
              * @enum {string}
              */
-            status: "scheduled" | "generating" | "live" | "completed" | "failed";
+            status: "scheduled" | "live" | "completed" | "failed";
             /**
              * @description Home team score: null before tip-off, the score so far while the match is live (added up from its events), the final score once completed
              * @example 85
@@ -1246,7 +1246,7 @@ export interface components {
              * @example completed
              * @enum {string}
              */
-            status: "scheduled" | "generating" | "live" | "completed" | "failed";
+            status: "scheduled" | "live" | "completed" | "failed";
             /**
              * @description Home team score: null before tip-off, the score so far while the match is live (added up from its events), the final score once completed
              * @example 85
@@ -2295,7 +2295,7 @@ export interface components {
              * @example completed
              * @enum {string}
              */
-            status: "scheduled" | "generating" | "live" | "completed" | "failed";
+            status: "scheduled" | "live" | "completed" | "failed";
             /**
              * @description Home team score
              * @example 85
@@ -2548,7 +2548,7 @@ export interface components {
              * @example completed
              * @enum {string}
              */
-            status: "scheduled" | "generating" | "live" | "completed" | "failed";
+            status: "scheduled" | "live" | "completed" | "failed";
             /**
              * @description Home team score
              * @example 85
