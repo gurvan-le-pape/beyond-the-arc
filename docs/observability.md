@@ -351,10 +351,12 @@ The backend exposes three health endpoints under `/api/health`:
 | Endpoint            | Checks                                    | Called by                                     |
 | ------------------- | ----------------------------------------- | --------------------------------------------- |
 | `GET /health`       | Database, memory heap (300MB), disk (90%) | the `blackbox-http` probe, every 15s; the Compose `healthcheck`, every 30s |
-| `GET /health/live`  | None — always returns 200                 | nothing                                       |
+| `GET /health/live`  | None — always returns 200                 | `scripts/ci/boot-check.sh`                    |
 | `GET /health/ready` | Database only                             | on k3s, the pod's readiness probe, every 10s, and the frontend's init container |
 
 `/health` returns `200` when all three checks pass and `503` when any fail. `/health/live` and `/health/ready` follow the standard Kubernetes probe split — liveness confirms the process is up, readiness confirms it can handle requests. On k3s the pod's liveness probe is a TCP connect rather than `/health/live`, and readiness is `/health/ready`: a database outage takes the backend out of its Service without restarting it (`infra/k8s/app/base/backend.yaml`). A full disk or a large heap does not: the only replica keeps serving, and *Endpoint Unreachable* reports it through `/health`.
+
+**Which commit is running.** `GET /api/health/live` answers with `commit`, the one the backend's image was built from, and the frontend answers `GET /version.json` with its own. During a rolling update the two can differ. CI's boot check requires both to name the tag it built.
 
 **Two things call `/health` now, and neither is *Service Down*.** That alert evaluates `up{job="backend"}`, which is Prometheus's own scrape of `/metrics` — it detects a backend that has stopped answering, and it never touches the health route. What does: the Compose `healthcheck` below, and the `blackbox-http` probe, whose `probe_success` feeds *Endpoint Unreachable*. So the database, heap and disk indicators inside `/health` now run on a schedule **and** their failure reaches a notification, which was not true when they were filed as dead code reading as a control in place.
 
