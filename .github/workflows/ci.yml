@@ -325,6 +325,19 @@ jobs:
             exit 1
           }
 
+      # The colour roles, solved from tones.json, the surfaces in globals.css and the
+      # Radix scales. The checkout has the same purpose as above.
+      - name: Palette drift
+        if: ${{ !cancelled() && steps.frontend.outcome == 'success' }}
+        run: |
+          generated=apps/frontend/styles/roles.css
+          trap 'git checkout -- "$generated"' EXIT
+          (cd apps/frontend && npm run palette)
+          git diff --exit-code "$generated" || {
+            echo "::error::roles.css is stale. Run 'npm run palette' in apps/frontend and commit the file."
+            exit 1
+          }
+
       # The backend's common/ barrels.
       - name: Barrels drift
         if: ${{ !cancelled() && steps.backend.outcome == 'success' }}

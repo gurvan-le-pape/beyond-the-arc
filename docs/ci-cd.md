@@ -72,6 +72,10 @@ The checks that span the applications, in one job with all three installs and th
 
 Builds the backend, regenerates `docs/openapi.json`, regenerates the frontend's `shared/types/api.generated.ts` from it, and fails if either differs from the commit. A DTO change cannot reach production without its regenerated contract.
 
+#### Palette drift
+
+`npm run palette`, in `apps/frontend`, solves the colour roles again from `styles/tones.json`, the surface colours of `styles/globals.css` and the installed `@radix-ui/colors`, and the job fails if `styles/roles.css` differs from the commit. The contrast spec cannot catch this: it checks the committed `roles.css`, which stays readable when it is stale.
+
 #### Barrels drift
 
 `npm run barrels`, in `apps/backend`, regenerates the backend's `common/` barrels (the frontend has none) and the job fails on any difference, after a `git add -A` so a barrel that should exist but was never committed counts as drift.
