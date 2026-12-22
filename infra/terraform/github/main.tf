@@ -4,21 +4,30 @@ locals {
   # Each deployment environment, the id of its branch policy (imported, never created
   # here) and its variables. Secrets stay out: their values would land in the state.
   environments = {
-    build = { branch_policy_id = 68248639 }
-  }
-  environment_variables = {
-    FRONTEND_URL = "https://beyondthearc.app"
-    # Relative: the browser calls the API on whatever host served the page, so the one
-    # frontend image works behind any proxy that routes /api to the backend.
-    NEXT_PUBLIC_API_URL = "/api"
+    build = {
+      branch_policy_id = 68248639
+      variables = {
+        FRONTEND_URL = "https://beyondthearc.app"
+        # Relative: the browser calls the API on whatever host served the page, so the one
+        # frontend image works behind any proxy that routes /api to the backend.
+        NEXT_PUBLIC_API_URL = "/api"
+      }
+    }
+    # The promote job's: the Access service token that opens staging (docs/ci-cd.md).
+    staging = {
+      branch_policy_id = 72114394
+      variables        = {}
+    }
   }
   repository_variables = {
     GHCR_CLEANUP_ENABLED = "true"
-    SONAR_ENABLED        = "true"
+    # Production takes only promoted images: anything but "true" stops its deploys.
+    PROMOTION_ENABLED = "true"
+    SONAR_ENABLED     = "true"
   }
   variables = merge([
-    for environment in keys(local.environments) : {
-      for name, value in local.environment_variables :
+    for environment, settings in local.environments : {
+      for name, value in settings.variables :
       "${environment}/${name}" => { environment = environment, name = name, value = value }
     }
   ]...)
