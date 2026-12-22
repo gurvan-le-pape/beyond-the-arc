@@ -1,27 +1,14 @@
 """
-MatchGenerator
-
-Simulates and persists a single match that has reached its starts_at time.
-Called by the Scheduler for each due match.
-
-Steps:
-  1. Draw whether one of the teams forfeits, and if so record only that
-  2. Load players for both teams
-  3. Run MatchSimulator, whose coaches make the substitutions as it plays
-  4. Persist all results: score, period scores and box score (per-player
-     stats and playtime), the last two derived from the events, then the
-     events themselves
-     (including substitutions and their players)
+What a match is saved with, derived from its events: the box score (per-player
+stats and playtime) and the period scores. Also the draw that decides whether a
+match is forfeited instead of played. The live engine (engine.py) calls both;
+nothing here touches the database.
 """
 
-import logging
 import random
 from dataclasses import dataclass
-from datetime import datetime
 
-from config import FORFEIT_ODDS, FORFEIT_SCORE
-from db.repositories import match_repository, team_repository
-from db.repositories.match_repository import ScheduledMatch
+from config import FORFEIT_ODDS
 from event_rules import (
     BALL_HANDLER_TURNOVERS,
     MADE_SHOTS,
@@ -30,10 +17,8 @@ from event_rules import (
     SHOT_CATEGORY_STAT_PREFIX,
     points_scored,
 )
-from records import Event, Player, SimulationResult
-from simulation.match_simulator import GAME_DURATION, MatchSimulator
-
-logger = logging.getLogger(__name__)
+from records import Event, SimulationResult
+from simulation.match_simulator import GAME_DURATION
 
 
 @dataclass
@@ -61,74 +46,6 @@ def draw_forfeit(level: str, rng: random.Random | None = None) -> str | None:
     if rng.random() >= FORFEIT_ODDS[level]:
         return None
     return rng.choice(("home", "away"))
-
-
-class MatchGenerator:
-    def __init__(self, simulator: MatchSimulator) -> None:
-        self.simulator = simulator
-
-    def generate(self, cursor, match: ScheduledMatch) -> None:
-        """
-        Simulate and persist a single match.
-        Must be called within an open transaction — caller commits.
-        """
-        forfeiter = draw_forfeit(match.level)
-        if forfeiter:
-            self._record_forfeit(cursor, match, forfeiter)
-            return
-
-        home_players = team_repository.fetch_players_for_team(cursor, match.home_team_id)
-        away_players = team_repository.fetch_players_for_team(cursor, match.away_team_id)
-
-        result = self.simulate(home_players, away_players, match.starts_at)
-
-        match_repository.update_match_result(
-            cursor,
-            match.id,
-            result.home_score,
-            result.away_score,
-            result.overtime,
-            forfeit=False,
-            box_score=result.box_score,
-            period_scores=result.period_scores,
-        )
-        match_repository.insert_match_events_bulk(
-            cursor, match.id, result.events, {"home": match.home_team_id, "away": match.away_team_id}
-        )
-
-        logger.info("Match %s: generated (%s–%s).", match.id, result.home_score, result.away_score)
-
-    @staticmethod
-    def _record_forfeit(cursor, match: ScheduledMatch, forfeiter: str) -> None:
-        """
-        A forfeited match is not played: FORFEIT_SCORE to 0 for the side that
-        showed up, no events, no periods, and a box score with no lines.
-        """
-        home_score, away_score = (0, FORFEIT_SCORE) if forfeiter == "home" else (FORFEIT_SCORE, 0)
-        match_repository.update_match_result(
-            cursor,
-            match.id,
-            home_score,
-            away_score,
-            overtime=False,
-            forfeit=True,
-            box_score={},
-            period_scores=([], []),
-        )
-        logger.info("Match %s: forfeited by the %s team (%s–%s).", match.id, forfeiter, home_score, away_score)
-
-    def simulate(
-        self,
-        home_players: list[Player],
-        away_players: list[Player],
-        starts_at: datetime,
-    ) -> SimulatedMatch:
-        """
-        Simulate one match without touching the database: events, final score,
-        and the box score derived from those events and the players' stints.
-        """
-        played = self.simulator.simulate_match(home_players, away_players, starts_at)
-        return summarize(played, {player.id for player in home_players})
 
 
 def summarize(played: SimulationResult, home_ids: set[int]) -> SimulatedMatch:

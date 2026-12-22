@@ -43,7 +43,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from generation.match_generator import STAT_COLUMNS
-from tests.season_sample import STARTS_AT, build_generator, roster
+from tests.season_sample import STARTS_AT, play_match, roster
 
 MATCHES = 2_000
 BASELINE_SEED = 1
@@ -75,10 +75,9 @@ Engine = Callable[[list, list], PlayedMatch]
 
 def current_engine() -> Engine:
     """The simulator in this repository, as the criterion sees an engine."""
-    generator = build_generator()
 
     def play(home, away) -> PlayedMatch:
-        result = generator.simulate(home, away, STARTS_AT)
+        result = play_match(home, away, STARTS_AT)
         home_ids = {player.id for player in home}
         lines = result.box_score
         return PlayedMatch(

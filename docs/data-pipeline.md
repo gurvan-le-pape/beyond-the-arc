@@ -25,20 +25,18 @@ The pipeline is entirely self-contained: it connects directly to PostgreSQL via 
 │                                                           │
 │  run_scheduler.py                                         │
 │       │                                                   │
-│       └── Scheduler                                       │
+│       └── EngineProcess                                   │
 │               │                                           │
 │               ├── setup_season() (once per season)        │
 │               │       ├── teams + players                 │
 │               │       ├── championships + pools           │
 │               │       └── match schedule                  │
 │               │                                           │
-│               └── poll loop (every 60s)                   │
-│                       └── MatchGenerator                  │
-│                               └── MatchSimulator          │
-│                                   └── LiveMatch           │
-│                                       ├── Coach ×2        │
-│                                       ├── state_machine   │
-│                                       └── EventGenerator  │
+│               └── Engine, one tick every 5 s              │
+│                       └── LiveMatch, one per live match   │
+│                               ├── Coach ×2                │
+│                               ├── state_machine           │
+│                               └── EventGenerator          │
 └───────────────────────────────────────────────────────────┘
                         │
                         ▼
@@ -86,44 +84,36 @@ The database schema and modelling decisions are covered in → [`data-model.md`]
 
 ## Scheduler — entry point
 
-`run_scheduler.py` is the service entry point. It initialises the connection pool, then hands off by the `ENGINE_MODE` environment variable: `live`, the default, to the live engine ([below](#live-engine)), which plays matches as time passes ([ADR 0008](./adr/0008-live-match-engine.md)); `batch` to `Scheduler`, described in the rest of this section. Both set up the season the same way.
-
-`Scheduler` does two things on startup, then enters a poll loop:
-
-1. **Recover stuck matches** — any match left in `generating` status from a previous crash is reset to `scheduled` so it will be retried. This makes the service safe to restart at any time.
-2. **Ensure season setup** — calls `season_generator.setup_season()`, which is idempotent (see below).
-
-After startup, it polls the database every 60 seconds for matches whose `starts_at` has passed and dispatches them for generation via a `ProcessPoolExecutor` (8 workers by default) — separate processes, not threads, since match simulation is CPU-bound and would otherwise be serialised by the GIL.
+`run_scheduler.py` is the service entry point. It serves the metrics, initialises the connection pool, then runs the live engine ([below](#live-engine)), which sets up the season and plays matches as time passes ([ADR 0008](./adr/0008-live-match-engine.md)).
 
 ### Stopping
 
-On `SIGTERM` the scheduler finishes the poll in progress, lets the workers finish the matches already handed to them (at most 17: 8 running and 9 queued) and exits `0`. The other claimed matches stay `generating` until the next start resets them. During startup it exits at once: PostgreSQL rolls back the league being set up, and the next start sets it up again. Compose allows 30 s (`stop_grace_period`) before it kills the container; on two cores the stop takes about two seconds between polls. A poll claims every due match in one `UPDATE … RETURNING` (`claim_due_matches`), so even a poll that claims 97,000 matches is a single statement, about 2 s on a development machine.
+On `SIGTERM` the engine finishes the tick in progress and exits `0`: live matches stay `live`, and the next start resumes them. Season setup is not cut short; past the grace period (30 s, under Compose and on the clusters) the process is killed, PostgreSQL rolls back the league being set up, and the next start sets it up again.
 
 ### Match status lifecycle
 
 ```
-scheduled → generating → completed
-    ↑           │        ↘ failed
-    └───────────┘ on restart, or when the database went away
+scheduled → live → completed
+        └─────┴──→ failed
 ```
 
-Every write names the status it expects, so a match that has moved on is left alone. A second run of a match, from a worker still going when a restart handed the match back, cannot replace its result: `update_match_result` raises and that run's transaction rolls back.
+Every write names the status it expects, so a match that has moved on is left alone: `update_match_result` raises on a match that is not `live`, and the transaction rolls back. A forfeit goes through `live` too, within one transaction.
 
-A match interrupted by the database (a restart, a lost connection: psycopg's `OperationalError`) goes back to `scheduled`, and the next poll generates it. If the database is still down at that point the match stays `generating`; the next poll fails too, which ends the process, and the restart resets it. Any other error marks the match `failed`.
+A lost connection changes no status: the engine exits, and its restart resumes the live matches. Any other error on a match marks it `failed`.
 
-`failed` matches are not retried automatically — they require manual inspection. This is intentional: a failed match most likely indicates a data integrity issue rather than a transient error. On production the *Matches Failed* alert reports it; the scheduler's log has the traceback, and setting the match back to `scheduled` has the next poll generate it.
+`failed` matches are not retried automatically — they require manual inspection. This is intentional: a failed match most likely indicates a data integrity issue rather than a transient error. On production the *Matches Failed* alert reports it and the scheduler's log has the traceback; handing the match back is in the [runbook](./runbook.md#matches-failed).
 
 ---
 
 ## Live engine
 
-`engine.py`, the default (`ENGINE_MODE=live`): the runtime of [ADR 0008](./adr/0008-live-match-engine.md). Both clusters run it, and so does a fresh clone: on an empty database it sets the season up and replays its past, so every page has data. Production switched with the regeneration of its season (`20261220170000_regenerate_season`), which empties the generated tables for the engine to set the season up again and replay its past: every match more than 3 hours past is played whole, its events dated from its kickoff and inserted when written.
+`engine.py`: the runtime of [ADR 0008](./adr/0008-live-match-engine.md). Both clusters run it, and so does a fresh clone: on an empty database it sets the season up and replays its past, so every page has data. Production switched with the regeneration of its season (`20261220170000_regenerate_season`), which empties the generated tables for the engine to set the season up again and replay its past: every match more than 3 hours past is played whole, its events dated from its kickoff and inserted when written.
 
-**Start.** It resets any `generating` match, sets up the season, then opens its own connection and takes a session advisory lock on it (`pg_try_advisory_lock`). A second engine waits for the lock and writes nothing. It then rebuilds every `live` match from its events (`LiveMatch.resume`) and pauses it until now (`stop_until`): the time it was down is a stoppage, not play.
+**Start.** It sets up the season, then opens its own connection and takes a session advisory lock on it (`pg_try_advisory_lock`). A second engine waits for the lock and writes nothing. It then rebuilds every `live` match from its events (`LiveMatch.resume`) and pauses it until now (`stop_until`): the time it was down is a stoppage, not play.
 
 **Tick, every 5 seconds,** at the database's clock (`clock_timestamp()`):
 
-1. **Tip off** the `scheduled` matches that are due. A match due less than a minute ago tips off at its kickoff; one due up to 3 hours ago, missed during an outage, tips off now; an older one is played whole in this tick, its events dated from its kickoff, at most 200 a tick, so a backlog such as a regenerated season never holds up the live ones. A forfeit is drawn at tip-off, as in batch mode.
+1. **Tip off** the `scheduled` matches that are due. A match due less than a minute ago tips off at its kickoff; one due up to 3 hours ago, missed during an outage, tips off now; an older one is played whole in this tick, its events dated from its kickoff, at most 200 a tick, so a backlog such as a regenerated season never holds up the live ones. A forfeit is drawn at tip-off, at the rate `FORFEIT_ODDS` sets for the championship's level: the match is not played but written as 20–0 to the side that turned up (`FORFEIT_SCORE`), with `forfeit = true`, no events, no period scores and an empty box score.
 2. **Advance** every live match to one second before now (`seconds_until`): events in a second are a millisecond apart, and none may be dated after the instant it is written.
 3. **Write**, in one transaction: the new matches go `live`, every new event goes in with one `COPY`, all with `inserted_at` = the tick's instant, and each match at its final whistle goes `completed`. Its result, box score and period scores are computed from its events as stored, read back and replayed in the same transaction, not from the engine's memory. A blocked shot's category, which no column holds, is read from its stored location (`shot_zone`).
 
@@ -184,26 +174,15 @@ The database does not reject a duplicate championship (see [Championships](./dat
 
 ---
 
-## Match generator
+## A match's result
 
-`MatchGenerator` is called by the scheduler for each due match. It orchestrates the full simulation and persistence of a single match.
-
-### Sequence
-
-1. **Draw a forfeit** — before anything else, `draw_forfeit` decides whether one side forfeits, at the rate `FORFEIT_ODDS` sets for the championship's level. A forfeited match is not played: it is written as 20–0 to the side that turned up (`FORFEIT_SCORE`), with `forfeit = true`, no events, no period scores and an empty box score, and generation stops there.
-2. **Load players** — fetch home and away players from the database.
-3. **Simulate** — `MatchSimulator` plays the full match event by event, in four quarters, through a `LiveMatch` advanced to the end in one call. Each side's `Coach` makes its substitutions as the clock reaches them; every substitution becomes its own `substitution` event naming the player leaving and the player coming on.
-4. **Overtime** — if the score is level at the final buzzer, the fives on court play five-minute overtime periods until it is not. Draws do not exist in basketball, and `no_draws_allowed` rejects one.
-5. **Box score** — `compute_box_score` tallies each player's counters from the events and adds their playtime intervals, into one object keyed by player id. `compute_period_scores` adds up each side's points per period, closing a period on each `quarter_end`.
-6. **Persist** — the result (scores, overtime, forfeit flag, box score, period scores) in one `UPDATE` of the match, then the events in one batched insert, each with its shot location and its players.
-
-The entire persist step runs within a single transaction. The caller (`Scheduler`) commits on success or rolls back and marks the match `failed` on error.
+`summarize` (`generation/match_generator.py`) turns a finished match into what is saved with it, from its events alone: `compute_box_score` tallies each player's counters and adds their playtime intervals, into one object keyed by player id, and `compute_period_scores` adds up each side's points per period, closing a period on each `quarter_end`. A match level at the end of regulation plays five-minute overtimes until it is not: draws do not exist in basketball, and `no_draws_allowed` rejects one.
 
 ---
 
 ## Match simulator
 
-`MatchSimulator` drives the game using a **finite state machine** whose tables, `GAME_STATES` and `TRANSITION_EVENTS`, are in `simulation/tuning.py`. Every number that shapes how a match plays lives in that one module: the state machine's weights, free-throw and assist rates, the clock seconds each state takes, the position weights and the player level range. Change a value there, then run `python -m tests.season_sample --write`: the committed report `tests/season_sample.txt` changes, and `test_season_sample` fails until it does, so the pull request shows how every average moved.
+`LiveMatch` drives the game using a **finite state machine** whose tables, `GAME_STATES` and `TRANSITION_EVENTS`, are in `simulation/tuning.py`. Every number that shapes how a match plays lives in that one module: the state machine's weights, free-throw and assist rates, the clock seconds each state takes, the position weights and the player level range. Change a value there, then run `python -m tests.season_sample --write`: the committed report `tests/season_sample.txt` changes, and `test_season_sample` fails until it does, so the pull request shows how every average moved.
 
 ### States
 
@@ -263,7 +242,7 @@ A team has the timeouts FIBA gives it: two in the first half, three in the secon
 
 ## Playing a match forward
 
-`LiveMatch` (`simulation/match_simulator.py`) holds one match's state and plays it forward on request: `advance(second)` plays every tick that starts at or before that second of wall-clock time since tip-off, closes every period whose buzzer it reaches, and returns the events this produced, none later than `second`. Advancing in steps or in one go makes the same random draws in the same order, so with the same seed both give the same match (`tests/test_live_match.py`). The batch scheduler advances each match to its end at once; the live engine of [ADR 0008](./adr/0008-live-match-engine.md) will advance every live match a few seconds at a time.
+`LiveMatch` (`simulation/match_simulator.py`) holds one match's state and plays it forward on request: `advance(second)` plays every tick that starts at or before that second of wall-clock time since tip-off, closes every period whose buzzer it reaches, and returns the events this produced, none later than `second`. Advancing in steps or in one go makes the same random draws in the same order, so with the same seed both give the same match (`tests/test_live_match.py`). The engine advances every live match a few seconds at a time, and an overdue one to its end at once.
 
 `LiveMatch.resume` rebuilds a match from its stored events, for the engine to play on after a restart. Every step of the simulator is a random decision followed by a `_record_*` method that applies it and draws nothing; resuming replays each stored event through those same methods, so the score, period, timeouts, pending free throws, possession, and each player's minutes come back exactly as they were after the last event (`tests/test_resume.py`). The starting fives are not stored: they are recomputed from the rosters, which depend only on player ids and positions, and no match changes them. What happened after the last event, and the random generator's state, are not rebuilt: play resumes from the last event with fresh draws. `stop_until(second)` then holds the game clock until the engine's restart, so the time the engine was down is a stoppage, not play.
 
@@ -296,9 +275,6 @@ Bulk inserts — scheduled matches, teams, players and a match's events — use 
 | Simulator tunables | `simulation/tuning.py`        | State machine weights and event lists, rates, clock seconds, position weights |
 | Forfeit odds       | `config.py`                   | 1.5% departmental, 0.5% regional, 0.1% national |
 | Forfeit score      | `config.py`                   | 20–0                             |
-| Poll interval      | `scheduler.py`                | 60 seconds                       |
-| Worker processes   | `scheduler.py`                | 8                                |
-| Engine mode        | `ENGINE_MODE` (environment)   | `live` (default) or `batch`      |
 | Engine tick        | `engine.py`                   | 5 seconds; live window 3 hours; 200 reconstructed matches a tick at most |
 
 ---
@@ -309,6 +285,6 @@ Bulk inserts — scheduled matches, teams, players and a match's events — use 
 
 **Static data covers metropolitan France only.** Overseas regions/departments/clubs (DROM, COM, TAAF, Nouvelle-Calédonie, Polynésie) aren't seeded — the platform doesn't model them. Within metro France, 34 of the 3,804 clubs have no address at all in what FFBB publishes, so they have no position and are not on the map.
 
-**No retry for failed matches.** Matches that fail generation are marked `failed` and left for manual inspection. An automatic retry with backoff would be a reasonable improvement.
+**No retry for failed matches.** Matches the engine cannot write are marked `failed` and left for manual inspection. An automatic retry with backoff would be a reasonable improvement.
 
 **Shot clock precision.** The shot clock implementation is an approximation — it advances with the game clock rather than independently. This is sufficient for generating plausible data but does not accurately model real shot clock mechanics.

@@ -42,12 +42,6 @@ def league_has_teams(cursor: psycopg.Cursor, league_id: int, season_year: str) -
     return cursor.fetchone()[0]
 
 
-def fetch_players_for_team(cursor: psycopg.Cursor, team_id: int) -> list[Player]:
-    """The team's players, as the simulator needs them."""
-    cursor.execute("SELECT id, position FROM players WHERE team_id = %s;", (team_id,))
-    return [Player(*row) for row in cursor.fetchall()]
-
-
 def fetch_players_for_teams(cursor: psycopg.Cursor, team_ids: list[int]) -> dict[int, list[Player]]:
     """Each team's players, as the simulator needs them, in one query."""
     players: dict[int, list[Player]] = {team_id: [] for team_id in team_ids}

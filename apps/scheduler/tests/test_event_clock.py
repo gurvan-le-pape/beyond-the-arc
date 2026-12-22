@@ -16,7 +16,7 @@ from simulation.match_simulator import (
     QUARTER_LENGTH,
     QUARTERS,
 )
-from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, play_match, roster
 
 
 def game_seconds(event) -> int:
@@ -29,8 +29,7 @@ def game_seconds(event) -> int:
 
 def matches():
     random.seed(17)
-    generator = build_generator()
-    return [generator.simulate(roster(i * 100), roster(i * 100 + ROSTER_SIZE), STARTS_AT) for i in range(150)]
+    return [play_match(roster(i * 100), roster(i * 100 + ROSTER_SIZE), STARTS_AT) for i in range(150)]
 
 
 MATCHES = matches()

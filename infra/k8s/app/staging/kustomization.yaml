@@ -16,9 +16,8 @@ configMapGenerator:
       # production (its DSN falls back to the committed one).
       - SENTRY_ENVIRONMENT=staging
 # Bourgogne-Franche-Comté and Corse: a full season does not fit this host's disk. The
-# digests below must be images whose scheduler reads the setting (375e634d or later).
-# ENGINE_MODE=live plays matches live, on the wall clock (apps/scheduler/engine.py, ADR
-# 0008): staging runs the engine first, before production's season is regenerated.
+# digests below must be images whose scheduler reads the setting and plays live by default
+# (90b75bee or later): the schema refuses what batch mode writes.
 # DEMO_ALLOWED lets `python -m demo` bring a pool's next matchday forward to now, to show
 # matches played live on a weekday (docs/data-pipeline.md, Live engine); only staging
 # sets it.
@@ -35,20 +34,15 @@ patches:
       - op: add
         path: /spec/template/spec/containers/0/env/-
         value:
-          name: ENGINE_MODE
-          value: live
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value:
           name: DEMO_ALLOWED
           value: "true"
-# main at f259cc70: a scheduler with the live engine and the demo command.
+# main at 90b75bee.
 images:
   - name: ghcr.io/gurvan-le-pape/beyond-the-arc/backend
-    digest: sha256:2b8d0b8930f045f2e2903f17b97a691976fb981781e0c4728975152703159b93
+    digest: sha256:cc14b22fef08a6d6bb6152935628148f7e1de7cb0676db4f4d20ef2c62a48ea3
   - name: ghcr.io/gurvan-le-pape/beyond-the-arc/backend-migrate
-    digest: sha256:54c1d4a41ba6ea5b39a530405ba7da458847a1794ac9f65a454f806f3c783e57
+    digest: sha256:7b0be5f1ad24c87d1701b1f9caf1157d8e1c7d7462f11cad916687752042cd5a
   - name: ghcr.io/gurvan-le-pape/beyond-the-arc/frontend
-    digest: sha256:3064f1a311996f8ed68091a327ed0a7ba81e2eb3d1222bc6c2d477da94170920
+    digest: sha256:c2279a1b0617ac0eb6a501ff0d89704979926a0b3d18129a84c9242536446ae1
   - name: ghcr.io/gurvan-le-pape/beyond-the-arc/scheduler
-    digest: sha256:3958f09e64ae81d7199fcfdd55ff89d27716d8ce4f9f2cfde32699ab8d9f3dcb
+    digest: sha256:21d25b3195bd32ac69cf351252e24a40120438d5b9f533239d4e8ab77a89699f

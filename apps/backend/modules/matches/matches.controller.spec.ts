@@ -35,14 +35,12 @@ describe("MatchesController.getMatchById", () => {
     );
   });
 
-  it.each([
-    MatchStatus.SCHEDULED,
-    MatchStatus.GENERATING,
-    MatchStatus.COMPLETED,
-    MatchStatus.FAILED,
-  ])("sends a %s match with no Cache-Control", async (status) => {
-    const { setHeader } = await answer(status);
+  it.each([MatchStatus.SCHEDULED, MatchStatus.COMPLETED, MatchStatus.FAILED])(
+    "sends a %s match with no Cache-Control",
+    async (status) => {
+      const { setHeader } = await answer(status);
 
-    expect(setHeader).not.toHaveBeenCalled();
-  });
+      expect(setHeader).not.toHaveBeenCalled();
+    },
+  );
 });

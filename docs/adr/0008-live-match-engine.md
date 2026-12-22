@@ -92,7 +92,7 @@ scheduled ──tip-off──▶ live ──final whistle──▶ completed
 
 - `live` is added to `matches_status_check`. `matches_result_iff_completed` and the other
   CHECK constraints stay as they are: a live match has no stored result.
-- `generating` stays allowed until no running release writes it (Rollout, step 6).
+- `generating` stays allowed until no running release writes it (Rollout, step 5).
 
 ### Failure and recovery
 
@@ -215,11 +215,14 @@ is written:
    past matches in 11 minutes, 1.43 GB of WAL, 0 failed. Production's migration ran at 17:51
    UTC, with no match due within 3 hours. Season setup took 5 minutes and the replay of
    328,392 past matches 4 h 15 (~1,300 a minute), 0 failed. Node CPU stayed at 50–67%.
-4. **Rollback before step 6** is the previous image. The old scheduler still works on the
+4. **Rollback before step 5** is the previous image. The old scheduler still works on the
    expanded schema: `generating` is allowed and the new columns are nullable.
 5. **Contract migration** once production has run live for a weekend. Drops `generating`;
    `period`, `clock_seconds` and `inserted_at` become `NOT NULL` (the regeneration leaves no
    older row); the backend's derived clock is deleted. From here, rollback is a fix forward.
+   **Amended 2026-12-22:** the batch scheduler goes in the same release. `inserted_at` gets no
+   default, since the engine writes it, and `match_events_clock_paired` is dropped: two
+   `NOT NULL` columns say more than it did.
 
 ## Alternatives considered
 

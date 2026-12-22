@@ -35,7 +35,6 @@ describe("MatchScore", () => {
   it.each(
     VARIANTS.flatMap((variant) => [
       [MatchStatus.SCHEDULED, variant, "Upcoming"],
-      [MatchStatus.GENERATING, variant, "Upcoming"],
       [MatchStatus.FAILED, variant, "Result unavailable"],
     ]),
   )(

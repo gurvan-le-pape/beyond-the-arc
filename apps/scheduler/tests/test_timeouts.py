@@ -12,13 +12,12 @@ from statistics import mean
 
 from simulation.match_simulator import QUARTERS
 from simulation.tuning import TIMEOUT_SECONDS
-from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, play_match, roster
 
 
 def _matches():
     random.seed(23)
-    generator = build_generator()
-    return [generator.simulate(roster(i * 100), roster(i * 100 + ROSTER_SIZE), STARTS_AT) for i in range(150)]
+    return [play_match(roster(i * 100), roster(i * 100 + ROSTER_SIZE), STARTS_AT) for i in range(150)]
 
 
 MATCHES = _matches()

@@ -71,7 +71,6 @@ export function MatchBody({ match, homeTeam, awayTeam }: MatchBodyProps) {
         </MatchNotice>
       );
     case MatchStatus.SCHEDULED:
-    case MatchStatus.GENERATING:
       return (
         <MatchNotice
           icon={CalendarClock}

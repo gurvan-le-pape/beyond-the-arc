@@ -120,20 +120,20 @@ A Deployment, StatefulSet or DaemonSet has been missing a ready pod for ten minu
 Matches that started over an hour ago have no result: the scheduler is not producing them.
 
 1. `k -n bta get pods -l app.kubernetes.io/name=scheduler` and `k -n bta logs deploy/scheduler --tail=100`. A log that stopped means a hung process.
-2. A hung or crashed scheduler: `k -n bta rollout restart deploy/scheduler`. On start it resets matches stuck in `generating`, and the next poll claims them.
-3. A slot still running: a big Saturday slot that takes longer than an hour. Let it finish, and raise the threshold if this is the new normal.
+2. A hung or crashed scheduler: `k -n bta rollout restart deploy/scheduler`. On start it plays what is overdue: a match under three hours late tips off now, an older one is played whole.
+3. *Engine Lagging* firing too: ticks are slow or stopped, see there.
 
 ## Matches Failed
 
 The scheduler gave up on at least one match. Nothing retries it; the alert stays until it is dealt with.
 
-1. Loki: `{service="scheduler"} |= "generation failed"` (batch mode) or `|= "write failed"` (the live engine) for the match id and its traceback.
+1. Loki: `{service="scheduler"} |= "write failed"` for the match id and its traceback.
 2. Fix the cause: a failed match usually points at the data, not at the database (`docs/data-pipeline.md`).
-3. Then hand it back to the scheduler (`k -n bta exec -it database-1 -- psql -U postgres -d btadb`). The live engine may have written some of its events before it failed, and a match is played from its first event, so delete them in the same transaction: `BEGIN; DELETE FROM match_events WHERE match_id = <id>; UPDATE matches SET status = 'scheduled' WHERE id = <id> AND status = 'failed'; COMMIT;`. The next poll or tick plays it, from the start: within three hours of its kickoff it tips off now, after that it is played whole.
+3. Then hand it back to the scheduler (`k -n bta exec -it database-1 -- psql -U postgres -d btadb`). The engine may have written some of its events before it failed, and a match is played from its first event, so delete them in the same transaction: `BEGIN; DELETE FROM match_events WHERE match_id = <id>; UPDATE matches SET status = 'scheduled' WHERE id = <id> AND status = 'failed'; COMMIT;`. The next tick plays it, from the start: within three hours of its kickoff it tips off now, after that it is played whole.
 
 ## Engine Lagging
 
-The live engine's last tick is over 30 seconds behind now: live matches have stopped moving on the site. Only in `ENGINE_MODE=live`.
+The live engine's last tick is over 30 seconds behind now: live matches have stopped moving on the site.
 
 1. `k -n bta logs deploy/scheduler --tail=100`. The engine logs a summary every minute; a log that stopped means a hung process, and `Another engine holds the lock` means a second engine took it (an engine started by hand, or a pod that lingered).
 2. Ticks running but slow: the summary's `tick took` and the `engine_tick_duration_seconds` histogram. A slot bigger than the 4,600 matches the engine was load-tested with, or a database under other load.
@@ -152,8 +152,7 @@ At least one live match has had no event for 20 minutes, longer than half-time, 
 At least one match is still `live` five hours after its kickoff, longer than any match lasts even when it tipped off three hours late. Counted in the database, so it fires whether or not the engine runs.
 
 1. Is the engine running and ticking? See *Engine Lagging*.
-2. A scheduler switched back to `ENGINE_MODE=batch` leaves live matches where they were: batch mode does not play them. Switch back to `live`, or treat each as in *Matches Failed*.
-3. A running engine that holds the match: see *Match Silent*.
+2. A running engine that holds the match: see *Match Silent*.
 
 ## Deployment Stuck
 

@@ -39,7 +39,7 @@ describe("match reads", () => {
     return id;
   };
 
-  /** Inserts an event `second` seconds after tip-off; returns its id. */
+  /** Inserts an event `second` seconds into the first quarter; returns its id. */
   const insertEvent = async (
     matchId: number,
     eventType: string,
@@ -50,8 +50,9 @@ describe("match reads", () => {
     const { id } = only(
       await client.query<{ id: number }>(
         `INSERT INTO match_events
-         (match_id, event_type, occurred_at, player_id, other_player_id)
-       VALUES ($1, $2, $3::timestamptz + make_interval(secs => $4), $5, $6)
+         (match_id, event_type, occurred_at, inserted_at, period, clock_seconds, player_id, other_player_id)
+       SELECT $1, $2, at, at, 1, 600 - $4::int, $5, $6
+       FROM (SELECT $3::timestamptz + make_interval(secs => $4::int) AS at) AS moment
        RETURNING id`,
         [matchId, eventType, TIP_OFF, second, playerId, otherPlayerId],
       ),

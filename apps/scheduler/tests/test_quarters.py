@@ -19,7 +19,7 @@ from simulation.match_simulator import (
     QUARTERS,
 )
 from simulation.tuning import HALF_TIME_SECONDS, QUARTER_BREAK_SECONDS
-from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, play_match, roster
 
 REGULATION_BUZZERS = [QUARTER_LENGTH * q for q in range(1, QUARTERS + 1)]
 
@@ -27,9 +27,8 @@ REGULATION_BUZZERS = [QUARTER_LENGTH * q for q in range(1, QUARTERS + 1)]
 @pytest.fixture(scope="module")
 def matches():
     random.seed(3)
-    generator = build_generator()
     return [
-        (generator.simulate(roster(i * 100), roster(i * 100 + ROSTER_SIZE), STARTS_AT), i * 100)
+        (play_match(roster(i * 100), roster(i * 100 + ROSTER_SIZE), STARTS_AT), i * 100)
         for i in range(150)
     ]
 

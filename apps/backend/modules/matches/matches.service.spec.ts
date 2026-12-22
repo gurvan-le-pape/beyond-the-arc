@@ -118,8 +118,8 @@ describe("MatchesService", () => {
     id: 1,
     eventType: "made_layup",
     occurredAt: new Date("2024-02-05T19:02:00Z"),
-    period: null,
-    clockSeconds: null,
+    period: 1,
+    clockSeconds: 480,
     teamId: null,
     shotX: new Prisma.Decimal("5.50"),
     shotY: new Prisma.Decimal("3.20"),
@@ -187,8 +187,8 @@ describe("MatchesService", () => {
         id: 1,
         eventType: "made_layup",
         occurredAt: new Date("2024-02-05T19:02:00Z"),
-        period: null,
-        clockSeconds: null,
+        period: 1,
+        clockSeconds: 480,
         teamId: null,
         shotX: new Prisma.Decimal("5.50"),
         shotY: new Prisma.Decimal("3.20"),
@@ -368,52 +368,20 @@ describe("MatchesService", () => {
       expect(events[1]?.shotLocation).toBeNull();
     });
 
-    it("gives each event its period, counted from the match's tip-off", async () => {
+    it("counts each event's clock and game time from what is stored, not from its timestamp", async () => {
+      // An hour of wall time after tip-off: stoppages and breaks run on.
+      const occurredAt = new Date("2024-02-05T20:00:00Z");
       const events = await eventsOf([
-        {
-          ...mockMatchEventResult,
-          occurredAt: new Date("2024-02-05T19:10:01Z"),
-        },
-        {
-          ...mockMatchEventResult,
-          occurredAt: new Date("2024-02-05T19:40:01Z"),
-        },
+        { ...mockMatchEventResult, occurredAt, period: 2, clockSeconds: 137 },
+        { ...mockMatchEventResult, occurredAt, period: 5, clockSeconds: 270 },
       ]);
 
-      expect(events.map((e) => e.period)).toEqual([2, 5]);
-    });
-
-    it("takes an event's stored clock over the one its time would give", async () => {
-      // An hour after tip-off: the derived clock would say the 6th period.
-      const [event] = await eventsOf([
-        {
-          ...mockMatchEventResult,
-          occurredAt: new Date("2024-02-05T20:00:00Z"),
-          period: 2,
-          clockSeconds: 137,
-        },
+      expect(
+        events.map((e) => [e.period, e.secondsLeft, e.gameSeconds]),
+      ).toEqual([
+        [2, 137, 1063],
+        [5, 270, 2430],
       ]);
-
-      expect([event?.period, event?.secondsLeft]).toEqual([2, 137]);
-    });
-
-    it("counts each event's game time from its clock, not from its timestamp", async () => {
-      const events = await eventsOf([
-        // Stored: Q2 with 137 s left, though an hour has passed since tip-off.
-        {
-          ...mockMatchEventResult,
-          occurredAt: new Date("2024-02-05T20:00:00Z"),
-          period: 2,
-          clockSeconds: 137,
-        },
-        // Derived: 30 s into the first overtime.
-        {
-          ...mockMatchEventResult,
-          occurredAt: new Date("2024-02-05T19:40:30Z"),
-        },
-      ]);
-
-      expect(events.map((e) => e.gameSeconds)).toEqual([1063, 2430]);
     });
 
     it("names the team that called a timeout, and no player", async () => {
