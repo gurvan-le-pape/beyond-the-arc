@@ -212,7 +212,7 @@ Its defaults are trimmed for a two-core host: housekeeping every 15 s instead of
 
 ### Availability probing — blackbox-exporter
 
-The `backend`, `node`, `cadvisor` and `prometheus` jobs above only cover services that instrument themselves. The frontend, the database and the scheduler expose no metrics at all, so `up` could never say anything about them: if the frontend container died the site was down and every backend metric stayed green.
+The `backend`, `scheduler`, `node`, `cadvisor` and `prometheus` jobs above only cover services that expose metrics. Under Compose the frontend and the database expose none, so `up` says nothing about them: if the frontend container dies, the site is down and every other metric stays green.
 
 `blackbox-exporter` closes that by asking the only question available for an uninstrumented service — does a request to it succeed. Prometheus passes the target as a query parameter (`/probe?target=…&module=…`) and rewrites `__address__` to the exporter, which is what the `relabel_configs` in each blackbox job are doing; without them Prometheus would try to scrape the probed service directly.
 
@@ -225,7 +225,7 @@ The `backend`, `node`, `cadvisor` and `prometheus` jobs above only cover service
 
 **Verified by killing the thing.** With `docker stop` on the frontend container, `probe_success{instance="http://frontend:3000/"}` went to **0** while **every `up` series stayed at 1** — which is precisely the gap this exists to close, demonstrated rather than argued. It returned to 1 on restart.
 
-The scheduler, Loki, Grafana and the log shipper have nothing to probe. On production they are watched another way: *Workload Unavailable* and *Pod Restarting* see their pods, and *Matches Overdue*, *Matches Failed* and *Matches Stuck Live* see the scheduler's work (see [Alert rules](#alert-rules)). Under Compose, none of the four is watched. Grafana's `:3001/metrics` answers unauthenticated on the internal network and is the obvious next target if its memory curve is ever wanted.
+The scheduler, Loki, Grafana and the log shipper are not probed. The scheduler has no health endpoint, but its `/metrics` carries the live engine's metrics, which *Engine Lagging* and *Match Silent* read. On production all four are watched another way: *Workload Unavailable* and *Pod Restarting* see their pods, and *Matches Overdue*, *Matches Failed* and *Matches Stuck Live* see the scheduler's work (see [Alert rules](#alert-rules)). Under Compose, none of the four is watched. Grafana's `:3001/metrics` answers unauthenticated on the internal network and is the obvious next target if its memory curve is ever wanted.
 
 ---
 

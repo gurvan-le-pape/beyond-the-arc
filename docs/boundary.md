@@ -10,7 +10,7 @@ The three parts of the system are separate programs. The backend and the schedul
 
 One coupling is mechanically checked: **the response shapes.** Backend DTOs produce `docs/openapi.json`, the frontend generates `shared/types/api.generated.ts` from it, and the `contracts` CI job fails when either is stale. A renamed or retyped field breaks the frontend typecheck. See [`api.md`](./api.md).
 
-Everything below is a coupling that **no type and no check carries**. A change on one side compiles, passes its own tests, and breaks the other side silently. When a change touches anything in this list, review the other side too.
+Everything below is a coupling that **no type and no check fully carries**; each section says which part of it a test covers. A change on one side compiles, passes its own tests, and breaks the other side silently. When a change touches anything in this list, review the other side too.
 
 ---
 
@@ -20,9 +20,9 @@ The scheduler stores each event's game clock: `period` (1–4, then 5, 6, … fo
 
 `occurredAt` is the wall-clock instant. The simulator stops the game clock on whistles, free throws, late baskets and between periods (`data-pipeline.md`, *Wall clock*), so `occurredAt` runs ahead of game time, and nothing may read game time from it. Events written before the clock was stored have no `period` or `clock_seconds`; for them the backend still derives both from `occurredAt` in `matchClock`, which is right for them because they were written without stoppages.
 
-The period lengths are mirrored, not shared: `QUARTER_LENGTH` and `OVERTIME_LENGTH` in the simulator, and `QUARTER_SECONDS` and `OVERTIME_SECONDS` in `match-period.ts`, which `gameSecondsOf` and `matchClock` use. Each copy is pinned by its own tests — `apps/scheduler/tests/test_quarters.py` asserts the buzzers, `match-period.spec.ts` the period boundaries and the clock at them — but nothing compares the two.
+The period lengths are mirrored, not shared: `QUARTER_LENGTH` and `OVERTIME_LENGTH` in the simulator, and `QUARTER_SECONDS` and `OVERTIME_SECONDS` in `match-period.ts`, which `gameSecondsOf` and `matchClock` use. `match-period.spec.ts` reads the simulator's constants from its source and fails when the two differ. Each side also has its own tests: `apps/scheduler/tests/test_quarters.py` asserts the buzzers, `match-period.spec.ts` the period boundaries and the clock at them.
 
-**Breaks when:** the simulator changes a period's length (the backend's `gameSeconds` goes wrong for every event), or a reader computes game time from `occurredAt`.
+**Breaks when:** a reader computes game time from `occurredAt`. A period length changed in the simulator alone would make the backend's `gameSeconds` wrong for every event, and fails `match-period.spec.ts`.
 
 ---
 
