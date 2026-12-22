@@ -1,0 +1,27 @@
+# The password of the bta_api role, which the API connects as (../base/cluster.yaml,
+# managed roles). Sealed to this cluster's Sealed Secrets key, so only the controller in
+# the lab can decrypt it, and only as the database-api Secret in bta. The password was
+# generated inside the sealing pipe and exists nowhere else: to change it, seal a new one
+# the same way, and CloudNativePG sets it (cnpg.io/reload):
+#   ./k.sh sh -c "p=\$(od -An -tx1 -N24 /dev/urandom | tr -d ' \\n');
+#     kubectl create secret generic database-api --namespace bta
+#     --type kubernetes.io/basic-auth --from-literal=username=bta_api
+#     --from-literal=password=\$p --dry-run=client -o json |
+#     kubectl label --local -f - cnpg.io/reload=true -o json | kubeseal --format yaml"
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: database-api
+  namespace: bta
+spec:
+  encryptedData:
+    password: AgAXCVD1YOfyeeFV67P/yhzzKbd4h1/nsX6IDxmPNaQbmWZIHM8cNz8JMAFMoqgXvPx+fUgCJxd8R8jcuaINIvS8zI38/v0YvotgeuG9c7F3uVkTsdv6MXxT0UeAnYOt1yZJPxM74r8rQkPP3TIMzMqtgNVQv4iPGhcpUZGTXM3fmrNcwlzXcBcN/diHWaIySBNich9tbHjg+udv0ezwlvNAg5dQAo4OYOINKYsr3isPqDefMj0fHk79H4t/qyKB4IJGVadaDp/A9vOeuzftOk4/E2bXIxUH6pfVBdaqCwQjV+pIbTqL62mVKq/fenCA0KnfE7DwD4ijL/Wr9Og24neG22lMzV7vVmI7f2ngqpiHIUAy1u8ZgP6SchMpGVMDzNA8C9HzfUYKFT+9j16IrFV/oyPucKkQl5Cku40S7bvcLhD7tskHIXwLqukV4HYxcXloJTTvn29nO7K6F4qaElb6tIMASoKI9nglJ7quhkY3pgK+DvdpAcXtqXwXW/r01mTOf6RceqFQofHytKgQ1IDJVaVmnlB/rebpjt3MvFwIDp/cRHdXTi/brWvZk3x4LZeP9WrHB9fm8nNLC6JESjDmxOhdIFqxSQdkrFLJHql26X7ggcntC8qTRXyG22H8voS02x/3+V4Jb8jpDRI7LQQjzD/T0GLkOK7jvkIR2CVwnEIf68JKU21Ma8vRNnUeLQyz5s5qHg51UqpOG0F96Zc5ZTsLQzXA2QbjODHd5liKM6F/ssXBOnuZyTTKmXqI3DI=
+    username: AgAuw4B02Lnc2oQbQwWphDjma1P1P4xl/zZMv5DbO1b7SDZr0tOB3Dz5p+gVWCqfFVoY7101/Vd/+yVTZpSZ06Qy5BX0MGZI0chPlIaSJeIRYHLvDE4H8opnQxflnfo2VapDXKUa5I9GNfBSA+ofRDOwnmy0JSCxOIe3NpXZ1IUmtRKk+upkmZUKfpZYq4xwKG1PVkKgjlUzB8LKHzaF9zNwTdE+mCePzB8p4zdjWRbzD4+BOqAvN5FL8jo6WoiGtTlUIbJYF4X5Wy6e8H2Fr55JZ7zghCzlAt681GSAp2m4JKazik7vEgJ9syoBuZCbJooYgUcgnoIoCv7M0bv+TNIvo6LHPfsrbhE7/44e8YoxIhsuL4PVHRoqtIH1F/+ToyDxvotBHRBFFMpE8/HJFNXwYw8yMHkKrccU0jqJNmHQRpjwRUyj1LOCeH0feo8xgaX4F4qfYaKF9O7GgyyWySg62+q15oogQ+8N3cu0SwbLSsguTVHrNj1sYg4u5gjWJSKWCh8GAq+Dehksfn8fPFb4WL1xtcI9nFfhbyL5lqvnh87j+iKSVjdzyWEPhOQc7WIE/xPIpbK7AqV1NkfHXBTI/b7u7EiMg4mCdQeLyp8XLbJjbXiOkrtdqi2JwIVauvzJeyF850sBb04PHyBj5RnMDX5gvVNko8wxiVTL7v1oYtnJBYmY66VsacpNdxSyuEdBuSaq14Nv
+  template:
+    metadata:
+      labels:
+        cnpg.io/reload: "true"
+      name: database-api
+      namespace: bta
+    type: kubernetes.io/basic-auth

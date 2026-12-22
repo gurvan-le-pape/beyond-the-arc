@@ -187,9 +187,11 @@ It also creates two login roles, `bta_engine` for the scheduler and `bta_api` fo
 API. Both read every table, through PostgreSQL's predefined `pg_read_all_data` role, and
 write only what a migration grants them, so the database refuses a write the API should
 never make. Their passwords come from the `database-engine` and `database-api`
-SealedSecrets of the staging and production overlays, generated inside the sealing pipe
-(the command is in each file's header). The lab has neither: the Cluster's status then
-reports the two roles unreconciled, and the backend and the scheduler do not start.
+SealedSecrets of each cluster's overlay, generated inside the sealing pipe (the command
+is in each file's header). Without them the Cluster's status reports the two roles
+unreconciled, and the backend and the scheduler do not start. The `engine_role_grants`
+migration grants nothing to a role that does not exist yet: on a database migrated before
+its roles were created, run that migration's SQL again by hand.
 
 The data is production's, from the latest backup in R2:
 
@@ -298,8 +300,8 @@ The migrations connect as `bta`, through the `uri` key of the `database-app` Sec
 CloudNativePG writes, so that password is never in Git or on the machine. The API and
 the scheduler connect as `bta_api` and `bta_engine`, with the passwords of the sealed
 `database-api` and `database-engine` Secrets and `database-app`'s host, port and
-database. The lab has no sealed passwords for them: sealed again for it, the two
-Deployments start. The lab sets no `SENTRY_DSN`: the SDK then
+database. The lab sets up one small league, Corse (`SEASON_LEAGUE_IDS=5`): a full season's
+past takes hours to replay and 15 GB. It sets no `SENTRY_DSN`: the SDK then
 sends nothing, and the lab stays out of production's issues.
 
 Every pod runs as its image's non-root user, with a read-only root filesystem (an

@@ -2,7 +2,7 @@
 # namespace, the image digests and the app ConfigMap (FRONTEND_URL). The database Secrets
 # come from the database Application in the same namespace: database-app, which
 # CloudNativePG writes for bta (the migrations), and the sealed database-engine and
-# database-api, the scheduler's and the API's roles. The lab has neither of the last two.
+# database-api, the scheduler's and the API's roles.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
