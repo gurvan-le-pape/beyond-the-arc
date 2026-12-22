@@ -82,7 +82,7 @@ Players belong to a team and carry a jersey `number`, unique per team. Names are
 
 ### Matches
 
-A match references its home and away teams; its pool is the home team's. Scores are nullable — a match starts with no result and the scheduler fills it in when it simulates the match. The `status` field tracks the match through its lifecycle (`scheduled → generating → completed`, or `failed`). `live` is allowed for the live engine of [ADR 0008](./adr/0008-live-match-engine.md), which nothing writes yet.
+A match references its home and away teams; its pool is the home team's. Scores are nullable — a match starts with no result and the scheduler fills it in when it simulates the match. The `status` field tracks the match through its lifecycle (`scheduled → live → completed`, or `failed`), written by the live engine of [ADR 0008](./adr/0008-live-match-engine.md). A forfeit, or a past match played whole, is marked `live` and `completed` in one transaction, so a reader sees it go straight from `scheduled` to `completed`. Only the batch mode (`ENGINE_MODE=batch`) writes `generating`, in place of `live`.
 
 A completed match also carries its **box score**: `box_score`, a JSONB object keyed by player id, each value one player's stat line — sixteen counters (points, fouls, made and attempted shots by zone, free throws, assists, turnovers, rebounds, steals, blocks) and `playtime_intervals`, the player's stints on court as `[start, end]` pairs in seconds. The scheduler computes it once from the match's events and writes it with the result (`compute_box_score`). It denormalises what the events already say, so that a box score, a player's history or a team's season totals never scan events.
 
@@ -129,7 +129,7 @@ A shot carries its location: `shot_x` and `shot_y`, in metres on a FIBA half-cou
 Three columns came with the live engine ([ADR 0008](./adr/0008-live-match-engine.md)):
 
 - `period` and `clock_seconds` — the event's game clock, written by the scheduler: the 1-based period and the whole seconds left in it. `match_events_clock_paired` sets both or neither, and `match_events_clock_range` keeps them in range. Events written before the scheduler stored them have neither; for those the API derives the clock from `occurred_at` ([`boundary.md`](./boundary.md) §1).
-- `inserted_at` — when the row was written, null on every event the batch scheduler writes. `match_events_not_ahead` requires `occurred_at <= inserted_at`: an event can be written late, never ahead of the moment it describes. It has no default while the batch scheduler runs, since that scheduler writes `occurred_at` up to ~45 minutes ahead of the write; a null passes the rule.
+- `inserted_at` — when the row was written: the instant of the engine's tick. It is null on an event written by the batch mode, which neither cluster runs. `match_events_not_ahead` requires `occurred_at <= inserted_at`: an event can be written late, never ahead of the moment it describes. It has no default, since the batch mode can write `occurred_at` ahead of the write; a null passes the rule.
 
 - `team_id` — the team that called a timeout, the one event no player makes. `match_events_team_only_for_timeouts` sets it on every timeout and on nothing else, since a player's event is their team's. `ON DELETE RESTRICT`, like the match's own team references.
 
