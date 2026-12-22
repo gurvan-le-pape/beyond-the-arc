@@ -4,3 +4,7 @@ cluster: production
 components:
   # CI stays on the persistent runners until images build without the Docker socket.
   arc: false
+
+# Only what staging has run: the tag ci.yml's promote job adds (docs/adr/0007).
+imageUpdater:
+  allowTags: "regexp:^prod-[0-9a-f]{40}$"

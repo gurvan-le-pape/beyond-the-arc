@@ -117,7 +117,7 @@ These backups are encrypted at rest by R2, not with the maintainer's age key, an
 
 ## Deploys
 
-CI builds the four images once per `main` commit, scans them with Trivy (`scripts/ci/trivy-scan.sh`), starts them against a migrated PostgreSQL (`scripts/ci/boot-check.sh`), and pushes them to GHCR tagged with the commit's SHA. Image Updater picks the newest within two minutes and Argo CD syncs: the migration, then the rolling update. CI holds no credential to the cluster. Rolling back the application is a revert merged on `main`. Details in [`ci-cd.md`](./ci-cd.md).
+CI builds the four images once per `main` commit, scans them with Trivy (`scripts/ci/trivy-scan.sh`), starts them against a migrated PostgreSQL (`scripts/ci/boot-check.sh`), and pushes them to GHCR tagged with the commit's SHA. Image Updater picks the newest within two minutes and Argo CD syncs: the migration, then the rolling update. Staging goes first; production takes a commit's images once the end-to-end journeys have passed on staging. CI holds no credential to the cluster. Rolling back the application is a revert merged on `main`. Details in [`ci-cd.md`](./ci-cd.md).
 
 ---
 
@@ -166,7 +166,7 @@ The scheduler's Dockerfile creates a dedicated `appuser` and sets `PYTHONPATH` s
 
 ## Known limitations
 
-**Cluster changes are tried on the lab, not on a copy of production.** The lab runs the same k3s release and the same manifests, but not the same data volume or traffic. Staging is a real server, but follows `main` at the same time as production, with two leagues and no observability (see [`architecture.md`](./architecture.md#known-limitations)).
+**Cluster changes are tried on the lab, not on a copy of production.** The lab runs the same k3s release and the same manifests, but not the same data volume or traffic. Staging is a real server, but receives a manifest change at the same time as production, with two leagues and no observability (see [`architecture.md`](./architecture.md#known-limitations)).
 
 **Host configuration is applied by hand.** The Ansible playbooks reproduce each host and `--check --diff` reports drift, but nothing runs them on a schedule or in CI, which holds no server access.
 

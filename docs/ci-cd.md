@@ -8,7 +8,7 @@
 
 CI/CD is GitHub Actions: `.github/workflows/ci.yml`, plus `audit.yml` for the dependency audit, `image-scan.yml` for the deployed images, `renovate.yml` for the [update report](#update-report) and `ghcr-cleanup.yml` for old ones. Every job runs on self-hosted runners (see [Runners](#runners)). `ci.yml` runs on every pull request and every push to `main`, and can be started by hand (`workflow_dispatch`). On `main` it builds the production images, starts them, and pushes them to the GitHub Container Registry (GHCR), from where each cluster's Argo CD Image Updater deploys them.
 
-A push to `main` that passes CI goes straight to production. Staging receives it at the same time, not before (see [`architecture.md`](./architecture.md#known-limitations)).
+A push to `main` that passes CI goes to staging, and to production once the end-to-end journeys have passed there ([`promote`](#promote)). A change to the manifests under `infra/k8s` still reaches both at once (see [`architecture.md`](./architecture.md#known-limitations)).
 
 A ruleset on `main` refuses direct pushes, force-pushes and deletion: every change arrives through a pull request. It also requires one check, [`gate`](#gate), from the GitHub Actions app, to pass on the pull request's latest commit, which does not have to be up to date with `main`. The ruleset names it by job `name:`: renaming `gate` blocks every merge until the ruleset is updated, and any other job can be renamed as long as `gate` still needs it.
 
@@ -27,7 +27,7 @@ contracts ───────┤
 infra ───────────┤
 scheduler ───────┘
 
-images ──────────── promote           (main, once PROMOTION_ENABLED)
+images ──────────── promote           (main)
 ```
 
 Jobs run in parallel, as many at once as there are runners, except `images`: on `main` it waits for `backend`, `frontend`, `contracts`, `infra` and `scheduler`, since pushing an image deploys it. `sonarcloud` needs `backend` and `frontend` for their coverage reports. `gate` lists in `needs:` every job that can stop a merge or a release, and leaves out `sonarcloud`, which is advisory. Advisory steps inside a job (squawk, knip and jscpd) are `continue-on-error`.
@@ -183,14 +183,14 @@ Lint output no longer shows baselined violations. `eslint-suppressions.json` is 
 
 ### promote
 
-On `main`, once `images` has pushed: `scripts/ci/staging-check.sh` waits until staging serves the commit, both on `/api/health/live` and on `/version.json`, for at most 20 minutes, and runs the end-to-end journeys against `staging.beyondthearc.app`. When they pass, the job adds the tag `prod-<commit sha>` to the same four images, by digest. This is the promotion of [ADR 0007](./adr/0007-staging-ahead-of-production.md). It runs only while the repository variable `PROMOTION_ENABLED` is `true`.
+On `main`, once `images` has pushed: `scripts/ci/staging-check.sh` waits until staging serves the commit, both on `/api/health/live` and on `/version.json`, for at most 20 minutes, and runs the end-to-end journeys against `staging.beyondthearc.app`. When they pass, the job adds the tag `prod-<commit sha>` to the same four images, by digest. This is the promotion of [ADR 0007](./adr/0007-staging-ahead-of-production.md). It runs only while the repository variable `PROMOTION_ENABLED` is `true`: turned off, production receives nothing.
 
 - **Access.** Staging is behind Cloudflare Access: the job enters with the service token `bta-staging-ci`, from the `staging` environment, which accepts `main` only. The journeys send it to staging's own origin and nowhere else, and record no trace, since a trace holds the request headers.
 - **The rate limit.** Cloudflare blocks an address past 30 player and match pages in 10 seconds, on staging too: on the Free plan that rule takes no hostname. The journeys drop Next's link prefetches there, which leaves 8 such pages in a run instead of 82.
 - **What it does not see.** The scheduler names no commit, so nothing checks that staging's is the new one; Argo CD moves it in the same sync.
-- **It is not in `gate`**, which a merge waits on. A failed run leaves the commit without its tag, and the next commit's promotion carries it.
+- **It is not in `gate`**, which a merge waits on. A failed run leaves production on its version, and the next commit's promotion carries both.
 
-**Promoting by hand**, when staging is down or a journey fails for a reason that is not the commit's. Log in to GHCR with a token that has `write:packages`, then, from the repo root:
+**Promoting by hand**, when staging is down or a journey fails for a reason that is not the commit's: production deploys the commit within minutes of its tag. Log in to GHCR with a token that has `write:packages`, then, from the repo root:
 
 ```bash
 sha=<commit sha on main>
@@ -208,12 +208,12 @@ Succeeds only if every job in its `needs:` ended in `success`; a failure, a canc
 
 ## Deploys
 
-CI's part ends when `images` pushes a commit's four images to GHCR, tagged with its SHA, after scanning and starting them. Production pulls from there ([ADR 0002](./adr/0002-gitops-deploys.md)):
+CI's part ends when `images` pushes a commit's four images to GHCR, tagged with its SHA, after scanning and starting them. The clusters pull from there ([ADR 0002](./adr/0002-gitops-deploys.md)), staging as soon as they are pushed, production once [`promote`](#promote) has added their `prod-<sha>` tag:
 
-1. **Argo CD Image Updater** checks GHCR every two minutes, picks the most recently built of `main`'s commit tags (40 hex characters), and writes the four images into the `app` Application.
+1. **Argo CD Image Updater** checks GHCR every two minutes, picks the most recently built of the tags its cluster takes (`imageUpdater.allowTags`: a commit's SHA on staging, `prod-<sha>` on production), and writes the four images into the `app` Application.
 2. **Argo CD syncs it**: the `migrate` Job first, as a PreSync hook (a failed migration stops the sync with the running pods untouched), then a rolling update of the backend and the frontend, each new pod ready before the old one stops. The scheduler is recreated instead: its old pod stops before the new one starts, so two never run side by side.
 
-CI holds no credential to the cluster and no route to it. From merge to new pods: the CI run, then up to two minutes, then the migration and the rollout; the cutover's merge, on 2026-11-30, was running about four minutes after it was merged. `argocd app get app` shows the commit deployed, and the backend reports it to Sentry as its release. Details in `infra/k8s/README.md`, *Application*.
+CI holds no credential to the cluster and no route to it. From merge to new pods on staging: the CI run, then up to two minutes, then the migration and the rollout. Production repeats those last two after the journeys. `argocd app get app` shows the commit deployed, and the backend reports it to Sentry as its release. Details in `infra/k8s/README.md`, *Application*.
 
 "Most recently built" is each image's creation time, which `.github/actions/build-images` sets to the commit's timestamp in a second build that adds only a label on top of the cached image: the layers, and their cache, do not depend on the date. So re-running an older commit's pipeline deploys nothing.
 
@@ -248,7 +248,7 @@ The rest are the repository's (Secrets and variables → Actions). `SONAR_TOKEN`
 | --- | --- |
 | `SONAR_ENABLED` | `sonarcloud` is skipped unless it is `true` |
 | `GHCR_CLEANUP_ENABLED` | `ghcr-cleanup.yml` only reports unless it is `true` |
-| `PROMOTION_ENABLED` | `promote` is skipped unless it is `true` |
+| `PROMOTION_ENABLED` | `promote` is skipped, and production deploys nothing, unless it is `true` |
 
 ---
 
