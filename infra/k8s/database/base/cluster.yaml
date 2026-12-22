@@ -8,8 +8,8 @@
 # (pg_read_all_data, PostgreSQL's predefined role) and writes only what a migration
 # grants it: bta_engine what the scheduler writes, bta_api nothing, so PostgreSQL itself
 # refuses a write from the API. Their passwords are each overlay's database-engine and
-# database-api SealedSecrets; a cluster without them (the lab) reports the two roles
-# unreconciled in the Cluster's status, and everything else works.
+# database-api SealedSecrets; a cluster without them reports the two roles unreconciled in
+# the Cluster's status, and the API and the scheduler do not start.
 #
 # The data arrives by restore.sh, from the latest production backup. The minimal image
 # carries PostgreSQL's contrib extensions, pg_trgm among them, which the schema uses.
