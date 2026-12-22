@@ -33,7 +33,7 @@ Upstream sections describe the tools. *Project conventions* says how this reposi
 
 - `[project]` An id in a URL is public. Knowing one is never a reason to grant anything.
 - `[project]` No partial access control: no shared secret header, hidden route or obscure id. Half a system invites trust. Raise the need instead.
-- `[principle]` An unbounded query is a free bulk download: paginate, and enforce the maximum on the server.
+- `[principle]` An unbounded query is a free bulk download: paginate, and enforce the maximum on the server. A bounded reference dataset can be an exception: `backend.md`, *Endpoints*.
 - `[project]` Secrets come from the environment and are never committed. `SENTRY_AUTH_TOKEN` reaches only the image build on `main`.
 - `[principle]` Personal data, credentials and request bodies stay out of logs, exception messages, metric labels and Sentry events.
 - `[manifest]` CI runs `npm audit` on the lockfiles of the root, the backend and the frontend. Nothing audits `e2e/`'s.

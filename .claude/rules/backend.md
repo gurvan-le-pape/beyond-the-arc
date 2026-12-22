@@ -54,7 +54,12 @@ Almost every example online predates it.
 **Configuration**
 
 - `[project]` There is no `@nestjs/config` and no config layer: `process.env` is read where it is used. Adding a layer is an architectural change.
-- `[project]` A fallback only where a default is right in most environments (`PORT`). Never for a connection string, a DSN or a secret: validate at startup and fail loudly. An empty string is not a value.
+- `[project]` A fallback only where a default is right in most environments (`PORT`). Never for a connection string, a DSN or a secret the running application needs: validate at startup and fail loudly. At runtime, an empty string is not a value.
+- `[project]` Tooling that connects to nothing must work without a connection string. `prisma.config.ts` is loaded by every Prisma CLI command, and `prisma generate` runs in builds and tests with `DATABASE_URL` unset, so its `?? ""` is deliberate: keep it, and never throw there. The runtime requirement is enforced in `prisma/prisma.service.ts`, and `migrate` fails by itself on an empty URL.
+
+**Endpoints**
+
+- `[project]` A collection endpoint is paginated by default. An unpaginated one is an exception, justified by a bounded reference dataset and a consumer that needs all of it at once. `GET /clubs/all` is such an exception, for the map and the sitemap: keep it unpaginated.
 
 **Errors**
 
