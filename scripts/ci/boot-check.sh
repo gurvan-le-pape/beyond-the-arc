@@ -60,6 +60,12 @@ wait_for() {
   echo "$2 answered after ${elapsed}s"
 }
 
+# serves_commit <container> <url>: the answer must name the tag the image was built with.
+serves_commit() {
+  docker exec "$1" wget -q -O - "$2" | grep -qF "\"commit\":\"$tag\"" ||
+    fail "$2 does not name the commit $tag" "$1"
+}
+
 if [ $# -eq 0 ]; then
   trap 'cleanup; scripts/ci/images.sh "$prefix" "$tag" | xargs docker image rm > /dev/null 2>&1 || true' EXIT
   export NEXT_PUBLIC_API_URL=https://boot-check.invalid/api
@@ -105,11 +111,13 @@ docker run -d --name "$app" --network "$network" \
 # whose runtime files the prod stage strips by hand.
 wait_for "$app" http://127.0.0.1:4000/api/health/live
 wait_for "$app" http://127.0.0.1:4000/api/leagues
+serves_commit "$app" http://127.0.0.1:4000/api/health/live
 
 docker run -d --name "$web" --network "$network" \
   -e INTERNAL_API_URL="http://$app:4000/api" "$prefix/frontend:$tag" > /dev/null
 wait_for "$web" http://127.0.0.1:3000/en
 wait_for "$web" http://127.0.0.1:3000/fr/organizations/leagues
+serves_commit "$web" http://127.0.0.1:3000/version.json
 
 echo "boot check passed"
 

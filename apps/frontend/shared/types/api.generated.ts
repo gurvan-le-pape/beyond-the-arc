@@ -2671,6 +2671,11 @@ export interface components {
              */
             status: string;
             /**
+             * @description The commit the running image was built from; "dev" outside an image CI built
+             * @example 5bc4c0a0e1f2a3b4c5d6e7f8091a2b3c4d5e6f70
+             */
+            commit: string;
+            /**
              * @description When the probe answered, as an ISO 8601 UTC instant. Distinct from the envelope's own `timestamp`, though the two are produced microseconds apart.
              * @example 2026-02-05T10:00:00.000Z
              */

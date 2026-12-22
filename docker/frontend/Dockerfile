@@ -43,4 +43,8 @@ COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
 USER node
 EXPOSE 3000
+# The commit the image was built from, which /version.json answers with. Last, so it never
+# invalidates a cached layer.
+ARG GIT_SHA=dev
+ENV GIT_SHA=$GIT_SHA
 CMD ["node", "server.js"]

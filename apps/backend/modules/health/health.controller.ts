@@ -1,7 +1,13 @@
 // apps/backend/modules/health/health.controller.ts
 import { ApiEnvelope } from "@common/decorators";
 import { HealthCheckExceptionFilter } from "@common/filters";
-import { Controller, Get, HttpStatus, UseFilters } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Header,
+  HttpStatus,
+  UseFilters,
+} from "@nestjs/common";
 import { ApiExtraModels, ApiOperation, ApiTags } from "@nestjs/swagger";
 import {
   DiskHealthIndicator,
@@ -83,13 +89,18 @@ export class HealthController {
   /**
    * Liveness probe — confirms the process is running.
    * Always returns 200. Use for Kubernetes liveness probes.
+   *
+   * It names the commit the image was built from (SENTRY_RELEASE, set in
+   * docker/backend/Dockerfile), so a deploy can be told from the one before.
    */
   @Get("live")
+  @Header("Cache-Control", "no-store")
   @ApiOperation({ summary: "Liveness probe" })
   @ApiEnvelope(LivenessResponseDto, "Application is alive")
   getLiveness() {
     return {
       status: "ok",
+      commit: process.env.SENTRY_RELEASE ?? "dev",
       timestamp: new Date().toISOString(),
     };
   }

@@ -29,6 +29,7 @@ trap 'rm -rf "$secrets"' EXIT
 docker build -f docker/frontend/Dockerfile --target prod \
   --build-arg "NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL" \
   --build-arg "FRONTEND_URL=$FRONTEND_URL" \
+  --build-arg "GIT_SHA=$tag" \
   --secret id=sentry_auth_token,src="$secrets/sentry_auth_token" \
   -t "$prefix/frontend:$tag" .
 
