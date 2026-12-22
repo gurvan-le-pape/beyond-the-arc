@@ -411,6 +411,8 @@ jobs:
     env:
       IMAGE: ghcr.io/${{ github.repository }}
       SHA: ${{ github.sha }}
+    outputs:
+      digests: ${{ steps.push.outputs.digests }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -476,6 +478,57 @@ jobs:
       - name: Remove the images
         if: always()
         run: scripts/ci/images.sh "$IMAGE" "$SHA" | xargs docker image rm || true
+
+  # Tags the images `prod-<sha>` once staging has run them and the journeys passed there
+  # (docs/adr/0007). Runs on main are serial (`concurrency`), so staging is not moved to
+  # another commit meanwhile. Not in `gate`: a merge cannot wait for its own deploy.
+  #
+  # Runs only while the repository variable PROMOTION_ENABLED is `true`. The `staging`
+  # environment accepts main only and holds the Access service token.
+  promote:
+    name: Promote
+    runs-on: [self-hosted, wsl]
+    needs: [images]
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PROMOTION_ENABLED == 'true' }}
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+    environment:
+      name: staging
+      deployment: false
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+      SHA: ${{ github.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the commit on staging
+        env:
+          E2E_ACCESS_CLIENT_ID: ${{ secrets.STAGING_ACCESS_CLIENT_ID }}
+          E2E_ACCESS_CLIENT_SECRET: ${{ secrets.STAGING_ACCESS_CLIENT_SECRET }}
+        run: scripts/ci/staging-check.sh "$SHA"
+
+      - name: Log in to GHCR
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "DOCKER_CONFIG=$RUNNER_TEMP/docker" >> "$GITHUB_ENV"
+          echo "$GHCR_TOKEN" | DOCKER_CONFIG="$RUNNER_TEMP/docker" docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+      # By digest, on the registry: the tag names exactly what `images` pushed.
+      - name: Tag the images for production
+        env:
+          DIGESTS: ${{ needs.images.outputs.digests }}
+        run: |
+          [ -n "$DIGESTS" ] || { echo "::error::The images job gave no digests."; exit 1; }
+          for pair in ${DIGESTS//,/ }; do
+            docker buildx imagetools create --tag "$IMAGE/${pair%%=*}:prod-$SHA" "$IMAGE/${pair%%=*}@${pair#*=}"
+          done
 
   # ============================================================================
   # WORKFLOWS AND SHELL SCRIPTS
