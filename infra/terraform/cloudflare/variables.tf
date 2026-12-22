@@ -19,3 +19,8 @@ variable "grafana_allowed_emails" {
   type        = list(string)
   sensitive   = true
 }
+
+variable "staging_ci_token_id" {
+  description = "Id (not the Client ID) of the Access service token bta-staging-ci"
+  type        = string
+}

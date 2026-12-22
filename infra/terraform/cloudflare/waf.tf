@@ -35,9 +35,12 @@ resource "cloudflare_ruleset" "firewall" {
     },
     {
       # cf.client.bot: the crawlers Cloudflare has verified, search engines included.
+      # Not on staging: Access already guards it, and runs after this rule, so CI's
+      # journeys would meet the challenge. The rate limit below does cover staging: on the
+      # Free plan its expression takes no host.
       ref         = "18b471299a004c3aa21f6a7210afc2a3"
       description = "Challenge unverified bots on player and match pages"
-      expression  = "(${local.scraped_pages}) and not cf.client.bot"
+      expression  = "(${local.scraped_pages}) and not cf.client.bot and http.host ne \"staging.beyondthearc.app\""
       action      = "managed_challenge"
       enabled     = true
     },
