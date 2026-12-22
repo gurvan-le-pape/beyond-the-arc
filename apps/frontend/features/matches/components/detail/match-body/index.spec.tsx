@@ -47,6 +47,7 @@ function renderBody(match: Partial<MatchDetail>) {
         }
         homeTeam={HOME}
         awayTeam={AWAY}
+        standings={null}
       />
     </QueryClientProvider>,
   );
@@ -83,6 +84,9 @@ describe("MatchBody", () => {
 
     expect(screen.getByRole("heading", { name: "Play-by-play" })).toBeVisible();
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "The season so far" }),
+    ).not.toBeInTheDocument();
   });
 
   it("heads a live match's period with the API's score for it so far", () => {
@@ -101,12 +105,15 @@ describe("MatchBody", () => {
     expect(q1).toHaveTextContent(/18.*15/);
   });
 
-  it("says when an upcoming match tips off", () => {
+  it("says when an upcoming match tips off, even without the standings", () => {
     renderBody({ status: MatchStatus.SCHEDULED });
 
     expect(
       screen.getByRole("heading", { name: "Upcoming match" }),
     ).toBeVisible();
     expect(screen.getByText(/^Tip-off on/)).toBeVisible();
+    expect(
+      screen.getByRole("heading", { name: "The season so far" }),
+    ).toBeVisible();
   });
 });

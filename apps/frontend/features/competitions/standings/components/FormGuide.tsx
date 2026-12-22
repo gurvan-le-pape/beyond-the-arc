@@ -1,4 +1,4 @@
-// apps/frontend/features/competitions/standings/components/standings-table/FormGuide.tsx
+// apps/frontend/features/competitions/standings/components/FormGuide.tsx
 import { useTranslations } from "next-intl";
 
 import type { StandingRow } from "@/features/competitions/standings/types/StandingRow";
@@ -25,6 +25,8 @@ const RESULTS = {
 interface FormGuideProps {
   /** Oldest first, as the API sends it. */
   readonly games: StandingRow["form"];
+  /** Lets the tiles break onto a second line, in a column that can be narrower than the five of them. */
+  readonly wrap?: boolean;
 }
 
 /**
@@ -33,7 +35,7 @@ interface FormGuideProps {
  * colour. A screen reader
  * hears the full word for each instead of the letter.
  */
-export function FormGuide({ games }: FormGuideProps) {
+export function FormGuide({ games, wrap = false }: FormGuideProps) {
   const t = useTranslations("competitions.form");
 
   if (games.length === 0) {
@@ -46,7 +48,7 @@ export function FormGuide({ games }: FormGuideProps) {
   }
 
   return (
-    <ol className="inline-flex gap-1">
+    <ol className={cn("inline-flex gap-1", wrap && "flex-wrap")}>
       {games.map(({ matchId, result }) => {
         const { abbr, word, tile } = RESULTS[result];
         return (

@@ -1,13 +1,13 @@
 // apps/frontend/shared/utils/handleServerError.ts
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 
 import { ApiError } from "@/shared/types/Api";
 
 import { logger } from "./logger";
 
 /**
- * The single place a server-side fetch failure is handled, and therefore the
- * single place it is logged.
+ * Handles, and logs, the failure of a server-side fetch the page cannot do
+ * without. `handleOptionalServerError` is for one it can.
  *
  * A 404 is an expected outcome on a detail route — it is handled by rendering
  * the not-found boundary, so it is not an error-level event. Anything else
@@ -23,6 +23,22 @@ export function handleServerError(error: unknown): never {
 
   logger.error(error, buildContext(error));
   throw error;
+}
+
+/**
+ * For a fetch the page can do without: logged like any other failure, then
+ * answered with `null`, which the page shows as information it could not get.
+ * A 404 is logged too: a page asks only for what its own data points to.
+ * What Next itself throws out of `fetch` to steer the render is not a failure,
+ * and goes on.
+ *
+ * @param error - whatever the server-side fetch rejected with
+ * @returns null, in place of the data
+ */
+export function handleOptionalServerError(error: unknown): null {
+  unstable_rethrow(error);
+  logger.error(error, buildContext(error));
+  return null;
 }
 
 /**

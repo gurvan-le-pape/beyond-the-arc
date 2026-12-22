@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { standingsService } from "@/features/competitions/standings/api/standings.service";
 import { matchesService } from "@/features/matches/api/matches.service";
 import { MatchBody } from "@/features/matches/components/detail/match-body";
 import { MatchBreadcrumb } from "@/features/matches/components/detail/MatchBreadcrumb";
@@ -10,7 +11,10 @@ import { buildMatchTeam } from "@/features/matches/utils/buildMatchTeam";
 import { PageLayout } from "@/shared/components/layout/PageLayout";
 import { MatchStatus } from "@/shared/constants/matchStatuses";
 import type { LocalePageProps } from "@/shared/types/PageProps";
-import { handleServerError } from "@/shared/utils/handleServerError";
+import {
+  handleOptionalServerError,
+  handleServerError,
+} from "@/shared/utils/handleServerError";
 import { parseRouteId } from "@/shared/utils/parseRouteId";
 
 /**
@@ -50,7 +54,10 @@ export async function generateMetadata({
   };
 }
 
-/** The match page. A failed fetch throws, so that Next keeps the last good copy. */
+/**
+ * The match page. A failed fetch throws, so that Next keeps the last good copy,
+ * except the standings of an upcoming match, which the page can do without.
+ */
 export default async function MatchSummaryPage({
   params,
 }: LocalePageProps<{ matchId: string }>) {
@@ -63,6 +70,17 @@ export default async function MatchSummaryPage({
     matchesService.getById(matchId),
     matchesService.getPlayerStatsByMatchId(matchId),
   ]).catch(handleServerError);
+
+  // Only an upcoming match compares the two teams, so no other pays for the
+  // standings. Without them the page still says when the match tips off.
+  const isUpcoming =
+    match.status === MatchStatus.SCHEDULED ||
+    match.status === MatchStatus.GENERATING;
+  const standings = isUpcoming
+    ? await standingsService
+        .getByPoolId(match.pool.id)
+        .catch(handleOptionalServerError)
+    : null;
 
   const { stats, homeTeamStats, awayTeamStats } = playerMatchStats;
   const homeTeam = buildMatchTeam(
@@ -96,7 +114,12 @@ export default async function MatchSummaryPage({
         liveMatch={match.status === MatchStatus.LIVE ? match : null}
       />
 
-      <MatchBody match={match} homeTeam={homeTeam} awayTeam={awayTeam} />
+      <MatchBody
+        match={match}
+        homeTeam={homeTeam}
+        awayTeam={awayTeam}
+        standings={standings}
+      />
     </PageLayout>
   );
 }
