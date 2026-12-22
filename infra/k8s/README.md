@@ -271,9 +271,11 @@ waits for the backend's `/api/health/ready`, where Compose waits on a healthy ba
 
 The images are the ones CI built, started and pushed for a commit of `main`, tagged with
 its SHA. They are public on GHCR, so the cluster pulls them with no credential. Argo CD
-Image Updater (`apps/templates/image-updater.yaml`) moves both clusters to `main`'s newest
-images by itself: every two minutes it finds the most recently built of `main`'s commit
-tags, and writes the four images into the `app` Application, not into Git. Argo CD then
+Image Updater (`apps/templates/image-updater.yaml`) moves each cluster to the newest
+images it may take by itself: on staging and the lab those of every commit of `main`, on
+production those CI tagged `prod-<sha>` once staging had run them (`imageUpdater.allowTags`
+in `apps/values.yaml` and `apps/values-production.yaml`). Every two minutes it finds the
+most recently built of those tags, and writes the four images into the `app` Application, not into Git. Argo CD then
 syncs, the migration first, as its PreSync hook. The digests in `app/<cluster>/
 kustomization.yaml` are the floor a recreated `app` Application starts from, until the
 updater's next pass. `argocd app get app` shows the commit deployed, and the backend

@@ -1,8 +1,9 @@
 # Argo CD Image Updater: deploys main's images to the application without a commit.
 # CI pushes the four images of every main commit to GHCR, tagged with the commit's SHA
-# (.github/workflows/ci.yml, images). Every two minutes the updater looks for the most
-# recently built tag of each, and writes it into the app Application (spec.source.kustomize
-# .images, the "argocd" write-back): Argo CD then syncs it, the migration's PreSync hook
+# (.github/workflows/ci.yml, images), and adds `prod-<sha>` to them once staging has run
+# them (promote). Every two minutes the updater looks for the most recently built of the
+# tags this cluster takes (values.yaml, imageUpdater.allowTags), and writes it into the app
+# Application (spec.source.kustomize.images, the "argocd" write-back): Argo CD then syncs it, the migration's PreSync hook
 # first. Git keeps the overlay's pinned digests as the floor a recreated Application starts
 # from; root.yaml ignores the field the updater owns, so the root does not undo it.
 {{- if .Values.components.imageUpdater }}
@@ -35,9 +36,8 @@ spec:
               applicationRefs:
                 - namePattern: app
                   commonUpdateSettings:
-                    # The newest build among main's commit tags: 40 hex characters.
                     updateStrategy: newest-build
-                    allowTags: "regexp:^[0-9a-f]{40}$"
+                    allowTags: {{ .Values.imageUpdater.allowTags | quote }}
                   images:
                     - alias: backend
                       imageName: ghcr.io/gurvan-le-pape/beyond-the-arc/backend

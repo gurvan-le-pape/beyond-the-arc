@@ -122,4 +122,4 @@ Static data (the competition structure, scraped from FFBB) is seeded by the `1_s
 
 ## Known limitations
 
-Staging does not hold production back (a CI-passing merge to `main` reaches both within minutes), simulated match data, one node: intentional, listed in `docs/architecture.md` (*Known limitations*) and argued in `docs/adr/`.
+Staging holds back images, not manifests (a change under `infra/k8s` reaches both clusters at once), simulated match data, one node: intentional, listed in `docs/architecture.md` (*Known limitations*) and argued in `docs/adr/`.
