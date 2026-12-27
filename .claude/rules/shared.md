@@ -1,0 +1,35 @@
+---
+description: Rules true in all three apps.
+paths: ["apps/**", "docs/**", "docker/**", "infra/**", "e2e/**", "scripts/**", ".github/**"]
+---
+
+# Shared
+
+| Rule | Checked by |
+|---|---|
+| Only the engine writes, and never leagues, committees or clubs; the API's role only reads, and not the engine's notes; neither role migrates | integration tests as each real role, after migrations and after a restore, to write |
+| Lists stored in a row are whole: no NULL inside, no empty list of plays, no negative period | a test per refusal, to write |
+| A schema change is a new migration; one already merged is never edited | `contracts`, to port |
+| CHECK constraints, generated columns and partial indexes are hand-written in the migration SQL first, then `prisma db pull` updates the schema file; every CHECK is named | a test per refusal; squawk, to port, for unsafe operations |
+| A migration leaves a schema the running release still works with | `images-check` previous release, to port |
+| A migration that must be all-or-nothing says `BEGIN`/`COMMIT` itself | review |
+| The OpenAPI file and the web's generated types are fresh | `contracts`, to port |
+| The eight tool versions shared by `web` and `api` are equal | `contracts`, to write: a differing version |
+| One Node version, in `.nvmrc` (it comes with `apps/web`), read by CI, images and local stack | `contracts`, to write: another version named anywhere |
+| Every image pinned by digest | `contracts`, to write: a `FROM` without `@sha256` |
+| Exact versions; the engine's requirements pinned with `==` | lockfiles; `contracts`, to write: an unpinned line |
+| No known high advisory in production dependencies | `npm audit`, to port; `pip-audit`, to write |
+| No secret in clear in the repository; cluster secrets are sealed | secret scan, to write |
+| No client address, personal data or request body in logs, metric labels or Sentry | test of the log serializer on the known carriers (forwarding headers, remote address, body), to write |
+| A document's links, file paths and `make` targets exist | `contracts` link check, to write |
+| Cloudflare is emptied by the cluster (after each sync, at the end of `season`), never from CI or by hand | review |
+| Every alert links to its section of `docs/operations.md` | `contracts`, to write: a dead alert link |
+
+## Read in review, no machine checks them
+
+- English everywhere: names, comments, commits, docs. Only the message files of `apps/web` hold French.
+- A comment says what is true now and why, never what the code used to be. A file starts with what it is for when its name is not enough. No comment on every export: write one where names and types cannot say it (a unit, a range, an order that matters).
+- A test exists to catch a real mistake, never to raise coverage. Logic tests are mutation-checked once by hand (`mutation-check`).
+- Decision records are never edited once accepted and never removed; a new one replaces an old one.
+- A change updates its document in the same pull request. Documents say why; lists (endpoints, tables, CI jobs) are generated, never written.
+- The API is public and read-only: no partial access control (secret header, hidden route). An id in an address grants nothing. A change that widens exposure says so in its pull request.
