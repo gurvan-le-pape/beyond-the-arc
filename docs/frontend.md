@@ -219,6 +219,15 @@ hundreds of thousands is rarely requested twice within its revalidate window
 anyway. Build-time prerendered pages are unaffected, since they are read from
 the image rather than from the cache.
 
+Next 16 also remembers the lifetime of every ISR page it has served, in a map
+that neither `cacheMaxMemorySize` nor anything else bounds
+([vercel/next.js#99335](https://github.com/vercel/next.js/issues/99335)).
+Crawlers rarely open the same address twice, so it grew until the server ran out
+of memory (2026-12-25, after 66 hours and about a million requests).
+`instrumentation.ts` keeps that map empty: a cached page carries its own
+lifetime, which is the one Next uses. Remove it once the installed Next bounds
+the map; before that, a Next upgrade checks that the map still stays empty.
+
 ---
 
 ## Internationalisation
