@@ -4,9 +4,9 @@ The procedures done by hand, each with its reason. What to do when an alert arri
 
 ## Promoting a fix to `v0`
 
-The branch `v0` is the released site. It takes fixes only: an outage, a security hole, nothing new. `main` is where the next version is built.
+The branch `v0` is the released site, and production reads its manifests from it. It takes fixes only: an outage, a security hole, nothing new. `main` is where the next version is built.
 
-A fix is a pull request to `v0`, from a branch cut from `v0`. GitHub accepts a `gate` earned by the same commit on a pull request to another branch, so merge only once the run of this one is green. Its checks are the same as on `main`, and once it is merged `images` pushes the four images tagged `v0-<sha>`. No cluster takes that tag: staging takes a bare commit SHA, production `prod-<sha>`. So the fix reaches nobody until its images get the `prod-` tag, by hand. Staging never runs it, which leaves CI as its only test.
+A fix is a pull request to `v0`, from a branch cut from `v0`. GitHub accepts a `gate` earned by the same commit on a pull request to another branch, so merge only once the run of this one is green. Its checks are the same as on `main`, and once it is merged `images` pushes the four images tagged `v0-<sha>`. No cluster takes that tag: staging takes a bare commit SHA, production `prod-<sha>`. So the fix reaches nobody until its images get the `prod-` tag, by hand. Staging never runs it, which leaves CI as its only test. A change under `infra/k8s` does not wait: production applies it within minutes of the merge.
 
 1. The fix is merged and its run on `v0` is green: `gh run list --branch v0 --limit 1`.
 2. Log in to GHCR with a token that has `write:packages`.

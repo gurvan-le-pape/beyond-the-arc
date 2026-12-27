@@ -5,6 +5,7 @@ components:
   # CI stays on the persistent runners until images build without the Docker socket.
   arc: false
 
-# Only what staging has run: the tag ci.yml's promote job adds (docs/adr/0007).
+# Only what was promoted: a fix from v0, tagged by hand (docs/operations.md), or a commit
+# of main that staging has run, tagged by ci.yml's promote job when it is on (docs/adr/0007).
 imageUpdater:
   allowTags: "regexp:^prod-[0-9a-f]{40}$"

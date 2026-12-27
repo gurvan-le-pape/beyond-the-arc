@@ -21,8 +21,9 @@ locals {
   }
   repository_variables = {
     GHCR_CLEANUP_ENABLED = "true"
-    # Production takes only promoted images: anything but "true" stops its deploys.
-    PROMOTION_ENABLED = "true"
+    # Off while main holds the next version: nothing merged there reaches production,
+    # which takes fixes from v0 by hand (docs/operations.md). "true" promotes again.
+    PROMOTION_ENABLED = "false"
     SONAR_ENABLED     = "true"
   }
   variables = merge([

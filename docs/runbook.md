@@ -33,7 +33,7 @@ The backend has been serving 5xx responses steadily, about three in five minutes
 1. Sentry, backend project: the newest issues name the route and the stack trace.
 2. Loki: `{service="backend"} | json | level="error"` for the error lines, with the request id in `req_id`.
 3. A database error in every line points at PostgreSQL: see *Endpoint Unreachable* for `database-rw`, and `k -n bta get cluster database`.
-4. A new error right after a deploy: compare with the Application's previous image, and revert the commit on `main` if needed (`docs/ci-cd.md`).
+4. A new error right after a deploy: compare with the Application's previous image, and revert the commit on `v0` if needed, then promote it (`docs/operations.md`).
 
 ## High Latency
 
@@ -113,7 +113,7 @@ A container exceeded its memory limit and was killed. The summary names it.
 A Deployment, StatefulSet or DaemonSet has been missing a ready pod for ten minutes. This includes a rollout whose new pod never becomes ready while the old one keeps serving.
 
 1. `k -n <namespace> get pods` and `k -n <namespace> describe pod <pod>`: image pull, scheduling, or a readiness probe that fails.
-2. A new image: compare with the previous one, and revert on `main` if it is the cause.
+2. A new image: compare with the previous one, and revert on `v0` if it is the cause, then promote it (`docs/operations.md`).
 
 ## Matches Overdue
 

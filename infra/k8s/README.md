@@ -83,7 +83,7 @@ the scripts that call it. Its API is not exposed: `tunnel.sh` forwards it over S
 infra/k8s/tunnel.sh kubeconfig                    # once, and after k3s's certificates change
 infra/k8s/tunnel.sh up                            # 127.0.0.1:16443, in the background
 BTA_CLUSTER=production infra/k8s/k.sh kubectl get nodes
-BTA_CLUSTER=production infra/k8s/k.sh ./bootstrap.sh
+BTA_CLUSTER=production infra/k8s/k.sh ./bootstrap.sh       # follows v0
 infra/k8s/tunnel.sh down
 ```
 
@@ -98,8 +98,11 @@ leagues (`app/staging/`), at `staging.beyondthearc.app`.
 `apps/values-production.yaml`, which switches off what production does not run: the ARC
 runners, until CI builds images without the Docker socket.
 
-Production's Argo CD follows `main` like the lab's, so a merge touching `infra/k8s`
-reaches both.
+Production's Argo CD follows the branch `v0`, the released site, and staging's and the
+lab's follow `main`, the next version. A merge on `main` touching `infra/k8s` reaches
+production in no way; one on `v0` reaches it at once, with no staging before it. Run
+`bootstrap.sh` for production from a checkout of `v0`: it reads Argo CD's own version and
+values from the files beside it, whatever branch it is given.
 
 ### The Sealed Secrets keys
 
@@ -130,7 +133,7 @@ root (root.yaml, applied by bootstrap.sh)
     ├── barman-cloud: the Barman Cloud Plugin chart, CloudNativePG's backups to an object store (namespace cnpg-system)
     ├── database: database/<cluster>/, the PostgreSQL Cluster and, on production, its backups (namespace bta)
     ├── app: app/<cluster>/, backend, frontend, scheduler, the migration and the Ingress (namespace bta)
-    ├── image-updater: Argo CD Image Updater, which moves app to main's newest images (namespace argocd)
+    ├── image-updater: Argo CD Image Updater, which moves app to the newest images its cluster takes (namespace argocd)
     ├── cert-manager: the cert-manager chart, with its CRDs (namespace cert-manager)
     ├── sealed-secrets: the Sealed Secrets controller chart (namespace kube-system)
     ├── issuers: issuers/<cluster>/, the two ClusterIssuers and the sealed Cloudflare token
@@ -152,7 +155,7 @@ what was changed in the cluster by hand (`selfHeal`). The Applications carry no
 finalizer: deleting one stops Argo CD managing its objects and leaves them running.
 
 ```bash
-infra/k8s/k.sh ./bootstrap.sh                 # install, root follows main
+infra/k8s/k.sh ./bootstrap.sh                 # install, root follows main (production: v0)
 infra/k8s/k.sh ./bootstrap.sh <branch>        # root and every Application follow a pushed branch
 infra/k8s/k.sh kubectl -n argocd get applications
 ```
@@ -160,7 +163,7 @@ infra/k8s/k.sh kubectl -n argocd get applications
 A branch is tried whole: `bootstrap.sh <branch>` points root at it and passes it to the
 apps chart as `targetRevision`, which every Application reads. Argo CD reads the
 repository from GitHub, so the branch must be pushed; running `bootstrap.sh` again with no
-argument goes back to `main`.
+argument goes back to `main`, or to `v0` on production.
 
 The web interface and the CLI go through a port-forward; the `admin` account is the only
 login (no Dex):
@@ -271,12 +274,12 @@ and a failed migration stops the sync with the running pods untouched. It runs o
 sync and has nothing to do when the schema is current. The frontend's init container
 waits for the backend's `/api/health/ready`, where Compose waits on a healthy backend.
 
-The images are the ones CI built, started and pushed for a commit of `main`, tagged with
-its SHA. They are public on GHCR, so the cluster pulls them with no credential. Argo CD
+The images are the ones CI built, started and pushed for a commit, tagged with its SHA
+(`v0-<sha>` on the branch `v0`). They are public on GHCR, so the cluster pulls them with no credential. Argo CD
 Image Updater (`apps/templates/image-updater.yaml`) moves each cluster to the newest
 images it may take by itself: on staging and the lab those of every commit of `main`, on
-production those CI tagged `prod-<sha>` once staging had run them (`imageUpdater.allowTags`
-in `apps/values.yaml` and `apps/values-production.yaml`). Every two minutes it finds the
+production those tagged `prod-<sha>`, by hand while promotion is off
+(`docs/operations.md`; `imageUpdater.allowTags` in `apps/values.yaml` and `apps/values-production.yaml`). Every two minutes it finds the
 most recently built of those tags, and writes the four images into the `app` Application, not into Git. Argo CD then
 syncs, the migration first, as its PreSync hook. The digests in `app/<cluster>/
 kustomization.yaml` are the floor a recreated `app` Application starts from, until the
@@ -286,7 +289,7 @@ reports it to Sentry as its release (`SENTRY_RELEASE`, set in the image).
 - "Most recently built" is the image's creation date, which CI sets to the commit's
   timestamp in a second build that adds only a label, so the layers and their cache do not
   depend on it (`.github/actions/build-images`). Re-running an older
-  commit's pipeline therefore deploys nothing: a rollback is a revert merged on `main`.
+  commit's pipeline therefore deploys nothing: a rollback is a revert, merged on `main` or, for production, on `v0`.
 - It writes the tag, not the digest. A commit's tag is pushed once, by CI, for that
   commit.
 - The migration's image is forced (`forceUpdate`), since its Job exists only during a
@@ -356,7 +359,7 @@ stays on the maintainer's machine, in `~/.config/bta-k8s/cloudflare-dns.env`
 
 The controller generates its key in the cluster. A new cluster has a new key and cannot
 open what the old one sealed, so after `k3d cluster create`, or with a new token, seal it
-again and commit the file:
+again and commit the file, on `v0` for production and on `main` for the others:
 
 ```bash
 cd infra/k8s && ./k.sh sh -c ". $HOME/.config/bta-k8s/cloudflare-dns.env &&
