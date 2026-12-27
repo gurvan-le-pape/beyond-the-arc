@@ -190,6 +190,49 @@ jobs:
           retention-days: 7
 
   # ============================================================================
+  # WEB
+  # ============================================================================
+
+  # Same shape as `backend`. `build` runs with no API and no Sentry token.
+  web:
+    name: Web
+    runs-on: [self-hosted, wsl]
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup apps/web
+        id: setup
+        uses: ./.github/actions/setup-app
+        with:
+          working-directory: apps/web
+
+      - name: Lint
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run lint
+
+      - name: Format
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run format:check
+
+      - name: Typecheck
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run typecheck
+
+      - name: Unit tests
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm test
+
+      - name: Build
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run build
+
+  # ============================================================================
   # SCHEDULER
   # ============================================================================
 
@@ -419,7 +462,7 @@ jobs:
   images:
     name: Images
     runs-on: [self-hosted, wsl]
-    needs: [backend, frontend, contracts, infra, scheduler]
+    needs: [backend, frontend, web, contracts, infra, scheduler]
     if: ${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v0') && github.event_name != 'pull_request' }}
     permissions:
       contents: read
@@ -616,6 +659,7 @@ jobs:
     needs:
       - backend
       - frontend
+      - web
       - images-check
       - images
       - contracts

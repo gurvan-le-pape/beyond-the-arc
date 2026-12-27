@@ -26,12 +26,12 @@ jobs:
           persist-credentials: false
 
       # No `npm ci`: `npm audit` resolves against the lockfile and the registry,
-      # not against an installed tree. Three separate runs because there are no
-      # workspaces — the root, the backend and the frontend each own a lockfile.
+      # not against an installed tree. One run per lockfile: there are no
+      # workspaces, so the root and each npm app own one.
       - name: Setup Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: 24
+          node-version-file: .nvmrc
 
       - name: Audit every lockfile
         run: |
@@ -46,7 +46,7 @@ jobs:
 
           criticals=0
 
-          for dir in . apps/backend apps/frontend; do
+          for dir in . apps/backend apps/frontend apps/web; do
             # `npm audit` exits non-zero whenever it finds anything, so its
             # status says nothing useful here. The counts are the signal.
             report=$(cd "$dir" && npm audit --json 2>/dev/null || true)
@@ -74,7 +74,7 @@ jobs:
 
           # Critical only: see docs/ci-cd.md, npm-audit.
           if [ "$criticals" -gt 0 ]; then
-            echo "::error::$criticals critical advisory/advisories across the three lockfiles. Run 'npm audit' in each project."
+            echo "::error::$criticals critical advisory/advisories across the lockfiles. Run 'npm audit' in each project."
             exit 1
           fi
 

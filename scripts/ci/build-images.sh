@@ -4,7 +4,7 @@
 #
 #   NEXT_PUBLIC_API_URL=… FRONTEND_URL=… [SENTRY_AUTH_TOKEN=…] scripts/ci/build-images.sh <prefix> <tag>
 #
-# Without SENTRY_AUTH_TOKEN the frontend's source maps are not uploaded.
+# Without SENTRY_AUTH_TOKEN the source maps of the frontend and web are not uploaded.
 set -euo pipefail
 
 prefix="$1"
@@ -34,6 +34,10 @@ docker build -f docker/frontend/Dockerfile --target prod \
   --build-arg "GIT_SHA=$commit" \
   --secret id=sentry_auth_token,src="$secrets/sentry_auth_token" \
   -t "$prefix/frontend:$tag" .
+docker build -f docker/web/Dockerfile \
+  --build-arg "GIT_SHA=$commit" \
+  --secret id=sentry_auth_token,src="$secrets/sentry_auth_token" \
+  -t "$prefix/web:$tag" .
 
 # Every image is dated by its commit: Argo CD Image Updater deploys the most recently
 # built tag on Kubernetes (infra/k8s/apps/templates/image-updater.yaml), and an image

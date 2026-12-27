@@ -20,7 +20,7 @@ paths: ["apps/**", "docs/**", "docker/**", "infra/**", "e2e/**", "scripts/**", "
 | Exact versions; the engine's requirements pinned with `==` | lockfiles; `contracts`, to write: an unpinned line |
 | No known high advisory in production dependencies | `npm audit`, to port; `pip-audit`, to write |
 | No secret in clear in the repository; cluster secrets are sealed | secret scan, to write |
-| No client address, personal data or request body in logs, metric labels or Sentry | test of the log serializer on the known carriers (forwarding headers, remote address, body), to write |
+| No client address, personal data or request body in logs, metric labels or Sentry | `apps/web/src/sentry.options.spec.ts` for the site's reports; test of the log serializer on the known carriers (forwarding headers, remote address, body), to write |
 | A document's links, file paths and `make` targets exist | `contracts` link check, to write |
 | Cloudflare is emptied by the cluster (after each sync, at the end of `season`), never from CI or by hand | review |
 | Every alert links to its section of `docs/operations.md` | `contracts`, to write: a dead alert link |

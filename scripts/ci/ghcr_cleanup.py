@@ -28,7 +28,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 # The images scripts/ci/images.sh lists.
-PACKAGES = ("backend", "backend-migrate", "scheduler", "frontend")
+PACKAGES = ("backend", "backend-migrate", "scheduler", "frontend", "web")
+# Those no cluster runs yet: no overlay pins them, and the registry may not have them.
+NOT_DEPLOYED = {"web"}
 KEEP = 30
 KEEP_PROMOTED = 10
 MIN_AGE_DAYS = 2
@@ -52,14 +54,14 @@ def request(url, headers, method="GET"):
 
 
 def pinned_digests(package, overlays=OVERLAYS):
-    """The digests the clusters' overlays pin for a package, which is never none."""
+    """The digests the clusters' overlays pin for a package, never none once it is deployed."""
     pin = re.compile(rf"name: \S+/{re.escape(package)}\n\s+digest: (sha256:[0-9a-f]{{64}})\n")
     digests = {
         digest
         for overlay in overlays.glob("*/kustomization.yaml")
         for digest in pin.findall(overlay.read_text())
     }
-    if not digests:
+    if not digests and package not in NOT_DEPLOYED:
         raise RuntimeError(f"no overlay under {overlays} pins {package}")
     return digests
 
@@ -105,7 +107,14 @@ def clean(package, commits, owner, repo, token, delete):
     name = urllib.parse.quote(f"{repo}/{package}", safe="")
     base = f"https://api.github.com/users/{owner}/packages/container/{name}/versions"
     versions, page = [], 1
-    while batch := request(f"{base}?per_page=100&page={page}", api):
+    try:
+        batch = request(f"{base}?per_page=100&page=1", api)
+    except urllib.error.HTTPError as error:
+        if error.code != 404 or package not in NOT_DEPLOYED:
+            raise
+        print(f"{package}: not published yet")
+        return
+    while batch:
         versions += [
             {
                 "id": v["id"],
@@ -116,6 +125,7 @@ def clean(package, commits, owner, repo, token, delete):
             for v in batch
         ]
         page += 1
+        batch = request(f"{base}?per_page=100&page={page}", api)
 
     basic = base64.b64encode(f"{owner}:{token}".encode()).decode()
     scope = f"repository:{owner}/{repo}/{package}:pull"

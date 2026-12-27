@@ -3,10 +3,14 @@
 python3 -m unittest discover -s scripts/ci
 """
 
+import tempfile
 import unittest
+import urllib.error
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest import mock
 
-from ghcr_cleanup import KEEP, KEEP_PROMOTED, select
+from ghcr_cleanup import KEEP, KEEP_PROMOTED, NOT_DEPLOYED, clean, pinned_digests, select
 
 NOW = datetime(2027, 3, 7, tzinfo=timezone.utc)
 OLD = NOW - timedelta(days=60)
@@ -54,6 +58,25 @@ class Select(unittest.TestCase):
     def test_keeps_a_pinned_image_and_a_push_in_progress(self):
         versions = version("pinned"), version("pushing", updated=NOW), version("unused")
         self.assertEqual(deleted(*versions, pinned={"pinned"}), {"unused"})
+
+
+class PinnedDigests(unittest.TestCase):
+    def test_only_a_package_no_cluster_runs_may_have_no_pin(self):
+        with tempfile.TemporaryDirectory() as empty:
+            for package in NOT_DEPLOYED:
+                self.assertEqual(pinned_digests(package, Path(empty)), set())
+            with self.assertRaises(RuntimeError):
+                pinned_digests("backend", Path(empty))
+
+
+class Clean(unittest.TestCase):
+    def test_only_a_package_no_cluster_runs_may_be_missing(self):
+        missing = urllib.error.HTTPError("", 404, "", {}, None)
+        with mock.patch("ghcr_cleanup.request", side_effect=missing):
+            for package in NOT_DEPLOYED:
+                clean(package, MAIN, "owner", "repo", "token", False)
+            with self.assertRaises(urllib.error.HTTPError):
+                clean("backend", MAIN, "owner", "repo", "token", False)
 
 
 if __name__ == "__main__":

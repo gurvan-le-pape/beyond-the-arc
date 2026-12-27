@@ -18,7 +18,7 @@ A ruleset on `main`, and the same one on `v0`, refuses direct pushes, force-push
 
 ## Pipeline structure
 
-`ci.yml` has ten jobs:
+`ci.yml` has eleven jobs:
 
 ```
 backend ─────────┬── sonarcloud   (advisory)
@@ -27,18 +27,19 @@ images-check ────┤                (everything but main and v0)
 images ──────────┼── gate          (main and v0)
 contracts ───────┤
 infra ───────────┤
-scheduler ───────┘
+scheduler ───────┤
+web ─────────────┘
 
 images ──────────── promote           (main)
 ```
 
-Jobs run in parallel, as many at once as there are runners, except `images`: on `main` and `v0` it waits for `backend`, `frontend`, `contracts`, `infra` and `scheduler`, since pushing an image of `main` deploys it. `sonarcloud` needs `backend` and `frontend` for their coverage reports. `gate` lists in `needs:` every job that can stop a merge or a release, and leaves out `sonarcloud`, which is advisory. Advisory steps inside a job (squawk, knip and jscpd) are `continue-on-error`.
+Jobs run in parallel, as many at once as there are runners, except `images`: on `main` and `v0` it waits for `backend`, `frontend`, `web`, `contracts`, `infra` and `scheduler`, since pushing an image of `main` deploys it. `sonarcloud` needs `backend` and `frontend` for their coverage reports. `gate` lists in `needs:` every job that can stop a merge or a release, and leaves out `sonarcloud`, which is advisory. Advisory steps inside a job (squawk, knip and jscpd) are `continue-on-error`.
 
 Actions are pinned by commit SHA, with the version in a comment. Nothing updates them automatically: Dependabot runs on `ubuntu-latest`, which this repository does not use (see [Runners](#runners)), so it has no configuration here. The [update report](#update-report) lists the new versions. Bump the SHA and the comment by hand. `npm-audit` still reports vulnerable npm packages.
 
 A new commit on a pull request cancels the run in progress. Runs on `main` and `v0` are never cancelled while running, since that could push some of a commit's images and not the others. GitHub keeps one run waiting per group, so when several merges land during a run, the latest one replaces the others in the queue and carries their commits.
 
-The Node jobs use the composite action `.github/actions/setup-app`, which installs Node 24 and runs `npm ci --prefer-offline` in the given directory. It has no `cache:`, because each runner's own `~/.npm` persists between jobs.
+The Node jobs use the composite action `.github/actions/setup-app`, which installs the Node version of `.nvmrc` and runs `npm ci --prefer-offline` in the given directory. It has no `cache:`, because each runner's own `~/.npm` persists between jobs.
 
 ---
 
@@ -61,6 +62,10 @@ One `npm ci`, then every backend check. A step that fails does not stop the next
 Built like `backend`: one `npm ci`, then `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run check:messages` (the `en`/`fr` message catalogues agree) and `npm run test -- --coverage` (Vitest), each run even if an earlier one failed. The `lcov.info` is kept as an artifact for a week and consumed by `sonarcloud`.
 
 Mutation testing (`npm run mutate -- --mutate <files>`, Stryker) is deliberately not a job: it reruns the tests once per deliberate change, which is minutes for a few files and far longer for the whole frontend, and its survivors need a person to sort the ones a visitor would notice from styling and equivalent changes. Its score is never a target. How to run and triage it: `.claude/skills/mutation-check`.
+
+### web
+
+The next version of the site, empty for now: lint, format, types, unit tests and `next build`, each run even if an earlier one failed. The build has no API to call and no Sentry token.
 
 ### scheduler
 
@@ -100,7 +105,7 @@ Runs `npm run quality:deps` from the repo root: dependency-cruiser (`.dependency
 
 ### npm-audit
 
-The one job of `audit.yml`. Runs `npm audit --json` against all three lockfiles — the root, `apps/backend` and `apps/frontend` — without `npm ci`, since `npm audit` resolves against the lockfile and the registry. Writes the counts to the run summary and **fails only on a `critical` advisory**, or when a report cannot be parsed (a network failure must not read as "clean"). High and moderate advisories are common in transitive devDependencies and mostly unreachable here; failing on them would turn the job permanently red.
+The one job of `audit.yml`. Runs `npm audit --json` against every npm lockfile — the root, `apps/backend`, `apps/frontend` and `apps/web` — without `npm ci`, since `npm audit` resolves against the lockfile and the registry. Writes the counts to the run summary and **fails only on a `critical` advisory**, or when a report cannot be parsed (a network failure must not read as "clean"). High and moderate advisories are common in transitive devDependencies and mostly unreachable here; failing on them would turn the job permanently red.
 
 It cannot hold a release: `gate` is in the other workflow. A blocking audit would let a fresh advisory in a transitive devDependency stop unrelated work; a decorative one gets ignored (`sonarcloud`, also non-gating, once sat red for thirty days). Failing on `critical` only is the middle.
 
@@ -134,7 +139,7 @@ docker run --rm --network host -e TEST_DATABASE_URL=postgres://postgres:test@loc
 
 ### images-check, images
 
-Both use the composite action `.github/actions/build-images`: build the four production images on the host Docker daemon, whose layer cache outlives the job, scan them with `scripts/ci/trivy-scan.sh` (see [Image scan](#image-scan)), then start them with `scripts/ci/boot-check.sh`. That script migrates a throwaway `postgres:18.7`, imports the scheduler's entry point, starts the backend and requests `/api/health/live` and `/api/leagues`, then starts the frontend against it and requests two pages. A container that exits or doesn't answer within 60 s fails the job, which prints its logs. To run it locally, from the repo root: `scripts/ci/boot-check.sh`.
+Both use the composite action `.github/actions/build-images`: build the production images (`scripts/ci/images.sh`) on the host Docker daemon, whose layer cache outlives the job, scan them with `scripts/ci/trivy-scan.sh` (see [Image scan](#image-scan)), then start them with `scripts/ci/boot-check.sh`. That script migrates a throwaway `postgres:18.7`, imports the scheduler's entry point, starts the backend and requests `/api/health/live` and `/api/leagues`, then starts the frontend against it and requests two pages, then starts `web` and requests its two. A container that exits or doesn't answer within 60 s fails the job, which prints its logs. To run it locally, from the repo root: `scripts/ci/boot-check.sh`.
 
 Then the action runs the end-to-end journeys (`E2E=1`). Before the backend starts, so that no cache keeps an empty answer, `python -m scripts.e2e_seed` in the scheduler image sets up one league's season, Corse with 15 clubs, and has the live engine tick until nothing more tips off: every match more than three hours past is played whole, one inside that window is played up to now and left live. The scheduler would set up all 13 leagues. Once both containers answer, Playwright runs `e2e/` in its own image on the same network, against the production frontend, for desktop and mobile viewports. Every test fails on an uncaught exception in the page or a 5xx response. The frontend's browser bundle calls the API at the URL it was built with, which the network cannot reach (a placeholder here, production's on `main`), so the tests answer those requests from the backend under test. Runs never retry: a test that fails once has a defect to find, in the app or in the test. Locally, from the repo root: `E2E=1 scripts/ci/boot-check.sh`. Against the dev stack (`make up-dev`): `make e2e`, which first requests every route so that the dev server's on-demand compiling does not run into a test's timeout. The `verify` skill (`.claude/skills/verify/`) covers when to use which, and how to check a change's own effect.
 
@@ -148,6 +153,8 @@ A run has exactly one of the two:
 - **`images`**, on `main` and `v0`, runs in the `build` environment, which accepts those two branches only, and fails if `SENTRY_AUTH_TOKEN` is not set there. It starts once the other required jobs have passed, and is skipped, which fails `gate`, if one has not: nothing is published, production keeps its version, and re-running the failed jobs publishes the images if they pass. It pushes each image as `:<commit sha>`, or `:v0-<commit sha>` on `v0`, once they all started, checks that the digest in the registry is the one that was started, and on `main` moves each image's `latest` tag to that digest. Whatever the tag, the images name the plain commit as theirs (`/version.json`, Sentry's release). `deployment: false` keeps it out of the deployments list; the environment's branch restriction still applies.
 
 The images are `backend` (`prod` target of `docker/backend/Dockerfile`), `backend-migrate` (`migrate` target of the same file, sharing its cached layers), `scheduler` (`docker/scheduler/Dockerfile`) and `frontend` (`prod` target, with `NEXT_PUBLIC_API_URL` and `FRONTEND_URL` as build args and `SENTRY_AUTH_TOKEN` as a BuildKit secret, never a build arg, which would persist in the pushed image config).
+
+`web` (`docker/web/Dockerfile`) is built, scanned, started and pushed with them, but no cluster runs it yet, which `ghcr_cleanup.py` is told in `NOT_DEPLOYED`. It takes the same secret, and its `GIT_SHA` build arg, which Sentry's reports name, gives each commit its own build in the layer cache. A failed upload fails its build: the cache would otherwise keep a build whose errors Sentry cannot read.
 
 ### Measurements
 
@@ -189,7 +196,7 @@ Lint output no longer shows baselined violations. `eslint-suppressions.json` is 
 
 ### promote
 
-On `main`, once `images` has pushed: `scripts/ci/staging-check.sh` waits until staging serves the commit, both on `/api/health/live` and on `/version.json`, for at most 20 minutes, and runs the end-to-end journeys against `staging.beyondthearc.app`. When they pass, the job adds the tag `prod-<commit sha>` to the same four images, by digest. This is the promotion of [ADR 0007](./adr/0007-staging-ahead-of-production.md). It runs only while the repository variable `PROMOTION_ENABLED` is `true`. It is `false` while `main` holds the next version: production receives nothing from `main`.
+On `main`, once `images` has pushed: `scripts/ci/staging-check.sh` waits until staging serves the commit, both on `/api/health/live` and on `/version.json`, for at most 20 minutes, and runs the end-to-end journeys against `staging.beyondthearc.app`. When they pass, the job adds the tag `prod-<commit sha>` to the same images, by digest. This is the promotion of [ADR 0007](./adr/0007-staging-ahead-of-production.md). It runs only while the repository variable `PROMOTION_ENABLED` is `true`. It is `false` while `main` holds the next version: production receives nothing from `main`.
 
 - **Access.** Staging is behind Cloudflare Access: the job enters with the service token `bta-staging-ci`, from the `staging` environment, which accepts `main` only. The journeys send it to staging's own origin and nowhere else, and record no trace, since a trace holds the request headers.
 - **The rate limit.** Cloudflare blocks an address past 30 player and match pages in 10 seconds, on staging too: on the Free plan that rule takes no hostname. The journeys drop Next's link prefetches there, which leaves 8 such pages in a run instead of 82.
@@ -214,7 +221,7 @@ Succeeds only if every job in its `needs:` ended in `success`; a failure, a canc
 
 ## Deploys
 
-CI's part ends when `images` pushes a commit's four images to GHCR, tagged with its SHA, after scanning and starting them. The clusters pull from there ([ADR 0002](./adr/0002-gitops-deploys.md)), staging as soon as they are pushed, production once they have a `prod-<sha>` tag, added by [`promote`](#promote) or by hand:
+CI's part ends when `images` pushes a commit's images to GHCR, tagged with its SHA, after scanning and starting them. The clusters pull from there ([ADR 0002](./adr/0002-gitops-deploys.md)), staging as soon as they are pushed, production once they have a `prod-<sha>` tag, added by [`promote`](#promote) or by hand:
 
 1. **Argo CD Image Updater** checks GHCR every two minutes, picks the most recently built of the tags its cluster takes (`imageUpdater.allowTags`: a commit's SHA on staging, `prod-<sha>` on production), and writes the four images into the `app` Application.
 2. **Argo CD syncs it**: the `migrate` Job first, as a PreSync hook (a failed migration stops the sync with the running pods untouched), then a rolling update of the backend and the frontend, each new pod ready before the old one stops. The scheduler is recreated instead: its old pod stops before the new one starts, so two never run side by side.
@@ -274,7 +281,7 @@ Four containers, `wsl-1` to `wsl-4`, on the developer's machine, selected with `
 
 ## Known limitations
 
-**The database image is not pushed to the registry.** It is the official `postgres` image, pulled from Docker Hub by the Compose file, so it needs no build step here. The other four — frontend, backend, migrate and scheduler — are all published and pinned.
+**The database image is not pushed to the registry.** It is the official `postgres` image, pulled from Docker Hub by the Compose file, so it needs no build step here. The other five — frontend, backend, migrate, scheduler and web — are all published, and pinned once a cluster runs them.
 
 **Readiness, not automatic rollback.** A new pod that never becomes ready stops its rolling update, and the old pods keep serving, so a broken image does not take the site down. But nothing reverts it: the Application stays degraded until a fix or a revert is merged (and promoted, on production), and CI's run is green regardless, since it ended at the push.
 

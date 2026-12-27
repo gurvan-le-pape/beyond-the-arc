@@ -25,6 +25,7 @@ network="boot-check-$id"
 database="boot-check-db-$id"
 app="boot-check-app-$id"
 web="boot-check-web-$id"
+v1_web="boot-check-v1-web-$id"
 journeys="boot-check-e2e-$id"
 database_url="postgres://postgres:boot@$database:5432/boot"
 timeout_seconds=60
@@ -32,7 +33,7 @@ timeout_seconds=60
 playwright=mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
 
 cleanup() {
-  docker rm -fv "$journeys" "$web" "$app" "$database" > /dev/null 2>&1 || true
+  docker rm -fv "$journeys" "$v1_web" "$web" "$app" "$database" > /dev/null 2>&1 || true
   docker network rm "$network" > /dev/null 2>&1 || true
 }
 trap cleanup EXIT
@@ -119,6 +120,11 @@ docker run -d --name "$web" --network "$network" \
 wait_for "$web" http://127.0.0.1:3000/en
 wait_for "$web" http://127.0.0.1:3000/fr/organizations/leagues
 serves_commit "$web" http://127.0.0.1:3000/version.json
+
+docker run -d --name "$v1_web" --network "$network" "$prefix/web:$tag" > /dev/null
+wait_for "$v1_web" http://127.0.0.1:3000/en
+wait_for "$v1_web" http://127.0.0.1:3000/fr
+serves_commit "$v1_web" http://127.0.0.1:3000/version.json
 
 echo "boot check passed"
 
