@@ -75,11 +75,14 @@ probe() {
 if [ -z "$tag" ]; then
   tag=$(docker buildx imagetools inspect --format '{{json .Image}}' "$previous/backend:latest" |
     jq -er '[.. | .Labels? // empty | ."org.opencontainers.image.revision"] | first')
-  for name in backend backend-migrate scheduler; do
-    docker pull -q "$previous/$name:$tag" > /dev/null
-    images+=("$previous/$name:$tag")
-  done
 fi
+# Those already here are used as they are, and stay.
+for name in backend backend-migrate scheduler; do
+  image="$previous/$name:$tag"
+  docker image inspect "$image" > /dev/null 2>&1 && continue
+  docker pull -q "$image" > /dev/null
+  images+=("$image")
+done
 echo "Previous release: $tag"
 
 docker network create "$network" > /dev/null
