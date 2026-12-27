@@ -38,6 +38,7 @@ docker build -f docker/web/Dockerfile \
   --build-arg "GIT_SHA=$commit" \
   --secret id=sentry_auth_token,src="$secrets/sentry_auth_token" \
   -t "$prefix/web:$tag" .
+docker build -f docker/api/Dockerfile --build-arg "GIT_SHA=$commit" -t "$prefix/api:$tag" .
 
 # Every image is dated by its commit: Argo CD Image Updater deploys the most recently
 # built tag on Kubernetes (infra/k8s/apps/templates/image-updater.yaml), and an image

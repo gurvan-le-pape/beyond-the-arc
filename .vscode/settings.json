@@ -1,5 +1,5 @@
 {
-  "eslint.workingDirectories": ["apps/backend", "apps/frontend", "apps/web"],
+  "eslint.workingDirectories": ["apps/backend", "apps/frontend", "apps/web", "apps/api"],
   "eslint.enable": true,
   "eslint.validate": [
     "javascript",

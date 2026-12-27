@@ -7,7 +7,7 @@
 #   scripts/ci/images.sh <prefix> <tag>   <prefix>/backend:<tag>, …
 set -euo pipefail
 
-for name in backend backend-migrate scheduler frontend web; do
+for name in backend backend-migrate scheduler frontend web api; do
   if [ $# -eq 2 ]; then
     echo "$1/$name:$2"
   else
