@@ -1,0 +1,13 @@
+# What the engine's image installs: declaration and lock in one file, so every line is
+# `==`, what the libraries bring included. To change a version, from the repo root in the
+# image docker/engine/Dockerfile starts from:
+#
+#   docker run --rm python:3.14.11-slim sh -c \
+#     'pip install -q "prometheus-client==0.27.0" "sentry-sdk==3.1.0" && pip freeze'
+
+prometheus_client==0.27.0
+sentry-sdk==3.1.0
+
+# Brought by the above.
+certifi==2026.11.20
+urllib3==2.8.1

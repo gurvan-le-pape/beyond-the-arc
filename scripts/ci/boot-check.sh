@@ -28,6 +28,7 @@ web="boot-check-web-$id"
 v1_web="boot-check-v1-web-$id"
 v1_api="boot-check-v1-api-$id"
 v1_database="boot-check-v1-db-$id"
+v1_engine="boot-check-v1-engine-$id"
 journeys="boot-check-e2e-$id"
 database_url="postgres://postgres:boot@$database:5432/boot"
 timeout_seconds=60
@@ -35,7 +36,7 @@ timeout_seconds=60
 playwright=mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
 
 cleanup() {
-  docker rm -fv "$journeys" "$v1_api" "$v1_database" "$v1_web" "$web" "$app" "$database" > /dev/null 2>&1 || true
+  docker rm -fv "$journeys" "$v1_engine" "$v1_api" "$v1_database" "$v1_web" "$web" "$app" "$database" > /dev/null 2>&1 || true
   docker network rm "$network" > /dev/null 2>&1 || true
 }
 trap cleanup EXIT
@@ -149,6 +150,29 @@ docker stop "$v1_database" > /dev/null
 ready=$(docker exec "$v1_api" wget -S -q -O /dev/null http://127.0.0.1:4000/api/health/ready 2>&1 || true)
 [[ "$ready" == *" 503 "* ]] || fail "ready does not answer 503 without its database" "$v1_api"
 wait_for "$v1_api" http://127.0.0.1:4000/api/health/live
+
+# The engine's two commands. The image has no wget: its own Python asks.
+docker run --rm "$prefix/engine:$tag" season
+docker run -d --name "$v1_engine" "$prefix/engine:$tag" > /dev/null
+elapsed=0
+until health=$(docker exec "$v1_engine" python -c '
+import urllib.request
+def read(path):
+    return urllib.request.urlopen(f"http://127.0.0.1:9100{path}", timeout=5).read().decode()
+assert "python_info" in read("/metrics")
+print(read("/health"))' 2> /dev/null); do
+  elapsed=$((elapsed + 1))
+  if [ "$elapsed" -ge "$timeout_seconds" ]; then
+    fail "the engine does not answer after ${timeout_seconds}s" "$v1_engine"
+  fi
+  sleep 1
+done
+echo "the engine answered after ${elapsed}s: $health"
+[[ "$health" == *"\"commit\": \"${tag#v0-}\""* ]] ||
+  fail "the engine does not name the commit ${tag#v0-}" "$v1_engine"
+docker stop "$v1_engine" > /dev/null
+[ "$(docker inspect -f '{{.State.ExitCode}}' "$v1_engine")" = 0 ] ||
+  fail "the engine does not stop when asked" "$v1_engine"
 
 echo "boot check passed"
 

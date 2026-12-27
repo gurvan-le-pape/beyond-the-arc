@@ -276,6 +276,45 @@ jobs:
         run: npm run build
 
   # ============================================================================
+  # ENGINE
+  # ============================================================================
+
+  engine:
+    name: Engine
+    runs-on: [self-hosted, wsl]
+    defaults:
+      run:
+        working-directory: apps/engine
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        id: setup
+        run: pip install -r requirements-dev.txt
+
+      - name: Ruff
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: ruff check --no-cache --output-format concise .
+
+      - name: What each part may import
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        env:
+          PYTHONPATH: src
+        run: lint-imports --no-cache
+
+      - name: Tests
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: python -m pytest
+
+  # ============================================================================
   # SCHEDULER
   # ============================================================================
 
@@ -505,7 +544,7 @@ jobs:
   images:
     name: Images
     runs-on: [self-hosted, wsl]
-    needs: [backend, frontend, web, api, contracts, infra, scheduler]
+    needs: [backend, frontend, web, api, engine, contracts, infra, scheduler]
     if: ${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v0') && github.event_name != 'pull_request' }}
     permissions:
       contents: read
@@ -704,6 +743,7 @@ jobs:
       - frontend
       - web
       - api
+      - engine
       - images-check
       - images
       - contracts

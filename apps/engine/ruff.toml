@@ -1,0 +1,9 @@
+# Pyflakes, complexity, import order, pyupgrade, bugbear and pycodestyle warnings.
+target-version = "py314"
+src = ["src"]
+
+[lint]
+select = ["F", "C901", "I", "UP", "B", "W"]
+
+[lint.mccabe]
+max-complexity = 10

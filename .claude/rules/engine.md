@@ -9,7 +9,7 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 
 | Rule | Checked by |
 |---|---|
-| `season` and `match` share only `shared/` (ages, positions, sizes, ranking, kinds of plays, database access) | import-linter, to write |
+| `season` and `match` share only `shared/` (ages, positions, sizes, ranking, kinds of plays, database access) | import-linter (`apps/engine/.importlinter`) |
 | A season is written in one transaction, complete or not at all, for a year named in the command; run again for that year, it changes nothing | tests: a failure midway, a lost answer, to write |
 | A season is made only from a closed one: every expected fixture once, finished or forfeit | test: missing, doubled, invalid, live, late, `no_result`, to write |
 | `match` writes only on the connection that holds its lock; lost, it stops, takes the lock again, rebuilds from what was committed and reads back an uncertain commit | test with two engines, to write |
@@ -30,10 +30,12 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | A team not where its place said carries one of the eight reason codes, beside the record of a tie if there was one | figure checks, to write; the database allows only the eight |
 | The ranking passes the same worked examples as the API | shared fixture file, to write |
 | Figures add up: periods to the score, players' points to the team's, plus-minus to five times the margin | figure checks on the seeded league, to write |
-| The engine reports faults to Sentry and its delay to `/metrics` | boot test, to write |
+| The engine reports faults to Sentry | `tests/test_commands.py`: a failed start, a fault while it runs |
+| Its delay to `/metrics` | boot test, to write |
+| It is healthy only while its loop turns, and stops when asked | `tests/test_commands.py`, `images-check` |
 | Any change to the simulator updates the committed season sample report | `test_season_sample`, to port |
 | The demo league and the journeys' data come from `season` with a few committees, no seed of their own | e2e setup calls `season`, to write |
-| Ruff clean | `engine` job, to port |
+| Ruff clean | `engine` job |
 
 Kept out of CI on purpose: the statistical acceptance of ADR 0008 (`tests/engine_acceptance.py`), run by hand when the engine's play changes.
 
@@ -57,6 +59,8 @@ From each library's documentation at the installed version. Checked 2026-12-24, 
 **prometheus_client 0.27** (documentation, read 2026-12-24). Every metric registers in the global `REGISTRY` when it is created, and a second metric with the same name raises `ValueError`: create metrics at module level, never in a function called twice. Tests pass their own `CollectorRegistry()` or `registry=None`. Multiprocess mode, needed only if several processes serve one `/metrics`: `PROMETHEUS_MULTIPROC_DIR` is set by the start-up script, not from Python, and the directory is wiped before each start; a fresh registry with a `MultiProcessCollector` is built per scrape; Info, Enum, `set_function` gauges and custom collectors do not work there, and a gauge picks a mode (`livesum`, `max`, ...).
 
 **Faker 40** (seeding page, read 2026-12-24). All instances share one `random.Random`: `Faker.seed()` seeds that shared generator, `fake.seed_instance()` gives one instance its own; tests that compare outputs seed the instance. The same seed gives the same names only with the same Faker version: results may change between patch versions, so the pin stays at the patch number and a bump updates the committed season sample.
+
+**sentry-sdk 3** (source of 3.1.0, read 2026-12-28). `data_collection` replaces `send_default_pii`: every category left out is collected, the variables of each stack frame included. A line logged as an error is no longer a report: `LoggingIntegration(event_level=logging.ERROR)` makes it one.
 
 **pytest 9** (fixtures page and changelog, read 2026-12-27). A fixture is function-scoped unless it says otherwise. A yield fixture that fails before its `yield` runs no teardown: open the connection or transaction last, just before `yield`, and give each resource its own fixture. Teardown runs in reverse order of setup. A fixture wider than a function is not an instance method of a test class (deprecated).
 

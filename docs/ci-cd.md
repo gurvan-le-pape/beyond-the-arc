@@ -18,7 +18,7 @@ A ruleset on `main`, and the same one on `v0`, refuses direct pushes, force-push
 
 ## Pipeline structure
 
-`ci.yml` has twelve jobs:
+`ci.yml` has thirteen jobs:
 
 ```
 backend ─────────┬── sonarcloud   (advisory)
@@ -29,12 +29,13 @@ contracts ───────┤
 infra ───────────┤
 scheduler ───────┤
 web ─────────────┤
-api ─────────────┘
+api ─────────────┤
+engine ──────────┘
 
 images ──────────── promote           (main)
 ```
 
-Jobs run in parallel, as many at once as there are runners, except `images`: on `main` and `v0` it waits for `backend`, `frontend`, `web`, `api`, `contracts`, `infra` and `scheduler`, since pushing an image of `main` deploys it. `sonarcloud` needs `backend` and `frontend` for their coverage reports. `gate` lists in `needs:` every job that can stop a merge or a release, and leaves out `sonarcloud`, which is advisory. Advisory steps inside a job (squawk, knip and jscpd) are `continue-on-error`.
+Jobs run in parallel, as many at once as there are runners, except `images`: on `main` and `v0` it waits for `backend`, `frontend`, `web`, `api`, `engine`, `contracts`, `infra` and `scheduler`, since pushing an image of `main` deploys it. `sonarcloud` needs `backend` and `frontend` for their coverage reports. `gate` lists in `needs:` every job that can stop a merge or a release, and leaves out `sonarcloud`, which is advisory. Advisory steps inside a job (squawk, knip and jscpd) are `continue-on-error`.
 
 Actions are pinned by commit SHA, with the version in a comment. Nothing updates them automatically: Dependabot runs on `ubuntu-latest`, which this repository does not use (see [Runners](#runners)), so it has no configuration here. The [update report](#update-report) lists the new versions. Bump the SHA and the comment by hand. `npm-audit` still reports vulnerable npm packages.
 
@@ -71,6 +72,10 @@ The next version of the site, empty for now: lint, format, types, unit tests and
 ### api
 
 The next version of the API, empty for now: lint, format, types, tests and `nest build`, each run even if an earlier one failed. The tests go through HTTP with the database down, and check that nothing about a visitor reaches the logs or Sentry.
+
+### engine
+
+The next version of the engine, empty for now, on Python 3.14 with `requirements-dev.txt`: ruff, import-linter (`apps/engine/.importlinter`: `season` and `match` share only `shared`) and pytest, each run even if an earlier one failed. The tests start the two commands as the image does, against a Sentry of their own, and read everything it receives.
 
 ### scheduler
 
@@ -144,7 +149,7 @@ docker run --rm --network host -e TEST_DATABASE_URL=postgres://postgres:test@loc
 
 ### images-check, images
 
-Both use the composite action `.github/actions/build-images`: build the production images (`scripts/ci/images.sh`) on the host Docker daemon, whose layer cache outlives the job, scan them with `scripts/ci/trivy-scan.sh` (see [Image scan](#image-scan)), then start them with `scripts/ci/boot-check.sh`. That script migrates a throwaway `postgres:18.7`, imports the scheduler's entry point, starts the backend and requests `/api/health/live` and `/api/leagues`, then starts the frontend against it and requests two pages, then starts `web` and requests its two. `api` starts on an empty PostgreSQL of its own, must be ready, then must say it is not once that database stops. A container that exits or doesn't answer within 60 s fails the job, which prints its logs. To run it locally, from the repo root: `scripts/ci/boot-check.sh`.
+Both use the composite action `.github/actions/build-images`: build the production images (`scripts/ci/images.sh`) on the host Docker daemon, whose layer cache outlives the job, scan them with `scripts/ci/trivy-scan.sh` (see [Image scan](#image-scan)), then start them with `scripts/ci/boot-check.sh`. That script migrates a throwaway `postgres:18.7`, imports the scheduler's entry point, starts the backend and requests `/api/health/live` and `/api/leagues`, then starts the frontend against it and requests two pages, then starts `web` and requests its two. `api` starts on an empty PostgreSQL of its own, must be ready, then must say it is not once that database stops. `engine` runs `season` to its end, then `match`, which must answer `/health` and `/metrics` and stop when asked. A container that exits or doesn't answer within 60 s fails the job, which prints its logs. To run it locally, from the repo root: `scripts/ci/boot-check.sh`.
 
 Then the action runs the end-to-end journeys (`E2E=1`). Before the backend starts, so that no cache keeps an empty answer, `python -m scripts.e2e_seed` in the scheduler image sets up one league's season, Corse with 15 clubs, and has the live engine tick until nothing more tips off: every match more than three hours past is played whole, one inside that window is played up to now and left live. The scheduler would set up all 13 leagues. Once both containers answer, Playwright runs `e2e/` in its own image on the same network, against the production frontend, for desktop and mobile viewports. Every test fails on an uncaught exception in the page or a 5xx response. The frontend's browser bundle calls the API at the URL it was built with, which the network cannot reach (a placeholder here, production's on `main`), so the tests answer those requests from the backend under test. Runs never retry: a test that fails once has a defect to find, in the app or in the test. Locally, from the repo root: `E2E=1 scripts/ci/boot-check.sh`. Against the dev stack (`make up-dev`): `make e2e`, which first requests every route so that the dev server's on-demand compiling does not run into a test's timeout. The `verify` skill (`.claude/skills/verify/`) covers when to use which, and how to check a change's own effect.
 
@@ -159,7 +164,7 @@ A run has exactly one of the two:
 
 The images are `backend` (`prod` target of `docker/backend/Dockerfile`), `backend-migrate` (`migrate` target of the same file, sharing its cached layers), `scheduler` (`docker/scheduler/Dockerfile`) and `frontend` (`prod` target, with `NEXT_PUBLIC_API_URL` and `FRONTEND_URL` as build args and `SENTRY_AUTH_TOKEN` as a BuildKit secret, never a build arg, which would persist in the pushed image config).
 
-`web` and `api` (`docker/web/Dockerfile`, `docker/api/Dockerfile`) are built, scanned, started and pushed with them, but no cluster runs them yet, which `ghcr_cleanup.py` is told in `NOT_DEPLOYED`. `web` takes the same secret, and its `GIT_SHA` build arg, which Sentry's reports name, gives each commit its own build in the layer cache. A failed upload fails its build: the cache would otherwise keep a build whose errors Sentry cannot read.
+`web`, `api` and `engine` (`docker/web/Dockerfile`, `docker/api/Dockerfile`, `docker/engine/Dockerfile`) are built, scanned, started and pushed with them, but no cluster runs them yet, which `ghcr_cleanup.py` is told in `NOT_DEPLOYED`. `web` takes the same secret, and its `GIT_SHA` build arg, which Sentry's reports name, gives each commit its own build in the layer cache. A failed upload fails its build: the cache would otherwise keep a build whose errors Sentry cannot read.
 
 The first push of a new image is refused (`denied`) once it has created the package, empty: rerun the failed job.
 

@@ -28,9 +28,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 # The images scripts/ci/images.sh lists.
-PACKAGES = ("backend", "backend-migrate", "scheduler", "frontend", "web", "api")
+PACKAGES = ("backend", "backend-migrate", "scheduler", "frontend", "web", "api", "engine")
 # Those no cluster runs yet: no overlay pins them, and the registry may not have them.
-NOT_DEPLOYED = {"web", "api"}
+NOT_DEPLOYED = {"web", "api", "engine"}
 KEEP = 30
 KEEP_PROMOTED = 10
 MIN_AGE_DAYS = 2
