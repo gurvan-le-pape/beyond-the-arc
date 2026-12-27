@@ -22,7 +22,7 @@ import psycopg
 from db import connection
 from engine import Engine
 from generation.season_generator import setup_league
-from scheduler import configure_logging
+from utils.logging_utils import configure_logging
 
 logger = logging.getLogger(__name__)
 

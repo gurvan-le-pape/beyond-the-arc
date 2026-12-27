@@ -11,7 +11,7 @@ import pytest
 from db.repositories import match_repository
 from event_rules import EVENT_PLAYER_ROLES
 from records import Event
-from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, play_match, roster
 
 HOME, AWAY = roster(100), roster(100 + ROSTER_SIZE)
 
@@ -19,8 +19,7 @@ HOME, AWAY = roster(100), roster(100 + ROSTER_SIZE)
 @pytest.fixture(scope="module")
 def events():
     random.seed(7)
-    generator = build_generator()
-    return [event for _ in range(60) for event in generator.simulate(HOME, AWAY, STARTS_AT).events]
+    return [event for _ in range(60) for event in play_match(HOME, AWAY, STARTS_AT).events]
 
 
 def test_every_emitted_type_is_in_the_table(events):

@@ -1,22 +1,18 @@
 """
-Every simulated match starts from a possession.
-
-A worker process keeps one MatchSimulator for all the matches it plays, so
-nothing about the match before may decide how the next one opens. The state
-machine's state belongs to each match, so there is nothing to carry over.
+Every match starts from a possession, whatever match was played before it: the
+state machine's state belongs to each match, so there is nothing to carry over.
 """
 
 import random
 
-from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, play_match, roster
 
 
-def test_every_match_a_simulator_plays_opens_on_a_possession():
+def test_every_match_opens_on_a_possession():
     random.seed(5)
-    generator = build_generator()
 
     for _ in range(40):
-        match = generator.simulate(roster(100), roster(100 + ROSTER_SIZE), STARTS_AT)
+        match = play_match(roster(100), roster(100 + ROSTER_SIZE), STARTS_AT)
 
         first_play = next(
             e.event_type for e in match.events

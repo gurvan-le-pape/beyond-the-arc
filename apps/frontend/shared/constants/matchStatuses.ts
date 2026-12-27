@@ -6,7 +6,6 @@ export type MatchStatus = components["schemas"]["MatchResponseDto"]["status"];
 
 export const MatchStatus = {
   SCHEDULED: "scheduled",
-  GENERATING: "generating",
   LIVE: "live",
   COMPLETED: "completed",
   FAILED: "failed",

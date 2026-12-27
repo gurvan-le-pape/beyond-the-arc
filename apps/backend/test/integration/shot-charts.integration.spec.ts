@@ -51,9 +51,10 @@ describe("shot charts", () => {
   ) => {
     await client.query(
       `INSERT INTO match_events
-         (match_id, event_type, occurred_at, player_id, other_player_id, shot_x, shot_y)
-       VALUES ($1, $2, '2099-01-01T12:00:00Z'::timestamptz + make_interval(secs => $3),
-               $4, $5, $6, $7)`,
+         (match_id, event_type, occurred_at, inserted_at, period, clock_seconds,
+          player_id, other_player_id, shot_x, shot_y)
+       SELECT $1, $2, at, at, 1, 600 - $3::int, $4, $5, $6, $7
+       FROM (SELECT '2099-01-01T12:00:00Z'::timestamptz + make_interval(secs => $3::int) AS at) AS moment`,
       [
         matchId,
         eventType,

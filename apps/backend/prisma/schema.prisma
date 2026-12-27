@@ -172,15 +172,14 @@ model MatchEvents {
   eventType     String    @map("event_type") @db.VarChar(50)
   occurredAt    DateTime  @map("occurred_at") @db.Timestamptz
   // The game clock, written by the live engine (ADR 0008): the 1-based period
-  // and the whole seconds left in it. Null on an event the batch scheduler
-  // wrote, whose clock is derived from occurredAt (match-period.ts). The CHECKs
-  // match_events_clock_paired and match_events_clock_range live in migration SQL.
-  period        Int?      @db.SmallInt
-  clockSeconds  Int?      @map("clock_seconds") @db.SmallInt
+  // and the whole seconds left in it. The CHECK match_events_clock_range lives
+  // in migration SQL.
+  period        Int       @db.SmallInt
+  clockSeconds  Int       @map("clock_seconds") @db.SmallInt
   // When the row was written. The CHECK match_events_not_ahead (migration SQL)
   // requires occurredAt <= insertedAt: nothing is written ahead of the moment
-  // it describes. Null on an event the batch scheduler wrote.
-  insertedAt    DateTime? @map("inserted_at") @db.Timestamptz
+  // it describes. No default: the engine writes its tick's instant.
+  insertedAt    DateTime  @map("inserted_at") @db.Timestamptz
   // A shot's location, in metres on the half-court. The CHECK
   // match_events_shot_paired (migration SQL) sets both or neither.
   shotX         Decimal?  @map("shot_x") @db.Decimal(5, 2)
