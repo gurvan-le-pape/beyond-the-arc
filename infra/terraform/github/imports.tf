@@ -1,4 +1,5 @@
-# Everything in this stack exists already: Terraform adopts it, never creates it.
+# What existed before this stack, which adopted it. Only the ruleset and the branch policy
+# of v0 were created by Terraform.
 import {
   to = github_repository.this
   id = "beyond-the-arc"

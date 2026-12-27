@@ -5,14 +5,15 @@ needs only its own token:
 
 | Stack | Manages | State key |
 |---|---|---|
-| `github/` | repository, `main` ruleset, repository variables, the `build` and `staging` environments and their variables | `github/terraform.tfstate` |
+| `github/` | repository, `main` and `v0` rulesets, repository variables, the `build` and `staging` environments and their variables | `github/terraform.tfstate` |
 | `cloudflare/` | `beyondthearc.app` zone, its DNS records, cache, firewall and rate-limit rules, the Access applications of Grafana and staging, with their policies, the `bta-db-backups` R2 bucket with its lock and lifecycle rules | `cloudflare/terraform.tfstate` |
 | `hetzner/` | the two servers (`bta-prod-k3s`, `bta-staging-k3s`), their IPv4 primary IPs, the firewall they share | `hetzner/terraform.tfstate` |
 
 Terraform imports what exists. Nothing here creates a server, a volume, a bucket or a
 repository, and every imported resource that holds data carries `prevent_destroy`. The
-only resources it creates are rules on an imported resource that the provider cannot
-import: the R2 bucket lock and lifecycle rules (`cloudflare/r2.tf`).
+only resources it creates are rules on an imported resource: the R2 bucket lock and
+lifecycle rules, which the provider cannot import (`cloudflare/r2.tf`), and what protects
+the branch `v0` and lets it build (`github/main.tf`).
 Secrets stay out of Terraform: a managed secret's value would land in the state.
 
 ## Running it
