@@ -20,11 +20,10 @@
       "customType": "regex",
       "description": "The PostgreSQL the CI starts and the docs name, which is the one production runs",
       "managerFilePatterns": [
-        "/^\\.github/workflows/ci\\.yml$/",
-        "/^scripts/ci/boot-check\\.sh$/",
+        "/^scripts/ci/\\.postgres-image$/",
         "/^docs/(ci-cd|infrastructure)\\.md$/"
       ],
-      "matchStrings": ["(?<depName>postgres):(?<currentValue>\\d+\\.\\d+)"],
+      "matchStrings": ["(?<depName>postgres):(?<currentValue>\\d+\\.\\d+)(?:@(?<currentDigest>sha256:[a-f0-9]{64}))?"],
       "datasourceTemplate": "docker"
     }
   ],

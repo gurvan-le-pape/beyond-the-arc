@@ -9,19 +9,19 @@ paths: ["apps/**", "docs/**", "docker/**", "infra/**", "e2e/**", "scripts/**", "
 |---|---|
 | Only the engine writes, and never leagues, committees or clubs; the API's role only reads, and not the engine's notes; neither role migrates | integration tests as each real role, after migrations and after a restore, to write |
 | Lists stored in a row are whole: no NULL inside, no empty list of plays, no negative period | a test per refusal, to write |
-| A schema change is a new migration; one already merged is never edited | `contracts`, to port |
+| A schema change is a new migration; one already merged is never edited | `contracts` |
 | CHECK constraints, generated columns and partial indexes are hand-written in the migration SQL first, then `prisma db pull` updates the schema file; every CHECK is named | a test per refusal; squawk, to port, for unsafe operations |
 | A migration leaves a schema the running release still works with | `images-check` previous release, to port |
 | A migration that must be all-or-nothing says `BEGIN`/`COMMIT` itself | review |
 | The OpenAPI file and the web's generated types are fresh | `contracts`, to port |
-| The eight tool versions shared by `web` and `api` are equal | `contracts`, to write: a differing version |
-| One Node version, in `.nvmrc` (it comes with `apps/web`), read by CI, images and local stack | `contracts`, to write: another version named anywhere |
-| Every image pinned by digest | `contracts`, to write: a `FROM` without `@sha256` |
-| Exact versions; the engine's requirements pinned with `==` | lockfiles; `contracts`, to write: an unpinned line |
-| No known high advisory in production dependencies | `npm audit`, to port; `pip-audit`, to write |
-| No secret in clear in the repository; cluster secrets are sealed | secret scan, to write |
+| A package that `web` and `api` both name has one version | `contracts` |
+| One Node version, in `.nvmrc`, read by CI, images and local stack | `contracts`: another version named anywhere, the old site's images left out |
+| Every image pinned by digest | `contracts`; the old site's images and Compose file are left out until they go |
+| Exact versions; the engine's requirements pinned with `==` | lockfiles; `contracts`: an unpinned line |
+| No known high advisory in production dependencies | `contracts` (`scripts/ci/audit.sh`): high or critical for `web` and `api`, any for the engine |
+| No secret in clear in the repository; cluster secrets are sealed | `contracts`: gitleaks on each commit of a pull request |
 | No client address, personal data or request body in logs, metric labels or Sentry | `apps/web/src/sentry.options.spec.ts` for the site's reports; `apps/api/test/app.spec.ts` for the API's logs and reports (caller's address, headers, cookies, query, body); `apps/engine/tests/test_commands.py` for the engine's. An error's own message is covered in none: an address checks its input before the database sees it, review |
-| A document's links, file paths and `make` targets exist | `contracts` link check, to write |
+| A document's links, file paths and `make` targets exist | `contracts`; a file named before it exists is in `PLANNED` (`scripts/ci/contracts.py`) |
 | Cloudflare is emptied by the cluster (after each sync, at the end of `season`), never from CI or by hand | review |
 | Every alert links to its section of `docs/operations.md` | `contracts`, to write: a dead alert link |
 

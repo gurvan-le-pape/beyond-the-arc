@@ -37,7 +37,7 @@ make e2e                # journeys against the running stack
 | Run the skill `v1-before-push`, kept on the owner's computer, before each push: checks, proof, approved pages, a second reader with a fresh context who also looks for the checks the change owns | review |
 | Merge commit, never squash; one merge at a time, `main` CI and staging finished before the next | review: the ruleset allows every merge method |
 | `gate` green before merging | ruleset, exists |
-| No open Sonar finding: fix it; only the owner approves an exception. No analysis is not a clean one. Coverage and duplication are measured, not required | `sonarcloud` in `gate`, to write |
+| No open Sonar finding: fix it; only the owner approves an exception. No analysis is not a clean one. Coverage and duplication are measured, not required | `sonarcloud`, in `gate`; it is green when Sonar does not answer, and says so |
 | The agent merges on proof: `gate` green, the change's own proof seen, nothing left from the second reader. Anything that touches production, Cloudflare, GitHub settings, a token, a cost or data to delete waits for the owner's yes. Nothing is merged on `main` while the release candidate is frozen | review |
 | A fix to the old site goes to branch `v0`, fixes only | ruleset on `v0`, exists; fixes only: review |
 | Updates: at most one PR per app from each Monday report, a security fix the same day, a major alone after its migration guide, releases 7 days old | Renovate report, to port; review |
@@ -49,10 +49,10 @@ make e2e                # journeys against the running stack
 | Never | Why | Checked by |
 |---|---|---|
 | `prisma migrate dev` against anything but the local database | it can drop and recreate data | `make migration` refuses a non-local URL, to write |
-| Edit a migration once merged | `migrate deploy` silently ignores the edit | `contracts`, to port |
+| Edit a migration once merged | `migrate deploy` silently ignores the edit | `contracts` |
 | Change a cluster by hand, except by a procedure of `docs/operations.md` (promoting a `v0` fix, the way back once the owner has asked for it, replaying a `no_result` match, a restore test); the switch-day acts only with the owner's go | Argo CD owns both clusters; CI holds no cluster access | no credentials in CI, exists; review |
 | Run the season command on production before staging | a season is written once a year and never undone lightly | review |
-| Run the load test from CI or against production | it needs staging and many minutes | `ci.yml` holds no k6, to write |
+| Run the load test from CI or against production | it needs staging and many minutes | `contracts`: k6 named in a workflow |
 | Heavy local checks while CI runs | the runners share this machine; the local database restarted on 2026-12-23 | review; the 6-processor ceiling limits the damage; each CI job fails without its limit, to write |
 | Add a library without a reason in its pull request | each one is code to keep updated and audited | review |
 

@@ -72,14 +72,6 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm test -- --coverage --coverageReporters=lcov
 
-      - name: Upload coverage report
-        if: ${{ !cancelled() && steps.unit.outcome == 'success' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: backend-coverage
-          path: apps/backend/coverage/lcov.info
-          retention-days: 7
-
       - name: Build
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run build
@@ -93,7 +85,8 @@ jobs:
         run: |
           docker rm -fv "$PG" >/dev/null 2>&1 || true
           docker run -d --name "$PG" --network "container:$(hostname)" \
-            -e POSTGRES_PASSWORD=test -e POSTGRES_DB=beyondthearc_test postgres:18.7
+            -e POSTGRES_PASSWORD=test -e POSTGRES_DB=beyondthearc_test \
+            "$(< ../../scripts/ci/.postgres-image)"
           for _ in $(seq 1 60); do
             # Over TCP: during initialisation the server listens on its Unix socket only.
             if docker exec "$PG" pg_isready -q -h 127.0.0.1 -U postgres -d beyondthearc_test; then
@@ -180,14 +173,6 @@ jobs:
         id: unit
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run test -- --coverage
-
-      - name: Upload coverage report
-        if: ${{ !cancelled() && steps.unit.outcome == 'success' }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: frontend-coverage
-          path: apps/frontend/coverage/lcov.info
-          retention-days: 7
 
   # ============================================================================
   # WEB
@@ -348,7 +333,7 @@ jobs:
         run: ruff check --no-cache --output-format concise .
 
   # ============================================================================
-  # CONTRACTS: MIGRATIONS, OPENAPI, BARRELS, DEPENDENCY RULES
+  # CONTRACTS: VERSIONS, IMAGES, DOCUMENTS, SECRETS, ADVISORIES, THEN THE OLD SITE'S
   # ============================================================================
 
   # Same shape as `backend`. The order matters: dependency-cruiser needs the root
@@ -366,8 +351,28 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      # Each check refuses a planted mistake, before it is trusted with the repository.
+      - name: The checks themselves
+        run: python -m unittest discover -s scripts/ci
+
+      - name: What the files must agree on
+        if: ${{ !cancelled() }}
+        run: python scripts/ci/contracts.py "$BASE_SHA"
+
+      - name: No secret in the commits
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        # With pipefail, so that a git that fails fails the step.
+        shell: bash
+        run: git log -p --cc "$BASE_SHA..HEAD" | scripts/ci/secret-scan.sh
+
+      # The old site's migrations. contracts.py reads those of apps/api.
       - name: Fail on a changed migration
-        if: github.event_name == 'pull_request'
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
@@ -474,6 +479,10 @@ jobs:
             echo "::error::Generated barrels are stale. Run 'make barrels' (or 'npm run barrels' in apps/backend) and commit the result."
             exit 1
           }
+
+      - name: No known advisory in what V1 ships
+        if: ${{ !cancelled() && steps.root.outcome == 'success' }}
+        run: scripts/ci/audit.sh
 
   # ============================================================================
   # IMAGES
@@ -692,16 +701,14 @@ jobs:
         run: scripts/ci/lint-infra.sh
 
   # ============================================================================
-  # REPORT (advisory, not a deploy gate)
+  # SONAR
   # ============================================================================
 
-  # Runs only while the repository variable SONAR_ENABLED is `true`.
+  # Fails on an open finding, never on coverage or duplication. When Sonar does not
+  # answer, the job is green and says the findings were not checked.
   sonarcloud:
     name: SonarCloud Analysis
     runs-on: [self-hosted, wsl]
-    needs: [backend, frontend]
-    if: vars.SONAR_ENABLED == 'true'
-    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -709,22 +716,29 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Download backend coverage
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: backend-coverage
-          path: apps/backend/coverage
-
-      - name: Download frontend coverage
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: frontend-coverage
-          path: apps/frontend/coverage
-
       - name: SonarCloud Scan
+        id: scan
+        continue-on-error: true
+        timeout-minutes: 10
         uses: SonarSource/sonarqube-scan-action@22918119ff8e1ca75a623e15c8296b6ea4fbe28f # v8.2.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+      - name: No open finding
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          # The analysis is ready some seconds after the scan. Without a scan, none is coming.
+          WAIT: ${{ steps.scan.outcome == 'success' && 300 || 0 }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ -n "$NUMBER" ]; then
+            scripts/ci/sonar-findings.sh pr "$NUMBER" "$HEAD_SHA"
+          elif [ "$GITHUB_REF" = refs/heads/main ]; then
+            scripts/ci/sonar-findings.sh main "$GITHUB_SHA"
+          else
+            echo "::warning::Sonar reads pull requests and main only. Findings NOT CHECKED."
+          fi
 
   # ============================================================================
   # GATE
@@ -749,6 +763,7 @@ jobs:
       - contracts
       - infra
       - scheduler
+      - sonarcloud
     steps:
       - name: Fail unless every job succeeded
         env:

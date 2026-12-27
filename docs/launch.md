@@ -12,7 +12,7 @@ V1 opens only when every line below is ticked, each with a link to its proof, an
 | 6 | Both backups of the filled production database were restored within their marks | The restore report | Agent | |
 | 7 | The switch and the way back were rehearsed and timed, with the access they need: the branch move on the lab, the Cloudflare part on staging. On the way back, the old site was healthy before the route moved | The rehearsal report | Agent | |
 | 8 | A person went through the site with a screen reader, on a phone and on a computer | Notes of the pass | A person | |
-| 9 | No known high advisory in production dependencies | The audit job's run | Machine | |
+| 9 | No known high advisory in production dependencies | The `contracts` job's run | Machine | |
 | 10 | Alerts reach the owner's phone, one test of each level | The two messages received | Owner | |
 | 11 | Recovery codes for Hetzner, Cloudflare and GitHub are saved, and the alerts mailbox is recovered | The owner says so | Owner | |
 | 12 | Every token and certificate is dated more than 30 days ahead | The dated list in `docs/operations.md` | Agent | |

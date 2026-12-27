@@ -85,7 +85,7 @@ fi
 
 docker network create "$network" > /dev/null
 docker run -d --name "$database" --network "$network" \
-  -e POSTGRES_PASSWORD=boot -e POSTGRES_DB=boot postgres:18.7 > /dev/null
+  -e POSTGRES_PASSWORD=boot -e POSTGRES_DB=boot "$(< scripts/ci/.postgres-image)" > /dev/null
 
 # Over TCP: during initialisation the server listens on its Unix socket only.
 elapsed=0
@@ -132,7 +132,7 @@ serves_commit "$v1_web" http://127.0.0.1:3000/version.json
 # The API on an empty database of its own: ready with it, not ready once it stops, alive
 # all along.
 docker run -d --name "$v1_database" --network "$network" \
-  -e POSTGRES_PASSWORD=boot -e POSTGRES_DB=boot postgres:18.7 > /dev/null
+  -e POSTGRES_PASSWORD=boot -e POSTGRES_DB=boot "$(< scripts/ci/.postgres-image)" > /dev/null
 docker run -d --name "$v1_api" --network "$network" \
   -e DATABASE_URL="postgres://postgres:boot@$v1_database:5432/boot" "$prefix/api:$tag" > /dev/null
 wait_for "$v1_api" http://127.0.0.1:4000/api/health/ready

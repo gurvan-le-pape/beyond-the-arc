@@ -1,0 +1,242 @@
+"""What must stay true between the files of the repository, one function per rule. Run
+from the repo root:
+
+    python3 scripts/ci/contracts.py [<base commit of the pull request>]
+
+Every rule runs, each problem is one line, and any problem fails. Without a base commit
+the rule on migrations, which compares with it, is left out.
+"""
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+# The old site's files, which no rule on images and Node reads: its Dockerfiles follow
+# their tags. Its Compose file is also the local stack.
+OLD_SITE = re.compile(r"docker/(backend|frontend|scheduler)/|docker/docker-compose\.yml$")
+# This repository's own images, which the overlays of infra/k8s/app pin.
+OWN_IMAGES = "ghcr.io/gurvan-le-pape/beyond-the-arc/"
+# Named by the documents before they exist (docs/build-order.md). One that exists must
+# leave this list.
+PLANNED = {
+    "docs/addresses.md",
+    "docs/engine.md",
+    "docs/load-tests/",
+    "make check-web",
+    "make migration",
+    "make up",
+}
+
+
+def tracked(root, *patterns):
+    names = subprocess.check_output(["git", "-C", root, "ls-files", "--", *patterns], text=True)
+    return [name for name in names.splitlines() if (root / name).is_file()]
+
+
+def lines(root, *patterns):
+    """(file, line number, line) of the tracked files, comments left out."""
+    for name in tracked(root, *patterns):
+        command = ""
+        for number, line in enumerate((root / name).read_text().splitlines(), 1):
+            if line.lstrip().startswith("#"):
+                continue
+            command += line
+            # One command over several lines is one line, numbered by its last.
+            if command.endswith("\\"):
+                command = command[:-1] + " "
+                continue
+            yield name, number, command
+            command = ""
+
+
+def tool_versions(root):
+    """A package that web and api both name has one version; Sentry's count as one."""
+
+    def installed(app):
+        lock = json.loads((root / f"apps/{app}/package-lock.json").read_text())["packages"]
+        named = {**lock[""].get("dependencies", {}), **lock[""].get("devDependencies", {})}
+        return {
+            "@sentry" if name.startswith("@sentry/") else name: lock[f"node_modules/{name}"]["version"]
+            for name in named
+        }
+
+    web, api = installed("web"), installed("api")
+    return [
+        f"{name} is {web[name]} in apps/web and {api[name]} in apps/api"
+        for name in sorted(web.keys() & api.keys())
+        if web[name] != api[name]
+    ]
+
+
+def node_version(root):
+    """The version of .nvmrc is the only one named."""
+    expected = (root / ".nvmrc").read_text().strip()
+    named = re.compile(r"\bnode:(v?\d[\w.]*|(?:lts|latest|current|alpine|slim)\b)|\bnode-version: *[\"']?([\w.]+)")
+    return [
+        f"{name}:{number} names Node {version}, .nvmrc says {expected}"
+        for name, number, line in lines(root, "docker", ".github", "scripts/ci", "e2e", "Makefile", ":!*/test_*.py")
+        if not OLD_SITE.match(name)
+        for match in named.finditer(line)
+        if (version := match[1] or match[2]) != expected
+    ]
+
+
+# An image where one is always declared, whatever its tag.
+DOCKERFILE = re.compile(r"^\s*(?:FROM(?: --\S+)*|COPY(?: --\S+)*? --from=) *([^\s\"']+)")
+YAML = re.compile(r"^\s*(?:- )?(?:image:|uses: docker://) *[\"']?([^\s\"']+)")
+# Elsewhere, a name with a version: `postgres:18.7` in a `docker run`.
+VERSIONED = re.compile(r"(?<![\w$./@{}:-])([a-z][a-z0-9._/-]*:(?:v?\d[\w.-]*|latest|lts[\w.-]*|alpine[\w.-]*))(?!\S*@sha256:)")
+# `api:3000`, a host and its port.
+PORT = re.compile(r"[^/]+:\d{4,5}$")
+
+
+def _images(name, line, stages):
+    """The images a line names without their digest."""
+    declared = (DOCKERFILE if name.endswith("Dockerfile") else YAML).match(line)
+    if declared:
+        image = declared[1]
+        own = image.startswith((OWN_IMAGES, "$")) or image == "scratch" or image in stages
+        # `COPY --from=0`: a stage by its number.
+        return [] if own or image.isdigit() or "@sha256:" in image else [image]
+    if not re.match(r"scripts/ci/|\.github/|.*image$", name) and not re.search(r"\bdocker (run|create|pull)\b", line):
+        return []
+    return [image for image in VERSIONED.findall(line) if not PORT.fullmatch(image)]
+
+
+def image_digests(root):
+    """Every image is named with its digest."""
+    problems, stages = [], {}
+    for name, number, line in lines(root, "docker", "infra", ".github", "scripts/ci", "Makefile"):
+        if OLD_SITE.match(name) or not re.search(r"Dockerfile|Makefile|\.ya?ml$|\.sh$|image$", name):
+            continue
+        known = stages.setdefault(name, set())
+        problems += [f"{name}:{number} names {image} without its digest" for image in _images(name, line, known)]
+        known.update(re.findall(r"^FROM .* AS (\S+)", line, re.IGNORECASE))
+    return problems
+
+
+def engine_pins(root):
+    """Every package the engine installs has one exact version."""
+    return [
+        f"{name}:{number} is not pinned with ==: {line}"
+        for name, number, line in lines(root, "apps/engine/requirements*.txt")
+        if line.strip() and not re.match(r"-r \S+$|[\w.-]+(\[[\w,-]+\])?==\d[\w.]*( *;.*)?( +#.*)?$", line)
+    ]
+
+
+def load_tests(root):
+    """No workflow runs the load test."""
+    return [
+        f"{name}:{number} names k6: the load test never runs from CI"
+        for name, number, line in lines(root, ".github")
+        if re.search(r"\bk6\b", line)
+    ]
+
+
+def edited_migrations(root, base):
+    """A migration that is merged is never changed."""
+    changed = subprocess.check_output(
+        ["git", "-C", root, "diff", "--no-renames", "--name-status", "--diff-filter=a", f"{base}...HEAD",
+         "--", "apps/api/prisma/migrations"],
+        text=True,
+    )
+    return [
+        f"{line.split()[1]} is merged: databases that applied it ignore the change, add a migration instead"
+        for line in changed.splitlines()
+    ]
+
+
+def _headings(text):
+    """The anchors GitHub gives the headings of a document."""
+    seen, anchors = {}, set()
+    for heading in re.findall(r"^#+ +(.+)$", re.sub(r"^\s*```.*?^\s*```", "", text, flags=re.M | re.S), re.M):
+        words = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading).replace("`", "").replace("*", "")
+        anchor = re.sub(r"[^\w\- ]", "", words.strip().lower()).replace(" ", "-")
+        repeat = seen.get(anchor, 0)
+        seen[anchor] = repeat + 1
+        anchors.add(f"{anchor}-{repeat}" if repeat else anchor)
+    return anchors
+
+
+# `[a](b "title")`, `[a]: b`, `<img src="b">`.
+LINK = re.compile(r"""\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)|^\[[^\]^][^\]]*\]: +(\S+)|(?:src|href)="([^"]+)\"""", re.M)
+
+
+def _dead_links(root, name, prose):
+    for link in LINK.findall(re.sub(r"`[^`\n]*`", "", prose)):
+        link = "".join(link)
+        if re.match(r"\w+:", link):
+            continue
+        path, _, anchor = link.partition("#")
+        target = (root / name).parent / path if path else root / name
+        if not target.exists():
+            yield f"{name} links to {link}, which does not exist"
+        elif anchor and target.suffix == ".md" and anchor not in _headings(target.read_text()):
+            yield f"{name} links to {link}, which no heading makes"
+
+
+def documents(root):
+    """The links, the paths and the `make` targets that the documents name exist."""
+    problems = []
+    targets = set(re.findall(r"^([a-z][\w-]*):", (root / "Makefile").read_text(), re.M))
+    folders = {name.split("/")[0] for name in tracked(root) if "/" in name}
+
+    def exists(name, known):
+        if known.startswith("make "):
+            return known.removeprefix("make ") in targets
+        # From the root, or from the document's own folder.
+        if (root / known).exists() or ((root / name).parent / known).exists():
+            return True
+        # Made by a command: installed packages, reports.
+        return subprocess.run(["git", "-C", root, "check-ignore", "-q", known]).returncode == 0
+
+    problems += [
+        f"{known} exists: take it out of PLANNED in scripts/ci/contracts.py"
+        for known in sorted(PLANNED)
+        if (known.startswith("make ") and exists("", known)) or (root / known).exists()
+    ]
+    for name in tracked(root, "*.md"):
+        text = (root / name).read_text()
+        prose = re.sub(r"^\s*```.*?^\s*```", "", text, flags=re.M | re.S)
+        problems += _dead_links(root, name, prose)
+        # A decision record keeps the names of its day.
+        if name.startswith("docs/adr/"):
+            continue
+        # In a sentence, only between backquotes: "make sure" is no target.
+        blocks = "\n".join(re.findall(r"^\s*```.*?^\s*```", text, flags=re.M | re.S))
+        make = r"make ([a-z][\w-]*)(?![\w*-])"
+        targets_named = re.findall(rf"^\s*{make}", blocks, re.M) + re.findall(rf"`{make}", prose)
+        named = {f"make {target}" for target in targets_named} | {
+            path
+            for code in re.findall(r"`([^`\n]+)`", prose)
+            if not code.startswith("git ")  # a branch may be named docs/fix
+            for path in (word.partition("#")[0] for word in code.split())
+            if "/" in path and path.split("/")[0] in folders and re.fullmatch(r"[\w./@\[\]()-]+", path)
+        }
+        problems += [
+            f"{name} names {known}, which does not exist"
+            for known in sorted(named - PLANNED)
+            if not exists(name, known)
+        ]
+    return problems
+
+
+RULES = (tool_versions, node_version, image_digests, engine_pins, load_tests, documents)
+
+
+def main():
+    root = Path.cwd()
+    results = [(rule, rule(root)) for rule in RULES]
+    if len(sys.argv) > 1 and sys.argv[1]:
+        results.append((edited_migrations, edited_migrations(root, sys.argv[1])))
+    for rule, problems in results:
+        print(f"{'FAILED' if problems else 'ok':6} {rule.__doc__}")
+        for problem in problems:
+            print(f"::error::{problem}")
+    sys.exit(any(problems for _, problems in results))
+
+
+if __name__ == "__main__":
+    main()

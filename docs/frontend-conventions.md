@@ -321,11 +321,11 @@ Make fixtures differ wherever the rule decides. If every championship is U13, "i
 
 Break the rule in the source and the test must fail; a test that still passes is rewritten or deleted. For a file of rules, `npm run mutate -- --mutate <files>` (Stryker) does this systematically: it lists every change no test notices, to sort into real gaps and noise. By hand, never in CI, and its score is never a target — see `.claude/skills/mutation-check`.
 
-**Coverage is measured, not targeted.** Everything under `app/`, `features/` and `shared/` counts: the `frontend` CI job reports it to Sonar, whose gate asks for 80% on a pull request's new lines. That gate is advisory — the required check is `gate`, and Sonar's verdict is not part of it — and a test written to reach it, rather than to protect a rule, is the kind this section rules out. `npx vitest run --coverage` prints the summary locally and writes the HTML report to `coverage/lcov-report/`.
+**Coverage is measured, not targeted.** Everything under `app/`, `features/` and `shared/` counts, no check asks for a figure, and a test written to raise it, rather than to protect a rule, is the kind this section rules out. `npx vitest run --coverage` prints the summary locally and writes the HTML report to `coverage/lcov-report/`.
 
 `styles/contrast.spec.ts` is the one test over the stylesheet rather than code: it reads every colour token in the three themes and fails CI on any promised text/background pair below its WCAG floor. See the design system section of [`frontend.md`](./frontend.md#design-system).
 
-Spec files are excluded from Sonar coverage sources. So is test data shared between specs, which goes in a `*Fixtures.ts` beside them (`championshipFixtures.ts`, `matchEventsFixtures.ts`): ESLint lifts `max-params` for its row builders.
+Test data shared between specs goes in a `*Fixtures.ts` beside them (`championshipFixtures.ts`, `matchEventsFixtures.ts`): ESLint lifts `max-params` for its row builders.
 
 ---
 
