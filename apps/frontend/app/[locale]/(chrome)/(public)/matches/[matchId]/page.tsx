@@ -73,14 +73,12 @@ export default async function MatchSummaryPage({
 
   // Only an upcoming match compares the two teams, so no other pays for the
   // standings. Without them the page still says when the match tips off.
-  const isUpcoming =
-    match.status === MatchStatus.SCHEDULED ||
-    match.status === MatchStatus.GENERATING;
-  const standings = isUpcoming
-    ? await standingsService
-        .getByPoolId(match.pool.id)
-        .catch(handleOptionalServerError)
-    : null;
+  const standings =
+    match.status === MatchStatus.SCHEDULED
+      ? await standingsService
+          .getByPoolId(match.pool.id)
+          .catch(handleOptionalServerError)
+      : null;
 
   const { stats, homeTeamStats, awayTeamStats } = playerMatchStats;
   const homeTeam = buildMatchTeam(
