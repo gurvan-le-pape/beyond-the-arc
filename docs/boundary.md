@@ -85,7 +85,7 @@ How stale a page can be is the combination of:
 
 The match card and the timeline present the scheduler's output as basketball: `overtime`, `forfeit`, the event roles (who shot, who assisted, who fouled), and the absence of draws (enforced by the `no_draws_allowed` constraint on `matches`). The frontend checks none of it.
 
-**Breaks when:** the simulator changes what a field means. Run the season sample (see `CLAUDE.md`) before and after, and look at a match page — the aggregate numbers alone do not show a label that now lies.
+**Breaks when:** the simulator changes what a field means. Run the season sample (`python -m tests.season_sample`, in `apps/scheduler`, on Python 3.14) before and after, and look at a match page — the aggregate numbers alone do not show a label that now lies.
 
 ## 7. What a DTO contains
 

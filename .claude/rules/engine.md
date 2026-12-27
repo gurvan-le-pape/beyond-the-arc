@@ -1,0 +1,63 @@
+---
+description: The engine. Rules with their checks, then the library traps.
+paths: ["apps/engine/**"]
+---
+
+# Engine
+
+Two commands. `season`: once a year, by hand, staging first. `match`: all the time. The rules in full: `docs/engine.md` (from step 2); the site's `/season-rules` page is the visitors' short version of it.
+
+| Rule | Checked by |
+|---|---|
+| `season` and `match` share only `shared/` (ages, positions, sizes, ranking, kinds of plays, database access) | import-linter, to write |
+| A season is written in one transaction, complete or not at all, for a year named in the command; run again for that year, it changes nothing | tests: a failure midway, a lost answer, to write |
+| A season is made only from a closed one: every expected fixture once, finished or forfeit | test: missing, doubled, invalid, live, late, `no_result`, to write |
+| `match` writes only on the connection that holds its lock; lost, it stops, takes the lock again, rebuilds from what was committed and reads back an uncertain commit | test with two engines, to write |
+| Teams level at a deciding place: wins, then difference, in the matches between all of them, worked out once and never again among fewer; points scored; then the draw; never an id. The rank shown stays shared, the decision is recorded once, on the new season's row | shared examples; tests: rebuilt from the stored season, the draw favours no number, to write |
+| A new season never changes a past season; no replay in one | test: past rows identical before and after, a replay refused, to write |
+| Nothing runs `season` on a schedule | `contracts`: no CronJob for it in `infra/k8s`, to write |
+| Each batch of plays is written with the score, clock, players on court, statistics and the engine's notes, in one transaction | test: stop at a random moment, load, finish identically, to adapt `test_resume` |
+| The notes carry a version; a release reads the previous version's notes, or goes out when nothing is being played | test against committed notes of the previous version, to write |
+| At the final whistle the match is counted again from its plays, never from the running totals, and must agree before the result is written | test, to write |
+| The live rows are removed and the finished row written in the same transaction | test, to write |
+| A forfeit is decided before the start: 20–0, no plays, no statistics | database check; test, to adapt `test_forfeits` |
+| No loss by default during play: two players always remain | property test, to write |
+| Only a failure shown to be local to one match makes it `no_result` while the others play; a shared or unknown failure stops the engine, alerts, and resumes from what was committed; never an automatic replay, an invented result or a forfeit; the saved point is kept | tests: a local fault, a shared fault, to write; alert rule |
+| Before writing: a club belongs to its championship's league or committee, a player in plays is on one of the two rosters | test with a wrong club and a stranger, to write |
+| A birth year belongs to one category | `test_birthdates`, to adapt |
+| Teams of 8 to 12; every player who can have a team has one | season figure checks, to write |
+| At a season's end, what a team's page announces (up, down, stays) equals what the next season does; during it, "in line for", never "promoted" | season figure checks, to write |
+| A team not where its place said carries one of the eight reason codes, beside the record of a tie if there was one | figure checks, to write; the database allows only the eight |
+| The ranking passes the same worked examples as the API | shared fixture file, to write |
+| Figures add up: periods to the score, players' points to the team's, plus-minus to five times the margin | figure checks on the seeded league, to write |
+| The engine reports faults to Sentry and its delay to `/metrics` | boot test, to write |
+| Any change to the simulator updates the committed season sample report | `test_season_sample`, to port |
+| The demo league and the journeys' data come from `season` with a few committees, no seed of their own | e2e setup calls `season`, to write |
+| Ruff clean | `engine` job, to port |
+
+Kept out of CI on purpose: the statistical acceptance of ADR 0008 (`tests/engine_acceptance.py`), run by hand when the engine's play changes.
+
+## Read in review
+
+- Every height of a season is measured on 1 September of its first year, stored with it.
+- The version of the sporting rules goes up when a rule that decides who moves changes. It is not the product's version, nor that of the live notes.
+- Numbers of the season (the 24%, team sizes) are settings in one place, not literals in code.
+- A change to a season rule updates `docs/engine.md` and the `/season-rules` page in the same pull request.
+
+## Library traps
+
+From each library's documentation at the installed version. Checked 2026-12-24, pytest and psycopg's transactions again 2026-12-27.
+
+**Python 3.14** (What's New, read 2026-12-24). Annotations are no longer evaluated eagerly: forward references need no quotes. `from __future__ import annotations` still works the old way and is deprecated; leave it out of new code. Code that inspects annotations uses `annotationlib.get_annotations()`. On Linux, `multiprocessing` now starts workers with `forkserver`, not `fork`: ask for `fork` explicitly if a worker relies on inherited state. `Path()` refuses extra keyword arguments. The free-threaded build is supported but optional; the image uses the default one.
+
+**psycopg 3** (documentation, read 2026-12-24). Parameters are `%s` or `%(name)s`, never formatted into the string; identifiers through `psycopg.sql`. With parameters, a literal `%` is `%%`. `IN %s` with a tuple fails: `= ANY(%s)` with a list. `IS %s` fails: `IS NOT DISTINCT FROM %s`. On a default connection every operation opens a transaction, and a `with conn.transaction():` after it is only a savepoint: nothing is committed. Connect with `autocommit=True`; the block then commits or rolls back, and nested ones are savepoints. `with conn:` commits and closes the connection (psycopg2 only ended the transaction). Bulk rows through `cursor.copy()`. With parameters, one statement per `execute`; `SET` and `NOTIFY` take no parameters, use `set_config()` and `pg_notify()`.
+
+**psycopg_pool 3.** Pass `open=` explicitly: opening in the constructor warns, and the default will change. `check=ConnectionPool.check_connection` tests a connection before handing it out. `with pool.connection()` commits or rolls back at the end and returns it.
+
+**prometheus_client 0.27** (documentation, read 2026-12-24). Every metric registers in the global `REGISTRY` when it is created, and a second metric with the same name raises `ValueError`: create metrics at module level, never in a function called twice. Tests pass their own `CollectorRegistry()` or `registry=None`. Multiprocess mode, needed only if several processes serve one `/metrics`: `PROMETHEUS_MULTIPROC_DIR` is set by the start-up script, not from Python, and the directory is wiped before each start; a fresh registry with a `MultiProcessCollector` is built per scrape; Info, Enum, `set_function` gauges and custom collectors do not work there, and a gauge picks a mode (`livesum`, `max`, ...).
+
+**Faker 40** (seeding page, read 2026-12-24). All instances share one `random.Random`: `Faker.seed()` seeds that shared generator, `fake.seed_instance()` gives one instance its own; tests that compare outputs seed the instance. The same seed gives the same names only with the same Faker version: results may change between patch versions, so the pin stays at the patch number and a bump updates the committed season sample.
+
+**pytest 9** (fixtures page and changelog, read 2026-12-27). A fixture is function-scoped unless it says otherwise. A yield fixture that fails before its `yield` runs no teardown: open the connection or transaction last, just before `yield`, and give each resource its own fixture. Teardown runs in reverse order of setup. A fixture wider than a function is not an instance method of a test class (deprecated).
+
+**Hypothesis 6** (API reference, read 2026-12-24). A function-scoped fixture runs once for the whole test, not once per example, and `@given` fails the `function_scoped_fixture` health check when it sees one. Use a module- or session-scoped connection and open a transaction inside the test body, rolled back per example; do not suppress the check. The default deadline is 200 ms per example outside CI (none on CI), so a test can pass in CI and fail locally: a test that writes PostgreSQL sets `deadline=None` or a measured value.
