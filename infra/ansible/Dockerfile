@@ -4,9 +4,10 @@
 FROM python:3.14-slim@sha256:22eafb370920ad8b429e0aec3fff433e0669968519f5d60469d83729c138b28b
 
 # age and rclone also serve the restore test (restore-test.sh), which downloads and
-# decrypts a backup on the maintainer's machine; nano is the editor `sops edit` opens.
+# decrypts a backup on the maintainer's machine; git fetches the collections; nano is the
+# editor `sops edit` opens.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends age ca-certificates curl nano openssh-client rclone \
+  && apt-get install -y --no-install-recommends age ca-certificates curl git nano openssh-client rclone \
   && rm -rf /var/lib/apt/lists/*
 
 # sops decrypts the *.sops.yml files under inventory/ (community.sops vars plugin), with
@@ -22,8 +23,9 @@ COPY requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir --no-deps --require-hashes -r /tmp/requirements.txt \
   && rm /tmp/requirements.txt
 
+# --no-deps: a dependency would be looked up on Ansible Galaxy. Neither collection has one.
 COPY requirements.yml /tmp/requirements.yml
-RUN ansible-galaxy collection install --no-cache -r /tmp/requirements.yml \
+RUN ansible-galaxy collection install --no-cache --no-deps -r /tmp/requirements.yml \
     -p /usr/share/ansible/collections \
   && rm /tmp/requirements.yml
 

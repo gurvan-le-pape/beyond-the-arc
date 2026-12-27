@@ -1,7 +1,11 @@
 ---
-# Installed into the image at build time (Dockerfile), at these exact versions.
+# Installed into the image at build time (Dockerfile), from each collection's own
+# repository on GitHub at the commit of its release tag, named beside it: Ansible Galaxy
+# is one more service whose outage would block CI, and with it every deploy.
 collections:
-  - name: ansible.posix
-    version: 2.2.2
-  - name: community.sops
-    version: 2.5.1
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: e98d9a0756458be1ac710988498000973889075c # 2.2.2
+  - name: https://github.com/ansible-collections/community.sops.git
+    type: git
+    version: 8762b3e3622adbcebd6dee8c6e20da15c93a27e7 # 2.5.1
