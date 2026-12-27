@@ -26,7 +26,7 @@ make e2e                # journeys against the running stack
 
 `make up` and `make check-*` exist from the change that brings V1's local stack, at the end of step 0. Before it, run an app's own scripts from inside its folder, from the change that adds the app. `make e2e` exists: it runs the old site's journeys until the change that starts V1's.
 
-`make check-*` runs the static checks (lint, types, unit tests, builds) bare-metal from inside the app's folder, as CI does. A behavioural change is done only when it has been run: follow `verify`. Startup is proved only by booting the images (`scripts/ci/boot-check.sh`, which starts the old site's images until each V1 app adds its own).
+`make check-*` runs the static checks (lint, types, unit tests, builds) bare-metal from inside the app's folder, as CI does. A behavioural change is done only when it has been run: follow `verify`. Startup is proved only by booting the images (`scripts/ci/boot-check.sh`, which starts the old site's images and V1's).
 
 ## How work is delivered
 

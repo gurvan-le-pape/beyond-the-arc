@@ -1,0 +1,18 @@
+[importlinter]
+root_package = engine
+
+[importlinter:contract:commands]
+name = season and match share only shared
+type = independence
+modules =
+    engine.season
+    engine.match
+
+[importlinter:contract:shared]
+name = shared knows neither command
+type = forbidden
+source_modules =
+    engine.shared
+forbidden_modules =
+    engine.season
+    engine.match
