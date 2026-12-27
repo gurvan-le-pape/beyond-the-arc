@@ -1,53 +1,68 @@
 ---
 name: mutation-check
-description: Find what a frontend file's tests would let through, by running Stryker on it and triaging every change no test notices. Use after writing or changing tests for frontend logic (filters, hooks, data shaping, the sitemap), when asked whether tests are good enough, or before trusting a spec that only ever passed. Never as a CI gate, never to raise a score.
+description: Find what a file's tests would let through, by breaking the code on purpose and sorting every change no test notices - with Stryker in the site, by hand in the API and the engine. Use after writing or changing tests for logic (ranking, filters, hooks, data shaping, the engine's rules), when asked whether tests are good enough, or before trusting a test that only ever passed. Never as a CI gate, never to raise a score.
 ---
 
 # Check tests by breaking the code
 
-Coverage says a line ran. It does not say a test would notice the line being wrong. Stryker makes small deliberate changes to the code — a `===` flipped, a condition forced `true`, a callback emptied — and reruns the tests for each. A change every test still passes is a **survivor**: something the tests let through.
+Coverage says a line ran. It does not say a test would notice the line being wrong. So break the code in small ways, a `===` flipped, a condition forced true, a call emptied, and run the tests each time. A change every test still passes is a **survivor**: something the tests let through.
 
-The output is a list to read, not a number to reach. Most survivors are noise; the point is the few that are not.
+The result is a list to read, not a number to reach. Most survivors are noise; the point is the few that are not.
 
 ## 1. Pick the files
 
-Files that hold rules a visitor would notice breaking: what is requested, what is offered, what is cleared, what is shown instead of what. Not layout, not a React Aria wrapper, not a page that only assembles parts — the journeys cover those, and their survivors are all noise.
+Files holding rules someone would notice breaking: what is asked, offered, cleared, counted, refused, written. Not layout, not a React Aria wrapper, not a page or a controller that only assembles parts: journeys and HTTP tests cover those. A few files at a time.
 
-A few files at a time. Measured: one component ~15 s, seven files ~90 s.
+## 2. Break them
 
-## 2. Run it
-
-From `apps/frontend`, where `node_modules` holds the dev dependencies (in a worktree, `npm ci` there first):
+**Site.** Stryker, from inside the app's folder with its packages installed. It works today in `apps/frontend`; in `apps/web` only once a change brings the configuration there. About 15 s for one component, 90 s for seven files.
 
 ```bash
-npm run mutate -- --mutate "features/x/useY.ts,features/x/components/Z.tsx"
+npm run mutate -- --mutate "path/to/useY.ts,path/to/Z.tsx"
 ```
 
-Comma-separated, no spaces. Without `--mutate` it mutates nothing and stops — the config's `mutate` is empty on purpose, so nobody starts an hour-long run by accident. Survivors print with their diff; the full report is `reports/mutation/mutation.json` (gitignored).
+Commas, no spaces. Without `--mutate` it breaks nothing and stops, on purpose. Survivors print with their diff.
 
-## 3. Triage every survivor
+**API and engine.** No tool is installed, and one is not worth a library for a few files: by hand, on committed code. From inside the app's folder:
 
-For each, ask: **would a visitor see something different?**
+```bash
+npm test -- path/to/file.spec.ts        # API: its own script, which carries the options Jest needs
+docker run --rm -v "$PWD":/app -w /app -e PYTHONDONTWRITEBYTECODE=1 python:3.14-slim \
+  sh -c 'pip install -q -r requirements-dev.txt && python -m pytest tests/test_file.py'   # engine
+```
 
-Real — write the test:
-- **A path no test takes.** The filter chain's tests all chose a league, so the whole committee branch survived. Look for a branch, a level, a status no test sets.
-- **A control the tests never use.** Tests that start from a URL already holding a value never exercise the dropdown's `onChange`: emptying it survives. A test must pick the value the way a visitor does.
-- **Fixtures too uniform to tell right from wrong.** Every championship U13, every pool 6 matchdays: "ignore the category" and "count the wrong pool" changed nothing the test could see. Make the data differ where the rule decides.
-- **One case of several.** The sitemap's "a failing list loses only its own pages" tested leagues; clubs and committees failing survived. Parametrise over every case the rule names.
-- **A shown value read back from the link.** A field that drops its value from a shared URL survives a test that only types into it.
+The second is how `apps/scheduler` runs today; use the requirements file `apps/engine` has.
 
-Noise — leave it, and say so:
-- **Styling**: class names, which score is bold, grid columns.
-- **Hints nobody reads**: a sitemap's `changeFrequency`.
-- **Equivalent changes**: the code elsewhere already guarantees the result. A condition on `level` when the filter cascade has already cleared the committee; a separate clear callback when the field also empties itself; a fallback the browser sanitises away (an invalid `<input type="date">` value reads `""`).
-- **Guards for misconfiguration another step refuses** (the sitemap's missing-origin throw; the image build will not run without `FRONTEND_URL`).
+0. Run the tests unbroken, and see them pass.
+1. List the decisions of the file: each comparison, bound, order, default, early return, and each write.
+2. Break one, run that file's tests only, note whether an assertion failed (not a start-up error), and put it back with `git checkout -- <file>`.
+3. Choose the breaks a tired person would make: `>` for `>=`, home for away, the first tie rule skipped, a list left unsorted, a transaction that ends too early, an error swallowed.
+4. At the end, `git diff` on the code is empty.
 
-Never write a test that only restates the code to kill a survivor — that is the test this skill exists to catch.
+A break that fails because the code no longer compiles proves nothing: choose another.
+
+## 3. Sort every survivor
+
+Ask: **would a visitor, a user of the API or the database see something different?**
+
+Real, write the test:
+- **A path no test takes**: a branch, a level, a status no test sets.
+- **A control the tests never use.** Starting from an address that already holds a value never exercises the control: pick the value as a visitor does.
+- **Examples too alike to tell right from wrong.** Every championship U13, every pool of six, teams never level: make the data differ where the rule decides.
+- **One case of several.** Test every case the rule names.
+- **An order that happens to be right.** Give the input reversed.
+
+Noise, leave it and say so:
+- Styling, and hints nobody reads.
+- Changes that give the same result, because the code elsewhere already guarantees it.
+- Guards against a mistake another step already refuses.
+
+Never write a test that only repeats the code to kill a survivor: that is the test this skill exists to catch.
 
 ## 4. Prove each new test
 
-Rerun the same `--mutate` list. Each survivor you called real must now be killed. One that still survives means the test does not check what you think — fix the test, not the code.
+Break the same thing again. Each survivor you called real must now fail a test. If it does not, the test does not check what you think: fix the test, not the code.
 
 ## 5. Report
 
-Per file: the real gaps found, the tests that close them, and the noise categories left with one line of why. Never report the mutation score as a goal or a result to improve; a file at 60% with only styling surviving is done.
+Per file: the real gaps found, the tests that close them, and the noise left with one line of why. Never report a score as a goal: a file where only styling survives is done.
