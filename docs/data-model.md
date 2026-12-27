@@ -20,11 +20,16 @@ The schema is owned by `prisma/schema.prisma` and applied through Prisma Migrate
 
 **A migration runs while the site stays up.** Production applies it in a PreSync Job with the old pods still serving, so it must leave a schema the running backend still works with (CI starts the previous release on it, [`ci-cd.md`](./ci-cd.md#images-check-images)), and a backfill over a large table runs in batches after the deploy, not inside the migration.
 
-A migration file is not a transaction. `prisma migrate deploy` commits each statement on its own (measured on Prisma 7.9.1 against `postgres:18`), which has three consequences:
+A migration file is not a transaction. `prisma migrate deploy` commits each statement on its own (measured on Prisma 7.9.1 and 7.10.1 against `postgres:18`), with the exception below, which has three consequences:
 
 - A statement that fails leaves the earlier ones applied, and the migration is recorded as failed until someone recovers it by hand. A file that must be all-or-nothing says `BEGIN` and `COMMIT` itself.
 - A lock ends with the statement that took it, so a later statement in the same file does not extend it.
 - `CREATE INDEX CONCURRENTLY` can run in a migration, alongside other statements, as long as the file has no `BEGIN`.
+
+**The exception: `ADD CONSTRAINT … NOT NULL … NOT VALID`.** With this PostgreSQL 18 syntax anywhere in it, a file is sent whole, and everything outside its own `BEGIN`/`COMMIT` runs as one transaction (measured on Prisma 7.10.1): a lock taken by one statement is held until the last one ends. `20261222120000_live_engine_contract` added its rules and validated them in one file, so on production `match_events` stayed locked against reads for the 3 min 41 s of the scan, and the site answered 503 for about two and a half minutes. So:
+
+- Add a rule `NOT VALID` in one migration and `VALIDATE` it in the next, whatever the kind of rule. The first holds its exclusive lock for an instant, and the second lets reads and writes through.
+- Time a migration that scans a large table on a copy of production's size, with reads running against it, before merging it.
 
 **A table the scheduler starts writing needs a grant.** On the clusters the scheduler connects as `bta_engine` and the API as `bta_api` (`infra/k8s/database/base/cluster.yaml`): both read every table, and only `bta_engine` writes, exactly what `20261219200000_engine_role_grants` grants it (INSERT on the six tables the scheduler fills, UPDATE on `matches`). A migration that gives the scheduler a new write grants it in the same file, guarded by the role's existence as that one is, since the roles do not exist under Compose or in CI. Without it, the scheduler fails with `permission denied` on production only. The API is granted nothing.
 
