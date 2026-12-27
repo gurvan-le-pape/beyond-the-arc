@@ -1,5 +1,8 @@
 # Beyond The Arc
 
+> `main` is being rebuilt as V1, the next version of the site: what follows describes the version it replaces.
+> The site people visit is on the branch [`v0`](https://github.com/gurvan-le-pape/beyond-the-arc/tree/v0).
+
 A basketball data platform modelling the French competition structure: leagues, committees, clubs, teams, players and matches. Live at [beyondthearc.app](https://beyondthearc.app).
 
 The competition structure is real: clubs, leagues and committees scraped from the French federation's public site and geocoded. The matches and stats are simulated: a Python scheduler plays each match when its start time passes, possession by possession.

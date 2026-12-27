@@ -41,3 +41,5 @@ apps/frontend/next-env.d.ts
 # Playwright output (e2e/)
 test-results/
 playwright-report/
+
+apps/web/next-env.d.ts

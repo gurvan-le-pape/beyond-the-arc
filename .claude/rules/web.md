@@ -23,7 +23,7 @@ Model page: `src/app/[locale]/matches/[id]/page.tsx`. Copy it (skill `add-page`)
 | File layout, named props, file naming, no mixed type file | `enforce-component-file-layout`, `enforce-named-props`, `enforce-file-naming`, `no-mixed-type-file`, to port |
 | One place per page reads and writes its address; defaults left out, one order; unreadable value ignored, unknown one 404; typing adds no Back step | lint (`useSearchParams`, `searchParams` only there), to write; its unit test |
 | No colour or size outside the tokens; contrast pairs hold | lint (no raw colour, no arbitrary value), to write; token build in CI |
-| Every word in the message files, both languages complete; the translator never passed | parity script, `no-translator-prop`, to port; lint against JSX text with letters, to write |
+| Every word in the message files, both languages complete; the translator never passed | `messages.spec.ts`; `no-translator-prop`, to port; lint against JSX text with letters, to write |
 | `/` sends a French browser to `/fr`, others to `/en`, never kept; the language switch keeps the view; each page names its twin | journey, to write |
 | Dates in Paris time, set once in next-intl's configuration | lint: no `timeZone` or `toLocale*` elsewhere, to write |
 | MapLibre only on the Clubs page; the other maps drawn on the server | dependency-cruiser, to write |
@@ -63,6 +63,8 @@ From each library's documentation at the version named. Tailwind read 2026-12-24
 **Tailwind 4** (upgrade guide, read 2026-12-24). `@import "tailwindcss"`, theme in CSS `@theme`; a JS config is not detected, only loaded with `@config`. Scales moved one name: v4 `shadow-xs`, `rounded-xs`, `blur-xs` are v3's `-sm`, v4 `-sm` is v3's bare name. `outline-none` now really sets `outline-style: none`; v3's invisible outline is `outline-hidden`. Important is a suffix, `flex!`. Border and `ring` default to `currentColor`; `ring` is 1px, `ring-3` is v3's ring. Gone: `bg-opacity-*` and the other `*-opacity-*`, `flex-grow-*`, `flex-shrink-*`. A variable in a class is `bg-(--x)`, not `bg-[--x]`. `hover:` applies only on devices that hover. Source is scanned as text: `` `text-${x}` `` gives nothing. PostCSS plugin `@tailwindcss/postcss`.
 
 **next-intl 4.17.** `useTranslations` works in any non-async component, server ones too; async ones await `getTranslations`. The request configuration reads the language from `next/root-params` (`await rootParams.locale()`, then `hasLocale`, else `notFound()`); `setRequestLocale` and `requestLocale` are the legacy way, not to be used. `next/root-params` works in server components only, not in route handlers, server actions or client files, and its types come from `next dev`, `next build` or `next typegen`. Links and router come from `createNavigation`, not `next/link`. `timeZone` belongs in the request configuration.
+
+**Sentry 11.28.** `sendDefaultPii` is gone, and everything is collected by default: visitor, cookies, headers, bodies, query. `sentry.options.ts` names each category off, typed `ExhaustiveDataCollection` so that a new one fails the build (tried). A failed source map upload does not fail the build unless `errorHandler` throws (tried).
 
 **React Aria Components 1.23.** Popovers portal to `<body>`, under a native `<dialog>`'s top layer: an overlay that holds a popup is RAC's `Modal`. A `"use client"` file turns every helper it exports into a client reference: style functions a server part calls live in a plain `*Styles.ts`.
 

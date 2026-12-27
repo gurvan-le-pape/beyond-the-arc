@@ -117,7 +117,7 @@ These backups are encrypted at rest by R2, not with the maintainer's age key, an
 
 ## Deploys
 
-CI builds the four images once per commit of `main` or `v0`, scans them with Trivy (`scripts/ci/trivy-scan.sh`), starts them against a migrated PostgreSQL (`scripts/ci/boot-check.sh`), and pushes them to GHCR tagged with the commit's SHA, after `v0-` on `v0`. Image Updater picks the newest within two minutes and Argo CD syncs: the migration, then the rolling update. Staging takes `main`'s; production takes `v0`'s once they are promoted by hand ([`operations.md`](./operations.md)). CI holds no credential to the cluster. Rolling back production is a revert merged on `v0`, promoted the same way. Details in [`ci-cd.md`](./ci-cd.md).
+CI builds the images of `scripts/ci/images.sh` once per commit of `main` or `v0`, scans them with Trivy (`scripts/ci/trivy-scan.sh`), starts them against a migrated PostgreSQL (`scripts/ci/boot-check.sh`), and pushes them to GHCR tagged with the commit's SHA, after `v0-` on `v0`. Image Updater picks the newest within two minutes and Argo CD syncs: the migration, then the rolling update. Staging takes `main`'s; production takes `v0`'s once they are promoted by hand ([`operations.md`](./operations.md)). CI holds no credential to the cluster. Rolling back production is a revert merged on `v0`, promoted the same way. Details in [`ci-cd.md`](./ci-cd.md).
 
 ---
 
