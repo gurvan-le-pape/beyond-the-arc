@@ -15,7 +15,7 @@ New address: skill `add-endpoint` (from step 4). The 22 addresses and what each 
 | Integers `@IsInt` with bounds; enums `@IsEnum` on the shared constants; text search is `search` | conventions test, to port |
 | `search` matches the stored search text: no case, accents or punctuation, every word, exact name first, players from 3 characters; no letter or digit is refused | HTTP test ("saint-étienne", "Saint Etienne", "U15 girls"), to write |
 | A thing is returned as itself, a bounded list as a list, a page as `{ items, page, limit, total, totalPages }`, limit at most 100 | conventions test, to adapt (today checks `{ data }`) |
-| Errors are `application/problem+json` (RFC 9457) with stable types | HTTP test per error kind, to write |
+| Errors are `application/problem+json` (RFC 9457) with stable types; a failed health check keeps its own body | `test/app.spec.ts` for an unknown address and a fault; the other kinds, to write |
 | A list answers `[]` when empty; only a by-id address answers 404 | conventions test, to port |
 | Response classes are real nested classes; nullable fields say so | swagger test, to port |
 | A player: name, position, category and figures at every age; `age` (whole years, Paris date) from 18; `heightCm` only if measured at 18 or later, whatever the age today; both `null` when withheld; no birth date, ever | HTTP test over every player-bearing answer, stream included: a 17-year-old in a senior team, a birthday, last season's height, to write |
@@ -33,7 +33,8 @@ New address: skill `add-endpoint` (from step 4). The 22 addresses and what each 
 | An engine write is read back correctly through HTTP | integration test, to write |
 | Answers match independent product examples and the OpenAPI | HTTP tests, to write |
 | Each integration test brings its own data on a disposable `_test` database | harness guard, to port; a run in another order, to write |
-| The compiled server boots, serves and shuts down | `images-check`, to port |
+| The compiled server boots and serves; ready is 503 without the database | `images-check` |
+| It shuts down | `images-check`, to write |
 | No breaking change to the public API without a decision | OpenAPI diff against the last release, to write in step 7, active from `v1.0.0` |
 | A DTO change regenerates `docs/openapi.json` and the web's types | `contracts`, to port |
 

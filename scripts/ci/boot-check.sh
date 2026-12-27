@@ -26,6 +26,8 @@ database="boot-check-db-$id"
 app="boot-check-app-$id"
 web="boot-check-web-$id"
 v1_web="boot-check-v1-web-$id"
+v1_api="boot-check-v1-api-$id"
+v1_database="boot-check-v1-db-$id"
 journeys="boot-check-e2e-$id"
 database_url="postgres://postgres:boot@$database:5432/boot"
 timeout_seconds=60
@@ -33,7 +35,7 @@ timeout_seconds=60
 playwright=mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
 
 cleanup() {
-  docker rm -fv "$journeys" "$v1_web" "$web" "$app" "$database" > /dev/null 2>&1 || true
+  docker rm -fv "$journeys" "$v1_api" "$v1_database" "$v1_web" "$web" "$app" "$database" > /dev/null 2>&1 || true
   docker network rm "$network" > /dev/null 2>&1 || true
 }
 trap cleanup EXIT
@@ -125,6 +127,28 @@ docker run -d --name "$v1_web" --network "$network" "$prefix/web:$tag" > /dev/nu
 wait_for "$v1_web" http://127.0.0.1:3000/en
 wait_for "$v1_web" http://127.0.0.1:3000/fr
 serves_commit "$v1_web" http://127.0.0.1:3000/version.json
+
+# The API on an empty database of its own: ready with it, not ready once it stops, alive
+# all along.
+docker run -d --name "$v1_database" --network "$network" \
+  -e POSTGRES_PASSWORD=boot -e POSTGRES_DB=boot postgres:18.7 > /dev/null
+docker run -d --name "$v1_api" --network "$network" \
+  -e DATABASE_URL="postgres://postgres:boot@$v1_database:5432/boot" "$prefix/api:$tag" > /dev/null
+wait_for "$v1_api" http://127.0.0.1:4000/api/health/ready
+# The whole health check, whose disk may be past its threshold on a full runner.
+docker exec "$v1_api" node -e '
+  fetch("http://127.0.0.1:4000/api/health").then((answer) => answer.json()).then(({ details }) => {
+    const { database, memory, disk } = details;
+    const diskRead = disk.status === "up" || /threshold/.test(disk.message);
+    process.exit(database.status === "up" && memory.status === "up" && diskRead ? 0 : 1);
+  });' || fail "the health check does not read the database, the memory and the disk" "$v1_api"
+wait_for "$v1_api" http://127.0.0.1:4000/api/docs
+wait_for "$v1_api" http://127.0.0.1:4000/metrics
+serves_commit "$v1_api" http://127.0.0.1:4000/api/health/live
+docker stop "$v1_database" > /dev/null
+ready=$(docker exec "$v1_api" wget -S -q -O /dev/null http://127.0.0.1:4000/api/health/ready 2>&1 || true)
+[[ "$ready" == *" 503 "* ]] || fail "ready does not answer 503 without its database" "$v1_api"
+wait_for "$v1_api" http://127.0.0.1:4000/api/health/live
 
 echo "boot check passed"
 
