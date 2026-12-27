@@ -8,6 +8,7 @@ on:
     paths:
       - .github/workflows/ghcr-cleanup.yml
       - scripts/ci/ghcr_cleanup.py
+      - scripts/ci/test_ghcr_cleanup.py
       - infra/k8s/app/*/kustomization.yaml
   schedule:
     - cron: "0 4 * * 0"
@@ -39,6 +40,10 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
+
+      # Before every deletion: a failing rule deletes nothing.
+      - name: Test what is kept
+        run: python -m unittest discover -s scripts/ci
 
       - name: Clean up
         env:

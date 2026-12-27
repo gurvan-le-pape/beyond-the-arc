@@ -7,7 +7,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, v0]
   pull_request:
   workflow_dispatch:
 
@@ -16,9 +16,9 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  # Never on main: a run cancelled while it pushes leaves a commit with only some of
-  # its images in the registry.
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  # Never on main or v0: a run cancelled while it pushes leaves a commit with only some
+  # of its images in the registry.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/v0' }}
 
 jobs:
   # ============================================================================
@@ -355,8 +355,8 @@ jobs:
   # ============================================================================
 
   # A run has exactly one of these two jobs: what ships is built and started by `images`
-  # on main, and `images-check` does the same elsewhere without any secret or write
-  # access. Both start the images they built.
+  # on main and v0, and `images-check` does the same elsewhere without any secret or
+  # write access. Both start the images they built.
   #
   # `images-check` uses other frontend URLs on purpose. The daemon's layer cache is
   # shared and a BuildKit secret is not part of the cache key: with the same build args,
@@ -364,7 +364,7 @@ jobs:
   images-check:
     name: Images – Check
     runs-on: [self-hosted, wsl]
-    if: ${{ github.ref != 'refs/heads/main' || github.event_name == 'pull_request' }}
+    if: ${{ (github.ref != 'refs/heads/main' && github.ref != 'refs/heads/v0') || github.event_name == 'pull_request' }}
     env:
       PREFIX: images-check
       TAG: gh-${{ github.run_id }}-${{ github.run_attempt }}
@@ -384,37 +384,43 @@ jobs:
           next-public-api-url: https://images-check.invalid/api
           frontend-url: https://images-check.invalid
 
-      # A deploy runs the migrations while the previous release still serves.
+      # A deploy runs the migrations while the previous release still serves: v0's last
+      # commit for a pull request to v0, else the newest that main published.
       - name: Previous release on the new schema
         if: github.event_name == 'pull_request'
         env:
           PREVIOUS: ghcr.io/${{ github.repository }}
+          BASE: ${{ github.base_ref }}
           BOOT_CHECK_ID: gh-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           if git diff --quiet HEAD^1 HEAD -- apps/backend/prisma/migrations/; then
             echo "No migration added."
             exit 0
           fi
-          scripts/ci/previous-release-check.sh "$PREFIX/backend-migrate:$TAG" "$PREVIOUS"
+          released=""
+          [ "$BASE" != v0 ] || released="v0-$(git rev-parse HEAD^1)"
+          scripts/ci/previous-release-check.sh "$PREFIX/backend-migrate:$TAG" "$PREVIOUS" "$released"
 
       - name: Remove the images
         if: always()
         run: scripts/ci/images.sh "$PREFIX" "$TAG" | xargs docker image rm || true
 
-  # Pushes this commit's tag after the images started, then moves `latest` to it: the
-  # newest image built on main, which Argo CD Image Updater deploys.
+  # Pushes this commit's tag after the images started. On main that is its SHA, which
+  # staging's Argo CD Image Updater deploys, and `latest` then moves to it. On v0, the
+  # branch of fixes to the released site, it is `v0-<sha>`, which no cluster takes: a fix
+  # reaches production by hand (docs/operations.md).
   #
   # After every other job `gate` requires: pushing an image is deploying it, so a commit
   # that fails a check publishes nothing.
   #
-  # The environment accepts main only and holds the Sentry token and nothing of the
+  # The environment accepts main and v0 only and holds the Sentry token and nothing of the
   # server's: this job runs the build scripts of every dependency. `deployment: false`
   # keeps a build out of the deployments list.
   images:
     name: Images
     runs-on: [self-hosted, wsl]
     needs: [backend, frontend, contracts, infra, scheduler]
-    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    if: ${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v0') && github.event_name != 'pull_request' }}
     permissions:
       contents: read
       packages: write
@@ -423,7 +429,7 @@ jobs:
       deployment: false
     env:
       IMAGE: ghcr.io/${{ github.repository }}
-      SHA: ${{ github.sha }}
+      TAG: ${{ github.ref == 'refs/heads/v0' && format('v0-{0}', github.sha) || github.sha }}
     outputs:
       digests: ${{ steps.push.outputs.digests }}
     steps:
@@ -445,7 +451,7 @@ jobs:
         uses: ./.github/actions/build-images
         with:
           prefix: ${{ env.IMAGE }}
-          tag: ${{ env.SHA }}
+          tag: ${{ env.TAG }}
           next-public-api-url: ${{ vars.NEXT_PUBLIC_API_URL }}
           frontend-url: ${{ vars.FRONTEND_URL }}
           sentry-auth-token: ${{ secrets.SENTRY_AUTH_TOKEN }}
@@ -467,9 +473,9 @@ jobs:
         run: |
           digests=""
           for n in $(scripts/ci/images.sh); do
-            docker push --quiet "$IMAGE/$n:$SHA"
-            started=$(docker image inspect -f '{{.Id}}' "$IMAGE/$n:$SHA")
-            pushed=$(docker buildx imagetools inspect --format '{{json .Manifest.Digest}}' "$IMAGE/$n:$SHA" | tr -d '"')
+            docker push --quiet "$IMAGE/$n:$TAG"
+            started=$(docker image inspect -f '{{.Id}}' "$IMAGE/$n:$TAG")
+            pushed=$(docker buildx imagetools inspect --format '{{json .Manifest.Digest}}' "$IMAGE/$n:$TAG" | tr -d '"')
             if [ "$started" != "$pushed" ]; then
               echo "::error::$n: started $started but the registry has $pushed"
               exit 1
@@ -481,6 +487,7 @@ jobs:
 
       # On the registry, so nothing is pulled or rebuilt. The weekly image scan reads it.
       - name: Move the latest tags
+        if: github.ref == 'refs/heads/main'
         env:
           DIGESTS: ${{ steps.push.outputs.digests }}
         run: |
@@ -490,7 +497,7 @@ jobs:
 
       - name: Remove the images
         if: always()
-        run: scripts/ci/images.sh "$IMAGE" "$SHA" | xargs docker image rm || true
+        run: scripts/ci/images.sh "$IMAGE" "$TAG" | xargs docker image rm || true
 
   # Tags the images `prod-<sha>` once staging has run them and the journeys passed there
   # (docs/adr/0007). Runs on main are serial (`concurrency`), so staging is not moved to
@@ -618,7 +625,7 @@ jobs:
       - name: Fail unless every job succeeded
         env:
           NEEDS: ${{ toJSON(needs) }}
-          SKIPPED: ${{ (github.ref == 'refs/heads/main' && github.event_name != 'pull_request') && 'images-check' || 'images' }}
+          SKIPPED: ${{ ((github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v0') && github.event_name != 'pull_request') && 'images-check' || 'images' }}
         run: |
           jq -r 'to_entries[] | "\(.value.result)\t\(.key)"' <<< "$NEEDS"
           jq -e --arg skipped "$SKIPPED" 'has($skipped) and

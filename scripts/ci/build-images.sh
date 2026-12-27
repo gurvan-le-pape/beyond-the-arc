@@ -9,6 +9,8 @@ set -euo pipefail
 
 prefix="$1"
 tag="$2"
+# The commit the images name as theirs: an image built on v0 is tagged v0-<sha> (ci.yml).
+commit="${tag#v0-}"
 
 # An unset variable is an empty string, which builds a frontend that calls localhost.
 if [ -z "${NEXT_PUBLIC_API_URL:-}" ] || [ -z "${FRONTEND_URL:-}" ]; then
@@ -17,7 +19,7 @@ if [ -z "${NEXT_PUBLIC_API_URL:-}" ] || [ -z "${FRONTEND_URL:-}" ]; then
 fi
 
 docker build -f docker/backend/Dockerfile --target prod \
-  --build-arg "GIT_SHA=$tag" -t "$prefix/backend:$tag" .
+  --build-arg "GIT_SHA=$commit" -t "$prefix/backend:$tag" .
 docker build -f docker/backend/Dockerfile --target migrate -t "$prefix/backend-migrate:$tag" .
 docker build -f docker/scheduler/Dockerfile -t "$prefix/scheduler:$tag" .
 
@@ -29,7 +31,7 @@ trap 'rm -rf "$secrets"' EXIT
 docker build -f docker/frontend/Dockerfile --target prod \
   --build-arg "NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL" \
   --build-arg "FRONTEND_URL=$FRONTEND_URL" \
-  --build-arg "GIT_SHA=$tag" \
+  --build-arg "GIT_SHA=$commit" \
   --secret id=sentry_auth_token,src="$secrets/sentry_auth_token" \
   -t "$prefix/frontend:$tag" .
 
@@ -43,7 +45,7 @@ docker build -f docker/frontend/Dockerfile --target prod \
 epoch=$(git log -1 --format=%ct)
 for image in $(scripts/ci/images.sh "$prefix" "$tag"); do
   docker build -q --build-arg "IMAGE=$image" \
-    --build-arg "SOURCE_DATE_EPOCH=$epoch" --build-arg "REVISION=$tag" \
+    --build-arg "SOURCE_DATE_EPOCH=$epoch" --build-arg "REVISION=$commit" \
     -t "$image" - > /dev/null << 'DOCKERFILE'
 ARG IMAGE
 FROM $IMAGE

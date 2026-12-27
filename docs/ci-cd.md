@@ -6,7 +6,9 @@
 
 ## Overview
 
-CI/CD is GitHub Actions: `.github/workflows/ci.yml`, plus `audit.yml` for the dependency audit, `image-scan.yml` for the deployed images, `renovate.yml` for the [update report](#update-report) and `ghcr-cleanup.yml` for old ones. Every job runs on self-hosted runners (see [Runners](#runners)). `ci.yml` runs on every pull request and every push to `main`, and can be started by hand (`workflow_dispatch`). On `main` it builds the production images, starts them, and pushes them to the GitHub Container Registry (GHCR), from where each cluster's Argo CD Image Updater deploys them.
+CI/CD is GitHub Actions: `.github/workflows/ci.yml`, plus `audit.yml` for the dependency audit, `image-scan.yml` for the deployed images, `renovate.yml` for the [update report](#update-report) and `ghcr-cleanup.yml` for old ones. Every job runs on self-hosted runners (see [Runners](#runners)). `ci.yml` runs on every pull request and every push to `main` or `v0`, and can be started by hand (`workflow_dispatch`). On those two branches it builds the production images, starts them, and pushes them to the GitHub Container Registry (GHCR). Each cluster's Argo CD Image Updater deploys `main`'s from there.
+
+`v0` takes fixes to the released site and nothing else. Its images are tagged `v0-<sha>`, which no cluster takes: sending one to production is a step done by hand ([`operations.md`](./operations.md)).
 
 A push to `main` that passes CI goes to staging, and to production once the end-to-end journeys have passed there ([`promote`](#promote)). A change to the manifests under `infra/k8s` still reaches both at once (see [`architecture.md`](./architecture.md#known-limitations)).
 
@@ -21,8 +23,8 @@ A ruleset on `main` refuses direct pushes, force-pushes and deletion: every chan
 ```
 backend ─────────┬── sonarcloud   (advisory)
 frontend ────────┤
-images-check ────┤                (everything but main)
-images ──────────┼── gate
+images-check ────┤                (everything but main and v0)
+images ──────────┼── gate          (main and v0)
 contracts ───────┤
 infra ───────────┤
 scheduler ───────┘
@@ -30,11 +32,11 @@ scheduler ───────┘
 images ──────────── promote           (main)
 ```
 
-Jobs run in parallel, as many at once as there are runners, except `images`: on `main` it waits for `backend`, `frontend`, `contracts`, `infra` and `scheduler`, since pushing an image deploys it. `sonarcloud` needs `backend` and `frontend` for their coverage reports. `gate` lists in `needs:` every job that can stop a merge or a release, and leaves out `sonarcloud`, which is advisory. Advisory steps inside a job (squawk, knip and jscpd) are `continue-on-error`.
+Jobs run in parallel, as many at once as there are runners, except `images`: on `main` and `v0` it waits for `backend`, `frontend`, `contracts`, `infra` and `scheduler`, since pushing an image of `main` deploys it. `sonarcloud` needs `backend` and `frontend` for their coverage reports. `gate` lists in `needs:` every job that can stop a merge or a release, and leaves out `sonarcloud`, which is advisory. Advisory steps inside a job (squawk, knip and jscpd) are `continue-on-error`.
 
 Actions are pinned by commit SHA, with the version in a comment. Nothing updates them automatically: Dependabot runs on `ubuntu-latest`, which this repository does not use (see [Runners](#runners)), so it has no configuration here. The [update report](#update-report) lists the new versions. Bump the SHA and the comment by hand. `npm-audit` still reports vulnerable npm packages.
 
-A new commit on a pull request cancels the run in progress. Runs on `main` are never cancelled while running, since that could push some of a commit's images and not the others. GitHub keeps one run waiting per group, so when several merges land during a run, the latest one replaces the others in the queue and carries their commits.
+A new commit on a pull request cancels the run in progress. Runs on `main` and `v0` are never cancelled while running, since that could push some of a commit's images and not the others. GitHub keeps one run waiting per group, so when several merges land during a run, the latest one replaces the others in the queue and carries their commits.
 
 The Node jobs use the composite action `.github/actions/setup-app`, which installs Node 24 and runs `npm ci --prefer-offline` in the given directory. It has no `cache:`, because each runner's own `~/.npm` persists between jobs.
 
@@ -136,14 +138,14 @@ Both use the composite action `.github/actions/build-images`: build the four pro
 
 Then the action runs the end-to-end journeys (`E2E=1`). Before the backend starts, so that no cache keeps an empty answer, `python -m scripts.e2e_seed` in the scheduler image sets up one league's season, Corse with 15 clubs, and has the live engine tick until nothing more tips off: every match more than three hours past is played whole, one inside that window is played up to now and left live. The scheduler would set up all 13 leagues. Once both containers answer, Playwright runs `e2e/` in its own image on the same network, against the production frontend, for desktop and mobile viewports. Every test fails on an uncaught exception in the page or a 5xx response. The frontend's browser bundle calls the API at the URL it was built with, which the network cannot reach (a placeholder here, production's on `main`), so the tests answer those requests from the backend under test. Runs never retry: a test that fails once has a defect to find, in the app or in the test. Locally, from the repo root: `E2E=1 scripts/ci/boot-check.sh`. Against the dev stack (`make up-dev`): `make e2e`, which first requests every route so that the dev server's on-demand compiling does not run into a test's timeout. The `verify` skill (`.claude/skills/verify/`) covers when to use which, and how to check a change's own effect.
 
-When a pull request adds a migration, `images-check` then runs `scripts/ci/previous-release-check.sh`, because a deploy migrates while the previous release still serves and a rollback runs it on the new schema. It takes the release `main` published last, sets up its schema and a season of data, applies the pull request's migrations over them, and starts the previous backend and scheduler on the result. Every GET endpoint of the previous release must answer, once bare and once per query parameter, and its scheduler must generate five matches. It takes about a minute. It sees errors, not wrong answers: a column whose meaning changes passes. Nor does it see a migration that locks a production-sized table; Squawk looks for those. Locally, from the repo root, with the migrate image built: `scripts/ci/previous-release-check.sh <image>`.
+When a pull request adds a migration, `images-check` then runs `scripts/ci/previous-release-check.sh`, because a deploy migrates while the previous release still serves and a rollback runs it on the new schema. It takes the release `main` published last, or on a pull request to `v0` the images of `v0`'s last commit, sets up its schema and a season of data, applies the pull request's migrations over them, and starts the previous backend and scheduler on the result. Every GET endpoint of the previous release must answer, once bare and once per query parameter, and its scheduler must generate five matches. It takes about a minute. It sees errors, not wrong answers: a column whose meaning changes passes. Nor does it see a migration that locks a production-sized table; Squawk looks for those. Locally, from the repo root, with the migrate image built: `scripts/ci/previous-release-check.sh <image>`.
 
 They are the only jobs that run what ships. Every other job has dev dependencies installed and none starts an application, so they miss a crash at startup, a package missing from the production dependencies and a file the `prod` stage strips by hand.
 
 A run has exactly one of the two:
 
-- **`images-check`**, everywhere but `main`, has no secret and no write access, and removes its images. It builds the frontend with placeholder URLs. A BuildKit secret is not part of the cache key, so with the same build args `main` would reuse a frontend built by a pull request, whose source maps never reached Sentry.
-- **`images`**, on `main`, runs in the `build` environment, which accepts `main` only, and fails if `SENTRY_AUTH_TOKEN` is not set there. It starts once the other required jobs have passed, and is skipped, which fails `gate`, if one has not: nothing is published, production keeps its version, and re-running the failed jobs publishes the images if they pass. It pushes each image as `:<commit sha>`, once they all started, checks that the digest in the registry is the one that was started, and moves each image's `latest` tag to that digest. `deployment: false` keeps it out of the deployments list; the environment's branch restriction still applies.
+- **`images-check`**, everywhere but `main` and `v0`, has no secret and no write access, and removes its images. It builds the frontend with placeholder URLs. A BuildKit secret is not part of the cache key, so with the same build args `main` would reuse a frontend built by a pull request, whose source maps never reached Sentry.
+- **`images`**, on `main` and `v0`, runs in the `build` environment, which accepts those two branches only, and fails if `SENTRY_AUTH_TOKEN` is not set there. It starts once the other required jobs have passed, and is skipped, which fails `gate`, if one has not: nothing is published, production keeps its version, and re-running the failed jobs publishes the images if they pass. It pushes each image as `:<commit sha>`, or `:v0-<commit sha>` on `v0`, once they all started, checks that the digest in the registry is the one that was started, and on `main` moves each image's `latest` tag to that digest. Whatever the tag, the images name the plain commit as theirs (`/version.json`, Sentry's release). `deployment: false` keeps it out of the deployments list; the environment's branch restriction still applies.
 
 The images are `backend` (`prod` target of `docker/backend/Dockerfile`), `backend-migrate` (`migrate` target of the same file, sharing its cached layers), `scheduler` (`docker/scheduler/Dockerfile`) and `frontend` (`prod` target, with `NEXT_PUBLIC_API_URL` and `FRONTEND_URL` as build args and `SENTRY_AUTH_TOKEN` as a BuildKit secret, never a build arg, which would persist in the pushed image config).
 
@@ -206,7 +208,7 @@ done
 
 ### gate
 
-Succeeds only if every job in its `needs:` ended in `success`; a failure, a cancellation or a skip fails it. The one exception is the images job the event does not run, which must be skipped: `images` outside `main`, `images-check` on it. It runs with `if: always()`: without it, a failed job would leave `gate` skipped, and GitHub counts a skipped required check as passed. A job absent from its `needs:` blocks nothing.
+Succeeds only if every job in its `needs:` ended in `success`; a failure, a cancellation or a skip fails it. The one exception is the images job the event does not run, which must be skipped: `images` outside `main` and `v0`, `images-check` on them. It runs with `if: always()`: without it, a failed job would leave `gate` skipped, and GitHub counts a skipped required check as passed. A job absent from its `needs:` blocks nothing.
 
 ---
 
@@ -221,7 +223,7 @@ CI holds no credential to the cluster and no route to it. From merge to new pods
 
 "Most recently built" is each image's creation time, which `.github/actions/build-images` sets to the commit's timestamp in a second build that adds only a label on top of the cached image: the layers, and their cache, do not depend on the date. So re-running an older commit's pipeline deploys nothing.
 
-**Rolling back** is a revert merged on `main`: a new commit, new images, deployed like any other. GHCR keeps the images of the newest 30 commits of `main`, of the newest 10 promoted (`prod-<sha>`), and those the overlays in `infra/k8s/app/` pin; `ghcr-cleanup.yml` deletes the rest on Sundays, at most 150 versions per package and run, while `GHCR_CLEANUP_ENABLED` is `true`.
+**Rolling back** is a revert merged on `main`: a new commit, new images, deployed like any other. GHCR keeps the images of the newest 30 commits of `main`, of the newest 10 promoted (`prod-<sha>`), and those the overlays in `infra/k8s/app/` pin; `ghcr-cleanup.yml` deletes the rest on Sundays, at most 150 versions per package and run, while `GHCR_CLEANUP_ENABLED` is `true`. It never deletes an image tagged `v0-<sha>`. `scripts/ci/test_ghcr_cleanup.py` tests what it keeps, before each run.
 
 One thing a rollback does not undo: **database migrations.** `prisma migrate deploy` only moves forward. Rolling the code back past a migration runs the old code against the new schema; a migration that drops or renames something the old code reads needs its own revert migration, shipped forward. And since the old pods keep serving while the migration runs, every migration must leave a schema the running code still works with.
 
@@ -229,7 +231,7 @@ One thing a rollback does not undo: **database migrations.** `prisma migrate dep
 
 ## Secrets and variables
 
-The `build` environment accepts jobs from `main` only, and its secrets reach only the `images` job, which holds no server or cluster credential.
+The `build` environment accepts jobs from `main` and `v0` only, and its secrets reach only the `images` job, which holds no server or cluster credential.
 
 | `build` secret or variable | Purpose |
 | --- | --- |

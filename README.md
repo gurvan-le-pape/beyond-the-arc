@@ -79,4 +79,4 @@ docker compose -f docker/docker-compose.yml --env-file .env exec backend npm run
 - [Data pipeline](docs/data-pipeline.md): the static-data import and the match simulator
 - [Frontend](docs/frontend.md) and its [conventions](docs/frontend-conventions.md)
 - [Frontend/backend boundary](docs/boundary.md)
-- [Infrastructure](docs/infrastructure.md), [CI/CD](docs/ci-cd.md), [Observability](docs/observability.md)
+- [Infrastructure](docs/infrastructure.md), [CI/CD](docs/ci-cd.md), [Observability](docs/observability.md), [Operations](docs/operations.md)

@@ -60,10 +60,11 @@ wait_for() {
   echo "$2 answered after ${elapsed}s"
 }
 
-# serves_commit <container> <url>: the answer must name the tag the image was built with.
+# serves_commit <container> <url>: the answer must name the commit the image was built from,
+# which is its tag, without the `v0-` of an image built on v0.
 serves_commit() {
-  docker exec "$1" wget -q -O - "$2" | grep -qF "\"commit\":\"$tag\"" ||
-    fail "$2 does not name the commit $tag" "$1"
+  docker exec "$1" wget -q -O - "$2" | grep -qF "\"commit\":\"${tag#v0-}\"" ||
+    fail "$2 does not name the commit ${tag#v0-}" "$1"
 }
 
 if [ $# -eq 0 ]; then

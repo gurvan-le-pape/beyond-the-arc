@@ -4,7 +4,8 @@ Every image is an index pointing at untagged manifests, so "untagged" does not
 mean unused: the manifests of a kept index are read from the registry and kept.
 Nothing is deleted from a package until all of its kept indexes have been read.
 
-Kept: every tag that is neither a commit SHA nor `prod-<sha>` (`latest`), the newest
+Kept: every tag that is neither a commit SHA nor `prod-<sha>` (`latest`, and `v0-<sha>`,
+which alone keeps a fix built on v0: origin/main does not contain its commit), the newest
 KEEP commits of origin/main that have an image, the newest KEEP_PROMOTED that were
 promoted to production (`prod-<sha>`, ci.yml's promote job), however old, the digests infra/k8s/app/*/kustomization.yaml
 pin, whatever a kept index points at, and anything updated in the last
