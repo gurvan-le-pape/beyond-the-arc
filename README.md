@@ -2,6 +2,8 @@
 
 A basketball data platform modelling the French competition structure: leagues, committees, clubs, teams, players and matches. Live at [beyondthearc.app](https://beyondthearc.app).
 
+This is the branch `v0`, the site online today. It takes fixes only ([Operations](docs/operations.md)); the next version is built on `main`.
+
 The competition structure is real: clubs, leagues and committees scraped from the French federation's public site and geocoded. The matches and stats are simulated: a Python scheduler plays each match when its start time passes, possession by possession.
 
 ## Stack
