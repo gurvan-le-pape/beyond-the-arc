@@ -27,6 +27,12 @@
     "title": "Match à venir",
     "body": "Coup d'envoi le {date} à {time}. Les statistiques et le déroulé du match apparaîtront une fois la rencontre jouée."
   },
+  "seasonComparison": {
+    "title": "La saison des deux équipes",
+    "rank": "Rang",
+    "unavailable": "Le classement n'est pas disponible pour le moment.",
+    "noResults": "Aucune des deux équipes n'a encore de résultat dans cette poule."
+  },
   "resultUnavailable": "Résultat indisponible",
   "resultUnavailableNotice": {
     "title": "Résultat indisponible",

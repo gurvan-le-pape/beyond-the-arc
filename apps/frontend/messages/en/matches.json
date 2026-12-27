@@ -27,6 +27,12 @@
     "title": "Upcoming match",
     "body": "Tip-off on {date} at {time}. Stats and the play-by-play appear once the match has been played."
   },
+  "seasonComparison": {
+    "title": "The season so far",
+    "rank": "Rank",
+    "unavailable": "The standings aren't available at the moment.",
+    "noResults": "Neither team has a result in this pool yet."
+  },
   "resultUnavailable": "Result unavailable",
   "resultUnavailableNotice": {
     "title": "Result unavailable",
