@@ -84,7 +84,6 @@ export function MatchBody({
         </MatchNotice>
       );
     case MatchStatus.SCHEDULED:
-    case MatchStatus.GENERATING:
       return (
         <>
           <MatchNotice

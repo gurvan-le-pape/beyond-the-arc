@@ -8,7 +8,7 @@ import random
 import pytest
 
 from simulation.match_simulator import LiveMatch
-from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, play_match, roster
 
 HOME, AWAY = roster(100), roster(100 + ROSTER_SIZE)
 
@@ -17,7 +17,6 @@ HOME, AWAY = roster(100), roster(100 + ROSTER_SIZE)
 def clocks_and_matches():
     """The shot clock at each violation, and the matches they were played in."""
     random.seed(11)
-    generator = build_generator()
     clocks = []
     apply_event = LiveMatch._apply_event
 
@@ -28,7 +27,7 @@ def clocks_and_matches():
 
     LiveMatch._apply_event = record_clock
     try:
-        return clocks, [generator.simulate(HOME, AWAY, STARTS_AT) for _ in range(100)]
+        return clocks, [play_match(HOME, AWAY, STARTS_AT) for _ in range(100)]
     finally:
         LiveMatch._apply_event = apply_event
 

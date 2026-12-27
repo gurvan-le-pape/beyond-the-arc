@@ -11,15 +11,13 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from generation.match_generator import STAT_COLUMNS
-from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, play_match, roster
 from utils.schedule_utils import build_round_robin_schedule
 
 ON_COURT = 5
 SHOT_PREFIXES = ("three_points", "two_points_int", "two_points_ext", "free_throws")
 POINTS_PER_MADE = {"three_points": 3, "two_points_int": 2, "two_points_ext": 2, "free_throws": 1}
 
-# One generator for the module: building it is what costs, not a match.
-GENERATOR = build_generator()
 HOME = roster(1)
 AWAY = roster(1 + ROSTER_SIZE)
 HOME_IDS = {player.id for player in HOME}
@@ -54,7 +52,7 @@ seeds = st.integers(0, 2**32 - 1)
 
 def simulate(seed):
     random.seed(seed)
-    return GENERATOR.simulate(HOME, AWAY, STARTS_AT)
+    return play_match(HOME, AWAY, STARTS_AT)
 
 
 @settings(max_examples=40)

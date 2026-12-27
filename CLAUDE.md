@@ -60,15 +60,20 @@ In `apps/backend`, `npm run barrels` (or `make barrels` from the root) regenerat
 
 ## Rule files
 
-`.claude/rules/` holds 22 per-technology rule files, loaded contextually via `paths` frontmatter rather than always-on. They were written from `package.json` / `package-lock.json` and upstream docs only — deliberately **without reading this codebase** — so that divergence between the rules and the code stays visible instead of being ratified. They are most useful for the version-specific traps: Tailwind v3 vs v4 utility names, TypeScript 6.0's changed defaults, Express 5 routing, Jest 30's renamed flags, Prisma 7's explicit adapter, TSDoc's tags versus JSDoc's.
+`.claude/rules/` holds six files, each loaded through its `paths` frontmatter when a matching file is read: `backend.md`, `frontend.md`, `styling-and-maps.md`, `typescript-and-lint.md`, `testing.md` and `security.md`. Each keeps two kinds of content apart:
+
+- **Upstream** sections say how a library behaves at the major version installed: the traps where most examples online are wrong (Express 5 routes, Prisma 7's adapter, Tailwind 3 rather than 4, TypeScript 6's defaults, Jest 30's flags). They come from upstream documentation, not from how this code uses the library, so that a divergence stays visible.
+- **Project conventions** sections say how this repository uses them. `[project]` is a decision the maintainer stated; `[manifest]` is what the repository contains today, a fact and not a choice to defend; `[principle]` is general practice. A convention is a current decision, open to review: being written there is no evidence that it is right.
+
+A rule already stated in this file, in `docs/`, or by a lint rule is not repeated there.
 
 Where sources disagree:
 
 1. **Machine enforcement** (the custom ESLint rules, `app.conventions.spec.ts`, the `contracts` CI job) — not an opinion, it fails the build.
 2. **This file** — project decisions, stated by the maintainer.
-3. **`.claude/rules/`** — authoritative on library and version behaviour; blind to project decisions.
+3. **`.claude/rules/`** — its upstream sections are authoritative on library and version behaviour, and blind to project decisions; its project conventions yield to this file.
 
-A conflict between 2 and 3 is a signal, not noise: either this file is stale or a rule overreached. Surface it rather than silently picking one. Do not edit a rule file to match what the code currently does — that inverts the whole point.
+A conflict between 2 and 3, or between a rule and the code, is a signal, not noise: one of them is stale or overreached. Surface it rather than silently picking one. Do not edit a rule file to match what the code currently does — that inverts the whole point.
 
 ## Repository-specific conventions
 
@@ -78,6 +83,10 @@ These are enforced by custom ESLint rules in `apps/backend/eslint-rules/` and `a
 - **Backend barrel imports required**: import from the barrel (`@common/dto`) rather than a direct file path. Autofixable. The rule covers the barrels under `common/`, read from disk; a module's own DTOs have no barrel and are imported by file.
 - **Frontend imports name the defining file** (`@/shared/components/primitives/Grid`), or a composite folder's path (`.../detail/match-card`). There are no frontend barrels: `enforce-component-folder-structure` rejects an `index.ts`, and `no-cross-composite-import` keeps a composite's internals private.
 - **Frontend component organization** (structure of `features/*` — composite folders with `index.tsx` roots, hooks/types placement, depth cap, naming): defined in `docs/frontend-conventions.md`, enforced by the structure rules in `apps/frontend/eslint-rules/`.
+
+One more has no rule behind it:
+
+- **English everywhere** except the values in `messages/`: identifiers, comments and commit messages, in the Python scheduler and `scripts/ffbb-import/` as in TypeScript.
 
 ## Backend architecture
 
@@ -96,7 +105,7 @@ How the backend is built: `docs/architecture.md` and `docs/api.md`. The rules:
 How the frontend is built: `docs/frontend.md`. The rules:
 
 - Pages live under `apps/frontend/app/[locale]/(chrome)/(public)/` (the site pages `about`, `architecture`, `docs`, `product` beside it in `(chrome)/`, the map in `(fullscreen)/map`); feature logic under `apps/frontend/features/<feature>/`, shared UI under `apps/frontend/shared/`.
-- **Interactive shared primitives wrap react-aria-components.** React Aria owns behaviour, focus and ARIA; the wrapper owns the look and a narrow prop API, takes React Aria's names (its components imported as `Aria*`), and takes its copy as props, never through a translation hook. Where React Aria ships a primitive, wrap it rather than hand-rolling one. This overrides `component-decomposition.md`'s "hand-rolled, not shadcn/ui". Two traps: a `"use client"` primitive turns every helper it exports into a client reference, so variant functions a server component calls live in a plain `*Styles.ts` (`buttonStyles.ts`, `dropdownStyles.ts`); and popovers portal to `<body>`, which sits under a native `<dialog>`'s top layer, so an overlay that can hold a popup is React Aria's `Modal` (as `BottomSheet` is), never a `<dialog>`.
+- **Interactive shared primitives wrap react-aria-components.** React Aria owns behaviour, focus and ARIA; the wrapper owns the look and a narrow prop API, takes React Aria's names (its components imported as `Aria*`), and takes its copy as props, never through a translation hook. Where React Aria ships a primitive, wrap it rather than hand-rolling one. Two traps: a `"use client"` primitive turns every helper it exports into a client reference, so variant functions a server component calls live in a plain `*Styles.ts` (`buttonStyles.ts`, `dropdownStyles.ts`); and popovers portal to `<body>`, which sits under a native `<dialog>`'s top layer, so an overlay that can hold a popup is React Aria's `Modal` (as `BottomSheet` is), never a `<dialog>`.
 - **One service module per feature**: `api/x.service.ts` declares each backend endpoint once, over `request` (`shared/api/request.ts`), and both server components and TanStack Query functions call it; a query function passes TanStack's `signal`.
 - **Query Options pattern** for client data fetching, beside the service in `api/`: a key factory (`xKeys.ts`), a query options factory (`xQueries.ts`, the single source of query key, fn and cache config) and thin hooks (`useX.ts`, camelCase, enforced by `enforce-file-naming.js`) that components import.
 - Cache `staleTime`/`gcTime` follow the categories in `docs/frontend.md`: match a new query to an existing category rather than picking values.

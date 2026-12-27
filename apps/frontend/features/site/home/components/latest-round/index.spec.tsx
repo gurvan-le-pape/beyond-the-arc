@@ -81,10 +81,9 @@ function shownMatchIds() {
 }
 
 describe("LatestRound", () => {
-  it("shows the matchday's finished matches while the round is simulated, as the latest round", () => {
+  it("shows the matchday's finished matches while others are still to come, as the latest round", () => {
     const matches = [
       match(1, 4, MatchStatus.COMPLETED),
-      match(2, 4, MatchStatus.GENERATING),
       match(3, 4, MatchStatus.SCHEDULED),
       match(4, 4, MatchStatus.FAILED),
       match(5, 4, MatchStatus.COMPLETED),

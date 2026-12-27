@@ -8,8 +8,9 @@ Nothing on the server needs saving first: the migrations and the scheduler make 
 database again. The server itself, its IPv4, its DNS record and its login stay as they are
 in Terraform, so no Terraform run is needed.
 
-Step 5 has been checked with a server-side dry run only, never on a new cluster. The others
-have been run in this order.
+The steps have been run in this order, except step 5: it has restored a key on a new lab
+cluster, with the lab's backup ([Measured](#measured-steps-5-and-6-on-a-new-lab-cluster)), and
+staging's own backup has only been through a server-side dry run.
 
 ## What you need
 
@@ -92,3 +93,44 @@ On the way, the migration fails until the database is up, then is retried.
 - Memory, on the server: `AnonPages` in `/proc/meminfo` stays under 75 % of `MemTotal`.
 
 Close the tunnel when done: `infra/k8s/tunnel.sh down`.
+
+## Measured: steps 5 and 6 on a new lab cluster
+
+On 2026-12-22, on the maintainer's machine, an empty k3d cluster shaped like the lab
+(`infra/k8s/lab/cluster.yaml`: one node, 8 GB) served the site after **5 min 57 s**. That
+is the time from no cluster to the platform deployed from Git. **It is not a disaster recovery
+time:** it covers neither the server nor the data.
+
+| From an empty Docker | Elapsed |
+|---|---|
+| Cluster created, node `Ready` | 18 s |
+| Sealed Secrets key restored from its `age` backup | 19 s |
+| Argo CD installed, `root` applied | 59 s |
+| Database healthy | 2 min 59 s |
+| Every platform Application healthy | 3 min 37 s |
+| `app` healthy; `/en` and `/api/health` answer 200 | 5 min 57 s |
+
+All 12 Applications ended `Synced` and `Healthy`. The migration failed twice while the
+database was starting, then passed on its third try.
+
+**The sealed secrets came back.** With the key restored before Argo CD, the controller
+decrypted the three `SealedSecret`s this run used: the database passwords of the API and of
+the engine, and Grafana's login. The key was the lab's, from its backup of 2026-11-27.
+
+**Included:** creating the cluster, restoring the key, Argo CD, the platform's charts, a new
+database with every migration, and the application's published images.
+
+**Excluded,** each of which a real recovery needs or may need:
+
+- the server: ordering or reinstalling it, its host key, and k3s through Ansible (steps 1 to 4);
+- Terraform, DNS and the tunnel;
+- the TLS certificates: `components.issuers` was off, so neither cert-manager's issuers nor the
+  sealed Cloudflare token were exercised;
+- the CI runners: `components.arc` was off;
+- the data: no restore from R2. The database started empty, and the engine generated the
+  lab's one league and played its 1,488 past matches, which was not timed. Restoring production's
+  backup is another procedure (`infra/k8s/restore-test-cnpg.sh`);
+- the time to notice the loss, find the credentials and decide to rebuild.
+
+It is one run, on an 8-core machine that was running a CI job at the same time; staging's
+CX23 has two cores. Read it as an order of magnitude.

@@ -12,8 +12,7 @@ season's own matches, played by the scheduler as any other, a few days early. Th
 then plays its following matchday at its usual weekend slot, so no team plays twice in a
 week; its standings run ahead of the rest of its championship until the weekend.
 
-In ENGINE_MODE=live the engine tips them off then and plays them for about 1h30; in batch
-mode they are generated whole at the next poll.
+The engine tips them off then and plays them for about 1h30.
 
 Refused unless DEMO_ALLOWED=true, which only staging sets (infra/k8s/app/staging): on
 production, every match is played at its scheduled time.

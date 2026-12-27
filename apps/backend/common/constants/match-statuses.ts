@@ -5,7 +5,6 @@
  */
 export const MatchStatus = {
   SCHEDULED: "scheduled",
-  GENERATING: "generating",
   LIVE: "live",
   COMPLETED: "completed",
   FAILED: "failed",

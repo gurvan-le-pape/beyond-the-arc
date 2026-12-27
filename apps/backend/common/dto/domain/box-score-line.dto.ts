@@ -116,7 +116,7 @@ export class BoxScoreLineDto {
   @ApiProperty({
     // Keeps the stored field's name (each box-score line's
     // `playtime_intervals`) rather than gaining a `Seconds` suffix, so both
-    // sides of the same value carry one name; see naming.md.
+    // sides of the same value carry one name.
     description:
       "Intervals the player was on court, as [start, end] pairs of seconds from tip-off",
     example: [

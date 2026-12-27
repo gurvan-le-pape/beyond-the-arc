@@ -933,8 +933,8 @@ groups:
               maxDataPoints: 43200
               refId: C
               type: threshold
-        # Live matches stop moving on the site while it lasts. No series is the scheduler in
-        # batch mode, which has no engine (ENGINE_MODE).
+        # Live matches stop moving on the site while it lasts. A scheduler that is down has
+        # no series: Workload Unavailable and Matches Overdue see that.
         noDataState: OK
         execErrState: Error
         for: 2m
@@ -991,7 +991,7 @@ groups:
               maxDataPoints: 43200
               refId: C
               type: threshold
-        # A stuck match never ends on its own. No series is the scheduler in batch mode.
+        # A stuck match never ends on its own.
         noDataState: OK
         execErrState: Error
         for: 0s

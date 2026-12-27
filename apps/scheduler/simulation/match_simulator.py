@@ -537,12 +537,3 @@ def _time_spent_for_state(next_state: str, possession_clock: int) -> int:
         return random.randint(*REBOUND_SECONDS)
     else:  # dead_ball
         return 0
-
-
-class MatchSimulator:
-    """Plays a whole match at once: what the batch scheduler does with a due match."""
-
-    def simulate_match(self, home: list[Player], away: list[Player], starts_at: datetime) -> SimulationResult:
-        match = LiveMatch(home, away, starts_at)
-        match.advance(math.inf)
-        return match.result()

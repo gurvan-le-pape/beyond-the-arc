@@ -7,7 +7,7 @@ import pytest
 from event_rules import MADE_SHOTS, points_scored
 from generation.match_generator import compute_period_scores
 from records import Event
-from tests.season_sample import ROSTER_SIZE, STARTS_AT, build_generator, roster
+from tests.season_sample import ROSTER_SIZE, STARTS_AT, play_match, roster
 
 HOME, AWAY = 1, 2
 BUZZER = Event("quarter_end", {})
@@ -46,8 +46,7 @@ def test_nothing_after_the_last_buzzer_counts():
 @pytest.fixture(scope="module")
 def matches():
     random.seed(11)
-    generator = build_generator()
-    return [generator.simulate(roster(i * 100), roster(i * 100 + ROSTER_SIZE), STARTS_AT) for i in range(100)]
+    return [play_match(roster(i * 100), roster(i * 100 + ROSTER_SIZE), STARTS_AT) for i in range(100)]
 
 
 def test_a_simulated_matchs_periods_add_up_to_its_final_score(matches):

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import {
-  matchClock,
+  gameSecondsOf,
   OVERTIME_SECONDS,
   QUARTER_SECONDS,
   REGULATION_QUARTERS,
@@ -26,7 +26,7 @@ function simulatorConstant(name: string): number {
 }
 
 describe("the period lengths", () => {
-  // The simulator writes each event's time from these; the clock reads it back.
+  // The simulator writes each event's clock in these; the game time is read from them.
   it("are the simulator's", () => {
     expect({
       quarter: QUARTER_SECONDS,
@@ -40,64 +40,17 @@ describe("the period lengths", () => {
   });
 });
 
-const startsAt = new Date("2026-01-10T20:00:00.000Z");
-
-function at(seconds: number, milliseconds = 0): Date {
-  return new Date(startsAt.getTime() + seconds * 1000 + milliseconds);
-}
-
-describe("matchClock", () => {
+describe("gameSecondsOf", () => {
   it.each([
-    [0, 1],
-    [1, 1],
-    [600, 1],
-    [601, 2],
-    [1200, 2],
-    [1201, 3],
-    [1800, 3],
-    [1801, 4],
-    [2400, 4],
-  ])("puts second %i of regulation in quarter %i", (seconds, period) => {
-    expect(matchClock(at(seconds), startsAt).period).toBe(period);
-  });
-
-  it.each([
-    [2401, 5],
-    [2700, 5],
-    [2701, 6],
-    [3000, 6],
-    [3001, 7],
-  ])("puts second %i in overtime period %i", (seconds, period) => {
-    expect(matchClock(at(seconds), startsAt).period).toBe(period);
-  });
-
-  it("keeps an event a few milliseconds into a buzzer's second in the period it closes", () => {
-    expect(matchClock(at(600, 3), startsAt).period).toBe(1);
-    expect(matchClock(at(2400, 3), startsAt).period).toBe(4);
-  });
-
-  it("puts an event before tip-off at the start of the first quarter", () => {
-    expect(matchClock(at(-5), startsAt)).toEqual({
-      period: 1,
-      secondsLeft: 600,
-    });
-  });
-
-  it.each([
-    [0, 600],
-    [5, 595],
-    [600, 0],
-    [601, 599],
-    [2388, 12],
-    [2400, 0],
-    [2405, 295],
-    [2700, 0],
-    [2760, 240],
-  ])("leaves %i s into the match with %i s on the clock", (seconds, left) => {
-    expect(matchClock(at(seconds), startsAt).secondsLeft).toBe(left);
-  });
-
-  it("counts whole seconds, so a buzzer's own second reads 0, not -1", () => {
-    expect(matchClock(at(600, 3), startsAt).secondsLeft).toBe(0);
+    ["the tip-off", 1, 600, 0],
+    ["the first quarter's buzzer", 1, 0, 600],
+    ["the second quarter's start", 2, 600, 600],
+    ["a moment of the fourth quarter", 4, 12, 2388],
+    ["the end of regulation", 4, 0, 2400],
+    ["the first overtime's start", 5, 300, 2400],
+    ["a moment of the first overtime", 5, 295, 2405],
+    ["the second overtime's buzzer", 6, 0, 3000],
+  ])("places %s", (_moment, period, secondsLeft, gameSeconds) => {
+    expect(gameSecondsOf({ period, secondsLeft })).toBe(gameSeconds);
   });
 });

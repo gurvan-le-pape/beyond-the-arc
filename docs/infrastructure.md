@@ -160,7 +160,7 @@ The backend Dockerfile's `migrate` target: the dependency stage with `prisma mig
 
 ### scheduler — non-root Python
 
-The scheduler's Dockerfile creates a dedicated `appuser` and sets `PYTHONPATH` so the pipeline's imports resolve from its root. On startup it resets matches left `generating` by a crash, then polls; see [`data-pipeline.md`](./data-pipeline.md).
+The scheduler's Dockerfile creates a dedicated `appuser` and sets `PYTHONPATH` so the pipeline's imports resolve from its root. On startup it resumes the live matches, then ticks every 5 seconds; see [`data-pipeline.md`](./data-pipeline.md).
 
 ---
 
