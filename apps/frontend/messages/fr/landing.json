@@ -9,7 +9,7 @@
     },
     "stack": {
       "title": "Comment il est construit",
-      "body": "Un frontend Next.js, rendu côté serveur, lit une API REST publique en lecture seule écrite avec NestJS et Prisma sur PostgreSQL. Le planificateur est un service Python. L'ensemble tourne sur Kubernetes (k3s), sur un seul serveur, où Argo CD déploie chaque fusion qui passe la CI, avec les erreurs remontées dans Sentry et les logs et métriques dans Grafana.",
+      "body": "Un frontend Next.js, rendu côté serveur, lit une API REST publique en lecture seule écrite avec NestJS et Prisma sur PostgreSQL. Le planificateur est un service Python. L'ensemble tourne sur Kubernetes (k3s), sur un seul serveur, où Argo CD déploie les images qui ont passé la CI, avec les erreurs remontées dans Sentry et les logs et métriques dans Grafana.",
       "more": "La <link>page architecture</link> présente le schéma et la stack complète."
     }
   },
@@ -38,7 +38,7 @@
       "k3sDesc": "La production, sur un seul nœud",
       "argocdDesc": "Garde le cluster aligné sur le dépôt",
       "edgeDesc": "TLS et filtrage des robots en bordure, Traefik en entrée du cluster",
-      "cicdDesc": "Lint, types, Jest, Vitest et pytest à chaque pull request ; images construites, testées et publiées depuis main",
+      "cicdDesc": "Lint, types, Jest, Vitest et pytest à chaque pull request ; images construites, testées et publiées",
       "composeDesc": "Tous les services, pour le développement local",
       "sentryDesc": "Erreurs du navigateur et du serveur",
       "grafanaDesc": "Logs via Loki, métriques via Prometheus"
@@ -64,7 +64,7 @@
       },
       "oneServer": {
         "title": "Un seul serveur",
-        "description": "La production tourne sur un seul VPS, sans réplique. Une fusion sur main y arrive une fois les tests de bout en bout passés en préproduction, un second serveur limité à deux ligues."
+        "description": "La production tourne sur un seul VPS, sans réplique. Une image n'y arrive qu'une fois les tests de bout en bout passés sur elle. La prochaine version tourne en préproduction, un second serveur limité à deux ligues."
       }
     }
   },

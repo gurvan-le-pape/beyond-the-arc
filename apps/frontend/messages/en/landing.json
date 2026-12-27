@@ -9,7 +9,7 @@
     },
     "stack": {
       "title": "How it's built",
-      "body": "A Next.js frontend, rendered on the server, reads a public, read-only REST API written with NestJS and Prisma over PostgreSQL. The scheduler is a Python service. It all runs on Kubernetes (k3s) on a single server, where Argo CD deploys every merge that passes CI, with errors reported to Sentry and logs and metrics in Grafana.",
+      "body": "A Next.js frontend, rendered on the server, reads a public, read-only REST API written with NestJS and Prisma over PostgreSQL. The scheduler is a Python service. It all runs on Kubernetes (k3s) on a single server, where Argo CD deploys the images that passed CI, with errors reported to Sentry and logs and metrics in Grafana.",
       "more": "The <link>architecture page</link> has the diagram and the full stack."
     }
   },
@@ -38,7 +38,7 @@
       "k3sDesc": "Production, on a single node",
       "argocdDesc": "Keeps the cluster in step with the repository",
       "edgeDesc": "TLS and bot challenges at the edge, Traefik as the ingress",
-      "cicdDesc": "Lint, types, Jest, Vitest and pytest on every pull request; images built, tested and published from main",
+      "cicdDesc": "Lint, types, Jest, Vitest and pytest on every pull request; images built, tested and published",
       "composeDesc": "Every service, for local development",
       "sentryDesc": "Errors from the browser and the server",
       "grafanaDesc": "Logs from Loki, metrics from Prometheus"
@@ -64,7 +64,7 @@
       },
       "oneServer": {
         "title": "One server",
-        "description": "Production runs on a single VPS, with no replica. A merge to main reaches it once the end-to-end tests have passed on staging, a second server with two leagues."
+        "description": "Production runs on a single VPS, with no replica. It takes an image only once the end-to-end tests have passed on it. The next version runs on staging, a second server with two leagues."
       }
     }
   },

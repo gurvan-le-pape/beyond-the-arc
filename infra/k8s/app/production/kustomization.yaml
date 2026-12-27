@@ -1,5 +1,5 @@
-# The application on bta-prod-k3s (the CX33). Argo CD Image Updater keeps it on main's
-# newest images (../../apps/templates/image-updater.yaml); the digests below are only where
+# The application on bta-prod-k3s (the CX33). Argo CD Image Updater keeps it on the
+# newest images tagged `prod-<sha>` (../../apps/templates/image-updater.yaml); the digests below are only where
 # a recreated app Application starts from, until the updater's next pass. The backend's
 # Sentry release is its image's commit (SENTRY_RELEASE, set in docker/backend/Dockerfile).
 #

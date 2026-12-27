@@ -6,11 +6,11 @@
 
 ## Overview
 
-CI/CD is GitHub Actions: `.github/workflows/ci.yml`, plus `audit.yml` for the dependency audit, `image-scan.yml` for the deployed images, `renovate.yml` for the [update report](#update-report) and `ghcr-cleanup.yml` for old ones. Every job runs on self-hosted runners (see [Runners](#runners)). `ci.yml` runs on every pull request and every push to `main` or `v0`, and can be started by hand (`workflow_dispatch`). On those two branches it builds the production images, starts them, and pushes them to the GitHub Container Registry (GHCR). Each cluster's Argo CD Image Updater deploys `main`'s from there.
+CI/CD is GitHub Actions: `.github/workflows/ci.yml`, plus `audit.yml` for the dependency audit, `image-scan.yml` for the newest images of `main`, `renovate.yml` for the [update report](#update-report) and `ghcr-cleanup.yml` for old ones. Every job runs on self-hosted runners (see [Runners](#runners)). `ci.yml` runs on every pull request and every push to `main` or `v0`, and can be started by hand (`workflow_dispatch`). On those two branches it builds the production images, starts them, and pushes them to the GitHub Container Registry (GHCR). Each cluster's Argo CD Image Updater takes them from there: staging `main`'s, production those tagged `prod-<sha>`.
 
-`v0` takes fixes to the released site and nothing else. Its images are tagged `v0-<sha>`, which no cluster takes: sending one to production is a step done by hand ([`operations.md`](./operations.md)).
+`v0` takes fixes to the released site and nothing else. Its images are tagged `v0-<sha>`, which no cluster takes: [`operations.md`](./operations.md) says how to send one to production.
 
-A push to `main` that passes CI goes to staging, and to production once the end-to-end journeys have passed there ([`promote`](#promote)). A change to the manifests under `infra/k8s` still reaches both at once (see [`architecture.md`](./architecture.md#known-limitations)).
+`main` holds the next version and `v0` the released site. A push to `main` that passes CI goes to staging and no further: promotion is off ([`promote`](#promote)). Production follows `v0`, its manifests at once and its images by hand.
 
 A ruleset on `main`, and the same one on `v0`, refuses direct pushes, force-pushes and deletion: every change arrives through a pull request. It also requires one check, [`gate`](#gate), from the GitHub Actions app, to pass on the pull request's latest commit, which does not have to be up to date with `main`. The rulesets name it by job `name:`: renaming `gate` blocks every merge until they are updated, and any other job can be renamed as long as `gate` still needs it.
 
@@ -155,7 +155,7 @@ Read in the job log. The quality step of `contracts` runs `npm run quality` from
 
 ### Image scan
 
-`scripts/ci/trivy-scan.sh` scans an image's OS packages and its npm or Python ones with Trivy, pinned by digest, and fails on a **critical vulnerability that has a fix**. High ones, and critical ones without a fix, are counted in the log and the run summary. It runs in `images-check` and `images`, so a vulnerable image is never pushed, and on Mondays at 07:30 UTC in `image-scan.yml`, over the `latest` images, which are the deployed ones. That workflow also scans the third-party images of `docker/docker-compose.yml`, report only, since their fix is a version bump.
+`scripts/ci/trivy-scan.sh` scans an image's OS packages and its npm or Python ones with Trivy, pinned by digest, and fails on a **critical vulnerability that has a fix**. High ones, and critical ones without a fix, are counted in the log and the run summary. It runs in `images-check` and `images`, so a vulnerable image is never pushed, and on Mondays at 07:30 UTC in `image-scan.yml`, over the `latest` images, which staging runs. Production's are not: they are scanned once, when CI builds them. That workflow also scans the third-party images of `docker/docker-compose.yml`, report only, since their fix is a version bump.
 
 `npm audit` reads the lockfiles, development dependencies included; this reads what ships, the base image included.
 
@@ -189,14 +189,14 @@ Lint output no longer shows baselined violations. `eslint-suppressions.json` is 
 
 ### promote
 
-On `main`, once `images` has pushed: `scripts/ci/staging-check.sh` waits until staging serves the commit, both on `/api/health/live` and on `/version.json`, for at most 20 minutes, and runs the end-to-end journeys against `staging.beyondthearc.app`. When they pass, the job adds the tag `prod-<commit sha>` to the same four images, by digest. This is the promotion of [ADR 0007](./adr/0007-staging-ahead-of-production.md). It runs only while the repository variable `PROMOTION_ENABLED` is `true`: turned off, production receives nothing.
+On `main`, once `images` has pushed: `scripts/ci/staging-check.sh` waits until staging serves the commit, both on `/api/health/live` and on `/version.json`, for at most 20 minutes, and runs the end-to-end journeys against `staging.beyondthearc.app`. When they pass, the job adds the tag `prod-<commit sha>` to the same four images, by digest. This is the promotion of [ADR 0007](./adr/0007-staging-ahead-of-production.md). It runs only while the repository variable `PROMOTION_ENABLED` is `true`. It is `false` while `main` holds the next version: production receives nothing from `main`.
 
 - **Access.** Staging is behind Cloudflare Access: the job enters with the service token `bta-staging-ci`, from the `staging` environment, which accepts `main` only. The journeys send it to staging's own origin and nowhere else, and record no trace, since a trace holds the request headers.
 - **The rate limit.** Cloudflare blocks an address past 30 player and match pages in 10 seconds, on staging too: on the Free plan that rule takes no hostname. The journeys drop Next's link prefetches there, which leaves 8 such pages in a run instead of 82.
 - **What it does not see.** The scheduler names no commit, so nothing checks that staging's is the new one; Argo CD moves it in the same sync.
 - **It is not in `gate`**, which a merge waits on. A failed run leaves production on its version, and the next commit's promotion carries both.
 
-**Promoting by hand**, when staging is down or a journey fails for a reason that is not the commit's: production deploys the commit within minutes of its tag. Log in to GHCR with a token that has `write:packages`, then, from the repo root:
+**Promoting a commit of `main` by hand**, only while promotion is on, when staging is down or a journey fails for a reason that is not the commit's: production deploys the commit within minutes of its tag. Log in to GHCR with a token that has `write:packages`, then, from the repo root:
 
 ```bash
 sha=<commit sha on main>
@@ -214,16 +214,16 @@ Succeeds only if every job in its `needs:` ended in `success`; a failure, a canc
 
 ## Deploys
 
-CI's part ends when `images` pushes a commit's four images to GHCR, tagged with its SHA, after scanning and starting them. The clusters pull from there ([ADR 0002](./adr/0002-gitops-deploys.md)), staging as soon as they are pushed, production once [`promote`](#promote) has added their `prod-<sha>` tag:
+CI's part ends when `images` pushes a commit's four images to GHCR, tagged with its SHA, after scanning and starting them. The clusters pull from there ([ADR 0002](./adr/0002-gitops-deploys.md)), staging as soon as they are pushed, production once they have a `prod-<sha>` tag, added by [`promote`](#promote) or by hand:
 
 1. **Argo CD Image Updater** checks GHCR every two minutes, picks the most recently built of the tags its cluster takes (`imageUpdater.allowTags`: a commit's SHA on staging, `prod-<sha>` on production), and writes the four images into the `app` Application.
 2. **Argo CD syncs it**: the `migrate` Job first, as a PreSync hook (a failed migration stops the sync with the running pods untouched), then a rolling update of the backend and the frontend, each new pod ready before the old one stops. The scheduler is recreated instead: its old pod stops before the new one starts, so two never run side by side.
 
-CI holds no credential to the cluster and no route to it. From merge to new pods on staging: the CI run, then up to two minutes, then the migration and the rollout. Production repeats those last two after the journeys. `argocd app get app` shows the commit deployed, and the backend reports it to Sentry as its release. Details in `infra/k8s/README.md`, *Application*.
+CI holds no credential to the cluster and no route to it. From merge to new pods on staging: the CI run, then up to two minutes, then the migration and the rollout. Production repeats those last two once its images are tagged. `argocd app get app` shows the commit deployed, and the backend reports it to Sentry as its release. Details in `infra/k8s/README.md`, *Application*.
 
 "Most recently built" is each image's creation time, which `.github/actions/build-images` sets to the commit's timestamp in a second build that adds only a label on top of the cached image: the layers, and their cache, do not depend on the date. So re-running an older commit's pipeline deploys nothing.
 
-**Rolling back** is a revert merged on `main`: a new commit, new images, deployed like any other. GHCR keeps the images of the newest 30 commits of `main`, of the newest 10 promoted (`prod-<sha>`), and those the overlays in `infra/k8s/app/` pin; `ghcr-cleanup.yml` deletes the rest on Sundays, at most 150 versions per package and run, while `GHCR_CLEANUP_ENABLED` is `true`. It never deletes an image tagged `v0-<sha>`. `scripts/ci/test_ghcr_cleanup.py` tests what it keeps, before each run.
+**Rolling back** is a revert: a new commit, new images, deployed like any other. On production it is merged on `v0` and promoted by hand. GHCR keeps the images of the newest 30 commits of `main`, of the newest 10 promoted (`prod-<sha>`), and those the overlays in `infra/k8s/app/` pin; `ghcr-cleanup.yml` deletes the rest on Sundays, at most 150 versions per package and run, while `GHCR_CLEANUP_ENABLED` is `true`. It never deletes an image tagged `v0-<sha>`. `scripts/ci/test_ghcr_cleanup.py` tests what it keeps, before each run.
 
 One thing a rollback does not undo: **database migrations.** `prisma migrate deploy` only moves forward. Rolling the code back past a migration runs the old code against the new schema; a migration that drops or renames something the old code reads needs its own revert migration, shipped forward. And since the old pods keep serving while the migration runs, every migration must leave a schema the running code still works with.
 
@@ -254,7 +254,7 @@ The rest are the repository's (Secrets and variables → Actions). `SONAR_TOKEN`
 | --- | --- |
 | `SONAR_ENABLED` | `sonarcloud` is skipped unless it is `true` |
 | `GHCR_CLEANUP_ENABLED` | `ghcr-cleanup.yml` only reports unless it is `true` |
-| `PROMOTION_ENABLED` | `promote` is skipped, and production deploys nothing, unless it is `true` |
+| `PROMOTION_ENABLED` | `promote` is skipped, and production receives nothing from `main`, unless it is `true` |
 
 ---
 
@@ -276,7 +276,7 @@ Four containers, `wsl-1` to `wsl-4`, on the developer's machine, selected with `
 
 **The database image is not pushed to the registry.** It is the official `postgres` image, pulled from Docker Hub by the Compose file, so it needs no build step here. The other four — frontend, backend, migrate and scheduler — are all published and pinned.
 
-**Readiness, not automatic rollback.** A new pod that never becomes ready stops its rolling update, and the old pods keep serving, so a broken image does not take the site down. But nothing reverts it: the Application stays degraded until a fix or a revert is merged, and CI's run is green regardless, since it ended at the push.
+**Readiness, not automatic rollback.** A new pod that never becomes ready stops its rolling update, and the old pods keep serving, so a broken image does not take the site down. But nothing reverts it: the Application stays degraded until a fix or a revert is merged (and promoted, on production), and CI's run is green regardless, since it ended at the push.
 
 **A pull request does not build the frontend with production build args.** `images-check` uses placeholder URLs, so a failure caused by the real ones surfaces in `images`, on `main`, before anything is deployed.
 

@@ -60,7 +60,7 @@ Traps:
 - **Hydration.** A click before React wires the page does nothing, and reads as "no error". Assert the click's effect, never its absence.
 - **Mid-recompile.** A page loaded seconds after an edit may miss hydration. Request it once with curl first.
 - **The cache.** Server-rendered pages can come from the frontend's cache, so a page that renders proves nothing about the backend behind it. Check the API directly.
-- **Before and after.** For a change that should alter what renders, capture the same probe on `main` (or on production, which runs `main`) and on the change, and diff them.
+- **Before and after.** For a change that should alter what renders, capture the same probe on `main` (staging runs it) and on the change, and diff them.
 
 ## 4. Report
 

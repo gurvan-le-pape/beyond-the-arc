@@ -1,7 +1,7 @@
-# Argo CD Image Updater: deploys main's images to the application without a commit.
+# Argo CD Image Updater: deploys new images to the application without a commit.
 # CI pushes the four images of every main commit to GHCR, tagged with the commit's SHA
-# (.github/workflows/ci.yml, images), and adds `prod-<sha>` to them once staging has run
-# them (promote). Every two minutes the updater looks for the most recently built of the
+# (.github/workflows/ci.yml, images), which staging takes. Production takes those tagged
+# `prod-<sha>`, by CI's promote job or by hand (docs/operations.md). Every two minutes the updater looks for the most recently built of the
 # tags this cluster takes (values.yaml, imageUpdater.allowTags), and writes it into the app
 # Application (spec.source.kustomize.images, the "argocd" write-back): Argo CD then syncs it, the migration's PreSync hook
 # first. Git keeps the overlay's pinned digests as the floor a recreated Application starts

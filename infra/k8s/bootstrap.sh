@@ -3,7 +3,11 @@
 # keeps itself and everything else from Git. Runs in the k.sh image, from infra/k8s:
 #   infra/k8s/k.sh ./bootstrap.sh              # the lab, following main
 #   infra/k8s/k.sh ./bootstrap.sh my-branch    # the lab, following a pushed branch
-#   BTA_CLUSTER=production infra/k8s/k.sh ./bootstrap.sh    # or staging
+#   BTA_CLUSTER=staging infra/k8s/k.sh ./bootstrap.sh       # staging, following main
+#   BTA_CLUSTER=production infra/k8s/k.sh ./bootstrap.sh    # production, following v0
+#
+# Run it from a checkout of the branch the cluster follows: Argo CD's version, its values
+# and root.yaml are read from the files here, not from that branch.
 #
 # The cluster is k.sh's BTA_CLUSTER. On production and staging, root renders the apps chart
 # with apps/values-<cluster>.yaml on top of its defaults; on the lab, with the defaults
@@ -18,6 +22,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 revision="${1:-main}"
+# main holds the next version, which production must not take by a forgotten argument.
+[ "${BTA_CLUSTER:-lab}" != production ] || revision="${1:-v0}"
 case "${BTA_CLUSTER:-lab}" in
   lab) value_files='[]' ;;
   staging | production) value_files="[\"values-$BTA_CLUSTER.yaml\"]" ;;
@@ -32,8 +38,8 @@ helm template argocd argo-cd --repo https://argoproj.github.io/argo-helm \
   kubectl apply --server-side --force-conflicts --field-manager=bootstrap -n argocd -f -
 kubectl -n argocd rollout status deployment,statefulset --timeout=300s
 
-# The revision and the values files are set every time, main included, so that a run on
-# main undoes an earlier run on a branch. They are merged into root.yaml before it is
+# The revision and the values files are set every time, the default included, so that a
+# run without argument undoes an earlier run on a branch. They are merged into root.yaml before it is
 # applied, never patched in after: root.yaml alone renders the apps chart from main with
 # the lab's defaults, and Argo CD starts syncing that the moment it exists.
 patch=$(printf '{"spec":{"source":{"targetRevision":"%s","helm":{"valueFiles":%s,"parameters":[{"name":"targetRevision","value":"%s"}]}}}}' \

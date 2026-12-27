@@ -6,7 +6,7 @@
 
 ## Overview
 
-Production runs on **single-node k3s on a Hetzner CX33** (4 vCPU, 8 GB, 80 GB local disk, Ubuntu 24.04), since 2026-11-30 ([ADR 0001](./adr/0001-k3s-single-node.md)). Everything in the cluster is deployed by Argo CD from this repository; the application follows `main` through Argo CD Image Updater ([ADR 0002](./adr/0002-gitops-deploys.md)).
+Production runs on **single-node k3s on a Hetzner CX33** (4 vCPU, 8 GB, 80 GB local disk, Ubuntu 24.04), since 2026-11-30 ([ADR 0001](./adr/0001-k3s-single-node.md)). Everything in the cluster is deployed by Argo CD from this repository; production's from the branch `v0`, staging's from `main`, and the images through Argo CD Image Updater ([ADR 0002](./adr/0002-gitops-deploys.md)).
 
 ```
 visitor ─▶ Cloudflare (proxy, TLS, crawler rules, Access for Grafana)
@@ -37,8 +37,8 @@ What defines each part:
 | DNS records, Cloudflare Access, the R2 bucket's rules | `infra/terraform/cloudflare` | the same |
 | The repository's settings, environments and variables | `infra/terraform/github` | the same |
 | Each host's OS: users, SSH, packages, k3s itself | `infra/ansible` | `ansible-playbook` from the maintainer's machine |
-| Everything inside the cluster | `infra/k8s` | Argo CD, from `main` |
-| The images | `docker/`, `.github/workflows/ci.yml` | CI, on every `main` commit |
+| Everything inside the cluster | `infra/k8s` | Argo CD, from `v0` on production, from `main` on staging and the lab |
+| The images | `docker/`, `.github/workflows/ci.yml` | CI, on every commit of `main` or `v0` |
 
 ---
 
@@ -117,7 +117,7 @@ These backups are encrypted at rest by R2, not with the maintainer's age key, an
 
 ## Deploys
 
-CI builds the four images once per `main` commit, scans them with Trivy (`scripts/ci/trivy-scan.sh`), starts them against a migrated PostgreSQL (`scripts/ci/boot-check.sh`), and pushes them to GHCR tagged with the commit's SHA. Image Updater picks the newest within two minutes and Argo CD syncs: the migration, then the rolling update. Staging goes first; production takes a commit's images once the end-to-end journeys have passed on staging. CI holds no credential to the cluster. Rolling back the application is a revert merged on `main`. Details in [`ci-cd.md`](./ci-cd.md).
+CI builds the four images once per commit of `main` or `v0`, scans them with Trivy (`scripts/ci/trivy-scan.sh`), starts them against a migrated PostgreSQL (`scripts/ci/boot-check.sh`), and pushes them to GHCR tagged with the commit's SHA, after `v0-` on `v0`. Image Updater picks the newest within two minutes and Argo CD syncs: the migration, then the rolling update. Staging takes `main`'s; production takes `v0`'s once they are promoted by hand ([`operations.md`](./operations.md)). CI holds no credential to the cluster. Rolling back production is a revert merged on `v0`, promoted the same way. Details in [`ci-cd.md`](./ci-cd.md).
 
 ---
 
