@@ -12,7 +12,7 @@ CI/CD is GitHub Actions: `.github/workflows/ci.yml`, plus `audit.yml` for the de
 
 A push to `main` that passes CI goes to staging, and to production once the end-to-end journeys have passed there ([`promote`](#promote)). A change to the manifests under `infra/k8s` still reaches both at once (see [`architecture.md`](./architecture.md#known-limitations)).
 
-A ruleset on `main` refuses direct pushes, force-pushes and deletion: every change arrives through a pull request. It also requires one check, [`gate`](#gate), from the GitHub Actions app, to pass on the pull request's latest commit, which does not have to be up to date with `main`. The ruleset names it by job `name:`: renaming `gate` blocks every merge until the ruleset is updated, and any other job can be renamed as long as `gate` still needs it.
+A ruleset on `main`, and the same one on `v0`, refuses direct pushes, force-pushes and deletion: every change arrives through a pull request. It also requires one check, [`gate`](#gate), from the GitHub Actions app, to pass on the pull request's latest commit, which does not have to be up to date with `main`. The rulesets name it by job `name:`: renaming `gate` blocks every merge until they are updated, and any other job can be renamed as long as `gate` still needs it.
 
 ---
 

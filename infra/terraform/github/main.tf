@@ -52,8 +52,8 @@ resource "github_repository" "this" {
   allow_update_branch         = false
   delete_branch_on_merge      = true
   web_commit_signoff_required = false
-  merge_commit_title          = "MERGE_MESSAGE"
-  merge_commit_message        = "PR_TITLE"
+  merge_commit_title          = "PR_TITLE"
+  merge_commit_message        = "PR_BODY"
   squash_merge_commit_title   = "COMMIT_OR_PR_TITLE"
   squash_merge_commit_message = "COMMIT_MESSAGES"
 
@@ -122,6 +122,46 @@ resource "github_repository_ruleset" "main" {
   }
 }
 
+# The branch of fixes to the released site (docs/operations.md), held to the same rules as
+# main. A ruleset of its own, removed with the branch.
+resource "github_repository_ruleset" "v0" {
+  name        = "v0 protection"
+  repository  = github_repository.this.name
+  target      = "branch"
+  enforcement = "active"
+
+  conditions {
+    ref_name {
+      include = ["refs/heads/v0"]
+      exclude = []
+    }
+  }
+
+  rules {
+    deletion         = true
+    non_fast_forward = true
+
+    pull_request {
+      required_approving_review_count   = 0
+      dismiss_stale_reviews_on_push     = false
+      require_code_owner_review         = false
+      require_last_push_approval        = false
+      required_review_thread_resolution = false
+      allowed_merge_methods             = ["merge", "squash", "rebase"]
+    }
+
+    required_status_checks {
+      strict_required_status_checks_policy = false
+      do_not_enforce_on_create             = false
+
+      required_check {
+        context        = "gate"
+        integration_id = 15368
+      }
+    }
+  }
+}
+
 resource "github_repository_environment" "this" {
   for_each = local.environments
 
@@ -135,13 +175,20 @@ resource "github_repository_environment" "this" {
   }
 }
 
-# Each environment deploys from main only.
+# Each environment accepts main, and `build` accepts v0 too (below).
 resource "github_repository_environment_deployment_policy" "main" {
   for_each = local.environments
 
   repository     = github_repository.this.name
   environment    = github_repository_environment.this[each.key].environment
   branch_pattern = "main"
+}
+
+# v0 builds the images of its fixes (ci.yml, images). Never `staging`: only main is promoted.
+resource "github_repository_environment_deployment_policy" "build_v0" {
+  repository     = github_repository.this.name
+  environment    = github_repository_environment.this["build"].environment
+  branch_pattern = "v0"
 }
 
 resource "github_actions_environment_variable" "this" {
