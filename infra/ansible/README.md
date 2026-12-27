@@ -56,10 +56,10 @@ An upgrade changes `k3s_version` and `k3s_sha256` (from the release's
 
 Ansible runs only on the maintainer's machine, through `ansible.sh`, in the image built
 from `Dockerfile`: Python, openssh, age and rclone from a base image pinned by digest,
-Ansible and ansible-lint pinned by hash in `requirements.txt`, the `community.sops`
-collection at the version in `requirements.yml`, and sops checked against its sha256. CI builds the same image and runs
-`ansible-lint` and `--syntax-check` with no network and no access to a server
-(`scripts/ci/lint-infra.sh`).
+Ansible and ansible-lint pinned by hash in `requirements.txt`, the two
+collections of `requirements.yml` from GitHub, pinned by commit, and sops checked against
+its sha256. CI builds the same image and runs `ansible-lint` and `--syntax-check` with no
+network and no access to a server (`scripts/ci/lint-infra.sh`).
 
 ```bash
 infra/ansible/ansible.sh ansible-playbook playbooks/ping.yml
@@ -138,7 +138,7 @@ are equal or higher, never lower.
 ## Updating Ansible or ansible-lint
 
 Edit `requirements.in`, then regenerate the hashes in the base image (collections:
-`requirements.yml`; sops: `SOPS_VERSION` and `SOPS_SHA256` in `Dockerfile`, from the
+the commit of the new release's tag, and its version beside it, in `requirements.yml`; sops: `SOPS_VERSION` and `SOPS_SHA256` in `Dockerfile`, from the
 release's `checksums.txt`):
 
 ```bash
