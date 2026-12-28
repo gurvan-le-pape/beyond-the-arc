@@ -33,10 +33,11 @@ const wrong: [what: string, query: string][] = [
     "an address in another postcode",
     `SELECT code FROM clubs WHERE strpos(address, postcode || ' ') = 0`,
   ],
+  ["a committee", "SELECT code FROM clubs WHERE name ~* '^(cd|comité)\\M'"],
   [
     // The federation publishes a few: a volunteer's home, where the club gets its post.
     "an address with a person's name or a flat's number",
-    `SELECT code FROM clubs WHERE address ~* '\\m(chez|mr|mme|mlle|(app?t|appartement)\\s*[0-9]*)\\M'
+    `SELECT code FROM clubs WHERE address ~* '\\m(chez|mr|mme|mlle|(app?t|appartement|numéro)\\s*[0-9]*)\\M'
        AND address !~ '84400 APT'`,
   ],
   [
@@ -74,21 +75,22 @@ describe("the real leagues, committees and clubs", () => {
   afterAll(() => database.close());
 
   it.each([
-    ["leagues", 13],
-    ["committees", 96],
-    ["clubs", 3755],
-  ])("%s are numbered from 1 to %i", async (table, count) => {
+    ["leagues", 13, 13],
+    ["committees", 96, 96],
+    // 3346 and 3498 are removed, and their numbers stay unused.
+    ["clubs", 3753, 3755],
+  ])("%s are %i, numbered from 1 to %i", async (table, count, max) => {
     const { rows } = await database.client.query(
       `SELECT count(*)::int, min(id), max(id) FROM ${table}`,
     );
-    expect(rows).toEqual([{ count, min: 1, max: count }]);
+    expect(rows).toEqual([{ count, min: 1, max }]);
   });
 
   it("give each club the number it keeps for good", async () => {
     const { rows } = await database.client.query(
       "SELECT md5(string_agg(id || code, ',' ORDER BY id)) AS numbers FROM clubs",
     );
-    expect(rows).toEqual([{ numbers: "b1f12cbfbdcd19b0d92782342b34d73b" }]);
+    expect(rows).toEqual([{ numbers: "aef5eacd983a1e2d1c1be5aa7da7e9b2" }]);
   });
 
   // Two clubs exchanged would pass every other test. A name corrected by a later migration
@@ -98,7 +100,7 @@ describe("the real leagues, committees and clubs", () => {
       `SELECT md5(string_agg(concat_ws('|', id, committee_id, name, short_name, address,
          postcode, town, latitude, longitude), ',' ORDER BY id)) AS clubs FROM clubs`,
     );
-    expect(rows).toEqual([{ clubs: "9e05d5f77a7cf3a57a34194074ac3288" }]);
+    expect(rows).toEqual([{ clubs: "08d94d3c2ca9df3496cae91a2ac4234f" }]);
   });
 
   it("give each club its own name, address and place", async () => {
