@@ -193,12 +193,19 @@ BTA_CLUSTER=staging infra/k8s/k.sh kubectl -n v1 logs database-1 -c postgres | g
 ```
 
 The file is merged and cannot change. Correct what stopped it, the data or a lock, undo by
-hand what it had already done if it has no `BEGIN`, then mark it as undone. It runs again at
-the next sync:
+hand what it had already done if it has no `BEGIN`, then mark it as undone:
 
 ```bash
 BTA_CLUSTER=staging infra/k8s/k.sh kubectl -n v1 exec database-1 -c postgres -- psql -d btadb \
   -c "UPDATE _prisma_migrations SET rolled_back_at = now() WHERE finished_at IS NULL"
+```
+
+It runs again at the next sync. After its ten tries, Argo CD waits for another commit: start
+one by hand.
+
+```bash
+BTA_CLUSTER=staging infra/k8s/k.sh kubectl -n argocd patch application v1 \
+  --type merge -p '{"operation":{"sync":{}}}'
 ```
 
 After a change to the database's own settings, the first tries of a sync can fail while it
