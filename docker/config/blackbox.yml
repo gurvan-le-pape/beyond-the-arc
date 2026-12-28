@@ -2,7 +2,7 @@
 #
 # The exporter itself does not know what to probe — Prometheus passes the target
 # as a query parameter and names the module to use. So this file defines *how*
-# to probe; `prometheus.yml`'s blackbox jobs define *what*.
+# to probe; the cluster's `Probe`s define *what*.
 #
 # Why blackbox rather than a scrape target per service: the frontend, the
 # database and the scheduler expose no metrics at all, so there is nothing for

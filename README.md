@@ -19,59 +19,28 @@ The competition structure is real: clubs, leagues and committees scraped from th
 
 ## Run it locally
 
-You need Docker with Compose and `make`.
+This runs the next version, still empty: a waiting page, an API that only reports its health and an engine that plays nothing yet. To run the version it replaces, use the branch `v0`.
 
-1. Create the environment file:
+You need Docker with Compose and `make`. There is nothing to configure, but ports 3000 and 5432 must be free.
 
-   ```bash
-   cp .env.example .env
-   ```
+```bash
+make up      # builds the images, starts them and waits until the site answers
+make down    # stops them, the database stays
+```
 
-   In `.env`, set the database name, user and password to any values, and point the frontend at your machine:
+| What              | URL                            |
+| ----------------- | ------------------------------ |
+| Site              | http://localhost:3000          |
+| API               | http://localhost:3000/api      |
+| API docs (Swagger)| http://localhost:3000/api/docs |
 
-   ```bash
-   FRONTEND_URL=http://localhost:3000
-   NEXT_PUBLIC_API_URL=http://localhost:4000/api
-   ```
-
-   The Sentry, Grafana and SMTP values can stay empty.
-
-   Uncomment `SEASON_LEAGUE_IDS=2,5` to play two leagues instead of all 13: minutes instead of hours, and far less disk.
-
-2. Start everything:
-
-   ```bash
-   make up-dev
-   ```
-
-   This builds the images, starts PostgreSQL, applies the migrations (schema and reference data), then starts the backend, the frontend and the scheduler. The frontend and backend reload when you edit their code.
-
-3. Open:
-
-   | What              | URL                              |
-   | ----------------- | -------------------------------- |
-   | Site              | http://localhost:3000            |
-   | API               | http://localhost:4000/api        |
-   | API docs (Swagger)| http://localhost:4000/api/docs   |
-   | Grafana           | http://localhost:3001            |
-
-Clubs, leagues and the map are there as soon as the migrations finish. Matches take longer. On first start the scheduler sets up the season one league at a time (teams, players, fixtures). After that, every 60 seconds it plays the matches whose start time has passed. Until a league is set up, its championship pages have no teams or results. `make season-progress` and `make match-progress` show how far along it is.
-
-`make logs-dev` follows the logs, `make down` stops everything, and `make clean` also deletes the database.
+`make logs` follows the logs and `make psql` opens the database.
 
 ## Checks
 
-Lint and typecheck run outside Docker, from inside each project, after `npm ci`:
-
 ```bash
-cd apps/backend && npm ci && npm run lint && npm run typecheck
-cd apps/frontend && npm ci && npm run lint && npm run typecheck
-```
-
-The backend's `npm run test` and `npm run build` start with `prisma generate`; once the containers have run, run those two inside the backend container:
-
-```bash
-docker compose -f docker/docker-compose.yml --env-file .env exec backend npm run test
+make check-web    # lint, types, tests and build; also check-api and check-engine
+make e2e          # the end-to-end journeys, against the running stack
 ```
 
 ## Documentation

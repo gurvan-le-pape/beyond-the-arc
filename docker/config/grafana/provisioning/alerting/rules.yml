@@ -71,15 +71,15 @@ groups:
       # instrument and fix the label, because at this deployment's volume a
       # percentage is the wrong instrument, not the right one worded badly:
       #
-      #   guaranteed traffic is 0.1 req/s, all 200s, and all counted — the
-      #   blackbox probe hits /api/health every 15s and the backend's own
-      #   compose healthcheck every 30s (1/15 + 1/30). Only /metrics is
+      #   guaranteed traffic is 0.17 req/s, all 200s, and all counted — the
+      #   blackbox probe hits /api/health every 15s and the pod's readiness
+      #   probe /api/health/ready every 10s (1/15 + 1/10). Only /metrics is
       #   excluded from the request metric, not /api/health.
       #
-      # So 0.01/s ≈ 3 errors per 5 minutes ≈ 10 % of idle traffic — the rule is
-      # an order of magnitude *less* trigger-happy than the 1 % it claimed. A
+      # So 0.01/s ≈ 3 errors per 5 minutes ≈ 6 % of idle traffic — the rule is
+      # *less* trigger-happy than the 1 % it claimed. A
       # true 1 % ratio would fire on a single 5xx in five minutes, since one
-      # error in ~30 requests is 3.3 %. The two only coincide at 1 req/s.
+      # error in ~50 requests is 2 %. The two only coincide at 1 req/s.
       #
       # The trade-off accepted: absolute thresholds do not scale with traffic.
       # If sustained volume ever clears ~1 req/s this wants revisiting as a
@@ -383,7 +383,7 @@ groups:
               editorMode: code
               # One rule for every probed target rather than one per service:
               # `probe_success` carries the URL in its `instance` label, so a
-              # new target in prometheus.yml is covered the moment it is added
+              # new `Probe` target is covered the moment it is added
               # and needs no second rule to be remembered.
               #
               # Queried as a gauge, not `== 0`, for the same reason as Service
@@ -562,7 +562,7 @@ groups:
         # until it can: archiving that stays broken ends with a full disk and a
         # stopped database, and every point in time after the failure is missing
         # from the backups. Ten minutes rides out one failed upload retried.
-        # No series is a host without WAL archiving (Compose), so it is not an
+        # No series is a host without WAL archiving, so it is not an
         # alert; a k3s host losing these metrics loses the plugin's too, which
         # Database Backup Missing catches.
         noDataState: OK
@@ -625,7 +625,7 @@ groups:
         # container once and stays quiet, while a crash loop passes it within minutes
         # (the kubelet waits 10 s, 20 s, 40 s, 80 s between its first restarts). The
         # alert clears once the hour holds three or fewer.
-        # No series is a host without kube-state-metrics (Compose).
+        # No series is a host without kube-state-metrics.
         noDataState: OK
         execErrState: Error
         for: 0s
@@ -692,7 +692,7 @@ groups:
               type: threshold
         # One kill is enough: the limit is too low or the process leaks, and either
         # comes back. Clears an hour after the last restart.
-        # No series is a host without kube-state-metrics (Compose).
+        # No series is a host without kube-state-metrics.
         noDataState: OK
         execErrState: Error
         for: 0s
@@ -756,7 +756,7 @@ groups:
               refId: C
               type: threshold
         # Ten minutes rides out a deploy and a reboot of the host.
-        # No series is a host without kube-state-metrics (Compose).
+        # No series is a host without kube-state-metrics.
         noDataState: OK
         execErrState: Error
         for: 10m
@@ -818,7 +818,7 @@ groups:
               type: threshold
         # The hour is in the query: a scheduler that hangs, lost its workers or is not
         # running at all reads the same here, whatever its pod says.
-        # No series is a host without this exporter (Compose).
+        # No series is a host without this exporter.
         noDataState: OK
         execErrState: Error
         for: 5m
@@ -876,7 +876,7 @@ groups:
               type: threshold
         # One is enough: nothing retries a failed match, so it stays without a result
         # until someone looks, and the alert stays with it.
-        # No series is a host without this exporter (Compose).
+        # No series is a host without this exporter.
         noDataState: OK
         execErrState: Error
         for: 0s
@@ -1050,7 +1050,7 @@ groups:
               refId: C
               type: threshold
         # From the database, not the engine: an engine that is not running reads the same.
-        # No series is a host without this exporter (Compose).
+        # No series is a host without this exporter.
         noDataState: OK
         execErrState: Error
         for: 5m
@@ -1115,7 +1115,7 @@ groups:
         # A deploy that cannot apply, a failed migration among them, leaves the old
         # version running: the site is up, and only this rule sees it. Fifteen minutes
         # rides out a normal deploy, its migration included.
-        # No series is a host without Argo CD (Compose).
+        # No series is a host without Argo CD.
         noDataState: OK
         execErrState: Error
         for: 15m

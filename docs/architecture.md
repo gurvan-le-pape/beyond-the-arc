@@ -46,7 +46,7 @@ The data is a mix of static reference data (the competition structure, organisat
           PostgreSQL's WAL and base backups ──▶ Cloudflare R2
 ```
 
-Production runs on single-node k3s, every component deployed by Argo CD from this repository; locally, the same images run on Docker Compose. A staging cluster runs V1, built from `main` — see [Known limitations](#known-limitations). Why it is built this way: [architecture decision records](./adr/README.md).
+Production runs on single-node k3s, every component deployed by Argo CD from this repository; `make up` runs V1's images on Docker Compose. A staging cluster runs V1, built from `main` — see [Known limitations](#known-limitations). Why it is built this way: [architecture decision records](./adr/README.md).
 
 ---
 
@@ -73,8 +73,8 @@ Production runs on single-node k3s, every component deployed by Argo CD from thi
 │   ├── backend/          # NestJS API
 │   ├── frontend/         # Next.js app
 │   └── scheduler/        # Data pipeline (scheduler, generators, simulators)
-├── docker/               # Dockerfiles, Compose files (local), and config/ shared
-│                         # by both observability stacks
+├── docker/               # Dockerfiles, the local stack, and config/, which
+│                         # production's monitoring reads
 ├── scripts/              # ci/ (CI helper scripts), ffbb-import/ (the static-data scraper)
 ├── infra/
 │   ├── k8s/              # everything in the cluster, deployed by Argo CD
@@ -175,7 +175,7 @@ More detail in → [`infrastructure.md`](./infrastructure.md) and [`ci-cd.md`](.
 
 ## Observability
 
-The backend uses Pino for structured JSON logging, Sentry for error tracking (frontend and backend), Prometheus for metrics, Loki for log aggregation (shipped by Alloy in the cluster, Promtail locally), and Grafana for dashboards and alerting.
+The backend uses Pino for structured JSON logging, Sentry for error tracking (frontend and backend), Prometheus for metrics, Loki for log aggregation (shipped by Alloy), and Grafana for dashboards and alerting.
 
 Full detail in → [`observability.md`](./observability.md)
 

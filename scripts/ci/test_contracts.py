@@ -99,9 +99,32 @@ class Rules(unittest.TestCase):
             ".github/actions/build/action.yml": "        docker run grafana/loki:latest{} && nc -z api:3000\n",
             "infra/ansible/restore.sh": "pg_dump -Z zstd:3\nFROM matches\ndocker run --rm \\\n  postgres:18.7{}\n",
             "Makefile": "\tdocker run postgres:18.7{}\n",
+            "docker/docker-compose.yml": "    image: postgres:18.7{}\n",
         }.items():
             with self.subTest(name):
                 self.refuses(contracts.image_digests, name, line.format(""), line.format(DIGEST), f"{name}:")
+
+    def test_a_local_service_without_its_limits(self):
+        def stack(web="    init: true\n    cpus: 2\n", database_cpus="4"):
+            return (
+                "name: local\n\nservices:\n  # The site.\n  web:\n" + web + "    environment:\n      cpus: 9\n"
+                f"  database:\n    init: true\n    cpus: {database_cpus}\n\nvolumes:\n  database:\n"
+            )
+
+        for bad, *words in (
+            (stack(web="    cpus: 2\n"), "web", "init"),
+            (stack(web="    init: false\n    cpus: 2\n"), "web", "init"),
+            (stack(web="    init: true\n"), "web", "cpus"),
+            (stack(web="    init: true\n    cpus: 0\n"), "web", "cpus"),
+            (stack(web="    init: true\n    # cpus: 2\n"), "web", "cpus"),
+            (stack(database_cpus="4.5"), "6.5 processors, 6 at most"),
+            ("services: {}\n", "names no service"),
+            (stack(web="    init: true\n    cpus: 2\n    scale: 9\n"), "scale"),
+            ("include: [other.yml]\n" + stack(), "includes"),
+            (stack().replace("volumes:", '  "my.db":\n    init: true\nvolumes:'), "my.db", "cpus"),
+        ):
+            with self.subTest(bad):
+                self.refuses(contracts.local_stack, "docker/docker-compose.yml", bad, stack(), *words)
 
     def test_an_engine_package_not_pinned(self):
         for bad in ("psycopg>=3.3", "psycopg", "psycopg==3.*"):

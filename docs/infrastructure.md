@@ -1,6 +1,6 @@
 # Infrastructure
 
-> Where Beyond The Arc runs and how a request reaches it: the hosts, the network path, the cluster, the database's backups, and the Compose stack used for local development. Why it is built this way is in the [architecture decision records](./adr/README.md); how to operate each part is in the READMEs of `infra/k8s`, `infra/ansible` and `infra/terraform`.
+> Where Beyond The Arc runs and how a request reaches it: the hosts, the network path, the cluster, the database's backups, and the local stack. Why it is built this way is in the [architecture decision records](./adr/README.md); how to operate each part is in the READMEs of `infra/k8s`, `infra/ansible` and `infra/terraform`.
 
 ---
 
@@ -104,7 +104,7 @@ The full inventory, with every chart's pinned version, is `infra/k8s/README.md`.
 
 **Secrets** are committed sealed to each cluster's Sealed Secrets key ([ADR 0005](./adr/0005-secrets-sops-and-sealed-secrets.md)). The controller's key never renews on its own, and its backup, age-encrypted, is on the maintainer's machine and on R2 (`infra/k8s/sealed-secrets-key.sh`).
 
-**Observability** is described in [`observability.md`](./observability.md). In short: Prometheus keeps 15 days, Loki 31 days, Alloy ships every pod's logs, and Grafana evaluates the alert rules of `docker/config/grafana/provisioning/alerting/rules.yml` (the files under `docker/config/` are shared with the Compose stack) and e-mails them through Gmail.
+**Observability** is described in [`observability.md`](./observability.md). In short: Prometheus keeps 15 days, Loki 31 days, Alloy ships every pod's logs, and Grafana evaluates the alert rules of `docker/config/grafana/provisioning/alerting/rules.yml` and e-mails them through Gmail.
 
 ---
 
@@ -128,17 +128,16 @@ CI builds the images of `scripts/ci/images.sh` once per commit of `main` or `v0`
 
 ## Local development
 
-Locally, the stack runs on Docker Compose, from one file that serves development only: `docker/docker-compose.yml`. The frontend and the backend run their Dockerfile's `dev` target over the checkout's source, mounted, so they reload on a change.
+`make up` builds the images of `web`, `api` and `engine` from the checkout, starts them with a PostgreSQL 18 of their own (`docker/docker-compose.yml`) and returns once the site answers on `http://localhost:3000`. They are the images CI builds, not dev servers: an edit shows after another `make up`, or at once with `npm run dev` inside the app's folder.
 
-```
-docker compose -f docker/docker-compose.yml --env-file .env up -d --build
-```
+A Traefik in front sends `/api` to the API and the rest to the site, with the security headers of the clusters' own file (`infra/k8s/v1/base/security-headers.yaml`), so `make e2e` runs the same journeys here as on staging. Its routes come from `docker/proxy/routes.sh`, which CI's boot check uses too.
 
-Compose names the project `docker` after the file's directory, and the volumes after the project (`docker_postgres_data`): moving the file starts an empty stack.
+- **No environment file.** The database takes no password: its port is published on loopback only, as the site's is, and it holds nothing private.
+- **The names.** Compose names the project `beyond-the-arc`, and so the database's volume `beyond-the-arc_database`. `make down` keeps it, and no target deletes it.
+- **`init: true` on every service.** PostgreSQL ends every connection when a process it did not start exits under it, which a health check that runs out of time could do if PostgreSQL were the container's first process.
+- **6 processors for the whole stack,** shared out with `cpus`, since the CI's runners are on the same machine. The builds are outside that limit. `contracts` checks both.
 
-The `Makefile` wraps it (`make up-dev`, `make down`, `make logs-dev`) and a few database helpers (`make psql`, `make match-progress`, `make reset-failed-matches`). Every published port is bound to loopback (`127.0.0.1:` and `[::1]:`), so the database and Prometheus are never reachable from the network. All services share one bridge network and reach each other by service name: the frontend's `INTERNAL_API_URL` is `http://backend:4000/api`.
-
-The services are the application's (`frontend`, `backend`, `migrate`, `scheduler`, `database`) and the observability stack's (`prometheus`, `loki`, `promtail`, `grafana`, `node-exporter`, `cadvisor`, `blackbox-exporter`). Every third-party image names an exact version (`postgres:18.7`, `grafana/grafana:13.0.13`…), never `latest`; CI's integration tests and boot check use the same `postgres:18.7`.
+The stack has no Prometheus, Grafana or Loki: those run on production only. The previous version's local stack is on the branch `v0`.
 
 ---
 
