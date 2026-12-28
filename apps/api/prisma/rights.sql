@@ -53,7 +53,12 @@ REVOKE CREATE ON SCHEMA public FROM PUBLIC, bta_api, bta_engine;
 GRANT SELECT ON leagues, committees, clubs TO bta_api, bta_engine;
 
 -- A season is written once, whole, then never changed: no UPDATE and no DELETE.
-GRANT SELECT ON seasons, championships, pools, teams TO bta_api;
-GRANT SELECT, INSERT ON seasons, championships, pools, teams TO bta_engine;
+GRANT SELECT ON seasons, championships, pools, teams, players TO bta_api;
+GRANT SELECT, INSERT ON seasons, championships, pools, teams, players, registrations
+  TO bta_engine;
+-- Not `height_cm`, which may be a minor's: `public_height_cm` is the one to show. The birth
+-- date is in the key that joins a registration to its player.
+GRANT SELECT (player_id, season, club_id, category, gender, birth_date, public_height_cm,
+  team_id, shirt) ON registrations TO bta_api;
 
 COMMIT;

@@ -10,19 +10,20 @@ datasource db {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model clubs {
-  id           Int        @id
-  committee_id Int        @db.SmallInt
-  code         String     @unique @db.VarChar(10)
-  name         String
-  short_name   String
-  address      String
-  postcode     String     @db.VarChar(5)
-  town         String
-  latitude     Decimal    @db.Decimal(8, 6)
-  longitude    Decimal    @db.Decimal(9, 6)
-  search_text  String     @default(dbgenerated("search_text(((((((name || ' '::text) || short_name) || ' '::text) || town) || ' '::text) || (postcode)::text))"))
-  committees   committees @relation(fields: [committee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  teams        teams[]
+  id            Int             @id
+  committee_id  Int             @db.SmallInt
+  code          String          @unique @db.VarChar(10)
+  name          String
+  short_name    String
+  address       String
+  postcode      String          @db.VarChar(5)
+  town          String
+  latitude      Decimal         @db.Decimal(8, 6)
+  longitude     Decimal         @db.Decimal(9, 6)
+  search_text   String          @default(dbgenerated("search_text(((((((name || ' '::text) || short_name) || ' '::text) || town) || ' '::text) || (postcode)::text))"))
+  committees    committees      @relation(fields: [committee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  registrations registrations[]
+  teams         teams[]
 
   @@index([committee_id])
 }
@@ -95,22 +96,58 @@ model seasons {
   tie_decisions       Json
   heights_measured_on DateTime        @db.Date
   championships       championships[]
+  registrations       registrations[]
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model teams {
-  id       Int     @id
-  club_id  Int
-  number   Int     @db.SmallInt
-  pool_id  Int
-  season   Int     @db.SmallInt
-  category String  @db.VarChar(7)
-  gender   String  @db.VarChar(6)
-  reason   String? @db.VarChar(20)
-  clubs    clubs   @relation(fields: [club_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  pools    pools   @relation(fields: [pool_id, season, category, gender], references: [id, season, category, gender], onDelete: NoAction, onUpdate: NoAction, map: "teams_same_as_pool")
+  id            Int             @id
+  club_id       Int
+  number        Int             @db.SmallInt
+  pool_id       Int
+  season        Int             @db.SmallInt
+  category      String          @db.VarChar(7)
+  gender        String          @db.VarChar(6)
+  reason        String?         @db.VarChar(20)
+  registrations registrations[]
+  clubs         clubs           @relation(fields: [club_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  pools         pools           @relation(fields: [pool_id, season, category, gender], references: [id, season, category, gender], onDelete: NoAction, onUpdate: NoAction, map: "teams_same_as_pool")
 
   @@unique([id, club_id, season, category, gender], map: "teams_copied_key")
   @@unique([club_id, season, category, gender, number], map: "teams_one_per_number")
   @@unique([pool_id, id], map: "teams_pool_key")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model players {
+  id            Int             @id
+  name          String
+  gender        String          @db.VarChar(6)
+  birth_date    DateTime        @db.Date
+  position      String          @db.VarChar(2)
+  search_text   String          @default(dbgenerated("search_text(name)"))
+  registrations registrations[]
+
+  @@unique([id, gender, birth_date], map: "players_copied_key")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model registrations {
+  player_id        Int
+  season           Int      @db.SmallInt
+  club_id          Int
+  category         String   @db.VarChar(7)
+  gender           String   @db.VarChar(6)
+  birth_date       DateTime @db.Date
+  height_cm        Int      @db.SmallInt
+  public_height_cm Int?     @default(dbgenerated("\nCASE\n    WHEN (birth_date <= make_date((season - 18), 9, 1)) THEN height_cm\n    ELSE NULL::smallint\nEND")) @db.SmallInt
+  team_id          Int?
+  shirt            Int?     @db.SmallInt
+  clubs            clubs    @relation(fields: [club_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  players          players  @relation(fields: [player_id, gender, birth_date], references: [id, gender, birth_date], onDelete: NoAction, onUpdate: NoAction, map: "registrations_same_as_player")
+  teams            teams?   @relation(fields: [team_id, club_id, season, category, gender], references: [id, club_id, season, category, gender], onDelete: NoAction, onUpdate: NoAction, map: "registrations_same_as_team")
+  seasons          seasons  @relation(fields: [season], references: [year], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([player_id, season])
+  @@unique([team_id, shirt], map: "registrations_one_per_shirt")
 }
