@@ -101,17 +101,19 @@ model seasons {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model teams {
-  id            Int             @id
-  club_id       Int
-  number        Int             @db.SmallInt
-  pool_id       Int
-  season        Int             @db.SmallInt
-  category      String          @db.VarChar(7)
-  gender        String          @db.VarChar(6)
-  reason        String?         @db.VarChar(20)
-  registrations registrations[]
-  clubs         clubs           @relation(fields: [club_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  pools         pools           @relation(fields: [pool_id, season, category, gender], references: [id, season, category, gender], onDelete: NoAction, onUpdate: NoAction, map: "teams_same_as_pool")
+  id                                          Int             @id
+  club_id                                     Int
+  number                                      Int             @db.SmallInt
+  pool_id                                     Int
+  season                                      Int             @db.SmallInt
+  category                                    String          @db.VarChar(7)
+  gender                                      String          @db.VarChar(6)
+  reason                                      String?         @db.VarChar(20)
+  matches_matches_pool_id_away_team_idToteams matches[]       @relation("matches_pool_id_away_team_idToteams")
+  matches_matches_pool_id_home_team_idToteams matches[]       @relation("matches_pool_id_home_team_idToteams")
+  registrations                               registrations[]
+  clubs                                       clubs           @relation(fields: [club_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  pools                                       pools           @relation(fields: [pool_id, season, category, gender], references: [id, season, category, gender], onDelete: NoAction, onUpdate: NoAction, map: "teams_same_as_pool")
 
   @@unique([id, club_id, season, category, gender], map: "teams_copied_key")
   @@unique([club_id, season, category, gender, number], map: "teams_one_per_number")
@@ -150,4 +152,23 @@ model registrations {
 
   @@id([player_id, season])
   @@unique([team_id, shirt], map: "registrations_one_per_shirt")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model matches {
+  id                                        Int      @id
+  pool_id                                   Int
+  round                                     Int      @db.SmallInt
+  starts_at                                 DateTime @db.Timestamptz(6)
+  home_team_id                              Int
+  away_team_id                              Int
+  status                                    String   @db.VarChar(9)
+  home_score                                Int?     @db.SmallInt
+  away_score                                Int?     @db.SmallInt
+  home_periods                              Int[]    @db.SmallInt
+  away_periods                              Int[]    @db.SmallInt
+  teams_matches_pool_id_away_team_idToteams teams    @relation("matches_pool_id_away_team_idToteams", fields: [pool_id, away_team_id], references: [pool_id, id], onDelete: NoAction, onUpdate: NoAction, map: "matches_away_team_of_pool")
+  teams_matches_pool_id_home_team_idToteams teams    @relation("matches_pool_id_home_team_idToteams", fields: [pool_id, home_team_id], references: [pool_id, id], onDelete: NoAction, onUpdate: NoAction, map: "matches_home_team_of_pool")
+
+  @@unique([home_team_id, away_team_id], map: "matches_one_per_direction")
 }

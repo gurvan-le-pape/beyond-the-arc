@@ -61,4 +61,9 @@ GRANT SELECT, INSERT ON seasons, championships, pools, teams, players, registrat
 GRANT SELECT (player_id, season, club_id, category, gender, birth_date, public_height_cm,
   team_id, shirt) ON registrations TO bta_api;
 
+-- The fixtures come with the season. Then only a match's state and result change.
+GRANT SELECT ON matches TO bta_api;
+GRANT SELECT, INSERT, UPDATE (status, home_score, away_score, home_periods, away_periods)
+  ON matches TO bta_engine;
+
 COMMIT;
