@@ -13,7 +13,7 @@ V1 is built beside the old site, so the commands arrive one by one. Look at `mak
 
 | Command | From which change on |
 |---|---|
-| `make e2e`, `scripts/ci/boot-check.sh` | Now, against the old site. V1's images join `boot-check.sh` with each app, and the change that starts V1's journeys makes `make e2e` theirs |
+| `make e2e`, `scripts/ci/boot-check.sh` | Now, against the old site. `boot-check.sh` also runs V1's journeys (`e2e/v1`); the change that brings V1's local stack makes `make e2e` theirs |
 | `make up-dev` | Now, the old site's stack, until V1's local stack replaces it |
 | An app's own scripts (`npm run …`, `python -m …`) | The change that adds `apps/web`, `apps/api` or `apps/engine` |
 | `make up`, `make check-web`, `check-api`, `check-engine` | The change that brings V1's local stack |

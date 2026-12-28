@@ -2,10 +2,10 @@
 # CI pushes the images of every main commit to GHCR, tagged with the commit's SHA
 # (.github/workflows/ci.yml, images), which staging takes. Production takes those tagged
 # `prod-<sha>`, by CI's promote job or by hand (docs/operations.md). Every two minutes the updater looks for the most recently built of the
-# tags this cluster takes (values.yaml, imageUpdater.allowTags), and writes it into the app
+# tags this cluster takes (values.yaml, imageUpdater.allowTags), and writes it into the
 # Application (spec.source.kustomize.images, the "argocd" write-back): Argo CD then syncs it, the migration's PreSync hook
-# first. Git keeps the overlay's pinned digests as the floor a recreated Application starts
-# from; root.yaml ignores the field the updater owns, so the root does not undo it.
+# first. It moves one Application, app or v1 (values.yaml, imageUpdater.application). Git
+# keeps the overlay's pinned digests as the floor a recreated Application starts from; root.yaml ignores the field the updater owns, so the root does not undo it.
 {{- if .Values.components.imageUpdater }}
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -28,17 +28,23 @@ spec:
           - apiVersion: argocd-image-updater.argoproj.io/v1alpha1
             kind: ImageUpdater
             metadata:
-              name: app
+              name: {{ .Values.imageUpdater.application }}
               namespace: argocd
             spec:
               writeBackConfig:
                 method: argocd
               applicationRefs:
-                - namePattern: app
+                - namePattern: {{ .Values.imageUpdater.application }}
                   commonUpdateSettings:
                     updateStrategy: newest-build
                     allowTags: {{ .Values.imageUpdater.allowTags | quote }}
                   images:
+                    {{- if eq .Values.imageUpdater.application "v1" }}
+                    {{- range list "api" "web" "engine" }}
+                    - alias: {{ . }}
+                      imageName: ghcr.io/gurvan-le-pape/beyond-the-arc/{{ . }}
+                    {{- end }}
+                    {{- else }}
                     - alias: backend
                       imageName: ghcr.io/gurvan-le-pape/beyond-the-arc/backend
                     # The migration's PreSync Job exists only during a sync, so the updater
@@ -51,6 +57,7 @@ spec:
                       imageName: ghcr.io/gurvan-le-pape/beyond-the-arc/frontend
                     - alias: scheduler
                       imageName: ghcr.io/gurvan-le-pape/beyond-the-arc/scheduler
+                    {{- end }}
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd

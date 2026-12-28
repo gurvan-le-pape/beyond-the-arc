@@ -5,12 +5,10 @@ python3 -m unittest discover -s scripts/ci
 
 import tempfile
 import unittest
-import urllib.error
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest import mock
 
-from ghcr_cleanup import KEEP, KEEP_PROMOTED, NOT_DEPLOYED, clean, pinned_digests, select
+from ghcr_cleanup import KEEP, KEEP_PROMOTED, pinned_digests, select
 
 NOW = datetime(2027, 3, 7, tzinfo=timezone.utc)
 OLD = NOW - timedelta(days=60)
@@ -61,22 +59,19 @@ class Select(unittest.TestCase):
 
 
 class PinnedDigests(unittest.TestCase):
-    def test_only_a_package_no_cluster_runs_may_have_no_pin(self):
-        with tempfile.TemporaryDirectory() as empty:
-            for package in NOT_DEPLOYED:
-                self.assertEqual(pinned_digests(package, Path(empty)), set())
+    def test_reads_every_overlay_and_refuses_a_package_none_pins(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for overlay, digit in (("app/production", "a"), ("v1/staging", "b")):
+                path = Path(folder, overlay)
+                path.mkdir(parents=True)
+                name = overlay.split("/")[0]
+                (path / "kustomization.yaml").write_text(
+                    f"images:\n  - name: ghcr.io/o/r/{name}\n    digest: sha256:{digit * 64}\n"
+                )
+            for name, digit in (("app", "a"), ("v1", "b")):
+                self.assertEqual(pinned_digests(name, Path(folder)), {f"sha256:{digit * 64}"})
             with self.assertRaises(RuntimeError):
-                pinned_digests("backend", Path(empty))
-
-
-class Clean(unittest.TestCase):
-    def test_only_a_package_no_cluster_runs_may_be_missing(self):
-        missing = urllib.error.HTTPError("", 404, "", {}, None)
-        with mock.patch("ghcr_cleanup.request", side_effect=missing):
-            for package in NOT_DEPLOYED:
-                clean(package, MAIN, "owner", "repo", "token", False)
-            with self.assertRaises(urllib.error.HTTPError):
-                clean("backend", MAIN, "owner", "repo", "token", False)
+                pinned_digests("backend", Path(folder))
 
 
 if __name__ == "__main__":

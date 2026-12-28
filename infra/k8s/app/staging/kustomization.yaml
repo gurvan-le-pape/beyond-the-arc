@@ -1,48 +1,11 @@
-# The application on bta-staging-k3s (the CX23). Argo CD Image Updater keeps it on main's
-# newest images (../../apps/templates/image-updater.yaml); the digests below are only where
-# a recreated app Application starts from, until the updater's next pass.
+# The released site no longer runs on staging, which serves V1 (../../v1/staging). Argo CD
+# removes what an Application stops declaring, but refuses to remove everything at once, and
+# leaves running what a deleted Application had deployed: this one keeps a ConfigMap that
+# nothing reads.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: bta
-resources:
-  - ../base
-  - ingress.yaml
-# A changed value renames the ConfigMap (a hash suffix), which rolls the pods that use it.
 configMapGenerator:
   - name: app
     literals:
-      - FRONTEND_URL=https://staging.beyondthearc.app
-      # The servers' Sentry environment; the frontend's errors otherwise file as
-      # production (its DSN falls back to the committed one).
       - SENTRY_ENVIRONMENT=staging
-# Bourgogne-Franche-Comté and Corse: a full season does not fit this host's disk. The
-# digests below must be images whose scheduler reads the setting and plays live by default
-# (90b75bee or later): the schema refuses what batch mode writes.
-# DEMO_ALLOWED lets `python -m demo` bring a pool's next matchday forward to now, to show
-# matches played live on a weekday (docs/data-pipeline.md, Live engine); only staging
-# sets it.
-patches:
-  - target:
-      kind: Deployment
-      name: scheduler
-    patch: |-
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value:
-          name: SEASON_LEAGUE_IDS
-          value: "2,5"
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value:
-          name: DEMO_ALLOWED
-          value: "true"
-# main at 90b75bee.
-images:
-  - name: ghcr.io/gurvan-le-pape/beyond-the-arc/backend
-    digest: sha256:cc14b22fef08a6d6bb6152935628148f7e1de7cb0676db4f4d20ef2c62a48ea3
-  - name: ghcr.io/gurvan-le-pape/beyond-the-arc/backend-migrate
-    digest: sha256:7b0be5f1ad24c87d1701b1f9caf1157d8e1c7d7462f11cad916687752042cd5a
-  - name: ghcr.io/gurvan-le-pape/beyond-the-arc/frontend
-    digest: sha256:c2279a1b0617ac0eb6a501ff0d89704979926a0b3d18129a84c9242536446ae1
-  - name: ghcr.io/gurvan-le-pape/beyond-the-arc/scheduler
-    digest: sha256:21d25b3195bd32ac69cf351252e24a40120438d5b9f533239d4e8ab77a89699f

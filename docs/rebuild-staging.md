@@ -4,9 +4,9 @@ Reinstalls `bta-staging-k3s` (the CX23) from an empty disk to a running
 `staging.beyondthearc.app`. What staging is, and why it exists:
 [ADR 0007](./adr/0007-staging-ahead-of-production.md).
 
-Nothing on the server needs saving first: the migrations and the scheduler make all of the
-database again. V1's own database is empty, and a rebuild erases it with its backups (step 6). The server itself, its IPv4, its DNS record and its login
-stay as they are in Terraform, so no Terraform run is needed.
+Nothing on the server needs saving first. V1's database is empty, and a rebuild erases it
+with its backups (step 6). The server itself, its IPv4, its DNS record and its login stay as
+they are in Terraform, so no Terraform run is needed.
 
 The steps have been run in this order, except steps 5 and 6. Step 5 has restored a key on a
 new lab cluster, with the lab's backup
@@ -68,9 +68,9 @@ infra/ansible/ansible.sh sh -c 'age -d -i "$SOPS_AGE_KEY_FILE"' \
   infra/k8s/k.sh kubectl apply -f -
 ```
 
-Without a backup, go on, then seal the Cloudflare token and V1's R2 key
-(the command is in `infra/k8s/v1/staging/r2-cnpg.sealed.yaml`) again after step 7
-(`infra/k8s/README.md`, *Certificates*), merge the files, and back up the new key with
+Without a backup, go on, then seal again after step 7 the Cloudflare token
+(`infra/k8s/README.md`, *Certificates*) and V1's secrets (the command is at the top of each
+`infra/k8s/v1/staging/*.sealed.yaml`), merge the files, and back up the new key with
 `infra/k8s/sealed-secrets-key.sh`.
 
 **6. Empty the old backups of V1's database.** Its new cluster refuses to archive into a folder
@@ -85,16 +85,14 @@ infra/k8s/k.sh ./bootstrap.sh
 infra/k8s/k.sh kubectl -n argocd get applications
 ```
 
-On the way, the migration fails until the database is up, then is retried.
+On the way, the API answers 503 until the database is up.
 
 ## Checking it
 
 - Every Application is `Synced` and `Healthy`. `issuers` stays `Degraded` when the
   Cloudflare token cannot be decrypted.
-- The certificate is ready: `infra/k8s/k.sh kubectl -n bta get certificate`.
-- The scheduler set up two leagues only:
-  `infra/k8s/k.sh kubectl -n bta logs deploy/scheduler | grep "Season limited"`. It then
-  plays the season's past matches, which is when the server uses the most memory.
+- The certificate is ready: `infra/k8s/k.sh kubectl -n v1 get certificate`.
+- The three programs run: `infra/k8s/k.sh kubectl -n v1 get pods`.
 - `https://staging.beyondthearc.app/en` redirects to the Cloudflare login, and shows the
   site after it.
 - Memory, on the server: `AnonPages` in `/proc/meminfo` stays under 75 % of `MemTotal`.

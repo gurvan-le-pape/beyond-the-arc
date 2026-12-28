@@ -5,8 +5,12 @@ components:
   # 4 GB of memory holds the application, not the monitoring stack beside it.
   kubePrometheusStack: false
   observability: false
-  # V1 beside the released site's application, and the plugin its database is backed up
-  # with (../v1/staging).
+  # V1 (../v1/staging), which answers at staging.beyondthearc.app, and the plugin its
+  # database is backed up with. The released site's `app` has nothing left to run here
+  # (../app/staging).
   v1: true
   barmanCloud: true
   arc: false
+
+imageUpdater:
+  application: v1

@@ -7,10 +7,11 @@ Nothing is deleted from a package until all of its kept indexes have been read.
 Kept: every tag that is neither a commit SHA nor `prod-<sha>` (`latest`, and `v0-<sha>`,
 which alone keeps a fix built on v0: origin/main does not contain its commit), the newest
 KEEP commits of origin/main that have an image, the newest KEEP_PROMOTED that were
-promoted to production (`prod-<sha>`, ci.yml's promote job), however old, the digests infra/k8s/app/*/kustomization.yaml
-pin, whatever a kept index points at, and anything updated in the last
-MIN_AGE_DAYS, which covers a push in progress. A pinned digest that is not in
-the registry fails the run: a recreated `app` Application would start from it.
+promoted to production (`prod-<sha>`, ci.yml's promote job), however old, the digests the
+overlays of infra/k8s pin (`app/<cluster>` and `v1/<cluster>`), whatever a kept index
+points at, and anything updated in the last MIN_AGE_DAYS, which covers a push in
+progress. A pinned digest that is not in the registry fails the run: a recreated
+Application would start from it.
 
 Run from a full clone, with GITHUB_TOKEN and GITHUB_REPOSITORY set.
 """
@@ -29,15 +30,13 @@ from pathlib import Path
 
 # The images scripts/ci/images.sh lists.
 PACKAGES = ("backend", "backend-migrate", "scheduler", "frontend", "web", "api", "engine")
-# Those no cluster runs yet: no overlay pins them, and the registry may not have them.
-NOT_DEPLOYED = {"web", "api", "engine"}
 KEEP = 30
 KEEP_PROMOTED = 10
 MIN_AGE_DAYS = 2
 # Per package and run: GITHUB_TOKEN is limited to 1000 requests an hour.
 MAX_DELETIONS = 150
 SHA = re.compile(r"(prod-)?[0-9a-f]{40}")
-OVERLAYS = Path(__file__).resolve().parents[2] / "infra/k8s/app"
+OVERLAYS = Path(__file__).resolve().parents[2] / "infra/k8s"
 INDEX_TYPES = (
     "application/vnd.oci.image.index.v1+json, "
     "application/vnd.docker.distribution.manifest.list.v2+json, "
@@ -54,14 +53,14 @@ def request(url, headers, method="GET"):
 
 
 def pinned_digests(package, overlays=OVERLAYS):
-    """The digests the clusters' overlays pin for a package, never none once it is deployed."""
+    """The digests the clusters' overlays pin for a package, never none."""
     pin = re.compile(rf"name: \S+/{re.escape(package)}\n\s+digest: (sha256:[0-9a-f]{{64}})\n")
     digests = {
         digest
-        for overlay in overlays.glob("*/kustomization.yaml")
+        for overlay in overlays.glob("*/*/kustomization.yaml")
         for digest in pin.findall(overlay.read_text())
     }
-    if not digests and package not in NOT_DEPLOYED:
+    if not digests:
         raise RuntimeError(f"no overlay under {overlays} pins {package}")
     return digests
 
@@ -107,13 +106,7 @@ def clean(package, commits, owner, repo, token, delete):
     name = urllib.parse.quote(f"{repo}/{package}", safe="")
     base = f"https://api.github.com/users/{owner}/packages/container/{name}/versions"
     versions, page = [], 1
-    try:
-        batch = request(f"{base}?per_page=100&page=1", api)
-    except urllib.error.HTTPError as error:
-        if error.code != 404 or package not in NOT_DEPLOYED:
-            raise
-        print(f"{package}: not published yet")
-        return
+    batch = request(f"{base}?per_page=100&page=1", api)
     while batch:
         versions += [
             {

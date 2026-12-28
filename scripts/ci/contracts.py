@@ -16,7 +16,7 @@ from pathlib import Path
 # The old site's files, which no rule on images and Node reads: its Dockerfiles follow
 # their tags. Its Compose file is also the local stack.
 OLD_SITE = re.compile(r"docker/(backend|frontend|scheduler)/|docker/docker-compose\.yml$")
-# This repository's own images, which the overlays of infra/k8s/app pin.
+# This repository's own images, which the overlays of infra/k8s pin.
 OWN_IMAGES = "ghcr.io/gurvan-le-pape/beyond-the-arc/"
 # Named by the documents before they exist (docs/build-order.md). One that exists must
 # leave this list.

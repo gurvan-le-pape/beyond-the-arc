@@ -10,6 +10,7 @@ on:
       - scripts/ci/ghcr_cleanup.py
       - scripts/ci/test_ghcr_cleanup.py
       - infra/k8s/app/*/kustomization.yaml
+      - infra/k8s/v1/*/kustomization.yaml
   schedule:
     - cron: "0 4 * * 0"
   workflow_dispatch:
