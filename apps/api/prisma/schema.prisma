@@ -122,14 +122,15 @@ model teams {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model players {
-  id                                             Int             @id
+  id                                             Int                       @id
   name                                           String
-  gender                                         String          @db.VarChar(6)
-  birth_date                                     DateTime        @db.Date
-  position                                       String          @db.VarChar(2)
-  search_text                                    String          @default(dbgenerated("search_text(name)"))
-  live_plays_live_plays_other_player_idToplayers live_plays[]    @relation("live_plays_other_player_idToplayers")
-  live_plays_live_plays_player_idToplayers       live_plays[]    @relation("live_plays_player_idToplayers")
+  gender                                         String                    @db.VarChar(6)
+  birth_date                                     DateTime                  @db.Date
+  position                                       String                    @db.VarChar(2)
+  search_text                                    String                    @default(dbgenerated("search_text(name)"))
+  live_plays_live_plays_other_player_idToplayers live_plays[]              @relation("live_plays_other_player_idToplayers")
+  live_plays_live_plays_player_idToplayers       live_plays[]              @relation("live_plays_player_idToplayers")
+  player_match_statistics                        player_match_statistics[]
   registrations                                  registrations[]
 
   @@unique([id, gender, birth_date], map: "players_copied_key")
@@ -158,20 +159,22 @@ model registrations {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model matches {
-  id                                        Int           @id
+  id                                        Int                       @id
   pool_id                                   Int
-  round                                     Int           @db.SmallInt
-  starts_at                                 DateTime      @db.Timestamptz(6)
+  round                                     Int                       @db.SmallInt
+  starts_at                                 DateTime                  @db.Timestamptz(6)
   home_team_id                              Int
   away_team_id                              Int
-  status                                    String        @db.VarChar(9)
-  home_score                                Int?          @db.SmallInt
-  away_score                                Int?          @db.SmallInt
-  home_periods                              Int[]         @db.SmallInt
-  away_periods                              Int[]         @db.SmallInt
+  status                                    String                    @db.VarChar(9)
+  home_score                                Int?                      @db.SmallInt
+  away_score                                Int?                      @db.SmallInt
+  home_periods                              Int[]                     @db.SmallInt
+  away_periods                              Int[]                     @db.SmallInt
   live_matches                              live_matches?
-  teams_matches_pool_id_away_team_idToteams teams         @relation("matches_pool_id_away_team_idToteams", fields: [pool_id, away_team_id], references: [pool_id, id], onDelete: NoAction, onUpdate: NoAction, map: "matches_away_team_of_pool")
-  teams_matches_pool_id_home_team_idToteams teams         @relation("matches_pool_id_home_team_idToteams", fields: [pool_id, home_team_id], references: [pool_id, id], onDelete: NoAction, onUpdate: NoAction, map: "matches_home_team_of_pool")
+  match_plays                               match_plays?
+  teams_matches_pool_id_away_team_idToteams teams                     @relation("matches_pool_id_away_team_idToteams", fields: [pool_id, away_team_id], references: [pool_id, id], onDelete: NoAction, onUpdate: NoAction, map: "matches_away_team_of_pool")
+  teams_matches_pool_id_home_team_idToteams teams                     @relation("matches_pool_id_home_team_idToteams", fields: [pool_id, home_team_id], references: [pool_id, id], onDelete: NoAction, onUpdate: NoAction, map: "matches_home_team_of_pool")
+  player_match_statistics                   player_match_statistics[]
 
   @@unique([home_team_id, away_team_id], map: "matches_one_per_direction")
 }
@@ -215,4 +218,46 @@ model live_plays {
   players_live_plays_player_idToplayers       players?     @relation("live_plays_player_idToplayers", fields: [player_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([match_id, number])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model match_plays {
+  match_id         Int      @id
+  kinds            String[] @db.VarChar(30)
+  sides            Int[]    @db.SmallInt
+  player_ids       Int[]
+  other_player_ids Int[]
+  xs_cm            Int[]    @db.SmallInt
+  ys_cm            Int[]    @db.SmallInt
+  periods          Int[]    @db.SmallInt
+  clocks_seconds   Int[]    @db.SmallInt
+  home_scores      Int[]    @db.SmallInt
+  away_scores      Int[]    @db.SmallInt
+  matches          matches  @relation(fields: [match_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model player_match_statistics {
+  match_id           Int
+  player_id          Int
+  seconds            Int     @db.SmallInt
+  points             Int     @default(dbgenerated("(((2 * twos_made) + (3 * threes_made)) + free_throws_made)")) @db.SmallInt
+  twos_made          Int     @db.SmallInt
+  twos_taken         Int     @db.SmallInt
+  threes_made        Int     @db.SmallInt
+  threes_taken       Int     @db.SmallInt
+  free_throws_made   Int     @db.SmallInt
+  free_throws_taken  Int     @db.SmallInt
+  rebounds_offensive Int     @db.SmallInt
+  rebounds_defensive Int     @db.SmallInt
+  assists            Int     @db.SmallInt
+  steals             Int     @db.SmallInt
+  blocks             Int     @db.SmallInt
+  turnovers          Int     @db.SmallInt
+  fouls              Int     @db.SmallInt
+  plus_minus         Int     @db.SmallInt
+  matches            matches @relation(fields: [match_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  players            players @relation(fields: [player_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([match_id, player_id])
 }
