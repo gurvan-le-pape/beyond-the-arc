@@ -122,13 +122,15 @@ model teams {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model players {
-  id            Int             @id
-  name          String
-  gender        String          @db.VarChar(6)
-  birth_date    DateTime        @db.Date
-  position      String          @db.VarChar(2)
-  search_text   String          @default(dbgenerated("search_text(name)"))
-  registrations registrations[]
+  id                                             Int             @id
+  name                                           String
+  gender                                         String          @db.VarChar(6)
+  birth_date                                     DateTime        @db.Date
+  position                                       String          @db.VarChar(2)
+  search_text                                    String          @default(dbgenerated("search_text(name)"))
+  live_plays_live_plays_other_player_idToplayers live_plays[]    @relation("live_plays_other_player_idToplayers")
+  live_plays_live_plays_player_idToplayers       live_plays[]    @relation("live_plays_player_idToplayers")
+  registrations                                  registrations[]
 
   @@unique([id, gender, birth_date], map: "players_copied_key")
 }
@@ -156,19 +158,61 @@ model registrations {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model matches {
-  id                                        Int      @id
+  id                                        Int           @id
   pool_id                                   Int
-  round                                     Int      @db.SmallInt
-  starts_at                                 DateTime @db.Timestamptz(6)
+  round                                     Int           @db.SmallInt
+  starts_at                                 DateTime      @db.Timestamptz(6)
   home_team_id                              Int
   away_team_id                              Int
-  status                                    String   @db.VarChar(9)
-  home_score                                Int?     @db.SmallInt
-  away_score                                Int?     @db.SmallInt
-  home_periods                              Int[]    @db.SmallInt
-  away_periods                              Int[]    @db.SmallInt
-  teams_matches_pool_id_away_team_idToteams teams    @relation("matches_pool_id_away_team_idToteams", fields: [pool_id, away_team_id], references: [pool_id, id], onDelete: NoAction, onUpdate: NoAction, map: "matches_away_team_of_pool")
-  teams_matches_pool_id_home_team_idToteams teams    @relation("matches_pool_id_home_team_idToteams", fields: [pool_id, home_team_id], references: [pool_id, id], onDelete: NoAction, onUpdate: NoAction, map: "matches_home_team_of_pool")
+  status                                    String        @db.VarChar(9)
+  home_score                                Int?          @db.SmallInt
+  away_score                                Int?          @db.SmallInt
+  home_periods                              Int[]         @db.SmallInt
+  away_periods                              Int[]         @db.SmallInt
+  live_matches                              live_matches?
+  teams_matches_pool_id_away_team_idToteams teams         @relation("matches_pool_id_away_team_idToteams", fields: [pool_id, away_team_id], references: [pool_id, id], onDelete: NoAction, onUpdate: NoAction, map: "matches_away_team_of_pool")
+  teams_matches_pool_id_home_team_idToteams teams         @relation("matches_pool_id_home_team_idToteams", fields: [pool_id, home_team_id], references: [pool_id, id], onDelete: NoAction, onUpdate: NoAction, map: "matches_home_team_of_pool")
 
   @@unique([home_team_id, away_team_id], map: "matches_one_per_direction")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model live_matches {
+  match_id             Int          @id
+  clock_seconds        Int          @db.SmallInt
+  home_periods         Int[]        @db.SmallInt
+  away_periods         Int[]        @db.SmallInt
+  period               Int          @default(dbgenerated("cardinality(home_periods)")) @db.SmallInt
+  home_score           Int          @default(dbgenerated("total(home_periods)")) @db.SmallInt
+  away_score           Int          @default(dbgenerated("total(away_periods)")) @db.SmallInt
+  on_court             Int[]
+  player_ids           Int[]
+  statistics           Int[]        @db.SmallInt
+  engine_notes_version Int          @db.SmallInt
+  engine_notes         Json         @db.Json
+  matches              matches      @relation(fields: [match_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  live_plays           live_plays[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model live_plays {
+  match_id                                    Int
+  number                                      Int          @db.SmallInt
+  kind                                        String       @db.VarChar(30)
+  side                                        String?      @db.VarChar(4)
+  player_id                                   Int?
+  other_player_id                             Int?
+  x_cm                                        Int?         @db.SmallInt
+  y_cm                                        Int?         @db.SmallInt
+  period                                      Int          @db.SmallInt
+  clock_seconds                               Int          @db.SmallInt
+  home_score                                  Int          @db.SmallInt
+  away_score                                  Int          @db.SmallInt
+  occurred_at                                 DateTime     @db.Timestamptz(6)
+  written_at                                  DateTime     @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  live_matches                                live_matches @relation(fields: [match_id], references: [match_id], onDelete: Cascade, onUpdate: NoAction)
+  players_live_plays_other_player_idToplayers players?     @relation("live_plays_other_player_idToplayers", fields: [other_player_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  players_live_plays_player_idToplayers       players?     @relation("live_plays_player_idToplayers", fields: [player_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([match_id, number])
 }

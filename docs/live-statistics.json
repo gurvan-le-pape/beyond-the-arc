@@ -1,0 +1,17 @@
+[
+  "seconds",
+  "twos_made",
+  "twos_taken",
+  "threes_made",
+  "threes_taken",
+  "free_throws_made",
+  "free_throws_taken",
+  "rebounds_offensive",
+  "rebounds_defensive",
+  "assists",
+  "steals",
+  "blocks",
+  "turnovers",
+  "fouls",
+  "plus_minus"
+]
