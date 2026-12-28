@@ -31,6 +31,8 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | Only a failure shown to be local to one match makes it `no_result` while the others play; a shared or unknown failure stops the engine, alerts, and resumes from what was committed; never an automatic replay, an invented result or a forfeit; the saved point is kept | tests: a local fault, a shared fault, to write; alert rule |
 | Before writing: a club belongs to its championship's league or committee, a player in plays is on one of the two rosters | test with a wrong club and a stranger, to write |
 | A birth year belongs to one category, counted from the year the season starts; no U21 for women | `tests/test_ages.py`: every birth year of a season |
+| The first season's players keep the proportions of the three committees' entries, by age and gender, and every position is as common; the same clubs and season give the same players | `tests/test_players.py` |
+| A player's level comes from the number alone and never changes | `tests/test_players.py`: three levels written down |
 | Teams of 8 to 12; every player who can have a team has one | season figure checks, to write |
 | At a season's end, what a team's page announces (up, down, stays) equals what the next season does; during it, "in line for", never "promoted" | season figure checks, to write |
 | A team not where its place said carries one of the eight reason codes, beside the record of a tie if there was one | figure checks, to write; the database allows only the eight |
@@ -63,8 +65,6 @@ From each library's documentation at the installed version. Checked 2026-12-24, 
 **psycopg_pool 3.** Pass `open=` explicitly: opening in the constructor warns, and the default will change. `check=ConnectionPool.check_connection` tests a connection before handing it out. `with pool.connection()` commits or rolls back at the end and returns it.
 
 **prometheus_client 0.27** (documentation, read 2026-12-24). Every metric registers in the global `REGISTRY` when it is created, and a second metric with the same name raises `ValueError`: create metrics at module level, never in a function called twice. Tests pass their own `CollectorRegistry()` or `registry=None`. Multiprocess mode, needed only if several processes serve one `/metrics`: `PROMETHEUS_MULTIPROC_DIR` is set by the start-up script, not from Python, and the directory is wiped before each start; a fresh registry with a `MultiProcessCollector` is built per scrape; Info, Enum, `set_function` gauges and custom collectors do not work there, and a gauge picks a mode (`livesum`, `max`, ...).
-
-**Faker 40** (seeding page, read 2026-12-24). All instances share one `random.Random`: `Faker.seed()` seeds that shared generator, `fake.seed_instance()` gives one instance its own; tests that compare outputs seed the instance. The same seed gives the same names only with the same Faker version: results may change between patch versions, so the pin stays at the patch number and a bump updates the committed season sample.
 
 **sentry-sdk 3** (source of 3.1.0, read 2026-12-28). `data_collection` replaces `send_default_pii`: every category left out is collected, the variables of each stack frame included. A line logged as an error is no longer a report: `LoggingIntegration(event_level=logging.ERROR)` makes it one.
 
