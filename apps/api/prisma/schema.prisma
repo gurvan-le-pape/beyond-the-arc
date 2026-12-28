@@ -7,3 +7,41 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model clubs {
+  id           Int        @id
+  committee_id Int        @db.SmallInt
+  code         String     @unique @db.VarChar(10)
+  name         String
+  short_name   String
+  address      String
+  postcode     String     @db.VarChar(5)
+  town         String
+  latitude     Decimal    @db.Decimal(8, 6)
+  longitude    Decimal    @db.Decimal(9, 6)
+  search_text  String     @default(dbgenerated("search_text(((((((name || ' '::text) || short_name) || ' '::text) || town) || ' '::text) || (postcode)::text))"))
+  committees   committees @relation(fields: [committee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([committee_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model committees {
+  id        Int     @id @db.SmallInt
+  league_id Int     @db.SmallInt
+  code      String  @unique @db.VarChar(2)
+  name      String  @unique
+  address   String
+  clubs     clubs[]
+  leagues   leagues @relation(fields: [league_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model leagues {
+  id         Int          @id @db.SmallInt
+  code       String       @unique @db.VarChar(3)
+  name       String       @unique
+  address    String
+  committees committees[]
+}

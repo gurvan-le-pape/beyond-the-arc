@@ -53,7 +53,7 @@ One `npm ci`, then lint, format, types, unit tests and `next build`. A step that
 
 The same steps, with `nest build`. The tests go through HTTP with the database down, and check that nothing about a visitor reaches the logs or Sentry.
 
-Then what needs a PostgreSQL, on one of the job's own: the [migrations](#migrations), and the tests of `apps/api/test/database`. Locally, against the local stack: `make check-database`.
+Then what needs a PostgreSQL, on one of the job's own: the [migrations](#migrations), and the tests of `apps/api/test/database`. There each table is offered the rows it must refuse, and the test names the rule that refused each one: a rule without such a row fails, since Prisma would not notice it missing. Locally, against the local stack: `make check-database`.
 
 #### Migrations
 

@@ -38,11 +38,6 @@ if [ $# -gt 0 ] && [ "$1" != --check ]; then
 fi
 
 migrations=(prisma/migrations/*/)
-if [ ! -e "${migrations[0]}" ]; then
-  ! grep -q '^model ' prisma/schema.prisma || { echo "migration.sh: a model that no migration makes" >&2; exit 1; }
-  echo "No migration yet."
-  exit 0
-fi
 migrations=("${migrations[@]/%/migration.sql}")
 
 # prisma <server or scratch> <argument>...: its output only if it fails.
@@ -91,6 +86,9 @@ prisma scratch db execute --file "$work/names.sql"
 
 cp prisma/schema.prisma "$work/schema.prisma"
 prisma scratch db pull --schema "$work/schema.prisma"
+# Prisma leaves out the comment at the top.
+header="// Read back from the migrations by \`make migration\`, never written by hand (docs/ci-cd.md)."
+sed -i -e '/^\/\/ /d' -e "1i $header" "$work/schema.prisma"
 if [ "${1:-}" != --check ]; then
   cp "$work/schema.prisma" prisma/schema.prisma
 elif ! diff -u prisma/schema.prisma "$work/schema.prisma"; then

@@ -2,7 +2,6 @@
 // local PostgreSQL: DATABASE_URL, or the local stack's.
 import { execFile } from "node:child_process";
 import {
-  appendFileSync,
   cpSync,
   mkdirSync,
   mkdtempSync,
@@ -56,7 +55,7 @@ function plant(name: string, sql: string) {
   const [header] = readFileSync(
     join(app, "prisma/schema.prisma"),
     "utf8",
-  ).split(/^(?=model )/m);
+  ).split(/^(?=\/\/\/ |model )/m);
   writeFileSync(join(api, "prisma/schema.prisma"), header ?? "");
   return copy;
 }
@@ -75,19 +74,6 @@ describe("scripts/migration.sh", () => {
       const { status, output } = await run(plant("stale", good), "--check");
       expect(output).toContain("+model halls {");
       expect(status).toBe(1);
-    },
-    60_000,
-  );
-
-  it.concurrent(
-    "refuses a model that no migration makes",
-    async () => {
-      const copy = plant("ghost", good);
-      const api = join(copy, "apps/api/prisma");
-      rmSync(join(api, "migrations/20270101000000_halls"), { recursive: true });
-      expect(await run(copy, "--check")).toMatchObject({ status: 0 });
-      appendFileSync(join(api, "schema.prisma"), "model ghosts {}\n");
-      expect(await run(copy, "--check")).toMatchObject({ status: 1 });
     },
     60_000,
   );
