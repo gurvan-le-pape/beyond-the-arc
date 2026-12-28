@@ -36,7 +36,7 @@ const wrong: [what: string, query: string][] = [
   [
     // The federation publishes a few: a volunteer's home, where the club gets its post.
     "an address with a person's name or a flat's number",
-    `SELECT code FROM clubs WHERE address ~* '\\m(chez|mr|mme|mlle|app?t|appartement)\\M'
+    `SELECT code FROM clubs WHERE address ~* '\\m(chez|mr|mme|mlle|(app?t|appartement)\\s*[0-9]*)\\M'
        AND address !~ '84400 APT'`,
   ],
   [
@@ -89,6 +89,16 @@ describe("the real leagues, committees and clubs", () => {
       "SELECT md5(string_agg(id || code, ',' ORDER BY id)) AS numbers FROM clubs",
     );
     expect(rows).toEqual([{ numbers: "cb6aaa4a5e2d1cfdf58e5298b774e435" }]);
+  });
+
+  // Two clubs exchanged would pass every other test. A name corrected by a later migration
+  // changes this value.
+  it("give no club what is another's", async () => {
+    const { rows } = await database.client.query(
+      `SELECT md5(string_agg(concat_ws('|', id, committee_id, name, short_name, address,
+         postcode, town, latitude, longitude), ',' ORDER BY id)) AS clubs FROM clubs`,
+    );
+    expect(rows).toEqual([{ clubs: "668f0b0ba47ade38cd224e32ae135eb8" }]);
   });
 
   it("give each club its own name, address and place", async () => {
