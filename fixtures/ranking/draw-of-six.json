@@ -1,0 +1,49 @@
+{
+  "proves": "Six teams that only a draw can separate. It has 720 possible orders, so a text written in any other way is seen.",
+  "rules_version": 1,
+  "season": 2027,
+  "pool": 415,
+  "matches": [
+    {"home": 8, "away": 95, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 8, "away": 120, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 8, "away": 1031, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 8, "away": 9871, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 8, "away": 10007, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 95, "away": 8, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 95, "away": 120, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 95, "away": 1031, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 95, "away": 9871, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 95, "away": 10007, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 120, "away": 8, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 120, "away": 95, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 120, "away": 1031, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 120, "away": 9871, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 120, "away": 10007, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 1031, "away": 8, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 1031, "away": 95, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 1031, "away": 120, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 1031, "away": 9871, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 1031, "away": 10007, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 9871, "away": 8, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 9871, "away": 95, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 9871, "away": 120, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 9871, "away": 1031, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 9871, "away": 10007, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 10007, "away": 8, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 10007, "away": 95, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 10007, "away": 120, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 10007, "away": 1031, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 10007, "away": 9871, "home_score": 80, "away_score": 79, "status": "finished"}
+  ],
+  "table": [
+    {"rank": 1, "team": 8, "points": 15, "won": 5, "lost": 5, "forfeited": 0, "scored": 795, "conceded": 795},
+    {"rank": 1, "team": 95, "points": 15, "won": 5, "lost": 5, "forfeited": 0, "scored": 795, "conceded": 795},
+    {"rank": 1, "team": 120, "points": 15, "won": 5, "lost": 5, "forfeited": 0, "scored": 795, "conceded": 795},
+    {"rank": 1, "team": 1031, "points": 15, "won": 5, "lost": 5, "forfeited": 0, "scored": 795, "conceded": 795},
+    {"rank": 1, "team": 9871, "points": 15, "won": 5, "lost": 5, "forfeited": 0, "scored": 795, "conceded": 795},
+    {"rank": 1, "team": 10007, "points": 15, "won": 5, "lost": 5, "forfeited": 0, "scored": 795, "conceded": 795}
+  ],
+  "ties": [
+    {"rank": 1, "pool": 415, "teams": [1031, 9871, 95, 10007, 120, 8], "separated_by": ["draw", "draw", "draw", "draw", "draw"], "draws": [[8, 95, 120, 1031, 9871, 10007]]}
+  ]
+}

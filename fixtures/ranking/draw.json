@@ -1,0 +1,22 @@
+{
+  "proves": "Three teams that only a draw can separate: every host won 80-79.",
+  "rules_version": 1,
+  "season": 2027,
+  "pool": 412,
+  "matches": [
+    {"home": 9871, "away": 9874, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 9871, "away": 9880, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 9874, "away": 9871, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 9874, "away": 9880, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 9880, "away": 9871, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 9880, "away": 9874, "home_score": 80, "away_score": 79, "status": "finished"}
+  ],
+  "table": [
+    {"rank": 1, "team": 9871, "points": 6, "won": 2, "lost": 2, "forfeited": 0, "scored": 318, "conceded": 318},
+    {"rank": 1, "team": 9874, "points": 6, "won": 2, "lost": 2, "forfeited": 0, "scored": 318, "conceded": 318},
+    {"rank": 1, "team": 9880, "points": 6, "won": 2, "lost": 2, "forfeited": 0, "scored": 318, "conceded": 318}
+  ],
+  "ties": [
+    {"rank": 1, "pool": 412, "teams": [9880, 9874, 9871], "separated_by": ["draw", "draw"], "draws": [[9871, 9874, 9880]]}
+  ]
+}

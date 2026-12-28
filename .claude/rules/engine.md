@@ -1,6 +1,6 @@
 ---
 description: The engine. Rules with their checks, then the library traps.
-paths: ["apps/engine/**"]
+paths: ["apps/engine/**", "fixtures/**"]
 ---
 
 # Engine
@@ -15,7 +15,7 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | `match` writes only on the connection that holds its lock, never through a pool | import-linter: only `match/lock.py` imports what opens a connection; `tests/db/test_lock.py`: a write on another connection, or after the lock is lost |
 | The lock lost, `match` stops, takes it again, rebuilds from what was committed and reads back an uncertain commit | test with two engines, to write |
 | A write is a transaction that commits at its end, never one inside another nor one that caught an error | `tests/db/test_database.py` |
-| Teams level at a deciding place: wins, then difference, in the matches between all of them, worked out once and never again among fewer; points scored; then the draw; never an id. The rank shown stays shared, the decision is recorded once, on the new season's row | shared examples; tests: rebuilt from the stored season, the draw favours no number, to write |
+| Teams level at a deciding place: wins, then difference, in the matches between all of them, worked out once and never again among fewer; points scored; then the draw; never an id. The rank shown stays shared, the decision is recorded once, on the new season's row | `tests/test_ranking.py`, on the examples of `fixtures/ranking`: compared once, each criterion, the draw's text, no number favoured. Tests: rebuilt from the stored season, to write |
 | Before writing a season: a tie names a pool of the season before and teams of it, none in the first season; fewer shared places down than pools; no place up from the highest division, none down from the lowest | tests, to write: the database cannot check these |
 | A new season never changes a past season; no replay in one | test: past rows identical before and after, a replay refused, to write |
 | Nothing runs `season` on a schedule | `contracts`: no CronJob for it in `infra/k8s`, to write |
@@ -34,7 +34,7 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | Teams of 8 to 12; every player who can have a team has one | season figure checks, to write |
 | At a season's end, what a team's page announces (up, down, stays) equals what the next season does; during it, "in line for", never "promoted" | season figure checks, to write |
 | A team not where its place said carries one of the eight reason codes, beside the record of a tie if there was one | figure checks, to write; the database allows only the eight |
-| The ranking passes the same worked examples as the API | shared fixture file, to write |
+| The ranking passes the same worked examples as the API | `tests/test_ranking.py`, on every file of `fixtures/ranking`, forwards and reversed |
 | Figures add up: periods to the score, players' points to the team's, plus-minus to five times the margin | figure checks on the seeded league, to write |
 | The engine reports faults to Sentry | `tests/test_commands.py`: a failed start, a fault while it runs |
 | Its delay to `/metrics` | boot test, to write |

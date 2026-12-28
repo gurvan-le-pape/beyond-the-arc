@@ -1,0 +1,22 @@
+{
+  "proves": "Two teams level, one of which forfeited a match between them. It counts as in the table: no point, and 20-0 in the difference.",
+  "rules_version": 1,
+  "season": 2027,
+  "pool": 406,
+  "matches": [
+    {"home": 11, "away": 22, "home_score": 70, "away_score": 65, "status": "finished"},
+    {"home": 22, "away": 11, "home_score": 20, "away_score": 0, "status": "forfeit"},
+    {"home": 11, "away": 33, "home_score": 80, "away_score": 60, "status": "finished"},
+    {"home": 33, "away": 11, "home_score": 50, "away_score": 70, "status": "finished"},
+    {"home": 22, "away": 33, "home_score": 75, "away_score": 60, "status": "finished"},
+    {"home": 33, "away": 22, "home_score": 65, "away_score": 60, "status": "finished"}
+  ],
+  "table": [
+    {"rank": 1, "team": 11, "points": 6, "won": 3, "lost": 0, "forfeited": 1, "scored": 220, "conceded": 195},
+    {"rank": 1, "team": 22, "points": 6, "won": 2, "lost": 2, "forfeited": 0, "scored": 220, "conceded": 195},
+    {"rank": 3, "team": 33, "points": 5, "won": 1, "lost": 3, "forfeited": 0, "scored": 235, "conceded": 285}
+  ],
+  "ties": [
+    {"rank": 1, "pool": 406, "teams": [22, 11], "separated_by": ["difference_between"], "draws": []}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "proves": "Three teams level, with three, two and one wins between them: the order is the reverse of their numbers. The second has the best difference between them, which counts only after the wins.",
+  "rules_version": 1,
+  "season": 2027,
+  "pool": 402,
+  "matches": [
+    {"home": 33, "away": 22, "home_score": 70, "away_score": 69, "status": "finished"},
+    {"home": 22, "away": 33, "home_score": 80, "away_score": 68, "status": "finished"},
+    {"home": 33, "away": 11, "home_score": 75, "away_score": 70, "status": "finished"},
+    {"home": 11, "away": 33, "home_score": 64, "away_score": 66, "status": "finished"},
+    {"home": 22, "away": 11, "home_score": 80, "away_score": 70, "status": "finished"},
+    {"home": 11, "away": 22, "home_score": 72, "away_score": 70, "status": "finished"},
+    {"home": 33, "away": 44, "home_score": 60, "away_score": 63, "status": "finished"},
+    {"home": 44, "away": 33, "home_score": 70, "away_score": 68, "status": "finished"},
+    {"home": 22, "away": 44, "home_score": 70, "away_score": 69, "status": "finished"},
+    {"home": 44, "away": 22, "home_score": 90, "away_score": 61, "status": "finished"},
+    {"home": 11, "away": 44, "home_score": 71, "away_score": 69, "status": "finished"},
+    {"home": 44, "away": 11, "home_score": 66, "away_score": 70, "status": "finished"}
+  ],
+  "table": [
+    {"rank": 1, "team": 44, "points": 9, "won": 3, "lost": 3, "forfeited": 0, "scored": 427, "conceded": 400},
+    {"rank": 2, "team": 11, "points": 9, "won": 3, "lost": 3, "forfeited": 0, "scored": 417, "conceded": 426},
+    {"rank": 2, "team": 22, "points": 9, "won": 3, "lost": 3, "forfeited": 0, "scored": 430, "conceded": 439},
+    {"rank": 2, "team": 33, "points": 9, "won": 3, "lost": 3, "forfeited": 0, "scored": 407, "conceded": 416}
+  ],
+  "ties": [
+    {"rank": 2, "pool": 402, "teams": [33, 22, 11], "separated_by": ["wins_between", "wins_between"], "draws": []}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "proves": "Three teams level: the points scored in all put 28 first, and only the two others are in the draw.",
+  "rules_version": 1,
+  "season": 2027,
+  "pool": 413,
+  "matches": [
+    {"home": 28, "away": 17, "home_score": 90, "away_score": 89, "status": "finished"},
+    {"home": 17, "away": 28, "home_score": 90, "away_score": 89, "status": "finished"},
+    {"home": 28, "away": 9, "home_score": 90, "away_score": 89, "status": "finished"},
+    {"home": 9, "away": 28, "home_score": 90, "away_score": 89, "status": "finished"},
+    {"home": 17, "away": 9, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 9, "away": 17, "home_score": 80, "away_score": 79, "status": "finished"}
+  ],
+  "table": [
+    {"rank": 1, "team": 9, "points": 6, "won": 2, "lost": 2, "forfeited": 0, "scored": 338, "conceded": 338},
+    {"rank": 1, "team": 17, "points": 6, "won": 2, "lost": 2, "forfeited": 0, "scored": 338, "conceded": 338},
+    {"rank": 1, "team": 28, "points": 6, "won": 2, "lost": 2, "forfeited": 0, "scored": 358, "conceded": 358}
+  ],
+  "ties": [
+    {"rank": 1, "pool": 413, "teams": [28, 9, 17], "separated_by": ["points_scored", "draw"], "draws": [[9, 17]]}
+  ]
+}

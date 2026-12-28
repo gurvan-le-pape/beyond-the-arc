@@ -52,12 +52,12 @@ apps/%/node_modules/.package-lock.json: apps/%/package-lock.json
 # In the Python of the engine's image, which this machine may not have. The virtualenv
 # (apps/engine/venv) is made there too, and only works there.
 ENGINE_PYTHON = docker run --rm --init --cpus 2 $(ENGINE_OPTIONS) --user $(shell id -u):$(shell id -g) -e HOME=/tmp -e PYTHONPATH=src \
-	-v "$(CURDIR)/apps/engine:/engine" -w /engine $(shell sed -n 's/^FROM //p' docker/engine/Dockerfile)
+	-v "$(CURDIR):/repo" -w /repo/apps/engine $(shell sed -n 's/^FROM //p' docker/engine/Dockerfile)
 check-engine: apps/engine/venv/.stamp
 	$(ENGINE_PYTHON) sh -c '. venv/bin/activate && ruff check --no-cache --output-format concise . && \
 	  lint-imports --no-cache && python -m pytest -p no:cacheprovider --ignore tests/db'
 
-apps/engine/venv/.stamp: apps/engine/requirements.txt apps/engine/requirements-dev.txt docker/engine/Dockerfile
+apps/engine/venv/.stamp: apps/engine/requirements.txt apps/engine/requirements-dev.txt docker/engine/Dockerfile Makefile
 	$(ENGINE_PYTHON) sh -c 'python -m venv --clear venv && venv/bin/pip install -q -r requirements-dev.txt'
 	@touch $@
 
