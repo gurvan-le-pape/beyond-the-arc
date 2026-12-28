@@ -16,6 +16,7 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | The lock lost, `match` stops, takes it again, rebuilds from what was committed and reads back an uncertain commit | test with two engines, to write |
 | A write is a transaction that commits at its end, never one inside another nor one that caught an error | `tests/db/test_database.py` |
 | Teams level at a deciding place: wins, then difference, in the matches between all of them, worked out once and never again among fewer; points scored; then the draw; never an id. The rank shown stays shared, the decision is recorded once, on the new season's row | `tests/test_ranking.py`, on the examples of `fixtures/ranking`: compared once, each criterion, the draw's text, no number favoured. Tests: rebuilt from the stored season, to write |
+| Teams of 8 to 12, and everyone who can have a team has one, at home or in the department; the best in the first team, every position covered where the club can | `tests/test_teams.py`, `tests/figures/test_first_season.py` |
 | Before writing a season: a tie names a pool of the season before and teams of it, none in the first season; fewer shared places down than pools; no place up from the highest division, none down from the lowest | tests, to write: the database cannot check these |
 | A new season never changes a past season; no replay in one | test: past rows identical before and after, a replay refused, to write |
 | Nothing runs `season` on a schedule | `contracts`: no CronJob for it in `infra/k8s`, to write |
