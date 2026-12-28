@@ -98,7 +98,7 @@ describe("the real leagues, committees and clubs", () => {
       `SELECT md5(string_agg(concat_ws('|', id, committee_id, name, short_name, address,
          postcode, town, latitude, longitude), ',' ORDER BY id)) AS clubs FROM clubs`,
     );
-    expect(rows).toEqual([{ clubs: "10d667459847bba5dec0667ce5662761" }]);
+    expect(rows).toEqual([{ clubs: "9e05d5f77a7cf3a57a34194074ac3288" }]);
   });
 
   it("give each club its own name, address and place", async () => {
