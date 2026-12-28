@@ -18,6 +18,8 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | A new season never changes a past season; no replay in one | test: past rows identical before and after, a replay refused, to write |
 | Nothing runs `season` on a schedule | `contracts`: no CronJob for it in `infra/k8s`, to write |
 | Each batch of plays is written with the score, clock, players on court, statistics and the engine's notes, in one transaction | test: stop at a random moment, load, finish identically, to adapt `test_resume` |
+| The live row holds fifteen figures for each player, in the order of `docs/live-statistics.json`, which the tests of both programs read | the database allows only fifteen for each player: `apps/api/test/database/live.spec.ts`; the engine's test, with the code that writes them, to write |
+| A play is never written before it happened, nor changed | the database refuses it, and dates the writing itself: the engine gives no `written_at`; `live.spec.ts`, as the engine's role |
 | The notes carry a version; a release reads the previous version's notes, or goes out when nothing is being played | test against committed notes of the previous version, to write |
 | At the final whistle the match is counted again from its plays, never from the running totals, and must agree before the result is written | test, to write |
 | The live rows are removed and the finished row written in the same transaction | test, to write |

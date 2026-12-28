@@ -66,4 +66,15 @@ GRANT SELECT ON matches TO bta_api;
 GRANT SELECT, INSERT, UPDATE (status, home_score, away_score, home_periods, away_periods)
   ON matches TO bta_engine;
 
+-- A match being played: its row is written over and over, then removed with its plays, which
+-- never change. The engine's notes are its own, and the time a play was written is the
+-- database's.
+GRANT SELECT (match_id, clock_seconds, home_periods, away_periods, period, home_score,
+  away_score, on_court, player_ids, statistics) ON live_matches TO bta_api;
+GRANT SELECT, INSERT, DELETE, UPDATE (clock_seconds, home_periods, away_periods, on_court,
+  player_ids, statistics, engine_notes_version, engine_notes) ON live_matches TO bta_engine;
+GRANT SELECT ON live_plays TO bta_api;
+GRANT SELECT, INSERT (match_id, number, kind, side, player_id, other_player_id, x_cm, y_cm,
+  period, clock_seconds, home_score, away_score, occurred_at) ON live_plays TO bta_engine;
+
 COMMIT;

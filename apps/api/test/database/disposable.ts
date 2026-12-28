@@ -125,3 +125,13 @@ export async function optionalColumns(client: Client, tables: string[]) {
   );
   return rows.map(({ name }) => name);
 }
+
+/** What `work` does is undone after it. */
+export async function undone(by: Client, work: () => Promise<unknown>) {
+  await by.query("BEGIN");
+  try {
+    await work();
+  } finally {
+    await by.query("ROLLBACK");
+  }
+}
