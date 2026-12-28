@@ -34,6 +34,25 @@ PLACES_PER_UPPER_POOL = 2
 CHAMPIONS_PER_REGIONAL_POOL = 3
 NATIONAL_EXCHANGE = 4
 
+# The season's weekends: 32 from the ISO week 39, without the two whose Saturday is between 24
+# December and 6 January. Chosen here, close to a department's own calendar for 2026-27.
+# https://basket-montbrison.fr/document-download/6a96f91ec0ddd_CalendrierSportif20262027V1.pdf
+FIRST_WEEK = 39
+WEEKENDS = 32
+WINTER_BREAK = ((12, 24), (1, 6))
+
+# When each category plays, Paris time: the day of the ISO week (6 is Saturday), hour, minute.
+# Chosen here. Two hours apart at least, so that one category is over when the next starts
+# and the engine never plays two at once. Half the pools of seniors play on each day.
+TIP_OFFS = {
+    "U11": [(6, 13, 30)],
+    "U13": [(6, 15, 30)],
+    "U15": [(6, 17, 30)],
+    "U18": [(7, 10, 30)],
+    "U21": [(7, 13, 30)],
+    "Seniors": [(6, 20, 30), (7, 15, 30)],
+}
+
 # The part of a department's teams that start the first season in the region. Chosen here.
 REGIONAL_SHARE = 0.2
 

@@ -84,6 +84,18 @@ On the real clubs, 39,804 teams of a first season play in 3,700 pools of 2,333 c
 
 Before anything is written, a club in a championship of another league or committee stops the command.
 
+## The calendar
+
+`season/calendar.py` gives every pool its matches. In each pool every team meets every other twice, once at home and once away.
+
+**Rounds.** A team plays once in each round. The second leg is the first one again, in the same order, at the other's. Home and away alternate as far as such a calendar allows: three in a row at most, two in a pool with an odd number of teams, where one team rests each round.
+
+**Weekends.** The season has 32 weekends from the ISO week 39, whose Saturday is between 25 September and 2 October, and ends 31 weeks later, between 30 April and 8 May. The two whose Saturday is between 24 December and 6 January are off. A pool's rounds are spread over the 30 others, two weeks apart at most, so a pool of 8 ends in April, the larger ones with the season, and one of 15 plays every weekend. A team waits six weeks at most between two matches, winter break and round of rest included. When the rounds do not fall on whole weeks, one championship in two takes the week before and the other the week after.
+
+**Hours.** Each category has its own, in Paris time: U11 on Saturday at 13:30, U13 at 15:30, U15 at 17:30; seniors at 20:30 or on Sunday at 15:30, half the pools each; U18 on Sunday at 10:30 and U21 at 13:30. They are two hours apart at least, so the matches of one category are over when the next ones start.
+
+The first season of the real clubs has 394,182 matches. Up to 4,821 start at once, on the weekends when every U11 pool plays: slightly more than the 4,600 the released site's engine was tested with, so the new one must be tested with that many.
+
 ## Ranking
 
 A pool's table and the order of its level teams are worked out in one place, `shared/ranking.py`, and only for a pool whose every match is over: a match that is missing, doubled or without a valid result is refused.
@@ -113,4 +125,4 @@ The season is the one just closed, the rules version that of the season being ma
 
 ## Settings
 
-The numbers of the simulation that can be changed are in `src/engine/shared/settings.py`, each with where it comes from, or the fact that it was chosen here: the share of players who stop each summer, the size of a team and of a pool, the pyramid, the shirts, the players of an average club, heights, the chance of a forfeit.
+The numbers of the simulation that can be changed are in `src/engine/shared/settings.py`, each with where it comes from, or the fact that it was chosen here: the share of players who stop each summer, the size of a team and of a pool, the pyramid, the weekends and hours of play, the shirts, the players of an average club, heights, the chance of a forfeit.

@@ -35,6 +35,7 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | Before writing: a player in plays is on one of the two rosters | test with a stranger, to write |
 | Pools of 8 to 12, 13 to 15 only when the division has no other; national ones of ten | `tests/test_pools.py`, `tests/figures/test_first_championships.py` |
 | Two teams of a club share a division only at the bottom of a department, or of a region when the department has no championship of its own; a pool only when no other is free; never national | the same two files |
+| Each team plays once a round, meets every other once at home and once away, and never plays twice in a weekend; two categories never start less than two hours apart | `tests/test_calendar.py`, `tests/figures/test_first_calendar.py` |
 | The places up from a division are the places down from the one above, and fit the smallest pool | `tests/test_championships.py`, on numbers of pools worked by hand; the figures of the first season |
 | A birth year belongs to one category, counted from the year the season starts; no U21 for women | `tests/test_ages.py`: every birth year of a season |
 | The first season's players keep the proportions of the three committees' entries, by age and gender, and every position is as common; the same clubs and season give the same players | `tests/test_players.py` |
