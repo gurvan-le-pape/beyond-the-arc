@@ -3,9 +3,13 @@
 # image docker/engine/Dockerfile starts from:
 #
 #   docker run --rm python:3.14.11-slim sh -c \
-#     'pip install -q "prometheus-client==0.27.0" "sentry-sdk==3.1.0" && pip freeze'
+#     'pip install -q "prometheus-client==0.27.0" "psycopg[binary]==3.3.10" \
+#      "sentry-sdk==3.1.0" && pip freeze'
 
 prometheus_client==0.27.0
+psycopg==3.3.10
+# Its compiled half, PostgreSQL's own library included: the image has none.
+psycopg-binary==3.3.10
 sentry-sdk==3.1.0
 
 # Brought by the above.

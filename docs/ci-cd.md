@@ -77,7 +77,7 @@ Both refuse a `DATABASE_URL` whose host is not `localhost` or the Compose servic
 
 ### engine
 
-On Python 3.14 with `requirements-dev.txt`: ruff, import-linter (`apps/engine/.importlinter`: `season` and `match` share only `shared`) and pytest, each run even if an earlier one failed. The tests start the two commands as the image does, against a Sentry of their own, and read everything it receives.
+On Python 3.14 with `requirements-dev.txt`: ruff, import-linter (`apps/engine/.importlinter`: `season` and `match` share only `shared`, and `match` reaches the database through its lock) and pytest, each run even if an earlier one failed. The tests start the two commands as the image does, against a Sentry of their own, and read everything it receives. Those of `tests/db` need a PostgreSQL, one of the job's own as in `api`; locally, `make check-database` runs them against the local stack's.
 
 ### contracts
 

@@ -143,7 +143,8 @@ jobs:
       # Not `services:`: the runner is itself a container, and a service's port is published
       # on the Docker host, which is not this job's localhost. Sharing the runner's network
       # makes it so, and keeps two jobs apart.
-      - name: Start PostgreSQL
+      - &postgres
+        name: Start PostgreSQL
         id: postgres
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: |
@@ -165,7 +166,8 @@ jobs:
         if: ${{ !cancelled() && steps.postgres.outcome == 'success' }}
         run: npm run test:database
 
-      - name: Remove PostgreSQL
+      - &remove-postgres
+        name: Remove PostgreSQL
         if: always()
         run: docker rm -fv "$PG" > /dev/null 2>&1 || true
 
@@ -176,6 +178,8 @@ jobs:
   engine:
     name: Engine
     runs-on: [self-hosted, wsl]
+    env:
+      PG: engine-postgres-gh-${{ github.run_id }}-${{ github.run_attempt }}
     defaults:
       run:
         working-directory: apps/engine
@@ -206,9 +210,17 @@ jobs:
           PYTHONPATH: src
         run: lint-imports --no-cache
 
-      - name: Tests
+      - name: Unit tests
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: python -m pytest
+        run: python -m pytest --ignore tests/db
+
+      - *postgres
+
+      - name: Database tests
+        if: ${{ !cancelled() && steps.postgres.outcome == 'success' }}
+        run: python -m pytest tests/db
+
+      - *remove-postgres
 
   # ============================================================================
   # CONTRACTS: VERSIONS, IMAGES, DOCUMENTS, SECRETS, ADVISORIES

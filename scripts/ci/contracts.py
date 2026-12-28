@@ -19,7 +19,6 @@ OWN_IMAGES = "ghcr.io/gurvan-le-pape/beyond-the-arc/"
 # leave this list.
 PLANNED = {
     "docs/addresses.md",
-    "docs/engine.md",
     "docs/load-tests/",
     "docs/openapi.json",
 }

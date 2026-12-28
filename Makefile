@@ -35,10 +35,13 @@ check-web: apps/web/node_modules/.package-lock.json
 check-api: apps/api/node_modules/.package-lock.json
 	cd apps/api && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build
 
-# What the API's checks need a PostgreSQL for: the local stack's, which must be up
-check-database: apps/api/node_modules/.package-lock.json
+# What the API's and the engine's checks need a PostgreSQL for: the local stack's, which
+# must be up
+check-database: ENGINE_OPTIONS := --network host
+check-database: apps/api/node_modules/.package-lock.json apps/engine/venv/.stamp
 	scripts/migration.sh --check
 	cd apps/api && npm run test:database
+	$(ENGINE_PYTHON) venv/bin/python -m pytest -p no:cacheprovider tests/db
 
 # npm writes this file at the end of an install: an app is installed again when its
 # lockfile changes.
@@ -48,11 +51,11 @@ apps/%/node_modules/.package-lock.json: apps/%/package-lock.json
 
 # In the Python of the engine's image, which this machine may not have. The virtualenv
 # (apps/engine/venv) is made there too, and only works there.
-ENGINE_PYTHON := docker run --rm --init --cpus 2 --user $(shell id -u):$(shell id -g) -e HOME=/tmp -e PYTHONPATH=src \
+ENGINE_PYTHON = docker run --rm --init --cpus 2 $(ENGINE_OPTIONS) --user $(shell id -u):$(shell id -g) -e HOME=/tmp -e PYTHONPATH=src \
 	-v "$(CURDIR)/apps/engine:/engine" -w /engine $(shell sed -n 's/^FROM //p' docker/engine/Dockerfile)
 check-engine: apps/engine/venv/.stamp
 	$(ENGINE_PYTHON) sh -c '. venv/bin/activate && ruff check --no-cache --output-format concise . && \
-	  lint-imports --no-cache && python -m pytest -p no:cacheprovider'
+	  lint-imports --no-cache && python -m pytest -p no:cacheprovider --ignore tests/db'
 
 apps/engine/venv/.stamp: apps/engine/requirements.txt apps/engine/requirements-dev.txt docker/engine/Dockerfile
 	$(ENGINE_PYTHON) sh -c 'python -m venv --clear venv && venv/bin/pip install -q -r requirements-dev.txt'
