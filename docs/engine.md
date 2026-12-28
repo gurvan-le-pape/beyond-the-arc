@@ -55,6 +55,35 @@ Later seasons continue the one before. The first has nothing to continue, so `se
 
 Those who find no club stay registered at their own, without a team or a shirt. In a first season of the 3,753 clubs, that is about 2 players in 100, most of them girls and women, whose clubs have fewer players. One player in eight changes club before that season starts, and the smallest clubs, about 6 in 100, are left without a team.
 
+## The championships
+
+Women and men, and each category, have a ladder of their own: divisions of the region, then of each department, and for the seniors two national ones above. `season/pools.py` cuts teams into divisions and pools, `season/first_draw.py` says who starts the first season where, and `season/championships.py` how many go up and down.
+
+**Pools of 8 to 12 teams.** From 13 to 15, a division that would have to be cut under eight keeps one pool.
+
+**A pyramid.** The first division has one pool, the second two, the others four at most. National 1 is one pool of ten and National 2 two. Fewer than eight clubs cannot fill a division with one team each: all their teams then make a single one, with as many pools as they need.
+
+**A second team stays below the first.** A club has one team in each division, except in the last one of a department, which takes all that are left. Its teams are then in different pools, and meet in one only when the club has more teams than the division has pools. No second team is national.
+
+**A department with fewer than eight teams plays in its region.** Its second teams come too, so the last division of a region can also hold two teams of such a club, under the same rule: all of Corsica's senior women, 14 teams, make one pool.
+
+**Where the first season starts them.** By a draw, always the same for the same teams. Thirty first teams of seniors are national: with fewer, the command stops, unless it is told to leave that level aside, for a few committees. In each department, one team in five of the others, rounded up and first teams only, starts in the region, as long as eight stay at home. A region that would have fewer than eight is not made, unless a small department has nowhere else to play: first teams of the other departments then join it, or the whole of the smallest one, with its second teams. The first teams are placed first in the divisions, then the second ones.
+
+**How many go up and down.**
+
+| Between | Places |
+| ------- | ------ |
+| Two divisions of a region or a department | the larger number of pools of the two, two at most for each pool above |
+| The last division of a region and its departments | every departmental champion, three at most for each regional pool |
+| National 2 and the regions | four, for the best regional champions |
+| National 1 and National 2 | two, one for each pool of National 2 |
+
+The places are shared out equally between the pools. Those that remain go to the best of the teams next in line, one for each pool, compared between pools: these are the shared places of `championships`, and the number of pools they are for.
+
+On the real clubs, 39,804 teams of a first season play in 3,700 pools of 2,333 championships. Two teams of a club share 866 of the pools, 18 of them regional. One team has no championship: Corsica's only U21 team.
+
+Before anything is written, a club in a championship of another league or committee stops the command.
+
 ## Ranking
 
 A pool's table and the order of its level teams are worked out in one place, `shared/ranking.py`, and only for a pool whose every match is over: a match that is missing, doubled or without a valid result is refused.
@@ -84,4 +113,4 @@ The season is the one just closed, the rules version that of the season being ma
 
 ## Settings
 
-The numbers of the simulation that can be changed are in `src/engine/shared/settings.py`, each with where it comes from, or the fact that it was chosen here: the share of players who stop each summer, the size of a team, the shirts, the players of an average club, heights, the chance of a forfeit.
+The numbers of the simulation that can be changed are in `src/engine/shared/settings.py`, each with where it comes from, or the fact that it was chosen here: the share of players who stop each summer, the size of a team and of a pool, the pyramid, the shirts, the players of an average club, heights, the chance of a forfeit.

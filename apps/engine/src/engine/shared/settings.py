@@ -11,6 +11,32 @@ STOPPING_SHARE = 0.24
 SMALLEST_TEAM = 8
 LARGEST_TEAM = 12
 
+# The teams of a pool. Chosen here: under eight, a season is too short. A division of 13 to 15
+# teams makes one pool all the same, since two would be under eight.
+SMALLEST_POOL = 8
+LARGEST_POOL = 12
+LARGEST_ONLY_POOL = 15
+
+# The most pools of the first division, of the second, and of every other. A division that has
+# fewer clubs than a pool needs is the last one, with every team left. Chosen here, close to
+# the four levels of Vendée's senior men in 2024-25, of 12, 22, 18 and 33 teams.
+# https://basket85.fr/public/4019/upload/files/faq/328/rapport-d-activites-2024-2025.pdf
+POOLS_OF_DIVISIONS = (1, 2, 4)
+
+# The national championships, for seniors only: the pools of each division. Chosen here.
+NATIONAL_POOLS = (1, 2)
+NATIONAL_POOL_SIZE = 10
+
+# The places exchanged between two levels. Chosen here: the most for each pool of the upper of
+# two divisions, the most departmental champions for each pool of a region's last division, and
+# the teams National 2 takes from all the regions and sends back.
+PLACES_PER_UPPER_POOL = 2
+CHAMPIONS_PER_REGIONAL_POOL = 3
+NATIONAL_EXCHANGE = 4
+
+# The part of a department's teams that start the first season in the region. Chosen here.
+REGIONAL_SHARE = 0.2
+
 # The numbers on a club's set of shirts, one for each player of a full team. Chosen here: the
 # database takes 0 to 99.
 SHIRTS = range(4, 16)
