@@ -3,7 +3,7 @@
 cluster: lab
 
 # The components this cluster runs, one per Application (argocd always runs). These
-# defaults are the lab's, which runs everything; values-staging.yaml and
+# defaults are the lab's, which runs everything but V1; values-staging.yaml and
 # values-production.yaml switch off what those clusters do not run. root.yaml reads the
 # cluster's own file (bootstrap.sh, BTA_CLUSTER).
 components:
@@ -13,6 +13,8 @@ components:
   barmanCloud: true
   database: true
   app: true
+  # The next version, which only staging runs (values-staging.yaml).
+  v1: false
   imageUpdater: true
   certManager: true
   issuers: true

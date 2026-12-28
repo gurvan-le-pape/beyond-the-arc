@@ -5,6 +5,8 @@ components:
   # 4 GB of memory holds the application, not the monitoring stack beside it.
   kubePrometheusStack: false
   observability: false
-  # Nothing in its database needs keeping (../database/staging).
-  barmanCloud: false
+  # V1 beside the released site's application, and the plugin its database is backed up
+  # with (../v1/staging).
+  v1: true
+  barmanCloud: true
   arc: false

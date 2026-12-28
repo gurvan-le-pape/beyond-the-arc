@@ -31,6 +31,12 @@ import {
   id = "e093b1328feb8fef8d914c5e5351bc41/bta-db-backups/eu"
 }
 
+# Created in the dashboard (EU jurisdiction) for V1's backups on staging.
+import {
+  to = cloudflare_r2_bucket.staging_db_backups
+  id = "e093b1328feb8fef8d914c5e5351bc41/bta-staging-db-backups/eu"
+}
+
 # Created in the dashboard, against the crawlers and scrapers of October and November 2026.
 import {
   to = cloudflare_ruleset.firewall

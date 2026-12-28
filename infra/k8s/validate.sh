@@ -30,6 +30,7 @@ for cluster in lab staging production; do
     kubectl kustomize "$part/$cluster" > "$rendered/$part-$cluster.yaml"
   done
 done
+kubectl kustomize v1/staging > "$rendered/v1-staging.yaml"
 # observability/ reads production's files under docker/config/, as Argo CD lets it
 # (argocd/values.yaml, kustomize.buildOptions). Staging runs none.
 for cluster in lab production; do
@@ -69,7 +70,7 @@ render arc bta-lab oci://ghcr.io/actions/actions-runner-controller-charts \
 # Plain manifests: every YAML file outside the charts, the values files, the Kustomize
 # tree and k3d's config.
 mapfile -t manifests < <(find . \( -path ./app -o -path ./apps -o -path ./argocd -o -path ./lab \
-  -o -path ./observability -o -path ./issuers -o -path ./database \) -prune -o \
+  -o -path ./observability -o -path ./issuers -o -path ./database -o -path ./v1 \) -prune -o \
   -type f \( -name '*.yaml' -o -name '*.yml' \) -print | sort)
 
 # CustomResourceDefinition is skipped: its schema is recursive (a CRD's schema describes

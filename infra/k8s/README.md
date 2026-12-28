@@ -23,6 +23,7 @@ Traefik, ServiceLB, local-path storage and metrics-server, and its SQLite datast
 | `apps/` | the app of apps: a chart with one Application per component; `values-production.yaml` and `values-staging.yaml` are what those two run |
 | `argocd/values.yaml` | the argo-cd chart's values, for the install and for every sync after it |
 | `database/` | the application's PostgreSQL, a CloudNativePG `Cluster` (`base/`), and production's backups to R2 (`production/`) |
+| `v1/` | V1, the next version, on staging only: its PostgreSQL and that database's backups |
 | `restore.sh` | restores the latest production backup into it |
 | `restore-test-cnpg.sh` | restores production's CloudNativePG backups into a temporary Cluster, to a restore point, and compares it with production |
 | `sealed-secrets-key.sh` | backs up the Sealed Secrets controller's keys, encrypted, here and on R2 |
@@ -90,8 +91,9 @@ infra/k8s/tunnel.sh down
 `bta-staging-k3s`, the CX23, is reached the same way with `BTA_CLUSTER=staging`, in front
 of `tunnel.sh` as well, which otherwise means production. Its tunnel is on
 127.0.0.1:16444, so both can be up at once. It runs the application without
-observability, backups or ARC (`apps/values-staging.yaml`), with the seasons of two
-leagues (`app/staging/`), at `staging.beyondthearc.app`.
+observability or ARC (`apps/values-staging.yaml`), with the seasons of two leagues
+(`app/staging/`), at `staging.beyondthearc.app`. V1's own database runs beside it
+(`v1/staging/`), the only one there with backups.
 
 `k.sh` reads `~/.config/bta-k8s/<cluster>.kubeconfig` (contexts named `bta-prod` and
 `bta-staging`), refuses `k3d`, and stops if the tunnel is down. `bootstrap.sh` hands root
@@ -133,6 +135,7 @@ root (root.yaml, applied by bootstrap.sh)
     ├── barman-cloud: the Barman Cloud Plugin chart, CloudNativePG's backups to an object store (namespace cnpg-system)
     ├── database: database/<cluster>/, the PostgreSQL Cluster and, on production, its backups (namespace bta)
     ├── app: app/<cluster>/, backend, frontend, scheduler, the migration and the Ingress (namespace bta)
+    ├── v1: v1/<cluster>/, V1's PostgreSQL Cluster and its backups, on staging only (namespace v1)
     ├── image-updater: Argo CD Image Updater, which moves app to the newest images its cluster takes (namespace argocd)
     ├── cert-manager: the cert-manager chart, with its CRDs (namespace cert-manager)
     ├── sealed-secrets: the Sealed Secrets controller chart (namespace kube-system)
@@ -255,6 +258,33 @@ BTA_CLUSTER=production infra/k8s/k.sh kubectl -n bta get backups
 BTA_CLUSTER=production infra/k8s/k.sh kubectl -n bta get cluster database \
   -o jsonpath='{.status.conditions[?(@.type=="ContinuousArchiving")]}'
 ```
+
+### V1's database on staging
+
+V1 has a `Cluster` of its own, also named `database`, in the namespace `v1`
+(`v1/base/database.yaml`). It is empty until V1's migrations and engine fill it.
+
+It is backed up as production's is, by the same plugin, on the same rhythm and for the same
+14 days, to `v1/` in the bucket `bta-staging-db-backups` (`v1/staging/object-store.yaml`).
+The bucket is staging's alone. An R2 token is limited to buckets, not to folders, so a
+folder in `bta-db-backups` would have given staging a key able to delete production's
+backups. Tried on 2026-12-28 with staging's key on a harmless object beside production's
+backups: reading, listing, writing and deleting were each refused, `AccessDenied`.
+
+Nothing alerts when these backups stop, since staging has no monitoring. Look at both: the
+base backups, and whether the log is still archived, which a completed backup does not say.
+Archiving that fails keeps its log on the server's disk.
+
+```bash
+BTA_CLUSTER=staging infra/k8s/k.sh kubectl -n v1 get backups
+BTA_CLUSTER=staging infra/k8s/k.sh kubectl -n v1 get cluster database \
+  -o jsonpath='{.status.conditions[?(@.type=="ContinuousArchiving")]}'
+```
+
+A `Cluster` deleted and created again refuses to archive until `v1/` is emptied in the
+bucket: it takes no folder another one has written.
+
+`restore-test-cnpg.sh` knows only production's database.
 
 ## Application
 
@@ -595,7 +625,7 @@ they place the platform's cost, not production's to the megabyte.
 | Argo CD | 3.6.3, chart 10.20.0 | `apps/values.yaml` (chart); `Dockerfile` (CLI, same release) |
 | CloudNativePG | 1.30.2, chart 0.29.2 | `apps/values.yaml` |
 | Argo CD Image Updater | v1.5.0, chart 1.5.0 | `apps/values.yaml` |
-| PostgreSQL | 18.7 (`minimal` image) | `database/base/cluster.yaml` (by digest) |
+| PostgreSQL | 18.7 (`minimal` image) | `database/base/cluster.yaml` and `v1/base/database.yaml` (by digest) |
 | cert-manager | v1.21.3 (chart of the same version) | `apps/values.yaml` |
 | Sealed Secrets | 0.41.2, chart 2.22.0 | `apps/values.yaml` (chart); `Dockerfile` (kubeseal, same release) |
 | Traefik | k3s's bundled chart (41.6.1) | the k3s release |

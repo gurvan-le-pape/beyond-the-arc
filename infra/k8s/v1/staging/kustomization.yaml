@@ -1,0 +1,23 @@
+# V1 on staging (bta-staging-k3s, the CX23): the base, its database backed up to a bucket of
+# staging's own, so that what V1 writes there and how long a restore takes are measured
+# before production depends on them.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: v1
+resources:
+  - ../base
+  - r2-cnpg.sealed.yaml
+  - object-store.yaml
+  - scheduled-backup.yaml
+patches:
+  - target:
+      kind: Cluster
+      name: database
+    patch: |-
+      - op: add
+        path: /spec/plugins
+        value:
+          - name: barman-cloud.cloudnative-pg.io
+            isWALArchiver: true
+            parameters:
+              barmanObjectName: r2

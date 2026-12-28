@@ -1,0 +1,16 @@
+# A base backup every Monday at 03:00 UTC, production's rhythm, the first night after the
+# weekend's matches. immediate takes one as soon as this is created.
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: weekly
+spec:
+  # Seconds first: six fields; the last is the day of the week, 1 for Monday.
+  schedule: "0 0 3 * * 1"
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: database
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

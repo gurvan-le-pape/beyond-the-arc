@@ -5,12 +5,13 @@ Reinstalls `bta-staging-k3s` (the CX23) from an empty disk to a running
 [ADR 0007](./adr/0007-staging-ahead-of-production.md).
 
 Nothing on the server needs saving first: the migrations and the scheduler make all of the
-database again. The server itself, its IPv4, its DNS record and its login stay as they are
-in Terraform, so no Terraform run is needed.
+database again. V1's own database is empty, and a rebuild erases it with its backups (step 6). The server itself, its IPv4, its DNS record and its login
+stay as they are in Terraform, so no Terraform run is needed.
 
-The steps have been run in this order, except step 5: it has restored a key on a new lab
-cluster, with the lab's backup ([Measured](#measured-steps-5-and-6-on-a-new-lab-cluster)), and
-staging's own backup has only been through a server-side dry run.
+The steps have been run in this order, except steps 5 and 6. Step 5 has restored a key on a
+new lab cluster, with the lab's backup
+([Measured](#measured-steps-5-and-7-on-a-new-lab-cluster)), and staging's own backup has only
+been through a server-side dry run. Step 6 has never been run on staging.
 
 ## What you need
 
@@ -59,7 +60,7 @@ infra/k8s/k.sh kubectl get nodes      # Ready
 ```
 
 **5. Restore the Sealed Secrets key, before Argo CD.** The controller makes a key of its own
-when it starts and finds none, and then cannot open what `infra/k8s/issuers/staging/` holds:
+when it starts and finds none, and then cannot open what `infra/k8s/issuers/staging/` and `infra/k8s/v1/staging/` hold:
 
 ```bash
 infra/ansible/ansible.sh sh -c 'age -d -i "$SOPS_AGE_KEY_FILE"' \
@@ -67,11 +68,17 @@ infra/ansible/ansible.sh sh -c 'age -d -i "$SOPS_AGE_KEY_FILE"' \
   infra/k8s/k.sh kubectl apply -f -
 ```
 
-Without a backup, go on, then seal the Cloudflare token again after step 6
-(`infra/k8s/README.md`, *Certificates*), merge the file, and back up the new key with
+Without a backup, go on, then seal the Cloudflare token and V1's R2 key
+(the command is in `infra/k8s/v1/staging/r2-cnpg.sealed.yaml`) again after step 7
+(`infra/k8s/README.md`, *Certificates*), merge the files, and back up the new key with
 `infra/k8s/sealed-secrets-key.sh`.
 
-**6. Install Argo CD**, which installs everything else from `main`:
+**6. Empty the old backups of V1's database.** Its new cluster refuses to archive into a folder
+another one has written. In the Cloudflare dashboard, R2, bucket `bta-staging-db-backups` and
+not `bta-db-backups`, delete the folder `v1/`. This erases V1's data on staging for good: the
+server's copy went in step 1. These steps do not bring it back.
+
+**7. Install Argo CD**, which installs everything else from `main`:
 
 ```bash
 infra/k8s/k.sh ./bootstrap.sh
@@ -94,7 +101,7 @@ On the way, the migration fails until the database is up, then is retried.
 
 Close the tunnel when done: `infra/k8s/tunnel.sh down`.
 
-## Measured: steps 5 and 6 on a new lab cluster
+## Measured: steps 5 and 7 on a new lab cluster
 
 On 2026-12-22, on the maintainer's machine, an empty k3d cluster shaped like the lab
 (`infra/k8s/lab/cluster.yaml`: one node, 8 GB) served the site after **5 min 57 s**. That
