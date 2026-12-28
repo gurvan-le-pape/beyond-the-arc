@@ -32,7 +32,7 @@ New address: skill `add-endpoint` (from step 4). The 22 addresses and what each 
 | The ranking passes the same worked examples as the engine | shared fixture file read by both suites, to write |
 | An engine write is read back correctly through HTTP | integration test, to write |
 | Answers match independent product examples and the OpenAPI | HTTP tests, to write |
-| Each integration test brings its own data on a disposable `_test` database | harness guard, to port; a run in another order, to write |
+| Each integration test brings its own data on a disposable `_test` database | `test/database/disposable.ts`, which refuses a server that is not local; a run in another order, to write |
 | The compiled server boots and serves; ready is 503 without the database | `images-check` |
 | It shuts down | `images-check`, to write |
 | No breaking change to the public API without a decision | OpenAPI diff against the last release, to write in step 7, active from `v1.0.0` |
