@@ -26,7 +26,7 @@ visitor ─▶ Cloudflare (proxy, TLS, crawler rules, Access for Grafana)
 | Host | What it is |
 |---|---|
 | `bta-prod-k3s` (CX33) | production: k3s, Argo CD, the application, PostgreSQL, observability |
-| `bta-staging-k3s` (CX23) | staging: the application with two leagues, under its own Argo CD, without observability or backups ([ADR 0007](./adr/0007-staging-ahead-of-production.md), [rebuilding it](./rebuild-staging.md)) |
+| `bta-staging-k3s` (CX23) | staging: the application with two leagues, and V1's own database, backed up, under its own Argo CD, without observability ([ADR 0007](./adr/0007-staging-ahead-of-production.md), [rebuilding it](./rebuild-staging.md)) |
 | the lab | k3s in Docker (k3d) on the maintainer's machine, the same k3s release capped at 8 GB, where cluster changes are tried first |
 
 What defines each part:
@@ -87,6 +87,7 @@ The way back in when SSH is unusable is the Hetzner console. It types as a **US 
 | Namespace | What runs there |
 |---|---|
 | `bta` | the application: `backend`, `frontend`, `scheduler` Deployments, the `migrate` Job, and the `database` PostgreSQL Cluster |
+| `v1` | on staging only: the next version's `database` PostgreSQL Cluster |
 | `argocd` | Argo CD and Image Updater |
 | `cnpg-system` | the CloudNativePG operator and the Barman Cloud Plugin |
 | `cert-manager` | cert-manager and the Cloudflare token |
@@ -112,6 +113,8 @@ PostgreSQL 18.7 runs as one instance under the CloudNativePG operator ([ADR 0003
 `infra/k8s/restore-test-cnpg.sh` proves the backups restore: it sets a named restore point on production, restores a second Cluster from R2 to that point, and compares row counts. On 2026-11-28 it restored 9.2 GB and its WAL in 216 s, identical. `infra/k8s/restore.sh` loads a logical dump into a cluster's database instead, which is how the lab gets production's data.
 
 These backups are encrypted at rest by R2, not with the maintainer's age key, and are not under a bucket lock (ADR 0003 says why). The second copy is both: the `db-backup` CronJob (`infra/k8s/database/production/db-backup.yaml`) dumps the database nightly at 04:30 Paris time with `pg_dump`, encrypts the dump to the maintainer's age key, which no server holds, and uploads it under `daily/`, locked for 7 days, Monday's also under `weekly/`, locked for 28. It restores with `age -d` and `pg_restore` anywhere, without CloudNativePG (`infra/k8s/restore.sh` streams one into a cluster). The *Database Backup Missing* alert fires when no run has succeeded for 26 hours. The dump of 2026-12-22 was restored on the maintainer's machine: 2.2 GB downloaded and decrypted in 98 s, then 14 GB restored in 234 s with four parallel jobs, holding 518,856 matches and 114.8 million events, the figures the regeneration of 2026-12-20 ended on. Every completed match that was not forfeited has its events, its box score and period scores that add up.
+
+V1's database on staging is archived and backed up the same way, to a bucket of its own, `bta-staging-db-backups`, whose key opens nothing of production's (`infra/k8s/README.md`, *V1's database on staging*).
 
 ---
 

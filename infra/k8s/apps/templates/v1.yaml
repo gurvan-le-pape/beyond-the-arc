@@ -1,0 +1,33 @@
+# V1, the next version, in its own namespace: v1/<cluster>, its database and that database's
+# backups.
+{{- if .Values.components.v1 }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: v1
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: {{ .Values.repoURL }}
+    targetRevision: {{ .Values.targetRevision }}
+    path: infra/k8s/v1/{{ .Values.cluster }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: v1
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      # On a new cluster this syncs alongside cnpg, before the Cluster CRD exists: the
+      # dry run would fail on the unknown kind, and the retry below waits for it.
+      - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+{{- end }}

@@ -1,0 +1,24 @@
+# The R2 token V1's database is backed up with on staging (object-store.yaml):
+# bta-staging-cnpg, an Account API token with Object Read & Write on the
+# bta-staging-db-backups bucket only, no expiry. Sealed to this cluster's Sealed Secrets
+# key, so only the controller in bta-staging-k3s can decrypt it, and only as the r2-cnpg
+# Secret in v1 (strict scope). Sealed again from the file the token's two values were
+# written to, never on screen:
+#   BTA_CLUSTER=staging ./k.sh sh -c 'kubectl create secret generic r2-cnpg
+#     --namespace v1 --from-env-file=/dev/stdin --dry-run=client -o json |
+#     kubeseal --format yaml' < ~/.config/bta-k8s/r2-cnpg-staging.env
+# where that file holds ACCESS_KEY_ID= and ACCESS_SECRET_KEY= lines.
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: r2-cnpg
+  namespace: v1
+spec:
+  encryptedData:
+    ACCESS_KEY_ID: AgBZzVdMM+mFB5cUg+wWR3PN6FYZsZQj/4PnDpo+qS/7AAWRolZ2v5I0faQ/TuRBVhnGq6znHr554eIq3sWINq5D6/0XwE96HE2NjWo9it5KekW0SEYyNSBeYntLHKhAgfrOrBv8Eu58MXPstpSFlI5PStOcT11Tx2y2Zdozv82PzXAmBZ1+OOm6oGV1AsG/xVXAdiR7k6/EVaKxMdQ3E6/9mSbxi8Bt74Tyj/O3h5EZpAKMa9uOwma0Wy1NOkg0VFmmi2KLIpIIzorOhCaaZEY8AiT0CZrfe+mIgAjXbZNR5REcSKaez2Cvof9sjkaLXc3sIMPQpXOprc70zuDF2ogO94UHPhno21KK5RehHIe+2uyR17xtEdFOegtKX3L6NVADhagzLhcUcstyIfZbh8XSZ8zXyv+fhK7jf+qYIhe3ee2aYJqaMkfZ8/jqphz/Q2ds3S2wJQCrTlo/0o+OeCXq2xzCZAgfGEteT4QJoLr6ry8jZyfRnRvzB2KQ+XXP7Z3HEZE+NKjkKH72KjgzoKpd/5tJaWy7kkWgLGz6wNO3hGzgk0HRhhd2OgNXy57USVG/N+LmBcIZffEH1buSuYaX27II1ybPWEFrsa9AU41B723f7M/5RWcHoX5iGf6x+BwzBIHbuy6XZeJQr08EhNBpxuewV7MzsbvQnfRr4zCxRqrulwpEfIlfkADjiXuL/aTA/23jcUkY5uRoPGDtE6zOBMKmywcseQ5NTab83dJeag==
+    ACCESS_SECRET_KEY: AgDC+rp/cw6j1WF6khoqHgCebwtBqPT0M52jJ982cTjE7yuMgpTb5v3I/vlaQSWi2m2E4L1afsAMsSnteaqVzbVWf1iTqSofYpvRQ72nx/gojs4Wi6NC8n/n4apgWOuMWcAolVs/ICv/7H/2p71tAVzaWZGPCG8W5sR2rjY7jWxEEGOT+St0/5Rv5hYeaEw8rLpaSmUA4VFKkHdSBVugvpORgxsZKNEcQsRkcV/e+jOvt7DmNKBt7gswgM2A0nShaDbFFDHLDUU+JdOsrTfU1oFf0ohhFVVu+zPLV4BGNtWn2nk4TUKRyS9HFUmDPX6OO431qyRwBYf6ArEoNKVV1oHLV7CPfznNjMMLVyY7utvnt1w/d5O9duJCq7rAojtfrYwtz5BeqRjKtNlKUL5vadDGfV5f+A/hpur4bNlTiwsIPYhW7uus2BTb4P33sFPrmmm8c1YGQ6gW6yx3iufWTAAkB5nFRAvUgl9wwofI7JBoI66JBDtFUAViNO+WYGIH5vm3ksaJ7GEAEPxyx2ReRREbZeGz9VJmVcGvrXjjsq+HrowWytEqtdqjKBa6XVzJ/I7RFoJJgoaVIi7wT4eiMG+onwe0S2ExIggGcRjfs/t/F/tKOjXxAnfeSj57n+IXLUZvZY/9nkgLYU0EPoMC7ZutBwGy+tFhUeGrR/o03zCRovFyRF+W7dGNjOrXGcwFbnDA9ttdl75oSeO7lK+GUZjv1pf7VFtblfQS8hkOtIuUY99GHjEpALZT1qF7pOE+sD0oNQyxli426M4VA7nYRYNn
+  template:
+    metadata:
+      name: r2-cnpg
+      namespace: v1

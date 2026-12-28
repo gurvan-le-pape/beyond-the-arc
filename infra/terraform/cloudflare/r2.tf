@@ -81,3 +81,18 @@ resource "cloudflare_r2_bucket_lifecycle" "db_backups" {
     }],
   )
 }
+
+# V1's database on staging, base backups and WAL (infra/k8s/v1/staging/). A bucket apart,
+# because an object token is limited to buckets, not to prefixes: staging's opens this one
+# and nothing of production's. No lock and no expiry, for the reasons given for cnpg/ above:
+# the plugin deletes what is older than its retention.
+resource "cloudflare_r2_bucket" "staging_db_backups" {
+  account_id    = local.account_id
+  name          = "bta-staging-db-backups"
+  jurisdiction  = "eu"
+  storage_class = "Standard"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}

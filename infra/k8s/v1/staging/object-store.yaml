@@ -1,0 +1,39 @@
+# Where staging backs V1's database up: v1/ in the R2 bucket bta-staging-db-backups (EU
+# jurisdiction), base backups and WAL under database/, the Cluster's name. A bucket of its
+# own, not a folder of production's bta-db-backups: an R2 token is limited to buckets, not
+# to folders, so a key for a folder there could read and delete production's backups.
+#
+# The settings are production's (../../database/production/object-store.yaml, which gives
+# the reasons): 14 days kept, WAL compressed with zstd, base backups not compressed, and
+# boto3's default checksums off.
+#
+# A new Cluster refuses to archive into a folder another one has written: whenever this one
+# is created again, a rebuild of the server included, empty v1/ first
+# (docs/rebuild-staging.md).
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: r2
+spec:
+  retentionPolicy: "14d"
+  configuration:
+    destinationPath: s3://bta-staging-db-backups/v1/
+    endpointURL: https://e093b1328feb8fef8d914c5e5351bc41.eu.r2.cloudflarestorage.com
+    s3Credentials:
+      accessKeyId:
+        name: r2-cnpg
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: r2-cnpg
+        key: ACCESS_SECRET_KEY
+    wal:
+      compression: zstd
+      maxParallel: 2
+    data:
+      jobs: 2
+  instanceSidecarConfiguration:
+    env:
+      - name: AWS_REQUEST_CHECKSUM_CALCULATION
+        value: when_required
+      - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+        value: when_required
