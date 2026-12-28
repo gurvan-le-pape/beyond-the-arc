@@ -71,6 +71,7 @@ describe("leagues, committees and clubs", () => {
   let database: Awaited<ReturnType<typeof openDisposable>>;
   beforeAll(async () => {
     database = await openDisposable("clubs");
+    await database.client.query("TRUNCATE leagues, committees, clubs");
     await insert(database.client, "leagues", league);
     await insert(database.client, "committees", committee);
     await insert(database.client, "clubs", club);
