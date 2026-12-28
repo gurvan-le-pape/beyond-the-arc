@@ -26,9 +26,7 @@ helm template apps apps > "$rendered/apps.yaml"
 helm template apps apps -f apps/values-staging.yaml > "$rendered/apps-staging.yaml"
 helm template apps apps -f apps/values-production.yaml > "$rendered/apps-production.yaml"
 for cluster in lab staging production; do
-  for part in app issuers database; do
-    kubectl kustomize "$part/$cluster" > "$rendered/$part-$cluster.yaml"
-  done
+  kubectl kustomize "issuers/$cluster" > "$rendered/issuers-$cluster.yaml"
 done
 kubectl kustomize v1/staging > "$rendered/v1-staging.yaml"
 # observability/ reads production's files under docker/config/, as Argo CD lets it
@@ -69,8 +67,8 @@ render arc bta-lab oci://ghcr.io/actions/actions-runner-controller-charts \
 
 # Plain manifests: every YAML file outside the charts, the values files, the Kustomize
 # tree and k3d's config.
-mapfile -t manifests < <(find . \( -path ./app -o -path ./apps -o -path ./argocd -o -path ./lab \
-  -o -path ./observability -o -path ./issuers -o -path ./database -o -path ./v1 \) -prune -o \
+mapfile -t manifests < <(find . \( -path ./apps -o -path ./argocd -o -path ./lab \
+  -o -path ./observability -o -path ./issuers -o -path ./v1 \) -prune -o \
   -type f \( -name '*.yaml' -o -name '*.yml' \) -print | sort)
 
 # CustomResourceDefinition is skipped: its schema is recursive (a CRD's schema describes

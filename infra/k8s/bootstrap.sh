@@ -4,12 +4,11 @@
 #   infra/k8s/k.sh ./bootstrap.sh              # the lab, following main
 #   infra/k8s/k.sh ./bootstrap.sh my-branch    # the lab, following a pushed branch
 #   BTA_CLUSTER=staging infra/k8s/k.sh ./bootstrap.sh       # staging, following main
-#   BTA_CLUSTER=production infra/k8s/k.sh ./bootstrap.sh    # production, following v0
 #
-# Run it from a checkout of the branch the cluster follows: Argo CD's version, its values
-# and root.yaml are read from the files here, not from that branch.
+# Production follows the branch v0 and is bootstrapped from a checkout of v0, by the script
+# there: Argo CD's version, its values and root.yaml are read from the files beside it.
 #
-# The cluster is k.sh's BTA_CLUSTER. On production and staging, root renders the apps chart
+# The cluster is k.sh's BTA_CLUSTER. On staging, root renders the apps chart
 # with apps/values-<cluster>.yaml on top of its defaults; on the lab, with the defaults
 # alone.
 #
@@ -22,12 +21,11 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 revision="${1:-main}"
-# main holds the next version, which production must not take by a forgotten argument.
-[ "${BTA_CLUSTER:-lab}" != production ] || revision="${1:-v0}"
 case "${BTA_CLUSTER:-lab}" in
   lab) value_files='[]' ;;
-  staging | production) value_files="[\"values-$BTA_CLUSTER.yaml\"]" ;;
-  *) echo "bootstrap.sh: BTA_CLUSTER is lab, staging or production" >&2; exit 2 ;;
+  staging) value_files="[\"values-$BTA_CLUSTER.yaml\"]" ;;
+  production) echo "bootstrap.sh: production follows v0: run it from a checkout of v0" >&2; exit 2 ;;
+  *) echo "bootstrap.sh: BTA_CLUSTER is lab or staging" >&2; exit 2 ;;
 esac
 chart_version=$(sed -n '/^argocd:/,/^[^ ]/s/^  chartVersion: *//p' apps/values.yaml)
 [ -n "$chart_version" ] || { echo "bootstrap.sh: no argocd.chartVersion in apps/values.yaml" >&2; exit 1; }

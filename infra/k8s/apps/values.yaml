@@ -1,9 +1,9 @@
 # The cluster this chart renders for, lab, staging or production: it names the cluster's own
-# overlay where one component differs between them (app/<cluster>).
+# overlay where one component differs between them (issuers/<cluster>).
 cluster: lab
 
 # The components this cluster runs, one per Application (argocd always runs). These
-# defaults are the lab's, which runs everything but V1; values-staging.yaml and
+# defaults are the lab's, which runs everything but V1 and Image Updater; values-staging.yaml and
 # values-production.yaml switch off what those clusters do not run. root.yaml reads the
 # cluster's own file (bootstrap.sh, BTA_CLUSTER).
 components:
@@ -11,11 +11,10 @@ components:
   sealedSecrets: true
   cnpg: true
   barmanCloud: true
-  database: true
-  app: true
-  # The next version, which only staging runs (values-staging.yaml).
+  # The three programs and their database, and what moves them to new images: only staging
+  # has an overlay for them (values-staging.yaml).
   v1: false
-  imageUpdater: true
+  imageUpdater: false
   certManager: true
   issuers: true
   kubePrometheusStack: true
@@ -32,13 +31,11 @@ targetRevision: main
 argocd:
   chartVersion: 10.20.0
 
-# Argo CD Image Updater, which moves the app Application to the newest images among the
+# Argo CD Image Updater, which moves the v1 Application to the newest images among the
 # tags it allows: here every commit of main, 40 hex characters.
 imageUpdater:
   chartVersion: 1.5.0
   allowTags: "regexp:^[0-9a-f]{40}$"
-  # The Application it moves: app, the released site, or v1.
-  application: app
 
 # The CloudNativePG operator chart; its appVersion is the operator release.
 cnpg:

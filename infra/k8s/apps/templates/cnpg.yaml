@@ -1,5 +1,5 @@
 # The CloudNativePG operator, which runs PostgreSQL clusters declared as Cluster resources
-# (../../database/). Its CRDs are installed with it.
+# (../../v1/). Its CRDs are installed with it.
 {{- if .Values.components.cnpg }}
 apiVersion: argoproj.io/v1alpha1
 kind: Application

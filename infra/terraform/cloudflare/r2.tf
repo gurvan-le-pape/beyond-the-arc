@@ -1,6 +1,6 @@
-# Database backups, written nightly by the db-backup CronJob
-# (infra/k8s/database/production/): one object per night under daily/, Monday's also under weekly/. The k3s cluster's CloudNativePG
-# writes its own under cnpg/<cluster>/ (infra/k8s/database/), base backups and WAL,
+# Production's database backups, written nightly by the db-backup CronJob
+# (infra/k8s/database/production/ on the branch v0): one object per night under daily/, Monday's also under weekly/. The k3s cluster's CloudNativePG
+# writes its own under cnpg/<cluster>/, base backups and WAL,
 # and deletes them itself after its retention.
 #
 # cnpg/ has no lock, because Barman rewrites keys it has written: backup.info at the

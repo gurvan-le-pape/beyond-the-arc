@@ -102,7 +102,7 @@ Close the tunnel when done: `infra/k8s/tunnel.sh down`.
 ## Measured: steps 5 and 7 on a new lab cluster
 
 On 2026-12-22, on the maintainer's machine, an empty k3d cluster shaped like the lab
-(`infra/k8s/lab/cluster.yaml`: one node, 8 GB) served the site after **5 min 57 s**. That
+(`infra/k8s/lab/cluster.yaml`: one node, 8 GB) served the site, then the version now on `v0`, after **5 min 57 s**. That
 is the time from no cluster to the platform deployed from Git. **It is not a disaster recovery
 time:** it covers neither the server nor the data.
 
@@ -133,8 +133,7 @@ database with every migration, and the application's published images.
   sealed Cloudflare token were exercised;
 - the CI runners: `components.arc` was off;
 - the data: no restore from R2. The database started empty, and the engine generated the
-  lab's one league and played its 1,488 past matches, which was not timed. Restoring production's
-  backup is another procedure (`infra/k8s/restore-test-cnpg.sh`);
+  lab's one league and played its 1,488 past matches, which was not timed;
 - the time to notice the loss, find the credentials and decide to rebuild.
 
 It is one run, on an 8-core machine that was running a CI job at the same time; staging's

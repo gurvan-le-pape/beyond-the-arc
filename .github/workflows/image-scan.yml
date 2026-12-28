@@ -2,8 +2,9 @@ name: Image scan
 
 # A vulnerability published after a deploy needs no push to become true. `latest` is what
 # runs on staging: the newest image built on main, which ci.yml's `images` job tags
-# and Argo CD Image Updater deploys. Production's images are not
-# scanned again. Pull requests scan the same images, to test this file.
+# and Argo CD Image Updater deploys. Until the switch, production runs the branch v0: its
+# images are those of the commit the site says it serves. Pull requests scan the same
+# images, to test this file.
 on:
   pull_request:
     paths:
@@ -25,7 +26,7 @@ jobs:
   scan:
     name: Deployed images
     runs-on: [self-hosted, wsl]
-    timeout-minutes: 20
+    timeout-minutes: 40
     permissions:
       contents: read
       packages: read
@@ -35,6 +36,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
+
+      - name: Checkout the released site
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: v0
+          path: released
           persist-credentials: false
 
       - name: Log in to GHCR
@@ -52,22 +60,30 @@ jobs:
             docker pull --quiet "$image"
           done
 
+      # By the tag a promotion gives, which is what production's Argo CD Image Updater takes.
+      - name: Scan the images production runs
+        if: ${{ !cancelled() }}
+        run: |
+          commit=$(curl -sSf --max-time 20 --retry 3 https://beyondthearc.app/version.json | jq -er .commit)
+          echo "production serves $commit"
+          mapfile -t images < <(released/scripts/ci/images.sh "$IMAGE" "prod-$commit")
+          for image in "${images[@]}"; do docker pull --quiet "$image"; done
+          scripts/ci/trivy-scan.sh "${images[@]}"
+
       - name: Scan this project's images
+        if: ${{ !cancelled() && steps.pull.outcome == 'success' }}
         run: |
           mapfile -t images < <(scripts/ci/images.sh "$IMAGE" latest)
           scripts/ci/trivy-scan.sh "${images[@]}"
 
-      # The others: the local stack's and production's monitoring. Report only: their fix is a
-      # version bump, when one exists.
+      # The others: the local stack's, production's monitoring and its database. Report only:
+      # their fix is a version bump, when one exists.
       - name: Scan the third-party images
-        if: ${{ !cancelled() && steps.pull.outcome == 'success' }}
+        if: ${{ !cancelled() }}
         env:
           REPORT_ONLY: "true"
         run: |
-          mapfile -t images < <(sed -nE 's/^ +image: ([a-z][^ $]*)$/\1/p' docker/docker-compose.yml infra/k8s/observability/*/*.yaml | sort -u)
-          if [ "${#images[@]}" -eq 0 ]; then
-            echo "::error::No third-party image found."
-            exit 1
-          fi
+          mapfile -t images < <(sed -nE 's/^ +image(Name)?: ([a-z][^ $]*)$/\2/p' docker/docker-compose.yml infra/k8s/*/*/*.yaml \
+            released/infra/k8s/*/*/*.yaml | grep -vF "$IMAGE/" | sort -u)
           for image in "${images[@]}"; do docker pull --quiet "$image"; done
           scripts/ci/trivy-scan.sh "${images[@]}"

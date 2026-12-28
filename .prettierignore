@@ -2,13 +2,9 @@
 
 # Generated, or written by tools in their own format
 docs/openapi.json
-apps/frontend/shared/types/api.generated.ts
-apps/backend/prisma/generated/
-apps/backend/prisma/migrations/
-apps/backend/eslint-suppressions.json
-apps/frontend/eslint-suppressions.json
-apps/frontend/public/
-scripts/ffbb-import/ffbb_data/
+**/*.generated.ts
+**/prisma/generated/
+**/prisma/migrations/
 .sonarlint/
 package-lock.json
 

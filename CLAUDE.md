@@ -10,7 +10,7 @@
 | `apps/api` | The public API, 22 GET addresses under `/api`, reads only | Nest 12, Prisma 7, PostgreSQL 18 |
 | `apps/engine` | Writes everything: `season` once a year by hand, `match` all the time | Python 3.14, psycopg 3 |
 
-They are built beside the old site (`apps/frontend`, `apps/backend`, `apps/scheduler`), which stays on `main`, unchanged, until the change that removes it. The live site is branch `v0`, and its guidance is the `CLAUDE.md` of that branch.
+The live site is the previous version, on branch `v0`: its code, its documents and everything production runs are there, and its guidance is the `CLAUDE.md` of that branch.
 
 Three separate npm/pip projects, no workspaces. The web knows the API only through `docs/openapi.json` and the types generated from it. Code lives under `src/` in each app, configuration at the top.
 
@@ -24,7 +24,7 @@ make check-web          # lint, types, tests, build of one app; also check-api, 
 make e2e                # journeys against the running stack
 ```
 
-`make e2e` runs V1's journeys (`e2e/v1`); the old site's run in CI only. `make check-*` runs the static checks (lint, types, unit tests, builds) from inside the app's folder, as CI does: bare-metal, with this machine's Node, except the engine's, in its image's Python. A behavioural change is done only when it has been run: follow `verify`. Startup is proved only by booting the images (`scripts/ci/boot-check.sh`, which starts the old site's images and V1's).
+`make e2e` runs the journeys (`e2e/v1`). `make check-*` runs the static checks (lint, types, unit tests, builds) from inside the app's folder, as CI does: bare-metal, with this machine's Node, except the engine's, in its image's Python. A behavioural change is done only when it has been run: follow `verify`. Startup is proved only by booting the images (`scripts/ci/boot-check.sh`).
 
 ## How work is delivered
 

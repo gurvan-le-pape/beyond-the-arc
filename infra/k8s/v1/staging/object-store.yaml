@@ -3,9 +3,11 @@
 # own, not a folder of production's bta-db-backups: an R2 token is limited to buckets, not
 # to folders, so a key for a folder there could read and delete production's backups.
 #
-# The settings are production's (../../database/production/object-store.yaml, which gives
-# the reasons): 14 days kept, WAL compressed with zstd, base backups not compressed, and
-# boto3's default checksums off.
+# 14 days kept: the plugin deletes what is older after each base backup. The WAL is
+# compressed with zstd, one part per file. Base backups are not: R2 requires every part of
+# a multipart upload but the last to have the same length, and barman-cloud's compressed
+# stream cuts parts of varying length (InvalidPart, EnterpriseDB/barman#1161). boto3's
+# default checksums are off, as the plugin's documentation asks for R2.
 #
 # A new Cluster refuses to archive into a folder another one has written: whenever this one
 # is created again, a rebuild of the server included, empty v1/ first

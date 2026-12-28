@@ -1,6 +1,6 @@
 COMPOSE := docker compose -f docker/docker-compose.yml
 
-.PHONY: up down logs ps psql check-web check-api check-engine e2e barrels refresh-static-data venv
+.PHONY: up down logs ps psql check-web check-api check-engine e2e
 
 # Start the local stack, rebuilt from this checkout, and wait until it answers
 # The proxy reads its mounted files only when it starts, and Compose does not see them change.
@@ -56,29 +56,4 @@ E2E_BASE_URL ?= http://localhost:3000
 e2e:
 	tar -C e2e --exclude node_modules --exclude test-results -c . | \
 	  docker run --rm -i --network host --ipc host --cpus 4 -e E2E_BASE_URL=$(E2E_BASE_URL) $(PLAYWRIGHT) \
-	  sh -c 'mkdir /e2e && cd /e2e && tar -x && npm ci --no-audit --no-fund --loglevel error && npx playwright test -c playwright.v1.config.ts $(ARGS)'
-
-# Generate the backend's barrel files (common/*/index.ts)
-barrels:
-	cd apps/backend && npm run barrels
-
-# Refresh static reference data (leagues, committees, clubs, coordinates) from FFBB's
-# public site and regenerate prisma/migrations/1_seed_static_data/migration.sql.
-# Host-side (not Docker) - hits competitions.ffbb.com directly and takes
-# ~1h20 (4480 pages at the 1s crawl-delay their robots.txt asks for).
-# Review with `git diff` before committing. It rewrites a migration production has
-# already applied: see docs/data-pipeline.md, "Static data", before landing it.
-refresh-static-data: venv/.stamp
-	@echo "This will take ~1h20 (scraping ~4480 pages from FFBB at 1 req/s)."
-	venv/bin/python3 scripts/ffbb-import/scrape.py
-	venv/bin/python3 scripts/ffbb-import/build_migration.py
-
-# The virtualenv the two host-side scraper scripts run in, built from a pinned
-# manifest. The stamp file is the target, so make reinstalls when the manifest
-# changes: the directory exists as soon as it is created.
-venv: venv/.stamp
-venv/.stamp: scripts/ffbb-import/requirements.txt
-	python3 -m venv venv
-	venv/bin/pip install --disable-pip-version-check -q -r scripts/ffbb-import/requirements.txt
-	@touch venv/.stamp
-	@venv/bin/python3 --version
+	  sh -c 'mkdir /e2e && cd /e2e && tar -x && npm ci --no-audit --no-fund --loglevel error && npx playwright test $(ARGS)'

@@ -2,14 +2,14 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * The journeys run against the production images that scripts/ci/boot-check.sh
- * starts, over a database that scripts.e2e_seed filled with one league's season,
- * then on main against staging (scripts/ci/staging-check.sh).
+ * starts behind a Traefik of its own, then on main against staging
+ * (scripts/ci/staging-check.sh).
  *
  * No retries: a test that fails once is a defect, of the app or of the test,
  * to find and fix, never to run again until it passes.
  */
 export default defineConfig({
-  testDir: "./tests",
+  testDir: "./v1",
   forbidOnly: true,
   retries: 0,
   workers: 4,

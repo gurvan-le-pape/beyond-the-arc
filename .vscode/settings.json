@@ -1,5 +1,5 @@
 {
-  "eslint.workingDirectories": ["apps/backend", "apps/frontend", "apps/web", "apps/api"],
+  "eslint.workingDirectories": ["apps/web", "apps/api"],
   "eslint.enable": true,
   "eslint.validate": [
     "javascript",
@@ -16,5 +16,5 @@
     "connectionId": "beyondthearc",
     "projectKey": "gurvan-le-pape_beyond-the-arc"
   },
-  "js/ts.tsdk.path": "apps/frontend/node_modules/typescript/lib"
+  "js/ts.tsdk.path": "apps/web/node_modules/typescript/lib"
 }

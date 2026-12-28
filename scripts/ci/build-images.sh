@@ -2,44 +2,26 @@
 # Builds the production images (scripts/ci/images.sh) as <prefix>/<name>:<tag>, the same
 # way in CI and locally. Run from the repo root:
 #
-#   NEXT_PUBLIC_API_URL=… FRONTEND_URL=… [SENTRY_AUTH_TOKEN=…] scripts/ci/build-images.sh <prefix> <tag>
+#   [SENTRY_AUTH_TOKEN=…] scripts/ci/build-images.sh <prefix> <tag>
 #
-# Without SENTRY_AUTH_TOKEN the source maps of the frontend and web are not uploaded.
+# Without SENTRY_AUTH_TOKEN the source maps of web are not uploaded.
 set -euo pipefail
 
 prefix="$1"
+# On main it is the commit, which the images name as theirs.
 tag="$2"
-# The commit the images name as theirs: an image built on v0 is tagged v0-<sha> (ci.yml).
-commit="${tag#v0-}"
-
-# An unset variable is an empty string, which builds a frontend that calls localhost.
-if [ -z "${NEXT_PUBLIC_API_URL:-}" ] || [ -z "${FRONTEND_URL:-}" ]; then
-  echo "::error::NEXT_PUBLIC_API_URL or FRONTEND_URL is not set."
-  exit 1
-fi
-
-docker build -f docker/backend/Dockerfile --target prod \
-  --build-arg "GIT_SHA=$commit" -t "$prefix/backend:$tag" .
-docker build -f docker/backend/Dockerfile --target migrate -t "$prefix/backend-migrate:$tag" .
-docker build -f docker/scheduler/Dockerfile -t "$prefix/scheduler:$tag" .
 
 # A BuildKit secret, never a build arg, which would persist in the pushed image. Under
 # $RUNNER_TEMP in CI, which the runner empties after the job.
 secrets=$(mktemp -d -p "${RUNNER_TEMP:-${TMPDIR:-/tmp}}")
 trap 'rm -rf "$secrets"' EXIT
 (umask 077 && printf '%s' "${SENTRY_AUTH_TOKEN:-}" > "$secrets/sentry_auth_token")
-docker build -f docker/frontend/Dockerfile --target prod \
-  --build-arg "NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL" \
-  --build-arg "FRONTEND_URL=$FRONTEND_URL" \
-  --build-arg "GIT_SHA=$commit" \
-  --secret id=sentry_auth_token,src="$secrets/sentry_auth_token" \
-  -t "$prefix/frontend:$tag" .
 docker build -f docker/web/Dockerfile \
-  --build-arg "GIT_SHA=$commit" \
+  --build-arg "GIT_SHA=$tag" \
   --secret id=sentry_auth_token,src="$secrets/sentry_auth_token" \
   -t "$prefix/web:$tag" .
-docker build -f docker/api/Dockerfile --build-arg "GIT_SHA=$commit" -t "$prefix/api:$tag" .
-docker build -f docker/engine/Dockerfile --build-arg "GIT_SHA=$commit" -t "$prefix/engine:$tag" .
+docker build -f docker/api/Dockerfile --build-arg "GIT_SHA=$tag" -t "$prefix/api:$tag" .
+docker build -f docker/engine/Dockerfile --build-arg "GIT_SHA=$tag" -t "$prefix/engine:$tag" .
 
 # Every image is dated by its commit: Argo CD Image Updater deploys the most recently
 # built tag on Kubernetes (infra/k8s/apps/templates/image-updater.yaml), and an image
@@ -51,7 +33,7 @@ docker build -f docker/engine/Dockerfile --build-arg "GIT_SHA=$commit" -t "$pref
 epoch=$(git log -1 --format=%ct)
 for image in $(scripts/ci/images.sh "$prefix" "$tag"); do
   docker build -q --build-arg "IMAGE=$image" \
-    --build-arg "SOURCE_DATE_EPOCH=$epoch" --build-arg "REVISION=$commit" \
+    --build-arg "SOURCE_DATE_EPOCH=$epoch" --build-arg "REVISION=$tag" \
     -t "$image" - > /dev/null << 'DOCKERFILE'
 ARG IMAGE
 FROM $IMAGE

@@ -1,7 +1,7 @@
 // Every pod's logs, read through the Kubernetes API, pushed to Loki.
 //
-// `service` is the pod's app.kubernetes.io/name (backend, frontend, scheduler, migrate for
-// the application) and `container` the container's name in its pod.
+// `service` is the pod's app.kubernetes.io/name (web, api, engine for the
+// application) and `container` the container's name in its pod.
 
 discovery.kubernetes "pods" {
   role = "pod"

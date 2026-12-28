@@ -1,8 +1,8 @@
 # The zone's cache rules (the http_request_cache_settings phase, one ruleset per zone).
 #
-# A live match's page polls GET /api/matches/<id> every 5 seconds, and the API answers it
-# with Cache-Control: public, s-maxage=5 (LIVE_MATCH_CACHE_CONTROL,
-# apps/backend/common/constants/cache-ttls.ts). This rule makes those responses eligible
+# For the released site, on the branch v0. A live match's page polls GET /api/matches/<id> every 5 seconds, and the API answers it
+# with Cache-Control: public, s-maxage=5 (LIVE_MATCH_CACHE_CONTROL in
+# its API's cache-ttls.ts). This rule makes those responses eligible
 # for the edge cache, so every viewer of a match costs the origin one request per 5
 # seconds between them (ADR 0008, Delivery to the browser).
 #
