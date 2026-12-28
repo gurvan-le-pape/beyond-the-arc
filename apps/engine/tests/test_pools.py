@@ -46,8 +46,10 @@ def test_every_number_of_teams_makes_pools_of_8_to_15():
 
 
 def test_seven_teams_make_no_pool():
+    chance, seven = random.Random(1), clubs(7)
+
     with pytest.raises(ValueError, match="No pool can be made of 7 teams"):
-        pyramid(random.Random(1), clubs(7))
+        pyramid(chance, seven)
 
 
 def test_the_first_in_the_list_play_highest():

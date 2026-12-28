@@ -39,18 +39,8 @@ def first_ladders(
         ladder = Ladder(category, gender)
         if national and category == "Seniors":
             ladder.national, of_group = _draw_national(chance, of_group)
-        homes = defaultdict(lambda: defaultdict(list))
-        for entry in sorted(of_group):
-            committee = committee_of[entry.club_id]
-            homes[league_of[committee]][committee].append(entry)
-        for league, home in sorted(homes.items()):
-            region = _leave_for_the_region(chance, home)
-            if len(region) >= SMALLEST_POOL:
-                ladder.regional[league] = pyramid(chance, _first_teams_first(chance, region))
-            else:
-                left_out += [(category, gender, entry) for entry in region]
-            for committee, stayed in home.items():
-                ladder.departmental[committee] = pyramid(chance, _first_teams_first(chance, stayed))
+        homeless = _place_at_home(chance, ladder, of_group, committee_of, league_of)
+        left_out += [(category, gender, entry) for entry in homeless]
         ladders.append(ladder)
     return ladders, left_out
 
@@ -69,6 +59,30 @@ def _draw_national(
         divisions.append(draw(chance, drawn[start : start + size], pools))
         start += size
     return divisions, sorted(set(entries) - set(drawn))
+
+
+def _place_at_home(
+    chance: random.Random,
+    ladder: Ladder,
+    entries: list[Entry],
+    committee_of: Mapping[int, int],
+    league_of: Mapping[int, int],
+) -> list[Entry]:
+    """Fill the regions and the departments of a ladder. Those with neither are returned."""
+    homes = defaultdict(lambda: defaultdict(list))
+    for entry in sorted(entries):
+        committee = committee_of[entry.club_id]
+        homes[league_of[committee]][committee].append(entry)
+    homeless = []
+    for league, home in sorted(homes.items()):
+        region = _leave_for_the_region(chance, home)
+        if len(region) >= SMALLEST_POOL:
+            ladder.regional[league] = pyramid(chance, _first_teams_first(chance, region))
+        else:
+            homeless += region
+        for committee, stayed in home.items():
+            ladder.departmental[committee] = pyramid(chance, _first_teams_first(chance, stayed))
+    return homeless
 
 
 def _leave_for_the_region(chance: random.Random, home: dict[int, list[Entry]]) -> list[Entry]:

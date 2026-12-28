@@ -95,7 +95,8 @@ def test_two_teams_of_a_club_meet_only_in_a_last_division_without_another_pool(d
                     assert (category, gender, None, COMMITTEE_OF[club]) not in divisions
             twice["region" if league is not None else "department"] += 1
 
-    assert twice["region"] and twice["department"]
+    assert twice["region"]
+    assert twice["department"]
 
 
 def test_a_second_team_is_below_the_first_unless_in_the_last_division(divisions):
