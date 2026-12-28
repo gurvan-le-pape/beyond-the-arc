@@ -21,7 +21,7 @@ A ruleset on `main`, and the same one on `v0`, refuses direct pushes, force-push
 `ci.yml` has thirteen jobs:
 
 ```
-backend ─────────┬── sonarcloud   (advisory)
+backend ─────────┐
 frontend ────────┤
 images-check ────┤                (everything but main and v0)
 images ──────────┼── gate          (main and v0)
@@ -30,12 +30,13 @@ infra ───────────┤
 scheduler ───────┤
 web ─────────────┤
 api ─────────────┤
-engine ──────────┘
+engine ──────────┤
+sonarcloud ──────┘
 
 images ──────────── promote           (main)
 ```
 
-Jobs run in parallel, as many at once as there are runners, except `images`: on `main` and `v0` it waits for `backend`, `frontend`, `web`, `api`, `engine`, `contracts`, `infra` and `scheduler`, since pushing an image of `main` deploys it. `sonarcloud` needs `backend` and `frontend` for their coverage reports. `gate` lists in `needs:` every job that can stop a merge or a release, and leaves out `sonarcloud`, which is advisory. Advisory steps inside a job (squawk, knip and jscpd) are `continue-on-error`.
+Jobs run in parallel, as many at once as there are runners, except `images`: on `main` and `v0` it waits for `backend`, `frontend`, `web`, `api`, `engine`, `contracts`, `infra` and `scheduler`, since pushing an image of `main` deploys it. `gate` lists in `needs:` every job that can stop a merge or a release. `sonarcloud` is one, but `images` does not wait for it: an open finding turns `main` red without holding staging back. Advisory steps inside a job (squawk, knip and jscpd) are `continue-on-error`.
 
 Actions are pinned by commit SHA, with the version in a comment. Nothing updates them automatically: Dependabot runs on `ubuntu-latest`, which this repository does not use (see [Runners](#runners)), so it has no configuration here. The [update report](#update-report) lists the new versions. Bump the SHA and the comment by hand. `npm-audit` still reports vulnerable npm packages.
 
@@ -53,7 +54,7 @@ One `npm ci`, then every backend check. A step that fails does not stop the next
 
 - **Lint**: `prisma generate`, then `npm run lint`, and `npm run format:check`. The generate step is not optional: the ESLint config is type-aware, the generated client is gitignored and Prisma 7 no longer creates it on install, so without it the whole Prisma surface types as `any` and rules like `no-floating-promises` go quiet on exactly the calls that matter. Lint runs before the steps that write `coverage/` and `dist/`.
 - **Typecheck**: `npm run typecheck`, `tsc --noEmit` over the whole project, specs included.
-- **Unit tests**: `npm test -- --coverage --coverageReporters=lcov`. They include property tests with fast-check (`*.properties.spec.ts`), which check what must hold on any input, such as the standings handing out 3 points a match and not depending on the order of the matches. A failure prints the smallest counterexample fast-check found and the seed that replays it. The `lcov.info` is kept as an artifact for a week and consumed by `sonarcloud`.
+- **Unit tests**: `npm test -- --coverage --coverageReporters=lcov`. They include property tests with fast-check (`*.properties.spec.ts`), which check what must hold on any input, such as the standings handing out 3 points a match and not depending on the order of the matches. A failure prints the smallest counterexample fast-check found and the seed that replays it.
 - **Build**: `npm run build`: `nest build`, `tsc-alias` to rewrite the path aliases in `dist/`, then `clean:specs` to delete the compiled specs.
 
 `test`, `test:integration` and `build` each begin with `prisma generate` too, so each also works run alone; the repeats cost a second or two each.
@@ -61,7 +62,7 @@ One `npm ci`, then every backend check. A step that fails does not stop the next
 
 ### frontend
 
-Built like `backend`: one `npm ci`, then `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run check:messages` (the `en`/`fr` message catalogues agree) and `npm run test -- --coverage` (Vitest), each run even if an earlier one failed. The `lcov.info` is kept as an artifact for a week and consumed by `sonarcloud`.
+Built like `backend`: one `npm ci`, then `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run check:messages` (the `en`/`fr` message catalogues agree) and `npm run test -- --coverage` (Vitest), each run even if an earlier one failed.
 
 Mutation testing (`npm run mutate -- --mutate <files>`, Stryker) is deliberately not a job: it reruns the tests once per deliberate change, which is minutes for a few files and far longer for the whole frontend, and its survivors need a person to sort the ones a visitor would notice from styling and equivalent changes. Its score is never a target. How to run and triage it: `.claude/skills/mutation-check`.
 
@@ -85,6 +86,22 @@ The scheduler's pytest suite, on Python 3.14 (the version of the scheduler image
 
 The checks that span the applications, in one job with all three installs and the full git history. As in `backend`, a step that fails does not stop the next ones.
 
+#### What the files must agree on
+
+`scripts/ci/contracts.py`, one function per rule: a package that `web` and `api` both name has one version, Node is `.nvmrc`'s everywhere, every image carries its digest, the engine's packages are pinned with `==`, no workflow names k6, a merged migration of `apps/api` is never edited (pull requests only), and the links, paths and `make` targets that the documents name exist. It runs locally in a second: `python3 scripts/ci/contracts.py`.
+
+The rules on Node and images leave out the old site's Dockerfiles and `docker/docker-compose.yml`, which follow their tags. A document may name a file before it exists only if `PLANNED` lists it, and that entry fails once the file is there. The PostgreSQL that CI starts is named once, in `scripts/ci/.postgres-image`.
+
+Its tests, and those of the scripts below, plant each mistake and run first: `python3 -m unittest discover -s scripts/ci`.
+
+#### Secrets
+
+Pull requests only: `scripts/ci/secret-scan.sh`, gitleaks over each commit, so that a secret taken out by a later commit is still found. It never prints the value. Sealed values are let through. A real one is revoked before anything else, since the repository is public.
+
+#### Advisories
+
+`scripts/ci/audit.sh` fails on a known advisory in what V1 ships: high or critical for `web` and `api` (`npm audit --omit=dev`), any for the engine (`pip-audit`, which gives no level). It runs on `main` too, before the images are pushed, and in `audit.yml` every Monday. An advisory published today can therefore stop an unrelated change: the update comes first. A registry that does not answer fails the step as well: run the job again.
+
 #### OpenAPI drift
 
 Builds the backend, regenerates `docs/openapi.json`, regenerates the frontend's `shared/types/api.generated.ts` from it, and fails if either differs from the commit. A DTO change cannot reach production without its regenerated contract.
@@ -99,7 +116,7 @@ Builds the backend, regenerates `docs/openapi.json`, regenerates the frontend's 
 
 #### Migration immutability
 
-On pull requests, fails when the pull request modifies or deletes a file under `apps/backend/prisma/migrations/` (additions are unrestricted), because `prisma migrate deploy` would silently ignore the edit everywhere it already ran ([`data-model.md`](./data-model.md)). A title containing `[refresh-static-data]` lets the sanctioned `make refresh-static-data` rewrite through, with a warning that the description must carry the catch-up SQL — see [`data-pipeline.md`](./data-pipeline.md). Elsewhere the step is skipped, not the job, because `gate` does not accept a skipped job.
+For the old site's migrations. On pull requests, fails when the pull request modifies or deletes a file under `apps/backend/prisma/migrations/` (additions are unrestricted), because `prisma migrate deploy` would silently ignore the edit everywhere it already ran ([`data-model.md`](./data-model.md)). A title containing `[refresh-static-data]` lets the sanctioned `make refresh-static-data` rewrite through, with a warning that the description must carry the catch-up SQL — see [`data-pipeline.md`](./data-pipeline.md). Elsewhere the step is skipped, not the job, because `gate` does not accept a skipped job.
 
 #### Squawk
 
@@ -117,7 +134,7 @@ Runs `npm run quality:deps` from the repo root: dependency-cruiser (`.dependency
 
 The one job of `audit.yml`. Runs `npm audit --json` against every npm lockfile — the root, `apps/backend`, `apps/frontend`, `apps/web` and `apps/api` — without `npm ci`, since `npm audit` resolves against the lockfile and the registry. Writes the counts to the run summary and **fails only on a `critical` advisory**, or when a report cannot be parsed (a network failure must not read as "clean"). High and moderate advisories are common in transitive devDependencies and mostly unreachable here; failing on them would turn the job permanently red.
 
-It cannot hold a release: `gate` is in the other workflow. A blocking audit would let a fresh advisory in a transitive devDependency stop unrelated work; a decorative one gets ignored (`sonarcloud`, also non-gating, once sat red for thirty days). Failing on `critical` only is the middle.
+It cannot hold a release: `gate` is in the other workflow. It reads development dependencies too, whose fresh advisories would stop unrelated work; what V1 ships is held by [`contracts`](#advisories).
 
 It runs on pull requests and on Mondays at 07:00 UTC, because a newly published advisory needs no push to become true. It is a separate workflow so that the schedule does not start every job of `ci.yml`.
 
@@ -202,9 +219,9 @@ Lint output no longer shows baselined violations. `eslint-suppressions.json` is 
 
 ### sonarcloud
 
-`SonarSource/sonarqube-scan-action` with full git history (`fetch-depth: 0`) and both coverage artifacts, from `backend` and `frontend`. Configuration lives in `sonar-project.properties`; the project is `gurvan-le-pape_beyond-the-arc`. It runs while the repository variable `SONAR_ENABLED` is `true`, is `continue-on-error`, and is absent from `gate`'s `needs:` — a failed quality gate reports without blocking a release.
+`SonarSource/sonarqube-scan-action` with full git history (`fetch-depth: 0`), over `apps/web`, `apps/api` and `apps/engine` (`sonar-project.properties`; the project is `gurvan-le-pape_beyond-the-arc`). Then `scripts/ci/sonar-findings.sh` waits for Sonar's task to end and fails on an open finding or a hotspot nobody reviewed: one the pull request adds, or any on `main`. Sonar's own verdict is not used: on the free plan its conditions cannot be changed, and it asks for 80% coverage of new lines, which this repository does not require.
 
-**The frontend is measured.** `frontend` runs Vitest with `--coverage` and keeps `apps/frontend/coverage/lcov.info`, whose paths start at the repository root (`apps/frontend/app/…`) because that is where Sonar resolves them. Its harness renders components and hooks, so a pull request's new frontend lines are measured against Sonar's `new_coverage >= 80` like the backend's. The condition is advisory: `gate`, the required check, does not include Sonar's verdict, and tests are written to protect a rule, not to reach it (`docs/frontend-conventions.md`, *Tests*). Sonar's frontend coverage scope matches what Vitest measures — `app/`, `features/`, `lib/`, `shared/` — by excluding the root-level bootstrap and config files and the test support (`testing/`, `*Fixtures.ts`); `sonar-project.properties` gives the reasoning inline.
+Only the scan step may fail without failing the job. When Sonar gives no analysis, the job is green, so that an outage elsewhere does not stop everything, and warns `Findings NOT CHECKED`. That is not a clean result: nothing is merged on it. Run the job again. Only `No open Sonar finding.` is clean.
 
 ### promote
 
@@ -271,7 +288,7 @@ The rest are the repository's (Secrets and variables → Actions). `SONAR_TOKEN`
 
 | Repository variable | Purpose |
 | --- | --- |
-| `SONAR_ENABLED` | `sonarcloud` is skipped unless it is `true` |
+| `SONAR_ENABLED` | read on `v0` only, where `sonarcloud` is skipped unless it is `true` |
 | `GHCR_CLEANUP_ENABLED` | `ghcr-cleanup.yml` only reports unless it is `true` |
 | `PROMOTION_ENABLED` | `promote` is skipped, and production receives nothing from `main`, unless it is `true` |
 
@@ -299,4 +316,4 @@ Four containers, `wsl-1` to `wsl-4`, on the developer's machine, selected with `
 
 **A pull request does not build the frontend with production build args.** `images-check` uses placeholder URLs, so a failure caused by the real ones surfaces in `images`, on `main`, before anything is deployed.
 
-**A `high` advisory stops nothing.** `npm-audit` fails only on `critical`, and it cannot gate a deploy at all. High-severity advisories, most of them in transitive devDependencies, are printed in the log of every run and nothing forces them to be addressed — the accepted cost of not blocking unrelated deploys on them.
+**A `high` advisory in a development dependency stops nothing.** `npm-audit` fails only on `critical`, and it cannot gate a deploy at all. High-severity advisories, most of them in transitive devDependencies, are printed in the log of every run and nothing forces them to be addressed — the accepted cost of not blocking unrelated deploys on them.

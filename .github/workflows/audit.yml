@@ -79,3 +79,14 @@ jobs:
           fi
 
           echo "No critical advisories."
+
+      - name: Setup Python
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      # On a pull request, ci.yml's `contracts` runs it.
+      - name: What V1 ships
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        run: scripts/ci/audit.sh

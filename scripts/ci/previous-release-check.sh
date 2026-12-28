@@ -87,7 +87,7 @@ echo "Previous release: $tag"
 
 docker network create "$network" > /dev/null
 docker run -d --name "$database" --network "$network" \
-  -e POSTGRES_PASSWORD=boot -e POSTGRES_DB=boot postgres:18.7 > /dev/null
+  -e POSTGRES_PASSWORD=boot -e POSTGRES_DB=boot "$(< scripts/ci/.postgres-image)" > /dev/null
 # Over TCP: during initialisation the server listens on its Unix socket only.
 retry docker exec "$database" pg_isready -q -h 127.0.0.1 -U postgres -d boot
 
