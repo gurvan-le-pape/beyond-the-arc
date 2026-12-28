@@ -12,6 +12,10 @@ const rights: Record<string, Record<Role, string>> = {
   leagues: { bta_api: "SELECT", bta_engine: "SELECT" },
   committees: { bta_api: "SELECT", bta_engine: "SELECT" },
   clubs: { bta_api: "SELECT", bta_engine: "SELECT" },
+  seasons: { bta_api: "SELECT", bta_engine: "SELECT INSERT" },
+  championships: { bta_api: "SELECT", bta_engine: "SELECT INSERT" },
+  pools: { bta_api: "SELECT", bta_engine: "SELECT INSERT" },
+  teams: { bta_api: "SELECT", bta_engine: "SELECT INSERT" },
 };
 
 /** The rights PostgreSQL would accept on each table, those of a single column included. */

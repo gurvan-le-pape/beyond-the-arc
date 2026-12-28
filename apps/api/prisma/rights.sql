@@ -52,4 +52,8 @@ REVOKE CREATE ON SCHEMA public FROM PUBLIC, bta_api, bta_engine;
 -- The real world, which no program writes.
 GRANT SELECT ON leagues, committees, clubs TO bta_api, bta_engine;
 
+-- A season is written once, whole, then never changed: no UPDATE and no DELETE.
+GRANT SELECT ON seasons, championships, pools, teams TO bta_api;
+GRANT SELECT, INSERT ON seasons, championships, pools, teams TO bta_engine;
+
 COMMIT;

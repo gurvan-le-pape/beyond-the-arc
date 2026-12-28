@@ -14,6 +14,7 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | A season is made only from a closed one: every expected fixture once, finished or forfeit | test: missing, doubled, invalid, live, late, `no_result`, to write |
 | `match` writes only on the connection that holds its lock; lost, it stops, takes the lock again, rebuilds from what was committed and reads back an uncertain commit | test with two engines, to write |
 | Teams level at a deciding place: wins, then difference, in the matches between all of them, worked out once and never again among fewer; points scored; then the draw; never an id. The rank shown stays shared, the decision is recorded once, on the new season's row | shared examples; tests: rebuilt from the stored season, the draw favours no number, to write |
+| Before writing a season: a tie names a pool of the season before and teams of it, none in the first season; fewer shared places down than pools; no place up from the highest division, none down from the lowest | tests, to write: the database cannot check these |
 | A new season never changes a past season; no replay in one | test: past rows identical before and after, a replay refused, to write |
 | Nothing runs `season` on a schedule | `contracts`: no CronJob for it in `infra/k8s`, to write |
 | Each batch of plays is written with the score, clock, players on court, statistics and the engine's notes, in one transaction | test: stop at a random moment, load, finish identically, to adapt `test_resume` |
@@ -41,7 +42,7 @@ Kept out of CI on purpose: the statistical acceptance of ADR 0008 (`tests/engine
 
 ## Read in review
 
-- Every height of a season is measured on 1 September of its first year, stored with it.
+- Every height of a season is measured on 1 September of its first year, stored with it: the database refuses another day.
 - The version of the sporting rules goes up when a rule that decides who moves changes. It is not the product's version, nor that of the live notes.
 - Numbers of the season (the 24%, team sizes) are settings in one place, not literals in code.
 - A change to a season rule updates `docs/engine.md` and the `/season-rules` page in the same pull request.

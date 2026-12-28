@@ -22,26 +22,95 @@ model clubs {
   longitude    Decimal    @db.Decimal(9, 6)
   search_text  String     @default(dbgenerated("search_text(((((((name || ' '::text) || short_name) || ' '::text) || town) || ' '::text) || (postcode)::text))"))
   committees   committees @relation(fields: [committee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  teams        teams[]
 
   @@index([committee_id])
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model committees {
-  id        Int     @id @db.SmallInt
-  league_id Int     @db.SmallInt
-  code      String  @unique @db.VarChar(2)
-  name      String  @unique
-  address   String
-  clubs     clubs[]
-  leagues   leagues @relation(fields: [league_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id            Int             @id @db.SmallInt
+  league_id     Int             @db.SmallInt
+  code          String          @unique @db.VarChar(2)
+  name          String          @unique
+  address       String
+  championships championships[]
+  clubs         clubs[]
+  leagues       leagues         @relation(fields: [league_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model leagues {
-  id         Int          @id @db.SmallInt
-  code       String       @unique @db.VarChar(3)
-  name       String       @unique
-  address    String
-  committees committees[]
+  id            Int             @id @db.SmallInt
+  code          String          @unique @db.VarChar(3)
+  name          String          @unique
+  address       String
+  championships championships[]
+  committees    committees[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model championships {
+  id           Int         @id
+  season       Int         @db.SmallInt
+  league_id    Int?        @db.SmallInt
+  committee_id Int?        @db.SmallInt
+  level        String      @default(dbgenerated("\nCASE\n    WHEN (committee_id IS NOT NULL) THEN 'departmental'::text\n    WHEN (league_id IS NOT NULL) THEN 'regional'::text\n    ELSE 'national'::text\nEND")) @db.VarChar(12)
+  category     String      @db.VarChar(7)
+  gender       String      @db.VarChar(6)
+  division     Int         @db.SmallInt
+  up_sure      Int         @db.SmallInt
+  up_shared    Int         @db.SmallInt
+  up_rivals    Int         @db.SmallInt
+  down_sure    Int         @db.SmallInt
+  down_shared  Int         @db.SmallInt
+  committees   committees? @relation(fields: [committee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  leagues      leagues?    @relation(fields: [league_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  seasons      seasons     @relation(fields: [season], references: [year], onDelete: NoAction, onUpdate: NoAction)
+  pools        pools[]
+
+  @@unique([id, season, category, gender], map: "championships_copied_key")
+  @@unique([season, category, gender, league_id, committee_id, division], map: "championships_one_per_organiser_and_division")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model pools {
+  id              Int           @id
+  championship_id Int
+  letter          String        @db.VarChar(1)
+  season          Int           @db.SmallInt
+  category        String        @db.VarChar(7)
+  gender          String        @db.VarChar(6)
+  championships   championships @relation(fields: [championship_id, season, category, gender], references: [id, season, category, gender], onDelete: NoAction, onUpdate: NoAction, map: "pools_same_as_championship")
+  teams           teams[]
+
+  @@unique([id, season, category, gender], map: "pools_copied_key")
+  @@unique([championship_id, letter], map: "pools_one_per_letter")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model seasons {
+  year                Int             @id @db.SmallInt
+  rules_version       Int             @db.SmallInt
+  tie_decisions       Json
+  heights_measured_on DateTime        @db.Date
+  championships       championships[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model teams {
+  id       Int     @id
+  club_id  Int
+  number   Int     @db.SmallInt
+  pool_id  Int
+  season   Int     @db.SmallInt
+  category String  @db.VarChar(7)
+  gender   String  @db.VarChar(6)
+  reason   String? @db.VarChar(20)
+  clubs    clubs   @relation(fields: [club_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  pools    pools   @relation(fields: [pool_id, season, category, gender], references: [id, season, category, gender], onDelete: NoAction, onUpdate: NoAction, map: "teams_same_as_pool")
+
+  @@unique([id, club_id, season, category, gender], map: "teams_copied_key")
+  @@unique([club_id, season, category, gender, number], map: "teams_one_per_number")
+  @@unique([pool_id, id], map: "teams_pool_key")
 }
