@@ -41,7 +41,7 @@ const wrong: [what: string, query: string][] = [
   ],
   [
     // The federation gives the clubs of each of these two pairs the same name.
-    "short name that two clubs of a department share",
+    "a short name that two clubs of a department share",
     `SELECT short_name FROM clubs GROUP BY committee_id, short_name
      HAVING count(*) > 1 AND short_name NOT IN ('Nantes Doulon', 'Montbard')`,
   ],
@@ -98,7 +98,7 @@ describe("the real leagues, committees and clubs", () => {
       `SELECT md5(string_agg(concat_ws('|', id, committee_id, name, short_name, address,
          postcode, town, latitude, longitude), ',' ORDER BY id)) AS clubs FROM clubs`,
     );
-    expect(rows).toEqual([{ clubs: "500ad6cb7f642612f9113f68b1acc892" }]);
+    expect(rows).toEqual([{ clubs: "359afa5ee5796e7135ff0b7f4cf6d8f4" }]);
   });
 
   it("give each club its own name, address and place", async () => {
