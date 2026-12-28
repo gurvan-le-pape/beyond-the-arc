@@ -111,8 +111,9 @@ def _age(chance: random.Random, group: str) -> int:
 
 def _new_name(chance: random.Random, names: set[str], gender: str, birth_year: int) -> str:
     """One that nobody has in the club: two equal lines in a team would look like a fault."""
-    while (name := draw_name(chance, gender, birth_year)) in names:
-        pass
+    name = draw_name(chance, gender, birth_year)
+    while name in names:
+        name = draw_name(chance, gender, birth_year)
     names.add(name)
     return name
 

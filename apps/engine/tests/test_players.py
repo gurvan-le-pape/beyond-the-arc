@@ -142,10 +142,14 @@ def test_a_first_name_fits_the_gender_and_the_year_of_birth(registrations):
         given[r.player.gender, when][r.player.name.split()[0]] += 1
 
     # In France, the first of each was common from 2015 to 2019, the other from 1985 to 1994.
-    assert given["male", "child"]["Gabriel"] > 100 and not given["male", "child"]["Sébastien"]
-    assert given["female", "child"]["Jade"] > 100 and not given["female", "child"]["Aurélie"]
-    assert given["male", "adult"]["Nicolas"] > 50 and not given["male", "adult"]["Gabriel"]
-    assert given["female", "adult"]["Aurélie"] > 20 and not given["female", "adult"]["Jade"]
+    assert given["male", "child"]["Gabriel"] > 100
+    assert given["male", "child"]["Sébastien"] == 0
+    assert given["female", "child"]["Jade"] > 100
+    assert given["female", "child"]["Aurélie"] == 0
+    assert given["male", "adult"]["Nicolas"] > 50
+    assert given["male", "adult"]["Gabriel"] == 0
+    assert given["female", "adult"]["Aurélie"] > 20
+    assert given["female", "adult"]["Jade"] == 0
 
 
 def test_a_name_has_one_spelling(registrations):
@@ -190,5 +194,6 @@ def test_levels_are_spread_evenly_around_1():
     levels = [level_of(player) for player in range(1, 20001)]
 
     assert mean(levels) == pytest.approx(1, abs=0.01)
-    assert min(levels) >= 0.7 and max(levels) <= 1.3
+    assert min(levels) >= 0.7
+    assert max(levels) <= 1.3
     assert sum(level > 1.15 for level in levels) / len(levels) == pytest.approx(0.25, abs=0.02)
