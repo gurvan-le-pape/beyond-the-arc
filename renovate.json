@@ -32,9 +32,14 @@
   ],
   "packageRules": [
     {
+      "description": "This repository's own images, which Argo CD moves",
+      "matchPackageNames": ["ghcr.io/gurvan-le-pape/beyond-the-arc/**"],
+      "enabled": false
+    },
+    {
       "matchManagers": ["pip_requirements"],
       "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "python"
+      "groupName": "python tools"
     },
     {
       "matchManagers": ["github-actions", "custom.regex"],
@@ -47,10 +52,32 @@
       "groupName": "observability images"
     },
     {
+      "description": "One pull request per app: its packages and its base images, Node's apart (below)",
+      "matchFileNames": ["apps/web/**", "docker/web/**"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "web"
+    },
+    {
+      "matchFileNames": ["apps/api/**", "docker/api/**"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "api"
+    },
+    {
+      "matchFileNames": ["apps/engine/**", "docker/engine/**"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "engine"
+    },
+    {
       "description": "A major PostgreSQL version needs its data migrated. allowedVersions, because a lookup lists what enabled: false would drop later",
       "matchPackageNames": ["postgres"],
       "allowedVersions": "<19",
       "groupName": "postgres"
+    },
+    {
+      "description": "One Node version everywhere: .nvmrc and the images move together",
+      "matchDepNames": ["node"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "node"
     },
     {
       "description": "Node and Python move by hand",
