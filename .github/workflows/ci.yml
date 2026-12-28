@@ -36,6 +36,32 @@ jobs:
       run:
         working-directory: apps/web
     steps:
+      # The runners share this machine: 6 processors for each at most, and for all of them
+      # with the containers and builds their jobs start (docs/ci-cd.md, "Runners").
+      - &limit
+        name: This runner has its limits
+        working-directory: /
+        # The group's limits are written some seconds after the machine restarts.
+        run: |
+          # within <file> <processors, or bytes>
+          within() {
+            read -r value period < "$1" || return 1
+            echo "$1: $value"
+            [ "$value" != max ] && [ "$value" -le $(($2 * ${period:-1})) ]
+          }
+          limited() {
+            for limits in /sys/fs/cgroup "/host-cgroup${CI_GROUP:-/none}"; do
+              within "$limits/cpu.max" 6 || return 1
+              within "$limits/memory.max" $((16 * 1024 ** 3)) || return 1
+            done
+          }
+          for _ in {1..30}; do
+            if limited; then exit 0; fi
+            sleep 1
+          done
+          echo "::error::No limit of 6 processors and 16 GB. Start the runners with their start.sh."
+          exit 1
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -79,6 +105,8 @@ jobs:
       run:
         working-directory: apps/api
     steps:
+      - *limit
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -121,6 +149,8 @@ jobs:
       run:
         working-directory: apps/engine
     steps:
+      - *limit
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -160,6 +190,8 @@ jobs:
     env:
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
     steps:
+      - *limit
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -211,6 +243,8 @@ jobs:
       PREFIX: images-check
       TAG: gh-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
+      - *limit
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -252,6 +286,8 @@ jobs:
     outputs:
       digests: ${{ steps.push.outputs.digests }}
     steps:
+      - *limit
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -337,6 +373,8 @@ jobs:
       IMAGE: ghcr.io/${{ github.repository }}
       SHA: ${{ github.sha }}
     steps:
+      - *limit
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -374,6 +412,8 @@ jobs:
     name: Infra
     runs-on: [self-hosted, wsl]
     steps:
+      - *limit
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -392,6 +432,8 @@ jobs:
     name: SonarCloud Analysis
     runs-on: [self-hosted, wsl]
     steps:
+      - *limit
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -444,6 +486,8 @@ jobs:
       - infra
       - sonarcloud
     steps:
+      - *limit
+
       - name: Fail unless every job succeeded
         env:
           NEEDS: ${{ toJSON(needs) }}

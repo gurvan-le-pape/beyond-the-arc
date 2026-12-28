@@ -124,6 +124,20 @@ class Rules(unittest.TestCase):
             with self.subTest(bad):
                 self.refuses(contracts.local_stack, "docker/docker-compose.yml", bad, stack(), *words)
 
+    def test_runner_limits(self):
+        def ci(first):
+            limit = "    steps:\n      # Why.\n      - &limit\n        name: Limits\n"
+            return f"on:\n  push:\n\njobs:\n  web:\n{limit}\n  gate:\n    if: always()\n    steps:\n{first}"
+
+        for bad in ("      - name: Checkout\n      - *limit\n", "      # - *limit\n      - name: Checkout\n"):
+            with self.subTest(bad):
+                self.refuses(contracts.runner_limits, ".github/workflows/ci.yml", bad=ci(bad), good=ci("      - *limit\n"))
+        for bad in ("docker compose up", "/usr/bin/docker run a", "docker --debug run a"):
+            with self.subTest(bad):
+                self.refuses(contracts.runner_limits, "scripts/ci/x.sh", bad=f"{bad}\n", good="docker run a docker-compose.yml\n")
+        self.write(".github/workflows/ci.yml", "on:\n  push:\n")
+        self.assertEqual(len(contracts.runner_limits(self.root)), 1)
+
     def test_an_engine_package_not_pinned(self):
         for bad in ("psycopg>=3.3", "psycopg", "psycopg==3.*"):
             self.refuses(
