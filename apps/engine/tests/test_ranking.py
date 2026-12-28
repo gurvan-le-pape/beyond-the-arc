@@ -78,9 +78,10 @@ def test_two_equal_results_of_a_draw_stop_it(monkeypatch):
 
     monkeypatch.setattr(ranking.hashlib, "sha256", SameForAll)
     pool = example("draw")
+    teams, results = teams_of(pool), results_of(pool)
 
     with pytest.raises(RuntimeError, match="drew the same place"):
-        separated(pool, teams_of(pool), results_of(pool), 1)
+        separated(pool, teams, results, 1)
 
 
 def test_a_rank_that_one_team_holds_is_no_tie():
@@ -127,9 +128,10 @@ def with_a_stranger(results):
 )
 def test_a_pool_without_each_match_once_is_refused(change, fault):
     pool = example("points-scored")
+    teams, results = teams_of(pool), change(results_of(pool))
 
     with pytest.raises(ValueError, match=fault):
-        final_table(teams_of(pool), change(results_of(pool)))
+        final_table(teams, results)
 
 
 @pytest.mark.parametrize(
@@ -149,7 +151,8 @@ def test_a_pool_without_each_match_once_is_refused(change, fault):
 )
 def test_a_match_without_a_valid_result_is_refused(home, away, status):
     pool = example("points-scored")
-    changed = Result(22, 11, home, away, status)
+    results = [Result(22, 11, home, away, status), *results_of(pool)[1:]]
+    teams = teams_of(pool)
 
     with pytest.raises(ValueError, match="22-11 has no valid result"):
-        final_table(teams_of(pool), [changed, *results_of(pool)[1:]])
+        final_table(teams, results)

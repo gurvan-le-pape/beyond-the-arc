@@ -154,8 +154,8 @@ def _refuse_unless_over(teams: list[int], results: list[Result]) -> None:
     """Every team at home to every other once, each match with a score that can be."""
     played = Counter((result.home, result.away) for result in results)
     expected = Counter(permutations(teams, 2))
-    faults = [f"{home}-{away} is missing" for home, away in expected - played]
-    faults += [f"{home}-{away} is one too many" for home, away in played - expected]
+    faults = [f"{home}-{away} is missing" for home, away in (expected - played).elements()]
+    faults += [f"{home}-{away} is one too many" for home, away in (played - expected).elements()]
     faults += [f"{r.home}-{r.away} has no valid result: {r}" for r in results if not _valid(r)]
     if faults:
         raise ValueError(f"This pool is not over: {'; '.join(faults)}.")
