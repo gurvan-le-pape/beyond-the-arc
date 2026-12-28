@@ -94,6 +94,29 @@ class Audit(unittest.TestCase):
         self.assertIn("NOT CHECKED", output)
         self.assertNotIn("pip-audit refuses", output)
 
+    def test_python_files_alone(self):
+        with tempfile.TemporaryDirectory() as folder:
+            bad, good = Path(folder, "bad.txt"), Path(folder, "good.txt")
+            bad.write_text("urllib3==1.24.1\n")
+            good.write_text("iniconfig==2.3.1\n")
+            code, output = run("audit.sh", "python", str(bad), str(good))
+        self.assertEqual(code, 1, output)
+        self.assertIn(f"pip-audit refuses {bad}", output)
+        self.assertNotIn(f"pip-audit refuses {good}", output)
+        self.assertNotIn("apps/web", output)
+
+    def test_no_python_file_is_not_a_clean_result(self):
+        code, output = run("audit.sh", "python")
+        self.assertEqual(code, 1, output)
+        self.assertIn("NOT CHECKED", output)
+
+
+class TrivyScan(unittest.TestCase):
+    def test_no_image_is_not_a_clean_result(self):
+        code, output = run("trivy-scan.sh")
+        self.assertEqual(code, 1, output)
+        self.assertIn("NOT CHECKED", output)
+
 
 class SonarFindings(unittest.TestCase):
     """Against a Sonar of the test's own."""

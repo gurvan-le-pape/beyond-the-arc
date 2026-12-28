@@ -12,6 +12,8 @@
 # volume of its own, one per runner because two scans cannot share it.
 set -euo pipefail
 
+[ $# -gt 0 ] || { echo "::error::No image to scan: NOT CHECKED."; exit 1; }
+
 trivy=aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
 cache="trivy-cache-${RUNNER_NAME:-local}"
 work=$(mktemp -d)

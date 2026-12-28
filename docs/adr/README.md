@@ -4,7 +4,8 @@ One decision per file: the context it was made in, what was decided, the alterna
 weighed, and what follows from it. A record is not edited once accepted, except for its
 status; a later decision that reverses it gets a record of its own, and the old one is
 marked superseded by it. What the platform looks like now is in `docs/infrastructure.md`;
-these records say why.
+these records say why. A path named in a record is that of its date, and may only exist on the
+branch `v0` today.
 
 | # | Decision | Status | Decided |
 |---|---|---|---|

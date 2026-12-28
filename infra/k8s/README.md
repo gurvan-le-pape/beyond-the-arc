@@ -83,7 +83,6 @@ the scripts that call it. Its API is not exposed: `tunnel.sh` forwards it over S
 infra/k8s/tunnel.sh kubeconfig                    # once, and after k3s's certificates change
 infra/k8s/tunnel.sh up                            # 127.0.0.1:16443, in the background
 BTA_CLUSTER=production infra/k8s/k.sh kubectl get nodes
-BTA_CLUSTER=production infra/k8s/k.sh ./bootstrap.sh       # follows v0
 infra/k8s/tunnel.sh down
 ```
 
@@ -99,10 +98,9 @@ runners, until CI builds images without the Docker socket.
 
 Production's Argo CD follows the branch `v0`, the released site, and staging's and the
 lab's follow `main`, the next version. A merge on `main` touching `infra/k8s` reaches
-production in no way; one on `v0` reaches it at once, with no staging before it. Run
-`bootstrap.sh` for production from a checkout of `v0`: it reads Argo CD's own version and
-values from the files beside it, whatever branch it is given. It refuses to point production
-at any other branch.
+production in no way; one on `v0` reaches it at once, with no staging before it. Production
+is bootstrapped from a checkout of `v0`, by the `bootstrap.sh` there, which reads Argo CD's
+version, its values and `root.yaml` from the files beside it. `main`'s refuses production.
 
 ### The Sealed Secrets keys
 
@@ -154,7 +152,7 @@ what was changed in the cluster by hand (`selfHeal`). The Applications carry no
 finalizer: deleting one stops Argo CD managing its objects and leaves them running.
 
 ```bash
-infra/k8s/k.sh ./bootstrap.sh                 # install, root follows main (production: v0)
+infra/k8s/k.sh ./bootstrap.sh                 # install, root follows main
 infra/k8s/k.sh ./bootstrap.sh <branch>        # root and every Application follow a pushed branch
 infra/k8s/k.sh kubectl -n argocd get applications
 ```

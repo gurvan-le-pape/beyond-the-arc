@@ -120,7 +120,7 @@ A vulnerability published this morning can block an unrelated deploy. To accept 
 
 On Mondays at 08:00 UTC, `renovate.yml` runs `scripts/ci/renovate-report.sh` and writes the available updates to the run summary. It opens no pull request and no issue. `renovate.json` holds the rules: what is grouped, a 7-day wait except for a vulnerability fix, major versions listed apart, and the PostgreSQL, Node and Python versions it does not go beyond. It reads the images of `infra/k8s/observability` too. A custom rule covers the images pinned in `scripts/ci`, another the PostgreSQL version named outside Compose.
 
-Renovate, pinned by digest, gets a copy of the tracked files, no Docker socket, and the job's token, which can only read. It uses it to read the tags of public actions. A dependency that could not be looked up fails the job, so a missing line means up to date.
+Renovate, pinned by digest, gets a copy of the tracked files, no Docker socket, and the job's token, which can only read. It uses it to read the tags of public actions. A dependency that could not be looked up fails the job, so a missing line means up to date. It reads `main` only: an update of the released site is not listed, and a vulnerability there is found by `audit.yml` and `image-scan.yml`, which read `v0` too.
 
 It has no write token: the ruleset requires no approval, so a token that can write code and workflows could merge and deploy, and the runners are persistent and hold the Docker socket.
 

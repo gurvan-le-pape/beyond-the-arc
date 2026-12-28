@@ -62,7 +62,7 @@ jobs:
 
       # By the tag a promotion gives, which is what production's Argo CD Image Updater takes.
       - name: Scan the images production runs
-        if: ${{ !cancelled() && steps.pull.outcome == 'success' }}
+        if: ${{ !cancelled() }}
         run: |
           commit=$(curl -sSf --max-time 20 --retry 3 https://beyondthearc.app/version.json | jq -er .commit)
           echo "production serves $commit"
@@ -71,6 +71,7 @@ jobs:
           scripts/ci/trivy-scan.sh "${images[@]}"
 
       - name: Scan this project's images
+        if: ${{ !cancelled() && steps.pull.outcome == 'success' }}
         run: |
           mapfile -t images < <(scripts/ci/images.sh "$IMAGE" latest)
           scripts/ci/trivy-scan.sh "${images[@]}"
@@ -78,15 +79,11 @@ jobs:
       # The others: the local stack's, production's monitoring and its database. Report only:
       # their fix is a version bump, when one exists.
       - name: Scan the third-party images
-        if: ${{ !cancelled() && steps.pull.outcome == 'success' }}
+        if: ${{ !cancelled() }}
         env:
           REPORT_ONLY: "true"
         run: |
           mapfile -t images < <(sed -nE 's/^ +image(Name)?: ([a-z][^ $]*)$/\2/p' docker/docker-compose.yml infra/k8s/*/*/*.yaml \
             released/infra/k8s/*/*/*.yaml | grep -vF "$IMAGE/" | sort -u)
-          if [ "${#images[@]}" -eq 0 ]; then
-            echo "::error::No third-party image found."
-            exit 1
-          fi
           for image in "${images[@]}"; do docker pull --quiet "$image"; done
           scripts/ci/trivy-scan.sh "${images[@]}"

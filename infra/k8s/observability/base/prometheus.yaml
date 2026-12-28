@@ -67,8 +67,8 @@ spec:
       static:
         - database-rw.v1.svc:5432
 ---
-# Argo CD's application controller: each Application's sync and health status, which the
-# alert rule Deployment Stuck reads. From here, not the argo-cd chart's own ServiceMonitor:
+# Argo CD's application controller: each Application's sync and health status, for
+# an alert on a deployment that stays stuck. From here, not the argo-cd chart's own ServiceMonitor:
 # staging installs the same Argo CD and has no Prometheus to define one for.
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
