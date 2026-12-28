@@ -72,7 +72,7 @@ services:
     cpus: 1
     logging: *logging
     environment:
-      DATABASE_URL: postgres://postgres@database:5432/beyond_the_arc
+      DATABASE_URL: postgres://bta_api@database:5432/beyond_the_arc
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -103,7 +103,8 @@ services:
       timeout: 5s
       retries: 12
 
-  # Applies the migrations the database does not have yet, then exits.
+  # Applies the migrations the database does not have yet and the rights of the two
+  # programs, then exits.
   migrate:
     build:
       context: ..

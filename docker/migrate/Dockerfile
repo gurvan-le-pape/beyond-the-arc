@@ -1,5 +1,6 @@
-# Applies the migrations of apps/api to the database DATABASE_URL names, then exits. The
-# only program that changes a table's shape: neither the API nor the engine may.
+# Applies the migrations of apps/api to the database DATABASE_URL names, then the rights of
+# the API and the engine (apps/api/prisma/deploy.sh), and exits. The only program that
+# changes a table's shape: neither of them may.
 FROM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
 WORKDIR /app
 COPY apps/api/package*.json apps/api/prisma/only-cli.sh ./
@@ -13,4 +14,4 @@ COPY --from=build /app/node_modules ./node_modules
 COPY apps/api/prisma.config.ts ./
 COPY apps/api/prisma ./prisma
 USER node
-CMD ["node_modules/.bin/prisma", "migrate", "deploy"]
+CMD ["prisma/deploy.sh"]

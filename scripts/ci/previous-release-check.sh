@@ -10,8 +10,10 @@
 # over that data, then the previous API and engine on the result. The previous release is by
 # default the newest that main published.
 #
-# Not covered yet: what the engine's `match` writes, once it plays, and the rights of the
-# API's and the engine's own roles, since everything here connects as the superuser.
+# Each program connects as its own role, so a right the previous release needs and this
+# commit takes back is a failure too.
+#
+# Not covered yet: what the engine's `match` writes, once it plays.
 set -euo pipefail
 
 migrate="$1"
@@ -49,11 +51,12 @@ retry() {
   done
 }
 
-# run <image> [<command>...]: once, on the database; its output only if it fails.
+# run <role> <image> [<command>...]: once, on the database; its output only if it fails.
 run() {
-  local output
+  local role="$1" output
+  shift
   output=$(docker run --rm --network "$network" \
-    -e DATABASE_URL="postgres://postgres:boot@$database:5432/boot" "$@" 2>&1) || {
+    -e DATABASE_URL="postgres://$role@$database:5432/boot" "$@" 2>&1) || {
     tail -20 <<< "$output"
     return 1
   }
@@ -95,25 +98,28 @@ echo "Previous release: $tag"
 
 docker network create "$network" > /dev/null
 docker run -d --name "$database" --network "$network" \
-  -e POSTGRES_PASSWORD=boot -e POSTGRES_DB=boot "$(< scripts/ci/.postgres-image)" > /dev/null
+  -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=boot "$(< scripts/ci/.postgres-image)" > /dev/null
 # Over TCP: while it initialises, the server listens on its Unix socket only.
 retry docker exec "$database" pg_isready -q -h 127.0.0.1 -U postgres -d boot
+# As CloudNativePG does on a cluster: the migrations run as an owner who is no superuser.
+docker exec "$database" psql -q -U postgres -d boot -c 'CREATE ROLE bta LOGIN' \
+  -c 'ALTER DATABASE boot OWNER TO bta' -c 'CREATE ROLE bta_api LOGIN' -c 'CREATE ROLE bta_engine LOGIN'
 
 echo "== The previous release, on its own schema"
 broken="The previous release fails on its own schema: the check is broken, not the migration."
-run "$previous/migrate:$tag" || fail "$broken"
-run "$previous/engine:$tag" season || fail "$broken"
+run bta "$previous/migrate:$tag" || fail "$broken"
+run bta_engine "$previous/engine:$tag" season || fail "$broken"
 docker run -d --name "$api" --network "$network" \
-  -e DATABASE_URL="postgres://postgres:boot@$database:5432/boot" "$previous/api:$tag" > /dev/null
+  -e DATABASE_URL="postgres://bta_api@$database:5432/boot" "$previous/api:$tag" > /dev/null
 probe || { docker logs --tail 20 "$api"; fail "$broken"; }
 
 echo "== This commit's migrations, over its data"
-run "$migrate" || fail "The migrations do not apply to a database that holds data."
+run bta "$migrate" || fail "The migrations do not apply to a database that holds data."
 
 echo "== The previous release, on the new schema"
 hint="The deployed release breaks on this commit's schema. Add what the new code needs now, and remove what the old code uses in a later release (docs/ci-cd.md, Migrations)."
 # Restarted, so that no answer comes from its memory or an open connection.
 docker restart -t 5 "$api" > /dev/null
 probe || { docker logs --tail 20 "$api"; fail "$hint"; }
-run "$previous/engine:$tag" season || fail "$hint"
+run bta_engine "$previous/engine:$tag" season || fail "$hint"
 echo "previous release check passed"

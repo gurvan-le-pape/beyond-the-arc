@@ -296,8 +296,8 @@ jobs:
           BOOT_CHECK_ID: gh-${{ github.run_id }}-${{ github.run_attempt }}
           PREVIOUS: ghcr.io/${{ github.repository }}
         run: |
-          if git diff --quiet HEAD^1 HEAD -- apps/api/prisma/migrations/; then
-            echo "No migration added."
+          if git diff --quiet HEAD^1 HEAD -- apps/api/prisma/ ':!apps/api/prisma/schema.prisma'; then
+            echo "No migration added, no right changed."
             exit 0
           fi
           scripts/ci/previous-release-check.sh "$PREFIX/migrate:$TAG" "$PREVIOUS"

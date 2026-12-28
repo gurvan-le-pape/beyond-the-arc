@@ -1,0 +1,27 @@
+# The password of the bta_engine role, which the engine connects as (../base/database.yaml,
+# managed roles). Sealed to this cluster's Sealed Secrets key, so only the controller in
+# bta-staging-k3s can decrypt it, and only as the database-engine Secret in v1. The password
+# was generated inside the sealing pipe and exists nowhere else: to change it, seal a new
+# one the same way, and CloudNativePG sets it (cnpg.io/reload):
+#   BTA_CLUSTER=staging ./k.sh sh -c "p=\$(od -An -tx1 -N24 /dev/urandom | tr -d ' \\n');
+#     kubectl create secret generic database-engine --namespace v1
+#     --type kubernetes.io/basic-auth --from-literal=username=bta_engine
+#     --from-literal=password=\$p --dry-run=client -o json |
+#     kubectl label --local -f - cnpg.io/reload=true -o json | kubeseal --format yaml"
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: database-engine
+  namespace: v1
+spec:
+  encryptedData:
+    password: AgCmzYMlm71xIWr5dfJPG8gtOmbdokARYro16E8gcOVAJ3xugowy5Yppibi2VTwWup8EGsuQ+Wkir7Qw0nXRRgSh43nfIbuCsf/W9wDFJiDrnVMH+iyPirGlQsrrs7xUUswaTgargBel+wfC/5tgQLdHezLv2ZIrnT6AweyEg7jbkCs5t4B87CUiEqDuy0UmCY9HKCvw3s/165XqYyYe0yWl4bANHSttYwIW7WeiXEAxpJHA4xnf1/mUK9yYdYkfB2eBV3lEhzAbnJXs2AAAqkkEeVJSi5qBgzwEfpixBhomUqo28KMs+VkAwlpoV2e6EcCY3ZN6U3zKHL8ZNkVosDvsK9iHQsGJ8+ZZhQ5CO3jJq30D8DmAzifNvOtF2L8Ltn99A/Wrt5czr6Pu7X/+WPPcKkmbyNzL4GUR5fVALZFCuPFCYC38pvDUpkVl/dfIgDy2kSMSrwozlnBBIS99hNwm/gC4N0iO8DIZSP+9y0RioQ5XVhogHNgHQfOmtotsZD8lV4OUhm17GcrUgY0OODYsFMe2SOunCkPLwuOtG+3sEAmVtozrXS2MMEN+/ebpMzvGdVFtj664iStEbU+bXPQY8uEZNz2YCJMebyCPMKElZY7Vr9C+Gxb5KNMHGx0Py4M8eSB8WLk883mRO3M60rWet65XaSn4P4A2ht0w3UlsAD0FW/JNGzOJrC0oh7ELAi1WwB/+7fj9EcKby665Y58wiFdq0tPnyrY3SSnefN67tF2Y9gUrKdEntXAg6cfxunY=
+    username: AgAvQUNhIHm7ogFtVjAVEvroUrrpmTGuzFuTM4p/paBV2/xIvczlzTZeebyicTL+ubB3hGWdk5yADRL+W7G+wmF9bibAZjpBNOGpbfRSQ0HZW/Z6ICP1HY2T/hWLXCswZ76h0mNLubgL1wTRxh7H8xaPmgs+3bqmbMfzOgbNBNk9+Eq2unMmFWRlL9CZXcrbbgFtn06v2ZLJ/z2e4J+EJ4LLYMrX/lzb1hlpZwdVBsO3cl4T5n7vH2kiBzYGoy+XIzaJwuXQLI6kDkJRUBLk5hyJmhWzSSAoarIX5stRwGfB3Q3xSJ3h9qYILX8oKYssVnIk9c1RAvWgB0ymn/CQiqEoZ/TrtLWWvRZC56dVOo0sYcqb8+tJFMf407pyc4FIZe7ABynEa2ipAUJFZ/Plwl8s/8W3UiTquAr35c8bPYX24vCdksvKmhUNu5hdBpjg8OnM65I3ZlyNW+yX11x7O7I5AeGCloafBzXQ3yr+/yZFM8hlkS8r8e4wfYXxktI0GiT+bY9S8jVu4DaixIBgVH9KyynOmY/d9/LQ4VzvQwieTA2mH1Pg6BFRIU7KpddLgww4xWoz/unGJUjBahm18k7dCsJKMwnoPVQAb6iy62JaHszw1Dc4jxv0M08wwxLX384bxPS5wjvM2iEe06l6fuGVm+jN00/2aD3/A/snCDQrhB8G0FRmGmoWb+JWgXnZiSmpUL95LxCpLKYw
+  template:
+    metadata:
+      labels:
+        cnpg.io/reload: "true"
+      name: database-engine
+      namespace: v1
+    type: kubernetes.io/basic-auth
