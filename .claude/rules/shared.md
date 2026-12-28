@@ -16,7 +16,8 @@ paths: ["apps/**", "docs/**", "docker/**", "infra/**", "e2e/**", "scripts/**", "
 | The OpenAPI file and the web's generated types are fresh | `contracts`, to port |
 | A package that `web` and `api` both name has one version | `contracts` |
 | One Node version, in `.nvmrc`, read by CI, images and local stack | `contracts`: another version named anywhere, the old site's images left out |
-| Every image pinned by digest | `contracts`; the old site's images and Compose file are left out until they go |
+| Every image pinned by digest | `contracts`; the old site's images are left out until they go |
+| Every service of the local stack has `init: true` and a processor limit, 6 in all | `contracts` |
 | Exact versions; the engine's requirements pinned with `==` | lockfiles; `contracts`: an unpinned line |
 | No known high advisory in production dependencies | `contracts` (`scripts/ci/audit.sh`): high or critical for `web` and `api`, any for the engine |
 | No secret in clear in the repository; cluster secrets are sealed | `contracts`: gitleaks on each commit of a pull request |

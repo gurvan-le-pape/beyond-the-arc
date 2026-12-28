@@ -11,7 +11,7 @@ Beyond The Arc's data comes from two distinct sources handled in two different w
 **Static data** — the real-world competition structure (leagues, committees, clubs) is seeded via SQL files.
 This data changes rarely and benefits from being human-readable and directly inspectable.
 
-**Dynamic data** — teams, players, championships, match schedules, match results, statistics, and shot charts are all produced by a Python pipeline. This runs as the `scheduler`: a Deployment of one replica in production, a Compose service locally, started with the application and running indefinitely.
+**Dynamic data** — teams, players, championships, match schedules, match results, statistics, and shot charts are all produced by a Python pipeline. This runs as the `scheduler`: a Deployment of one replica in production, started with the application and running indefinitely.
 
 The pipeline is entirely self-contained: it connects directly to PostgreSQL via psycopg3, with no dependency on the NestJS backend. The NestJS API only ever reads from the database — it plays no role in data generation.
 
@@ -58,7 +58,7 @@ This isn't hand-authored placeholder data — it's real French basketball organi
 1. `scrape.py` crawls every metro league, committee, and club page (~4480 pages, at the 1 req/s their `robots.txt` asks for) and pulls name, address and gym info out of each page's embedded Next.js data — not phone numbers, emails or the people a page names, which the site leaves to FFBB's own pages — checkpointing progress to `ffbb_data/*.jsonl` so an interrupted run resumes instead of restarting. A crawl that finished is not resumed: the next run clears those files and `geocode_cache.json`, and fetches everything again. If only `build_migration.py` failed, rerun it alone rather than the whole target.
 2. `build_migration.py` positions each club via the French government's BAN API (`api-adresse.data.gouv.fr`; see *Club positions* below), resolves each club's department from its own postcode (not a committee-wide guess — see below), and regenerates `1_seed_static_data/migration.sql` from scratch, sorted for readability.
 
-Run both via `make refresh-static-data` (host-side, not Docker — takes roughly 1h20, dominated by the crawl-delay). It's a rare, occasional operation for refreshing the organisations as they drift, not something CI or `make up-dev` ever triggers on its own.
+Run both via `make refresh-static-data` (host-side, not Docker — takes roughly 1h20, dominated by the crawl-delay). It's a rare, occasional operation for refreshing the organisations as they drift, not something CI ever triggers on its own.
 
 **Club positions** (`gym_positions.py`). A club sits on its gym's street, from the gym's postal address. The match must be a street or a house number in the address's postcode, with a BAN score of at least 0.75, and either in the commune of the club's address or within 15 km of it. Anything else leaves the club at the centre of its commune. A club whose own address has no commune needs a gym in its committee's department. Two lists in the script are kept by hand: gyms farther away that are known to be right, and Monaco, which BAN does not cover. The gym's name is never geocoded, since it matches namesakes in other departments, and neither is the club's own street, which can be a volunteer's home. Positions are precise to the street, rarely to the building, and clubs sharing a gym or a commune centre share a point.
 
@@ -88,7 +88,7 @@ The database schema and modelling decisions are covered in → [`data-model.md`]
 
 ### Stopping
 
-On `SIGTERM` the engine finishes the tick in progress and exits `0`: live matches stay `live`, and the next start resumes them. Season setup is not cut short; past the grace period (30 s, under Compose and on the clusters) the process is killed, PostgreSQL rolls back the league being set up, and the next start sets it up again.
+On `SIGTERM` the engine finishes the tick in progress and exits `0`: live matches stay `live`, and the next start resumes them. Season setup is not cut short; past the grace period (30 s) the process is killed, PostgreSQL rolls back the league being set up, and the next start sets it up again.
 
 ### Match status lifecycle
 

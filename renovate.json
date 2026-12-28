@@ -6,6 +6,9 @@
   "vulnerabilityAlerts": {
     "minimumReleaseAge": null
   },
+  "kubernetes": {
+    "managerFilePatterns": ["/^infra/k8s/observability/.+\\.yaml$/"]
+  },
   "customManagers": [
     {
       "customType": "regex",
@@ -55,9 +58,8 @@
       "groupName": "actions and CI tools"
     },
     {
-      "matchManagers": ["docker-compose"],
-      "matchPackageNames": ["grafana/**", "prom/**", "ghcr.io/google/cadvisor"],
-      "matchUpdateTypes": ["minor", "patch"],
+      "matchManagers": ["kubernetes"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
       "groupName": "observability images"
     },
     {

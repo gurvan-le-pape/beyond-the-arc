@@ -19,7 +19,7 @@ Interactive documentation is available at `/api/docs` (Swagger UI), served by `@
 | Environment | Base URL                       |
 | ----------- | ------------------------------ |
 | Production  | `https://beyondthearc.app/api` |
-| Local       | `http://localhost:4000/api`    |
+| Local       | `http://localhost:3000/api`    |
 
 ---
 

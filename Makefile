@@ -1,61 +1,62 @@
--include .env
+COMPOSE := docker compose -f docker/docker-compose.yml
 
-COMPOSE := docker compose --env-file .env -f docker/docker-compose.yml
-PSQL := $(COMPOSE) exec database psql -U $(DATABASE_USER) -d $(DATABASE_NAME)
+.PHONY: up down logs ps psql check-web check-api check-engine e2e barrels refresh-static-data venv
 
-.PHONY: build up-dev down clean logs-dev ps psql dev-frontend dev-backend barrels \
-	refresh-static-data venv logs-scheduler reset-failed-matches season-progress match-progress e2e
+# Start the local stack, rebuilt from this checkout, and wait until it answers
+# The proxy reads its mounted files only when it starts, and Compose does not see them change.
+up:
+	$(COMPOSE) rm -sf proxy
+	$(COMPOSE) up -d --build --wait
+	@echo "The site: http://localhost:3000, the API: http://localhost:3000/api"
 
-# Build the dev stack's images from scratch
-build:
-	$(COMPOSE) build --no-cache
-
-# Start the dev stack (with rebuild)
-up-dev:
-	$(COMPOSE) up -d --build
-
-# Run the end-to-end journeys (e2e/) against the stack on localhost:3000, in the
-# Playwright image boot-check.sh pins: this machine's own browsers lack system
-# libraries. Copied in, not mounted, so `npm ci` writes nothing root-owned here.
-PLAYWRIGHT := $(shell sed -n 's/^playwright=//p' scripts/ci/boot-check.sh)
-E2E_BASE_URL ?= http://localhost:3000
-# A dev server compiles a route on its first request, which can outlast a test's
-# 30 s when four workers hit new routes at once: each route is requested first.
-E2E_ROUTES := en fr en/championships en/championships/1 en/teams/1 en/players/1 en/matches/1 \
-  en/organizations/leagues en/organizations/leagues/1 en/organizations/committees/1 \
-  en/organizations/clubs/1 en/search en/map
-e2e:
-	for route in $(E2E_ROUTES); do curl -s -o /dev/null --max-time 120 $(E2E_BASE_URL)/$$route; done
-	tar -C e2e --exclude node_modules --exclude test-results -c . | \
-	  docker run --rm -i --network host --ipc host -e E2E_BASE_URL=$(E2E_BASE_URL) $(PLAYWRIGHT) \
-	  sh -c 'mkdir /e2e && cd /e2e && tar -x && npm ci --no-audit --no-fund --loglevel error && npx playwright test $(ARGS)'
-
-# Stop Docker containers
+# Stop it. The database stays, in the volume beyond-the-arc_database
 down:
 	$(COMPOSE) down
 
-# Stop and remove volumes (wipes data)
-clean:
-	$(COMPOSE) down -v
-
-# Follow the dev stack's logs
-logs-dev:
-	$(COMPOSE) logs -f
+logs:
+	$(COMPOSE) logs -f $(ARGS)
 
 ps:
 	$(COMPOSE) ps
 
-# Access PostgreSQL shell
+# Open the local database
 psql:
-	$(PSQL)
+	$(COMPOSE) exec database psql -U postgres beyond_the_arc
 
-# Run frontend in dev mode
-dev-frontend:
-	$(COMPOSE) exec frontend npm run dev
+# The static checks of one app, as CI runs them
+check-web: apps/web/node_modules/.package-lock.json
+	cd apps/web && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build
 
-# Run backend in dev mode
-dev-backend:
-	$(COMPOSE) exec backend npm run start:dev
+check-api: apps/api/node_modules/.package-lock.json
+	cd apps/api && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build
+
+# npm writes this file at the end of an install: an app is installed again when its
+# lockfile changes.
+apps/%/node_modules/.package-lock.json: apps/%/package-lock.json
+	cd apps/$* && npm ci --no-audit --no-fund
+	@touch $@
+
+# In the Python of the engine's image, which this machine may not have. The virtualenv
+# (apps/engine/venv) is made there too, and only works there.
+ENGINE_PYTHON := docker run --rm --init --cpus 2 --user $(shell id -u):$(shell id -g) -e HOME=/tmp -e PYTHONPATH=src \
+	-v "$(CURDIR)/apps/engine:/engine" -w /engine $(shell sed -n 's/^FROM //p' docker/engine/Dockerfile)
+check-engine: apps/engine/venv/.stamp
+	$(ENGINE_PYTHON) sh -c '. venv/bin/activate && ruff check --no-cache --output-format concise . && \
+	  lint-imports --no-cache && python -m pytest -p no:cacheprovider'
+
+apps/engine/venv/.stamp: apps/engine/requirements.txt apps/engine/requirements-dev.txt docker/engine/Dockerfile
+	$(ENGINE_PYTHON) sh -c 'python -m venv --clear venv && venv/bin/pip install -q -r requirements-dev.txt'
+	@touch $@
+
+# Run the end-to-end journeys (e2e/v1) against the local stack, or the site E2E_BASE_URL
+# names, in the Playwright image boot-check.sh pins: this machine's own browsers lack system
+# libraries. Copied in, not mounted, so `npm ci` writes nothing root-owned here.
+PLAYWRIGHT := $(shell sed -n 's/^playwright=//p' scripts/ci/boot-check.sh)
+E2E_BASE_URL ?= http://localhost:3000
+e2e:
+	tar -C e2e --exclude node_modules --exclude test-results -c . | \
+	  docker run --rm -i --network host --ipc host --cpus 4 -e E2E_BASE_URL=$(E2E_BASE_URL) $(PLAYWRIGHT) \
+	  sh -c 'mkdir /e2e && cd /e2e && tar -x && npm ci --no-audit --no-fund --loglevel error && npx playwright test -c playwright.v1.config.ts $(ARGS)'
 
 # Generate the backend's barrel files (common/*/index.ts)
 barrels:
@@ -81,22 +82,3 @@ venv/.stamp: scripts/ffbb-import/requirements.txt
 	venv/bin/pip install --disable-pip-version-check -q -r scripts/ffbb-import/requirements.txt
 	@touch venv/.stamp
 	@venv/bin/python3 --version
-
-# View scheduler logs
-logs-scheduler:
-	$(COMPOSE) logs -f scheduler
-
-# Reset failed matches back to scheduled
-reset-failed-matches:
-	$(PSQL) \
-		-c "UPDATE matches SET status = 'scheduled' WHERE status = 'failed';"
-
-# Show season setup progress: leagues with teams in each season's championships
-season-progress:
-	$(PSQL) -c \
-		"SELECT ch.season_year, COUNT(DISTINCT co.league_id) AS leagues_set_up FROM teams t JOIN pools p ON p.id = t.pool_id JOIN championships ch ON ch.id = p.championship_id JOIN clubs c ON c.id = t.club_id JOIN committees co ON co.id = c.committee_id GROUP BY ch.season_year ORDER BY ch.season_year;"
-
-# Show match generation progress
-match-progress:
-	$(PSQL) -c \
-		"SELECT status, COUNT(*) as count FROM matches GROUP BY status ORDER BY status;"

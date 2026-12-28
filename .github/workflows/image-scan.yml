@@ -57,16 +57,16 @@ jobs:
           mapfile -t images < <(scripts/ci/images.sh "$IMAGE" latest)
           scripts/ci/trivy-scan.sh "${images[@]}"
 
-      # The others Compose runs, with the tags it names. Report only: their fix is a
+      # The others: the local stack's and production's monitoring. Report only: their fix is a
       # version bump, when one exists.
       - name: Scan the third-party images
         if: ${{ !cancelled() && steps.pull.outcome == 'success' }}
         env:
           REPORT_ONLY: "true"
         run: |
-          mapfile -t images < <(sed -nE 's/^ +image: ([a-z][^ $]*)$/\1/p' docker/docker-compose.yml | sort -u)
+          mapfile -t images < <(sed -nE 's/^ +image: ([a-z][^ $]*)$/\1/p' docker/docker-compose.yml infra/k8s/observability/*/*.yaml | sort -u)
           if [ "${#images[@]}" -eq 0 ]; then
-            echo "::error::No image found in docker/docker-compose.yml."
+            echo "::error::No third-party image found."
             exit 1
           fi
           for image in "${images[@]}"; do docker pull --quiet "$image"; done

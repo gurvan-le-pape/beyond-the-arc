@@ -37,24 +37,8 @@ database_url="postgres://postgres:boot@$database:5432/boot"
 timeout_seconds=60
 # Its version is e2e/package.json's @playwright/test, which Renovate moves with it.
 playwright=mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
-# The release of k3s's own Traefik (infra/k8s/lab/cluster.yaml).
-traefik=traefik:v3.7.15@sha256:0f6150202bc1fed72a7bd2107460eaa510e5b8a905f3fdb5b84f2c8619c33368
-
-# traefik_routes: V1 as its cluster routes it, with the headers of the cluster's own file.
-traefik_routes() {
-  cat << YAML
-http:
-  routers:
-    api: { rule: "PathPrefix(\`/api\`)", service: api, middlewares: [security-headers] }
-    web: { rule: "PathPrefix(\`/\`)", service: web, middlewares: [security-headers] }
-  services:
-    api: { loadBalancer: { servers: [{ url: "http://$v1_api:4000" }] } }
-    web: { loadBalancer: { servers: [{ url: "http://$v1_web:3000" }] } }
-  middlewares:
-    security-headers:
-$(sed -e '1,/^spec:/d' -e 's/^/    /' infra/k8s/v1/base/security-headers.yaml)
-YAML
-}
+# The local stack's proxy, which is the release of k3s's own Traefik.
+traefik=$(sed -n 's/^ *image: \(traefik:.*\)$/\1/p' docker/docker-compose.yml)
 
 cleanup() {
   docker rm -fv "$v1_journeys" "$journeys" "$v1_traefik" "$v1_engine" "$v1_api" "$v1_database" "$v1_web" "$web" "$app" "$database" > /dev/null 2>&1 || true
@@ -191,7 +175,8 @@ if [ "$e2e" = 1 ]; then
     --entrypoints.web.address=:80 --providers.file.filename=/routes.yaml > /dev/null
   # Copied in: in CI this runs in a container, whose paths the Docker daemon does not see.
   routes=$(mktemp -d)
-  traefik_routes > "$routes/routes.yaml"
+  docker/proxy/routes.sh "$v1_web:3000" "$v1_api:4000" infra/k8s/v1/base/security-headers.yaml \
+    > "$routes/routes.yaml"
   docker cp -q "$routes/routes.yaml" "$v1_traefik:/routes.yaml"
   rm -r "$routes"
   docker start "$v1_traefik" > /dev/null

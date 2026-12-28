@@ -14,8 +14,8 @@ import sys
 from pathlib import Path
 
 # The old site's files, which no rule on images and Node reads: its Dockerfiles follow
-# their tags. Its Compose file is also the local stack.
-OLD_SITE = re.compile(r"docker/(backend|frontend|scheduler)/|docker/docker-compose\.yml$")
+# their tags.
+OLD_SITE = re.compile(r"docker/(backend|frontend|scheduler)/")
 # This repository's own images, which the overlays of infra/k8s pin.
 OWN_IMAGES = "ghcr.io/gurvan-le-pape/beyond-the-arc/"
 # Named by the documents before they exist (docs/build-order.md). One that exists must
@@ -24,9 +24,7 @@ PLANNED = {
     "docs/addresses.md",
     "docs/engine.md",
     "docs/load-tests/",
-    "make check-web",
     "make migration",
-    "make up",
 }
 
 
@@ -114,6 +112,36 @@ def image_digests(root):
         known = stages.setdefault(name, set())
         problems += [f"{name}:{number} names {image} without its digest" for image in _images(name, line, known)]
         known.update(re.findall(r"^FROM .* AS (\S+)", line, re.IGNORECASE))
+    return problems
+
+
+# What the local stack may use of the machine, which also runs the CI.
+PROCESSORS = 6
+
+
+def local_stack(root):
+    """Every service of the local stack has an init process and a processor limit, 6 in all."""
+    name = "docker/docker-compose.yml"
+    services, inside, service, problems = {}, False, None, []
+    for line in (root / name).read_text().splitlines():
+        if re.match(r"\S", line) and not line.startswith("#"):
+            inside = line.startswith("services:")
+            if line.startswith("include:"):
+                problems.append(f"{name} includes another file, which this rule does not read")
+        elif inside and (found := re.match(r"  ([^\s#].*?):", line)):
+            service = services.setdefault(found[1], {})
+        elif inside and (found := re.match(r"    (scale|deploy|extends):", line)):
+            problems.append(f"{name}: `{found[1]}` changes what a service may use, name its `cpus` only")
+        elif inside and (found := re.match(r"    (init|cpus): *[\"']?([\w.]+)", line)):
+            service[found[1]] = found[2]
+    if not services:
+        return [f"{name} names no service"]
+    problems += [f"{name}: {key} has no `init: true`" for key, found in services.items() if found.get("init") != "true"]
+    limits = {key: float(found.get("cpus", 0)) for key, found in services.items()}
+    # Docker reads 0 as no limit.
+    problems += [f"{name}: {key} has no `cpus`" for key, limit in limits.items() if not limit]
+    if sum(limits.values()) > PROCESSORS:
+        problems.append(f"{name} gives its services {sum(limits.values()):g} processors, {PROCESSORS} at most")
     return problems
 
 
@@ -223,7 +251,7 @@ def documents(root):
     return problems
 
 
-RULES = (tool_versions, node_version, image_digests, engine_pins, load_tests, documents)
+RULES = (tool_versions, node_version, image_digests, local_stack, engine_pins, load_tests, documents)
 
 
 def main():

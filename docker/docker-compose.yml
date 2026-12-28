@@ -1,16 +1,17 @@
-# The local development stack: every service, with the frontend and the backend as dev
-# servers over the checkout's source. Production runs on k3s (infra/k8s).
+# The local stack, started by `make up`: the three apps' images, built from this checkout,
+# and a PostgreSQL 18 of their own. http://localhost:3000 is the site and /api the API,
+# behind the routes and the security headers of the clusters (infra/k8s).
 #
-# Compose names the project, and so the volumes that hold the database, after this
-# file's directory: moving it starts an empty stack.
+# scripts/ci/contracts.py checks two lines of every service:
+# - `init: true`: PostgreSQL ends every connection when a process it did not start exits
+#   under it, which a health check that runs out of time could do if PostgreSQL were
+#   the container's first process.
+# - `cpus`: 6 processors for the whole stack, on a machine that also runs the CI.
 
-# Every service's stdout/stderr, capped. Docker's default `json-file` driver
-# keeps one file per container with no size limit, under
-# /var/lib/docker/containers. A file only goes away with its container, so a
-# service that is rarely recreated (Loki, Prometheus, Grafana…) grows for as
-# long as it runs. `local` rotates and compresses; 5 × 20 MB per service.
-# Nothing reads these files directly: Promtail tails through the Docker API,
-# which `local` supports, and Loki holds the 31-day history.
+# Names the volume too, `beyond-the-arc_database`: another name starts an empty database.
+name: beyond-the-arc
+
+# Docker's default log file has no size limit.
 x-logging: &logging
   driver: local
   options:
@@ -18,345 +19,106 @@ x-logging: &logging
     max-file: "5"
 
 services:
-  frontend:
+  proxy:
+    # The release of k3s's own Traefik (infra/k8s/lab/cluster.yaml). boot-check.sh reads it here.
+    image: traefik:v3.7.15@sha256:0f6150202bc1fed72a7bd2107460eaa510e5b8a905f3fdb5b84f2c8619c33368
+    init: true
+    cpus: 0.5
     logging: *logging
-    build:
-      context: ../
-      dockerfile: docker/frontend/Dockerfile
-      target: dev
-    # Loopback only: nothing off-host uses a published port, and containers
-    # talk over my_network by service name. Docker's published-port iptables
-    # rules sit in front of the host firewall, so a 0.0.0.0 bind would expose
-    # the port whatever the firewall says.
-    #
-    # Both loopback addresses: the host maps `localhost` to 127.0.0.1 *and* ::1.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - /routes.sh web:3000 api:4000 /security-headers.yaml > /tmp/routes.yaml &&
+        exec traefik --entrypoints.web.address=:80 --providers.file.filename=/tmp/routes.yaml
+    volumes:
+      - ./proxy/routes.sh:/routes.sh:ro
+      - ../infra/k8s/v1/base/security-headers.yaml:/security-headers.yaml:ro
+    # Both loopback addresses, which `localhost` may mean, and no other: Docker's own rules
+    # come before the machine's firewall.
     ports:
-      - "127.0.0.1:3000:3000"
-      - "[::1]:3000:3000"
-    # `service_healthy`: the backend container starts seconds before Nest and
-    # Prisma can answer. A page rendered in that window is a 200 error card,
-    # which ISR caches for the route's revalidate period (an hour) — see
-    # shared/components/feedback/withServerErrorState.tsx. The cost: a backend
-    # that never becomes healthy keeps the frontend from starting.
+      - "127.0.0.1:3000:80"
+      - "[::1]:3000:80"
     depends_on:
-      backend:
+      web:
         condition: service_healthy
-    environment:
-      - NODE_ENV=development
-      - HOST=0.0.0.0
-      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
-      - INTERNAL_API_URL=${INTERNAL_API_URL}
-      - FRONTEND_URL=${FRONTEND_URL}
-    volumes:
-      - ../apps/frontend:/app
-      - /app/node_modules
-    # Requests a page, not the port: the failure this catches is "listening,
-    # but every render 500s", which a TCP probe cannot see. `/` redirects to
-    # `/en`, and wget follows it, so this runs a real render.
-    #
-    # `127.0.0.1` rather than `localhost`, which Alpine also maps to ::1: the
-    # probe does not depend on the server binding IPv6.
-    #
-    # The render calls the backend, so a backend outage marks the frontend
-    # unhealthy too, on purpose: the page is broken then. Nothing acts on the
-    # status (see the backend service below).
+      api:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
-    networks:
-      - my_network
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/en"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
-  backend:
-    logging: *logging
+  web:
     build:
-      context: ../
-      dockerfile: docker/backend/Dockerfile
-      target: dev
-    # Loopback only — see the frontend service. /metrics also lives on this
-    # port, outside the /api prefix, so it must not be reachable from anywhere
-    # but the host.
-    ports:
-      - "127.0.0.1:4000:4000"
-      - "[::1]:4000:4000"
+      context: ..
+      dockerfile: docker/web/Dockerfile
+    init: true
+    cpus: 2
+    logging: *logging
     environment:
-      - NODE_ENV=development
-      - FRONTEND_URL=${FRONTEND_URL}
-      - DATABASE_URL=${DATABASE_URL}
-      - SENTRY_DSN=${SENTRY_DSN}
-      # Names the build an event came from: every local build is `dev`.
-      - SENTRY_RELEASE=dev
-    volumes:
-      - ../apps/backend:/app
-      # Three specs read the scheduler's source by a path relative to the repo root,
-      # which from /app is /.
-      - ../apps/scheduler:/apps/scheduler:ro
-      - /app/node_modules
-      - /app/dist
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-    # Runs /api/health (database ping, 300 MB heap, 90 % disk) on a schedule,
-    # so its verdict shows in `docker compose ps`. `--spider` sends HEAD, which
-    # Express answers from the GET handler, so the checks still run; a 503
-    # exits non-zero and marks the container unhealthy.
-    #
-    # `127.0.0.1` to match the frontend's probe. Nest binds dual-stack, so
-    # `localhost` would work here, but neither probe should depend on a bind
-    # default.
-    #
-    # **This restarts nothing.** Docker's restart policy fires on process exit,
-    # not on health status; restarting on unhealthy needs Swarm or an autoheal
-    # sidecar, and neither is here. Nothing pages on it either: see
-    # docs/observability.md.
+      SENTRY_ENVIRONMENT: local
     healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:4000/api/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
-    networks:
-      - my_network
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/en"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
-  # One-shot: applies pending Prisma migrations, then exits. backend and
-  # scheduler only start after it succeeds, so they never run against a
-  # database whose schema is behind the code.
-  migrate:
-    logging: *logging
+  api:
     build:
-      context: ../
-      dockerfile: docker/backend/Dockerfile
-      target: migrate
+      context: ..
+      dockerfile: docker/api/Dockerfile
+    init: true
+    cpus: 1
+    logging: *logging
     environment:
-      - DATABASE_URL=${DATABASE_URL}
+      DATABASE_URL: postgres://postgres@database:5432/beyond_the_arc
     depends_on:
       database:
         condition: service_healthy
-    restart: "no"
-    networks:
-      - my_network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4000/api/health/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  engine:
+    build:
+      context: ..
+      dockerfile: docker/engine/Dockerfile
+    init: true
+    cpus: 1
+    logging: *logging
+    # The image has no wget: its own Python asks.
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen("http://127.0.0.1:9100/health", timeout=4)
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
   database:
+    image: postgres:18.7@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
+    init: true
+    cpus: 1.5
     logging: *logging
-    image: postgres:18.7
+    # No password: only this machine reaches it, and it holds nothing private.
     environment:
-      POSTGRES_USER: ${DATABASE_USER}
-      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
-      POSTGRES_DB: ${DATABASE_NAME}
-    # Loopback only — see the frontend service. `make psql` and every other
-    # database target go through `docker compose exec`, so nothing here depends
-    # on the published port; it stays published for a host-side database client.
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: beyond_the_arc
+    volumes:
+      - database:/var/lib/postgresql
     ports:
       - "127.0.0.1:5432:5432"
       - "[::1]:5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql
+    # Over TCP: while it initialises, the server listens on its Unix socket only.
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER} -d ${DATABASE_NAME}"]
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "postgres", "-d", "beyond_the_arc"]
       interval: 5s
       timeout: 5s
-      retries: 10
-    # A database that comes back after a reboot: `backend` waits on
-    # `service_healthy`, so a stopped Postgres holds the whole stack down
-    # rather than just its own service.
-    restart: unless-stopped
-    networks:
-      - my_network
-
-  scheduler:
-    logging: *logging
-    build:
-      context: ../
-      dockerfile: docker/scheduler/Dockerfile
-    environment:
-      - DATABASE_URL=${DATABASE_URL}
-      # Named without a value: passed on when .env sets it, absent otherwise. An empty
-      # one stops the scheduler.
-      - SEASON_LEAGUE_IDS
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-    restart: unless-stopped
-    # On SIGTERM the workers finish the matches they were handed: at most 17 (8
-    # running, 9 queued), about two seconds on two cores.
-    stop_grace_period: 30s
-    networks:
-      - my_network
-
-  prometheus:
-    logging: *logging
-    image: prom/prometheus:v3.11.2
-    # Loopback only — see the frontend service. Prometheus has no authentication
-    # of any kind, and it scrapes over my_network rather than through this port.
-    ports:
-      - "127.0.0.1:9090:9090"
-      - "[::1]:9090:9090"
-    volumes:
-      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml
-      - prometheus_data:/prometheus
-    command:
-      - "--config.file=/etc/prometheus/prometheus.yml"
-      - "--storage.tsdb.retention.time=15d"
-    restart: unless-stopped
-    networks:
-      - my_network
-    deploy:
-      resources:
-        limits:
-          cpus: "0.5"
-          memory: 512M
-
-  loki:
-    logging: *logging
-    image: grafana/loki:3.7.1
-    user: "10001:10001"
-    volumes:
-      - ./config/loki.yml:/etc/loki/config.yml
-      - loki_data:/loki
-    command: -config.file=/etc/loki/config.yml
-    restart: unless-stopped
-    networks:
-      - my_network
-    deploy:
-      resources:
-        limits:
-          cpus: "0.5"
-          memory: 512M
-
-  promtail:
-    logging: *logging
-    image: grafana/promtail:3.6.8
-    volumes:
-      - /var/log:/var/log:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./config/promtail.yml:/etc/promtail/config.yml
-    command: -config.file=/etc/promtail/config.yml
-    restart: unless-stopped
-    networks:
-      - my_network
-    depends_on:
-      - loki
-
-  grafana:
-    logging: *logging
-    image: grafana/grafana:13.0.13
-    # Loopback only — see the frontend service.
-    ports:
-      - "127.0.0.1:3001:3000"
-      - "[::1]:3001:3000"
-    volumes:
-      - grafana_data:/var/lib/grafana
-      - ./config/grafana/provisioning:/etc/grafana/provisioning
-    environment:
-      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD}
-      # Alerts show in Grafana and are never e-mailed: a stopped local service
-      # would fill the mailbox production's alerts go to. The contact point
-      # still needs an address to provision, hence the placeholder.
-      - GF_SMTP_ENABLED=false
-      - GMAIL_ADDRESS=alerts@local.invalid
-      # Go has no knowledge of the cgroup limit below, so without this the
-      # runtime grows its heap toward whatever the machine has and the kernel
-      # resolves the overshoot by killing the process. Measured on prod before
-      # this was set: a flat 171 MB RSS on a 75 MB live heap, but a 141 MB GC
-      # goal (GOGC=100) and 412 MB of heap arena reserved *above* a 256M cap —
-      # 10 OOM kills in 11 days, every one at anon-rss ~259 MB.
-      # Keep it comfortably under `memory` below: this is the ceiling the GC
-      # works to, and the container still needs room for non-heap RSS.
-      - GOMEMLIMIT=400MiB
-    restart: unless-stopped
-    networks:
-      - my_network
-    depends_on:
-      - prometheus
-      - loki
-    deploy:
-      resources:
-        limits:
-          cpus: "0.5"
-          memory: 512M
-
-  node-exporter:
-    logging: *logging
-    image: prom/node-exporter:v1.11.1
-    volumes:
-      - /proc:/host/proc:ro
-      - /sys:/host/sys:ro
-      - /:/rootfs:ro
-    command:
-      - "--path.procfs=/host/proc"
-      - "--path.sysfs=/host/sys"
-      - "--path.rootfs=/rootfs"
-      - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)"
-    restart: unless-stopped
-    networks:
-      - my_network
-
-  # Per-container CPU and memory, which nothing else measures: node-exporter
-  # sees the host as a whole and the backend reports only its own process. It
-  # is what sizes container limits from observed peaks rather than a guess, and
-  # its container_oom_events_total is how an OOM kill becomes visible.
-  #
-  # Trimmed hard, because its defaults cost more than this host should pay:
-  # housekeeping every 15s (the default is 1s, scraped every 15s anyway), Docker
-  # containers only, the metric groups below switched off, and one label kept —
-  # the Compose service name — instead of every container label.
-  #
-  # Mounts only what these metrics read: /sys for the cgroups, /var/run for the
-  # Docker socket (container names and labels). Not the host root or
-  # /var/lib/docker that cAdvisor's own examples mount: it runs as root, so
-  # those would let it read the mode-600 .env and the database files, and with
-  # the disk metrics off they add no series. The socket still lets it drive the
-  # Docker API (a read-only bind does not make a socket read-only), as for
-  # promtail. No port published; Prometheus scrapes it over my_network.
-  cadvisor:
-    logging: *logging
-    image: ghcr.io/google/cadvisor:v0.60.6
-    command:
-      - "--docker_only=true"
-      - "--housekeeping_interval=15s"
-      - "--store_container_labels=false"
-      - "--whitelisted_container_labels=com.docker.compose.service"
-      - "--disable_metrics=advtcp,app,cpuLoad,cpu_topology,cpuset,disk,diskIO,hugetlb,memory_numa,network,percpu,perf_event,pressure,process,referenced_memory,resctrl,sched,tcp,udp"
-    volumes:
-      - /var/run:/var/run:ro
-      - /sys:/sys:ro
-    devices:
-      - /dev/kmsg
-    restart: unless-stopped
-    networks:
-      - my_network
-    deploy:
-      resources:
-        limits:
-          cpus: "0.25"
-          memory: 128M
-
-  # Availability probing for the services that expose no metrics of their own —
-  # the frontend, the database, the scheduler. `up` only ever covered the three
-  # scraped targets, so until now a dead frontend produced no series change and
-  # no alert: the site was down and every backend metric stayed green.
-  #
-  # No port published. It is scraped by Prometheus over my_network, like every
-  # other exporter here, and it has no authentication.
-  blackbox-exporter:
-    logging: *logging
-    image: prom/blackbox-exporter:v0.29.1
-    volumes:
-      - ./config/blackbox.yml:/etc/blackboxexporter/config.yml:ro
-    command:
-      - "--config.file=/etc/blackboxexporter/config.yml"
-    restart: unless-stopped
-    networks:
-      - my_network
+      retries: 12
 
 volumes:
-  postgres_data:
-  prometheus_data:
-  loki_data:
-  grafana_data:
-
-networks:
-  my_network:
-    driver: bridge
+  database:

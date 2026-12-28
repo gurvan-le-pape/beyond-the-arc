@@ -20,13 +20,11 @@ Rules load by path: `.claude/rules/web.md`, `api.md`, `engine.md`, and `shared.m
 
 ```bash
 make up                 # local stack in Docker Compose
-make check-web          # lint, types, tests of one app; also check-api, check-engine
+make check-web          # lint, types, tests, build of one app; also check-api, check-engine
 make e2e                # journeys against the running stack
 ```
 
-`make up` and `make check-*` exist from the change that brings V1's local stack, at the end of step 0. Before it, run an app's own scripts from inside its folder, from the change that adds the app. `make e2e` exists: it runs the old site's journeys until the change that starts V1's.
-
-`make check-*` runs the static checks (lint, types, unit tests, builds) bare-metal from inside the app's folder, as CI does. A behavioural change is done only when it has been run: follow `verify`. Startup is proved only by booting the images (`scripts/ci/boot-check.sh`, which starts the old site's images and V1's).
+`make e2e` runs V1's journeys (`e2e/v1`); the old site's run in CI only. `make check-*` runs the static checks (lint, types, unit tests, builds) from inside the app's folder, as CI does: bare-metal, with this machine's Node, except the engine's, in its image's Python. A behavioural change is done only when it has been run: follow `verify`. Startup is proved only by booting the images (`scripts/ci/boot-check.sh`, which starts the old site's images and V1's).
 
 ## How work is delivered
 

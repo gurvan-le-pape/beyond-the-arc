@@ -423,29 +423,19 @@ before that date. Staging has a token of its own, `bta-staging-cert-manager`, se
 
 ## Observability
 
-The monitoring stack on Kubernetes, beside its local Compose form:
+Prometheus under its operator (kube-prometheus-stack), with a `ServiceMonitor` for the
+backend and two `Probe`s through the blackbox exporter; Grafana; Loki; and Alloy, which
+ships every pod's logs through the API server.
 
-| Compose | k3s (production, lab) |
-|---|---|
-| Prometheus, static scrape configuration | Prometheus under its operator (kube-prometheus-stack): a `ServiceMonitor` for the backend, two `Probe`s for the blackbox jobs |
-| node-exporter, cAdvisor | the chart's node-exporter; the kubelet's cAdvisor |
-| Grafana, provisioning under `docker/config/grafana/` | Grafana with the same files |
-| Loki, `docker/config/loki.yml` | Loki with the same file |
-| blackbox exporter, `docker/config/blackbox.yml` | the same, with the same file |
-| Promtail, through the Docker socket | Alloy, through the API server |
-
-The files are shared, not copied: `observability/base/kustomization.yaml` builds its
-ConfigMaps from `docker/config/`, so an alert rule or the dashboard changes once for both,
-and the rules evaluate here exactly as under Compose, except those that read
-kube-state-metrics, the database's exporter or Argo CD, which Compose does not run. That needs Kustomize to read
-outside its directory, which Argo CD allows (`argocd/values.yaml`,
-`kustomize.buildOptions`) and `validate.sh` passes. The names the Compose files use are
-kept: the backend's scrape job is `backend` (a `ServiceMonitor` takes the Service's name),
-the probe jobs are `blackbox-http` and `blackbox-tcp`, a `prometheus` Service fronts the
-operator's Prometheus, and Alloy labels logs with `service`, the pod's
+`observability/base/kustomization.yaml` builds its ConfigMaps from `docker/config/`:
+Grafana's provisioning, Loki's configuration and the blackbox modules. That needs Kustomize
+to read outside its directory, which Argo CD allows (`argocd/values.yaml`,
+`kustomize.buildOptions`) and `validate.sh` passes. The rules and the dashboards rely on
+these names: the backend's scrape job is `backend` (a `ServiceMonitor` takes the Service's
+name), the probe jobs are `blackbox-http` and `blackbox-tcp`, a `prometheus` Service fronts
+the operator's Prometheus, and Alloy labels logs with `service`, the pod's
 `app.kubernetes.io/name`, so `{service="backend"}` finds the backend's logs. Grafana's
-datasources get production's UIDs, which the rules name. Compose's `containers.json` stays out: it
-reads cAdvisor's Docker Compose labels, so `dashboards/containers.json` is the cluster's own.
+datasources get production's UIDs, which the rules name.
 
 Left out of the chart: Grafana (the one above), Alertmanager and the default rules (the
 alerting is Grafana's, as in production), and the scrape targets k3s does not have

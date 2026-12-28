@@ -13,13 +13,10 @@ V1 is built beside the old site, so the commands arrive one by one. Look at `mak
 
 | Command | From which change on |
 |---|---|
-| `make e2e`, `scripts/ci/boot-check.sh` | Now, against the old site. `boot-check.sh` also runs V1's journeys (`e2e/v1`); the change that brings V1's local stack makes `make e2e` theirs |
-| `make up-dev` | Now, the old site's stack, until V1's local stack replaces it |
+| `make up`, `make e2e`, `make check-web`, `check-api`, `check-engine` | Now. `make e2e` runs V1's journeys (`e2e/v1`) |
+| `scripts/ci/boot-check.sh` | Now, against the old site's images and V1's, with the journeys of both |
 | An app's own scripts (`npm run …`, `python -m …`) | The change that adds `apps/web`, `apps/api` or `apps/engine` |
-| `make up`, `make check-web`, `check-api`, `check-engine` | The change that brings V1's local stack |
 | `make migration` | The first change of step 1 |
-
-Before `make up` exists, start the one app you changed from inside its folder, with a disposable PostgreSQL 18 container if it needs one. Remove what you started.
 
 ## 1. Pick what to run
 
@@ -30,7 +27,7 @@ Before `make up` exists, start the one app you changed from inside its folder, w
 | The engine | Its command against a disposable database, on a clock you set |
 | Documents, rules, skills | A fresh session that uses them |
 
-The stack serves the code of the checkout it was started from: from a worktree, start it there, after copying the main checkout's `.env` (ignored by Git). The site answers on `localhost:3000`, the API on `localhost:4000/api`; wait until `curl -s -o /dev/null -w '%{http_code}\n' localhost:3000/en` says 200. No heavy local run while CI runs, and never two together: they share this machine.
+The stack serves the code of the checkout it was started from: from a worktree, start it there, and again after an edit, since it runs built images. The site answers on `localhost:3000`, the API on `localhost:3000/api`; `make up` returns once both do. One stack at a time: starting it from another checkout replaces the first, on the same database. No heavy local run while CI runs, and never two together: they share this machine.
 
 ## 2. Run the journeys
 
