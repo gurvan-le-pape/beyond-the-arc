@@ -7,9 +7,10 @@ from engine.match import lock
 from engine.shared import database
 
 
-def write(connection):
+def write(connection, halfway=lambda: None):
     with lock.transaction(connection):
         connection.execute("INSERT INTO notes VALUES ('written')")
+        halfway()
 
 
 def cut(connection):
@@ -69,8 +70,6 @@ def test_an_engine_that_lost_its_connection_cannot_write_beside_the_next(notes):
 
 def test_a_write_cut_in_the_middle_leaves_nothing(notes):
     first = lock.connect()
-    with pytest.raises(psycopg.OperationalError), lock.transaction(first):
-        first.execute("INSERT INTO notes VALUES ('half')")
-        cut(first)
-        first.execute("INSERT INTO notes VALUES ('other half')")
+    with pytest.raises(psycopg.OperationalError):
+        write(first, halfway=lambda: cut(first))
     assert notes() == []
