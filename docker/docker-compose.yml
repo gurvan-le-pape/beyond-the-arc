@@ -1,6 +1,7 @@
 # The local stack, started by `make up`: the three apps' images, built from this checkout,
-# and a PostgreSQL 18 of their own. http://localhost:3000 is the site and /api the API,
-# behind the routes and the security headers of the clusters (infra/k8s).
+# and a PostgreSQL 18 of their own, which `migrate` brings up to date first.
+# http://localhost:3000 is the site and /api the API, behind the routes and the security
+# headers of the clusters (infra/k8s).
 #
 # scripts/ci/contracts.py checks two lines of every service:
 # - `init: true`: PostgreSQL ends every connection when a process it did not start exits
@@ -53,7 +54,7 @@ services:
       context: ..
       dockerfile: docker/web/Dockerfile
     init: true
-    cpus: 2
+    cpus: 1.5
     logging: *logging
     environment:
       SENTRY_ENVIRONMENT: local
@@ -73,8 +74,8 @@ services:
     environment:
       DATABASE_URL: postgres://postgres@database:5432/beyond_the_arc
     depends_on:
-      database:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4000/api/health/ready"]
       interval: 5s
@@ -88,6 +89,9 @@ services:
     init: true
     cpus: 1
     logging: *logging
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     # The image has no wget: its own Python asks.
     healthcheck:
       test:
@@ -98,6 +102,20 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
+
+  # Applies the migrations the database does not have yet, then exits.
+  migrate:
+    build:
+      context: ..
+      dockerfile: docker/migrate/Dockerfile
+    init: true
+    cpus: 0.5
+    logging: *logging
+    environment:
+      DATABASE_URL: postgres://postgres@database:5432/beyond_the_arc
+    depends_on:
+      database:
+        condition: service_healthy
 
   database:
     image: postgres:18.7@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc

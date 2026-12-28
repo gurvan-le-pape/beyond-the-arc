@@ -53,6 +53,22 @@ One `npm ci`, then lint, format, types, unit tests and `next build`. A step that
 
 The same steps, with `nest build`. The tests go through HTTP with the database down, and check that nothing about a visitor reaches the logs or Sentry.
 
+Then what needs a PostgreSQL, on one of the job's own: the [migrations](#migrations), and the tests of `apps/api/test/database`. Locally, against the local stack: `make check-database`.
+
+#### Migrations
+
+The SQL comes first, written by hand, and Prisma's schema file is read back from it, never the reverse: Prisma can write neither a CHECK nor a generated column.
+
+1. `make migration NAME=add_clubs` makes `apps/api/prisma/migrations/<date>_add_clubs/migration.sql`. Every CHECK gets a name that says its rule: a refused row is known by that name alone.
+2. `make migration` applies every migration to an empty database, made for this and dropped after, then updates `apps/api/prisma/schema.prisma` with `prisma db pull` and requires `prisma migrate diff` to find nothing. The data of the local stack is not touched.
+3. `make up` applies it to the local stack.
+
+Both refuse a `DATABASE_URL` whose host is not `localhost` or the Compose service `database`. CI runs the second with `scripts/migration.sh --check`, where a schema file that differs fails instead of being updated. It also refuses a CHECK left with the name PostgreSQL gives, and what squawk calls unsafe on a table in use: an index built without `CONCURRENTLY`, a rule added without `NOT VALID`, a column dropped or renamed, no `lock_timeout`. When squawk is wrong about one statement, `-- squawk-ignore <rule>` above it, with the reason.
+
+- **A file is not a transaction.** Prisma runs each statement on its own, so one that fails leaves the ones before it applied. `BEGIN` and `COMMIT`, which a new file already has, make it whole. `CREATE INDEX CONCURRENTLY` goes outside them.
+- **An applied migration is never read again.** Edited before it is merged, it must be applied anew: `prisma migrate reset`, on the local database only. Edited after, `contracts` refuses it.
+- **`ADD CONSTRAINT … NOT NULL … NOT VALID` makes the whole file one transaction,** which keeps its locks to the end. On a table that holds data, add a rule in one migration and validate it in the next.
+
 ### engine
 
 On Python 3.14 with `requirements-dev.txt`: ruff, import-linter (`apps/engine/.importlinter`: `season` and `match` share only `shared`) and pytest, each run even if an earlier one failed. The tests start the two commands as the image does, against a Sentry of their own, and read everything it receives.
@@ -75,7 +91,7 @@ Pull requests only: `scripts/ci/secret-scan.sh`, gitleaks over each commit, so t
 
 #### Advisories
 
-`scripts/ci/audit.sh` fails on a known advisory in what V1 ships: high or critical for `web` and `api` (`npm audit --omit=dev`), any for the engine (`pip-audit`, which gives no level). It runs on `main` too, before the images are pushed, and in `audit.yml` every Monday. An advisory published today can therefore stop an unrelated change: the update comes first. A registry that does not answer fails the step as well: run the job again.
+`scripts/ci/audit.sh` fails on a known advisory in what V1 ships: high or critical for `web`, `api` (`npm audit --omit=dev`) and the Prisma CLI of the `migrate` image, any for the engine (`pip-audit`, which gives no level). It runs on `main` too, before the images are pushed, and in `audit.yml` every Monday. An advisory published today can therefore stop an unrelated change: the update comes first. A registry that does not answer fails the step as well: run the job again. When a package pins one with an advisory, as Prisma does `effect` and `mysql2`, `overrides` in the app's `package.json` names the fixed version; it goes once the package has moved.
 
 ### infra
 
@@ -93,7 +109,7 @@ It runs on pull requests and on Mondays at 07:00 UTC, because a newly published 
 
 ### images-check, images
 
-Both use the composite action `.github/actions/build-images`: build the production images (`scripts/ci/images.sh`) on the host Docker daemon, whose layer cache outlives the job, scan them with `scripts/ci/trivy-scan.sh` (see [Image scan](#image-scan)), then start them with `scripts/ci/boot-check.sh`. That script starts `web` and requests its two pages. `api` starts on an empty `postgres:18.7`, must be ready, then must say it is not once that database stops. `engine` runs `season` to its end, then `match`, which must answer `/health` and `/metrics` and stop when asked. A container that exits or doesn't answer within 60 s fails the job, which prints its logs. To run it locally, from the repo root: `scripts/ci/boot-check.sh`.
+Both use the composite action `.github/actions/build-images`: build the production images (`scripts/ci/images.sh`) on the host Docker daemon, whose layer cache outlives the job, scan them with `scripts/ci/trivy-scan.sh` (see [Image scan](#image-scan)), then start them with `scripts/ci/boot-check.sh`. That script starts `web` and requests its two pages. `migrate` runs on an empty `postgres:18.7`, then `api` starts on it, must be ready, then must say it is not once that database stops. `engine` runs `season` to its end, then `match`, which must answer `/health` and `/metrics` and stop when asked. A container that exits or doesn't answer within 60 s fails the job, which prints its logs. To run it locally, from the repo root: `scripts/ci/boot-check.sh`.
 
 Then the action runs the end-to-end journeys (`E2E=1`): Playwright runs `e2e/` in its own image, for desktop and mobile viewports, through a Traefik that reads its cluster's own headers file (`infra/k8s/v1/base/security-headers.yaml`), so a header lost or a content policy that blocks the site's own scripts or error reports fails the pull request. Every test fails on an uncaught exception in the page or a 5xx response. Runs never retry: a test that fails once has a defect to find, in the app or in the test. Locally, from the repo root: `E2E=1 scripts/ci/boot-check.sh`. Against the local stack (`make up`): `make e2e`. The `verify` skill (`.claude/skills/verify/`) covers when to use which, and how to check a change's own effect.
 
@@ -104,7 +120,7 @@ A run has exactly one of the two:
 - **`images-check`**, everywhere but `main`, has no secret and no write access, and removes its images.
 - **`images`**, on `main`, runs in the `build` environment, which accepts `main` and `v0` only, and fails if `SENTRY_AUTH_TOKEN` is not set there. It starts once the other required jobs have passed, and is skipped, which fails `gate`, if one has not: nothing is published, staging keeps its version, and re-running the failed jobs publishes the images if they pass. It pushes each image as `:<commit sha>` once they all started, checks that the digest in the registry is the one that was started, and moves each image's `latest` tag to that digest. The images name the commit as theirs (`/version.json`, Sentry's release). `deployment: false` keeps it out of the deployments list; the environment's branch restriction still applies.
 
-`web`, `api` and `engine` (`docker/web/Dockerfile`, `docker/api/Dockerfile`, `docker/engine/Dockerfile`) are the images. `web` takes `SENTRY_AUTH_TOKEN` as a BuildKit secret, never a build arg, which would persist in the pushed image. A secret is not part of the layer cache's key, so its `GIT_SHA` build arg, which Sentry's reports name, gives each commit its own build: `main` never reuses a pull request's, whose source maps never reached Sentry. A failed upload fails its build: the cache would otherwise keep a build whose errors Sentry cannot read.
+`migrate`, `web`, `api` and `engine` (one Dockerfile each, under `docker/`) are the images. `migrate` is pushed first, so that no cluster can take new code before its migrations. `web` takes `SENTRY_AUTH_TOKEN` as a BuildKit secret, never a build arg, which would persist in the pushed image. A secret is not part of the layer cache's key, so its `GIT_SHA` build arg, which Sentry's reports name, gives each commit its own build: `main` never reuses a pull request's, whose source maps never reached Sentry. A failed upload fails its build: the cache would otherwise keep a build whose errors Sentry cannot read.
 
 The first push of a new image is refused (`denied`) once it has created the package, empty: rerun the failed job.
 

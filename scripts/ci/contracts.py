@@ -22,7 +22,6 @@ PLANNED = {
     "docs/engine.md",
     "docs/load-tests/",
     "docs/openapi.json",
-    "make migration",
 }
 
 

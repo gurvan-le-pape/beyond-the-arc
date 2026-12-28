@@ -1,0 +1,14 @@
+# The PostgreSQL of scripts/ci/.postgres-image.
+pg_version = "18.0"
+# `assume_in_transaction` stays off: Prisma runs each statement on its own unless the
+# file says BEGIN.
+excluded_rules = [
+  # Prisma runs a file once and records it.
+  "prefer-robust-stmts",
+  # The columns are as small as their values, on purpose: these tables grow by the play.
+  "prefer-bigint-over-int",
+  "prefer-bigint-over-smallint",
+  "prefer-text-field",
+  # Validating a rule on a large table takes minutes, and blocks nobody.
+  "require-statement-timeout",
+]

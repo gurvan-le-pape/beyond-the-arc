@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Starts the production images, the API on an empty PostgreSQL, and checks that they
-# answer. Lint, tests and the application builds run with dev dependencies and never
-# start anything, so they miss a crash at startup and a package or a file an image does
-# not ship. Run from the repo root:
+# Starts the production images, the API on a PostgreSQL that `migrate` has just filled, and
+# checks that they answer. Lint, tests and the application builds run with dev dependencies
+# and never start anything, so they miss a crash at startup and a package or a file an image
+# does not ship. Run from the repo root:
 #
 #   scripts/ci/boot-check.sh [<image-prefix> <tag>]
 #
@@ -79,10 +79,20 @@ wait_for "$web" http://127.0.0.1:3000/en
 wait_for "$web" http://127.0.0.1:3000/fr
 serves_commit "$web" http://127.0.0.1:3000/version.json
 
-# The API on an empty database: ready with it, not ready once it stops, alive
-# all along.
+# The migrations on an empty database, then the API: ready with it, not ready once it
+# stops, alive all along.
 docker run -d --name "$database" --network "$network" \
   -e POSTGRES_PASSWORD=boot -e POSTGRES_DB=boot "$(< scripts/ci/.postgres-image)" > /dev/null
+elapsed=0
+# Over TCP: while it initialises, the server listens on its Unix socket only.
+until docker exec "$database" pg_isready -q -h 127.0.0.1 -U postgres -d boot; do
+  elapsed=$((elapsed + 1))
+  [ "$elapsed" -lt "$timeout_seconds" ] || fail "PostgreSQL does not start" "$database"
+  sleep 1
+done
+# As on the cluster: nothing to write but /tmp.
+docker run --rm --network "$network" --read-only --tmpfs /tmp -e HOME=/tmp \
+  -e DATABASE_URL="postgres://postgres:boot@$database:5432/boot" "$prefix/migrate:$tag"
 docker run -d --name "$api" --network "$network" \
   -e DATABASE_URL="postgres://postgres:boot@$database:5432/boot" "$prefix/api:$tag" > /dev/null
 wait_for "$api" http://127.0.0.1:4000/api/health/ready

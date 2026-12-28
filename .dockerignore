@@ -7,6 +7,7 @@
 !apps/engine
 **/node_modules
 **/dist
+**/prisma/generated
 **/.next
 **/coverage
 **/__pycache__

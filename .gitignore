@@ -24,6 +24,9 @@ coverage/
 .DS_Store
 Thumbs.db
 
+# Prisma's generated client
+apps/api/prisma/generated/
+
 # Logs
 *.log
 npm-debug.log*

@@ -81,7 +81,7 @@ class Audit(unittest.TestCase):
             requirements.flush()
             code, output = run("audit.sh", requirements.name, PATH=self.npm(json.dumps(report)))
         self.assertEqual(code, 1, output)
-        self.assertIn("apps/web ships a package with a high advisory", output)
+        self.assertIn("web ships a package with a high advisory", output)
         self.assertIn("pip-audit refuses", output)
         self.assertRegex(output, r"urllib3 +1\.24\.1")
 
@@ -103,7 +103,7 @@ class Audit(unittest.TestCase):
         self.assertEqual(code, 1, output)
         self.assertIn(f"pip-audit refuses {bad}", output)
         self.assertNotIn(f"pip-audit refuses {good}", output)
-        self.assertNotIn("apps/web", output)
+        self.assertNotIn("web", output)
 
     def test_no_python_file_is_not_a_clean_result(self):
         code, output = run("audit.sh", "python")

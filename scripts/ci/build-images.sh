@@ -20,6 +20,7 @@ docker build -f docker/web/Dockerfile \
   --build-arg "GIT_SHA=$tag" \
   --secret id=sentry_auth_token,src="$secrets/sentry_auth_token" \
   -t "$prefix/web:$tag" .
+docker build -f docker/migrate/Dockerfile -t "$prefix/migrate:$tag" .
 docker build -f docker/api/Dockerfile --build-arg "GIT_SHA=$tag" -t "$prefix/api:$tag" .
 docker build -f docker/engine/Dockerfile --build-arg "GIT_SHA=$tag" -t "$prefix/engine:$tag" .
 
