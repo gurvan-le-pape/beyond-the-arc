@@ -11,6 +11,10 @@ STOPPING_SHARE = 0.24
 SMALLEST_TEAM = 8
 LARGEST_TEAM = 12
 
+# The numbers on a club's set of shirts, one for each player of a full team. Chosen here: the
+# database takes 0 to 99.
+SHIRTS = range(4, 16)
+
 # The teams entered in 2024-25 by the 267 clubs of three committees, Loire-Atlantique, Vendée
 # and Morbihan, whose reports print them. For U21, 35 teams of men and none of women, not used:
 # the players of 18 to 20 are counted below, and make about half as many teams.
@@ -26,7 +30,7 @@ TEAMS_ENTERED = {
 AGED_18_TO_20 = {"male": 206 / 69, "female": 156 / 69}
 # The part of them who play with the seniors, whose teams above hold them already: every
 # woman, and the men whose club has too few for a U21 team. The men's part is chosen here,
-# and close to what the first season's clubs then give (about 80%).
+# and close to what the first season's clubs then give (about three in four).
 WITH_SENIORS = {"male": 0.8, "female": 1}
 # The players behind each team entered. Chosen here, near the top of what a team holds.
 PLAYERS_PER_TEAM = 11.3

@@ -40,9 +40,10 @@ class Player:
 
 @dataclass(frozen=True, slots=True)
 class Registration:
-    """A player's season at a club, before the teams are made.
+    """A player's season at a club.
 
-    So a man of 18 to 20 is U21 here, whether or not the club can make a U21 team.
+    Until the teams are made, a man of 18 to 20 is U21, whether or not the club can make a
+    U21 team.
     """
 
     player: Player

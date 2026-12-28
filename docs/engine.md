@@ -23,7 +23,7 @@ A player's category comes from the birth year and the gender, and holds for the 
 
 U13, U15 and U18 are a league's own limits for 2025-26, U11 follows from the federation's, U21 and Seniors from U18. Women have no U21: Loire-Atlantique, Vendée and Morbihan, whose entries for 2024-25 were read, had no team of them.
 
-A man of 18 to 20 whose club has no U21 team plays, and is registered, with the seniors. That depends on the club, so it is decided when the teams are made.
+A man of 18 to 20 whose club has no U21 team plays, and is registered, with the seniors. That depends on the club, so it is decided when [the teams](#the-teams) are made.
 
 Only the youngest age of each category is written, so two can neither overlap nor leave a gap: a player who grows older leaves a category once, for exactly one other.
 
@@ -42,6 +42,18 @@ Later seasons continue the one before. The first has nothing to continue, so `se
 **Always the same ones.** The same clubs and season give the same players, so a trial run shows exactly what the real one will write.
 
 **Names of their time.** A first name is drawn among those most given in France around the year of birth, so a girl of ten is rather Jade than Aurélie. First and last names are INSEE's, kept in `season/names.json`: 150 first names for each five birth years, and the 3,000 most common last names of people born from 1971 to 2000, without a few that would hurt. Nobody has the same name as someone else in the club.
+
+## The teams
+
+`season/teams.py` shares the players of each club, by category, women and men apart. Every season goes through the same steps.
+
+1. **Who plays with whom.** The men of 18 to 20 make U21 teams if they are eight or more in the club. Fewer, they play with the seniors.
+2. **How many teams.** Teams have 8 to 12 players, and everybody is in one as long as such teams can hold them: 19 players make 11 and 8. Seven or fewer make no team, and 13 to 15 leave one to three out.
+3. **Who is in which.** The first team takes the best of each position, two of each or one if it has fewer than ten players, then the best of the others. It keeps a player of each position for the teams after it, unless it would lack the position itself. The next team does the same with those left.
+4. **Who changes club.** Those left out look, the best first, for a club of their department whose teams have room, and join the one that is shortest of their position. No club makes a new team for them. A man of 18 to 20 looks for a U21 team first, then for seniors in a club without a U21 team. Nobody joins a club where someone has the same name.
+5. **Shirts.** From 4 to 15, drawn at random.
+
+Those who find no club stay registered at their own, without a team or a shirt. In a first season of the 3,753 clubs, that is about 2 players in 100, most of them girls and women, whose clubs have fewer players. One player in eight changes club before that season starts, and the smallest clubs, about 6 in 100, are left without a team.
 
 ## Ranking
 
@@ -72,4 +84,4 @@ The season is the one just closed, the rules version that of the season being ma
 
 ## Settings
 
-The numbers of the simulation that can be changed are in `src/engine/shared/settings.py`, each with where it comes from, or the fact that it was chosen here: the share of players who stop each summer, the size of a team, the players of an average club, heights, the chance of a forfeit.
+The numbers of the simulation that can be changed are in `src/engine/shared/settings.py`, each with where it comes from, or the fact that it was chosen here: the share of players who stop each summer, the size of a team, the shirts, the players of an average club, heights, the chance of a forfeit.
