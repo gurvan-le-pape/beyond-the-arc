@@ -79,7 +79,7 @@ The way back in when SSH is unusable is the Hetzner console. It types as a **US 
 | Namespace | What runs there |
 |---|---|
 | `bta` | on production only: the released site and its PostgreSQL Cluster, from the branch `v0` |
-| `v1` | on staging only: `web`, `api` and `engine` Deployments, and the `database` PostgreSQL Cluster |
+| `v1` | on staging only: `web`, `api` and `engine` Deployments, the `migrate` Job and the `database` PostgreSQL Cluster |
 | `argocd` | Argo CD and Image Updater |
 | `cnpg-system` | the CloudNativePG operator and the Barman Cloud Plugin |
 | `cert-manager` | cert-manager and the Cloudflare token |
@@ -88,7 +88,7 @@ The way back in when SSH is unusable is the Hetzner console. It types as a **US 
 
 The full inventory, with every chart's pinned version, is `infra/k8s/README.md`.
 
-**The application.** `web` and `api` roll one pod at a time, the new one ready before the old one stops, and a stopping pod keeps serving for five seconds while it leaves the Service. `engine` is one replica with the `Recreate` strategy, so two never run at once. Every pod runs as its image's non-root user, with a read-only root filesystem, no capability and no service account token. The API's password is sealed, and its database role may do nothing that no migration granted.
+**The application.** `web` and `api` roll one pod at a time, the new one ready before the old one stops, and a stopping pod keeps serving for five seconds while it leaves the Service. `engine` is one replica with the `Recreate` strategy, so two never run at once. All three wait, at each deploy, for the `migrate` Job to succeed. Every pod runs as its image's non-root user, with a read-only root filesystem, no capability and no service account token. The API's password is sealed, and its database role may do nothing that no migration granted.
 
 **Secrets** are committed sealed to each cluster's Sealed Secrets key ([ADR 0005](./adr/0005-secrets-sops-and-sealed-secrets.md)). The controller's key never renews on its own, and its backup, age-encrypted, is on the maintainer's machine and on R2 (`infra/k8s/sealed-secrets-key.sh`).
 

@@ -33,11 +33,29 @@ patches:
             isWALArchiver: true
             parameters:
               barmanObjectName: r2
-# main at 17d81620.
+# The Job is a hook, whose changes alone start no sync: its image, named on the API too, does.
+# Otherwise a new one that reached the Application after the programs' would wait for the
+# next commit. Here and not in the base, whose images are not the final ones yet.
+replacements:
+  - source:
+      kind: Job
+      name: migrate
+      fieldPath: spec.template.spec.containers.0.image
+    targets:
+      - select:
+          kind: Deployment
+          name: api
+        fieldPaths:
+          - metadata.annotations.migrate-image
+        options:
+          create: true
+# main at 1a5e292e.
 images:
+  - name: ghcr.io/gurvan-le-pape/beyond-the-arc/migrate
+    digest: sha256:68e8b4560f86ca6192029608f4f407d733dd65eb92b349c0f2fcab281b9c7816
   - name: ghcr.io/gurvan-le-pape/beyond-the-arc/api
-    digest: sha256:eb732de2ce8baac508c20c6ba2184e3c34c2004927fc2d60497fb21aed15860b
+    digest: sha256:bbb25c8fe4d39a7482da3ae24015cc0c799eb926c9e2a70f402de3417e57a785
   - name: ghcr.io/gurvan-le-pape/beyond-the-arc/web
-    digest: sha256:b2c3d47ff4faf43d41ff636021998f0fb0d5adb1a581aea1a8fbb67e57dea1d1
+    digest: sha256:b0434aee361b8f4b6c6d13dbbd40fcb4b9b627c4c4dddce3fc64ccadd1fa0f6e
   - name: ghcr.io/gurvan-le-pape/beyond-the-arc/engine
-    digest: sha256:da0ab1ade8254794643e478add91c8c6f0b2fa00de7122c9bd3abdc6f3762731
+    digest: sha256:429f111cc00cd5b67779a34296695f0b1a892a3cb3febd4aad79489058f3e9af

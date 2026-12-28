@@ -6,6 +6,8 @@ metadata:
   labels:
     app.kubernetes.io/name: web
     app.kubernetes.io/part-of: beyond-the-arc
+  annotations:
+    argocd.argoproj.io/sync-wave: "2" # after the migrations (migrate.yaml)
 spec:
   replicas: 1
   revisionHistoryLimit: 3

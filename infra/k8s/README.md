@@ -26,7 +26,7 @@ Traefik, ServiceLB, local-path storage and metrics-server, and its SQLite datast
 | `root.yaml` | the root Application, which renders `apps/` |
 | `apps/` | the app of apps: a chart with one Application per component; `values-production.yaml` and `values-staging.yaml` are what those two run |
 | `argocd/values.yaml` | the argo-cd chart's values, for the install and for every sync after it |
-| `v1/` | the application, V1, on staging only: its three programs, its PostgreSQL and that database's backups |
+| `v1/` | the application, V1, on staging only: its three programs, its PostgreSQL, the Job that migrates it and that database's backups |
 | `sealed-secrets-key.sh` | backs up the Sealed Secrets controller's keys, encrypted, here and on R2 |
 | `issuers/` | the certificate issuers, and per cluster the Cloudflare token they use, sealed |
 | `observability/` | Grafana, Loki, the blackbox exporter, Alloy and the scrape targets: a base and one overlay per cluster |
@@ -182,6 +182,35 @@ CloudNativePG creates the `btadb` database, owned by the `bta` role, and writes 
 credentials and connection strings to the `database-app` Secret; the `postgres` superuser has
 no password and is reached only from inside the pod.
 
+The Job `migrate` (`v1/base/migrate.yaml`) applies the migrations of `apps/api` as `bta`, at
+every deploy: once the database is healthy, and before the programs are updated, which wait
+for it to succeed. A migration that fails therefore stops the deploy with the old programs
+running. Argo CD tries again ten times, each time with a new Job, whose log then says only
+`P3009`: Prisma refuses to go on until someone has looked. PostgreSQL's log has the error:
+
+```bash
+BTA_CLUSTER=staging infra/k8s/k.sh kubectl -n v1 logs database-1 -c postgres | grep '"ERROR"'
+```
+
+The file is merged and cannot change. Correct what stopped it, the data or a lock, undo by
+hand what it had already done if it has no `BEGIN`, then mark it as undone:
+
+```bash
+BTA_CLUSTER=staging infra/k8s/k.sh kubectl -n v1 exec database-1 -c postgres -- psql -d btadb \
+  -c "UPDATE _prisma_migrations SET rolled_back_at = now() WHERE finished_at IS NULL"
+```
+
+It runs again at the next sync. After its ten tries, Argo CD waits for another commit: start
+one by hand.
+
+```bash
+BTA_CLUSTER=staging infra/k8s/k.sh kubectl -n argocd patch application v1 \
+  --type merge -p '{"operation":{"sync":{}}}'
+```
+
+After a change to the database's own settings, the first tries of a sync can fail while it
+restarts: the programs wait for a healthy database.
+
 It is empty until V1's migrations and engine fill it. The API
 logs in as `bta_api`, a role that may do nothing more until a migration grants it something;
 its password is the sealed `database-api` Secret.
@@ -223,7 +252,7 @@ The images are the ones CI built, started and pushed for a commit, tagged with i
 are public on GHCR, so the cluster pulls them with no credential. Argo CD Image Updater
 (`apps/templates/image-updater.yaml`) moves the cluster to the newest by itself: every two
 minutes it finds the most recently built (`imageUpdater.allowTags` in `apps/values.yaml`) and
-writes the three images into the `v1` Application, not into Git. The digests in
+writes the four images into the `v1` Application, not into Git. The digests in
 `v1/staging/kustomization.yaml` are the floor a recreated Application starts from, until the
 updater's next pass. `argocd app get v1` shows the commit deployed.
 
