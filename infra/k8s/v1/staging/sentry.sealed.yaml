@@ -1,0 +1,21 @@
+# The Sentry addresses the API and the engine send their errors to: the `api` and `engine`
+# keys, for the projects bta-api and bta-engine. Sealed to this cluster's Sealed Secrets key,
+# so only the controller in bta-staging-k3s can decrypt it, and only as the sentry Secret in
+# v1. Sealed again from a file of `api=` and `engine=` lines:
+#   BTA_CLUSTER=staging ./k.sh sh -c 'kubectl create secret generic sentry
+#     --namespace v1 --from-env-file=/dev/stdin --dry-run=client -o json |
+#     kubeseal --format yaml' < ~/.config/bta-k8s/sentry-staging.env
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: sentry
+  namespace: v1
+spec:
+  encryptedData:
+    api: AgBOB/4aDNpRmcj33OZJzp9mjlKdBErnlgFzsAogulKx0v0qjt2wnyIN6gsJV3S7VnVd5PCqfZHq9qTwi/coFhTHQkrD6eQr89dDooyqlcWl///U58KIqU7GJeESMBvHkYfogp+12GH3HlMGS2eD3jK2FPV6sTCs+1o3v+d7cIGZS6u5LQ1DwmKn+WZq3nkvxcaJuSGuLUpUIbQudQAmUIxv23kGGmqxrj/DqZJIxQhGWI/7zQi0KoT329lQGZPU1AXKNAMTh5vj0Fq7O3Rue8ZKpLtFkdd6cfI40YkxWCAwQtytUW9g60CoWLKs95so+uFJkU9/YUbOxo8ql0bYydaVG9oFYibv1mAO8MVkrLEzXMQt9V7eSDo0q3bcl1FKMZgH8JTooU06pXAH8/W2Y3+QrWI8CylVCptBuEv5Ohd0vxdkY5qLywE0lwIcfLKTCOc+kY2vanu7m447QTHNtfYyRW90uqMgekqwbDtHDKytZo6147L0zfecWe4Ez7byei9sfz5Z2qL+PfPqUMbTSEfpCvm7GBmJekav9qebHDaQx/2sk7n7Juhiltz0rLOILpKgxR5K0uQYNs3fwRyx0XZV8UPn2+dvrf9jJYozno855xQbjofpQC4hjsQvvT1Xeu0gB5L14CbmbKEx418Z06ezcbAag2UUJloYLlVXYMPrvArjZ3kW4WxiI0W+rSKdpY7k6o7mWUfqvHc2rPMtQ/QtYYVNfx9k+d+s+YYyyEJqmyhs98aKr5PL2gj207reue5cj3bnqCDw2wRVChKSFiXcl7eimUh/MKeZGT8qfE9q4IyOQwXl0WVmZYZGHTDJBw==
+    engine: AgA3VZNGTdF2sINWjJ0LBBhjjVDpRVN3jcqW9dG/uRbBM/gEMP33D1eGUptrN7Vc/f/Deq5JkjqihHl20AeS24DA1N2HtuHtWlmVJ6avuBCS3TPuZ8KqOUyPwijiGAS/PHUJNOKs+QekzwPL4aeePOVRqYMPOQJAJq6Un12zcL/wcwsQ9nxuwfN7e5Q2SVtLXJ0q3rh/Pn10Jd57vRY7TD59fpHSpJ0+DKG44CMBifEEkyZlbZeeR535DWjIvAC73fG1/6vmipIkO8UdNfrBCRhylXxPivXl7TZ2I2sAjTIo27G0LRlEG51W8+8K8uNwyNpgWcUwrY23eJrX6VZ9svvQ/MhppQBfewZz7fpZE0ieJYLhtlEOnFSNPeRLTXmiUwyg3QVKMklz0JU42O++MDZaSRNNyGnzztk6Drmc0r5cp9/aT0ux9OQUj2JeWTvDCMiepJvn8wFAYF66ghFzxORxsnXD8LEtIlyahud5cMlEP074AlnabiKiUWd3W/MZiMCh/GDOXVHjR4o3/El4C6dQ7ZbVa0VnzbBWvyWUBwD6fsgVB6Ls25KDxezd85nH11wqDlvlq3Mf1IXyNr2diZZ/oyYcTmtztQZa0tZwvjznkY8qGx/LLLU1fMuyRielXa10owtYR/ETYdyb6rA1gxd8RkUD3xYgmRoLVhZ9lX5qKCtgxzd2jY80HNj8G05FhjhuH2GFE0Jzb4KlxpsLX2n+kHjSgmfPdsgC1+IQ7+xoEiUd9LwMwUphlJ1IE1NEAQYcuAHFAx6AduuCiAXhRFp7P+Y8PAMJv/OoTaZHsiMGz9hgM2xtkr/BpYBWP8gcDA==
+  template:
+    metadata:
+      name: sentry
+      namespace: v1

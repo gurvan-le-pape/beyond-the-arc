@@ -250,9 +250,10 @@ production's database.
 
 `v1/base/` holds `web` (the site, port 3000), `api` (port 4000) and `engine` (its `match`
 command; `/health` and `/metrics` on port 9100, for the cluster only). `v1/staging/` adds the
-Ingress, the image digests and the `app` ConfigMap. Neither the API nor the
-engine sends anything to Sentry until a `sentry` Secret holds their addresses (`api`,
-`engine`).
+Ingress, the image digests, the `app` ConfigMap and the sealed `sentry` Secret, the addresses
+the API and the engine send their errors to (`v1/staging/sentry.sealed.yaml`). A program reads
+its address when it starts, so a changed one counts from its next start. Without the Secret
+both run the same and send nothing.
 
 The images are the ones CI built, started and pushed for a commit, tagged with its SHA. They
 are public on GHCR, so the cluster pulls them with no credential. Argo CD Image Updater
