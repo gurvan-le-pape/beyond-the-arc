@@ -60,10 +60,10 @@ const sample = [
   "1507 | CVL0045090 | Loiret | Sermaises Basket Club | Sermaises | SERMAISES BASKET CLUB, 45300 SERMAISES | Sermaises | 48.296058 | 2.208083",
   "2073 | NAQ0040117 | Landes | Basket Club Parentis en Born | Parentis-en-Born | 184 RUE DU CAPCHOT, 40160 PARENTIS-EN-BORN | Parentis-en-Born | 44.355095 | -1.068395",
   "2629 | NAQ0016003 | Charente | Valechel Basket Ball | Valechel | Route du Stade, 16410 DIRAC | Dirac | 45.609400 | 0.236033",
-  "3029 | BRE0035108 | Ille-et-Vilaine | Val d’Izé | Val-d’Izé | 14 Rue Jean Leduby, 35450 VAL-D'IZE | Val-d’Izé | 48.180052 | -1.300832",
-  "3064 | OCC0031090 | Haute-Garonne | FR Lavernose Lacasse | FR Lavernose Lacasse | PLACE DE LA MAIRIE, 31410 LAVERNOSE-LACASSE | Lavernose-Lacasse | 43.396423 | 1.261803",
-  "3347 | NAQ0033010 | Gironde | Biganos Basket Club | Biganos | MAIRIE, 33380 BIGANOS | Biganos | 44.638587 | -0.974528",
-  "3487 | ARA0063067 | Puy-de-Dôme | Union Sportive ASM Beaumont Basket-Ball | Beaumont ASM | 85 Boulevard Leon Jouhaux, 63100 CLERMONT-FERRAND | Clermont-Ferrand | 45.786671 | 3.107055",
+  "3027 | BRE0035108 | Ille-et-Vilaine | Val d’Izé | Val-d’Izé | 14 Rue Jean Leduby, 35450 VAL-D'IZE | Val-d’Izé | 48.180052 | -1.300832",
+  "3062 | OCC0031090 | Haute-Garonne | FR Lavernose Lacasse | FR Lavernose Lacasse | PLACE DE LA MAIRIE, 31410 LAVERNOSE-LACASSE | Lavernose-Lacasse | 43.396423 | 1.261803",
+  "3345 | NAQ0033010 | Gironde | Biganos Basket Club | Biganos | MAIRIE, 33380 BIGANOS | Biganos | 44.638587 | -0.974528",
+  "3484 | ARA0063067 | Puy-de-Dôme | Union Sportive ASM Beaumont Basket-Ball | Beaumont ASM | 85 Boulevard Leon Jouhaux, 63100 CLERMONT-FERRAND | Clermont-Ferrand | 45.786671 | 3.107055",
 ];
 
 describe("the real leagues, committees and clubs", () => {
@@ -76,7 +76,7 @@ describe("the real leagues, committees and clubs", () => {
   it.each([
     ["leagues", 13],
     ["committees", 96],
-    ["clubs", 3762],
+    ["clubs", 3757],
   ])("%s are numbered from 1 to %i", async (table, count) => {
     const { rows } = await database.client.query(
       `SELECT count(*)::int, min(id), max(id) FROM ${table}`,
@@ -88,7 +88,7 @@ describe("the real leagues, committees and clubs", () => {
     const { rows } = await database.client.query(
       "SELECT md5(string_agg(id || code, ',' ORDER BY id)) AS numbers FROM clubs",
     );
-    expect(rows).toEqual([{ numbers: "cb6aaa4a5e2d1cfdf58e5298b774e435" }]);
+    expect(rows).toEqual([{ numbers: "824286804c85fed94b07e484bf71f988" }]);
   });
 
   // Two clubs exchanged would pass every other test. A name corrected by a later migration
@@ -98,7 +98,7 @@ describe("the real leagues, committees and clubs", () => {
       `SELECT md5(string_agg(concat_ws('|', id, committee_id, name, short_name, address,
          postcode, town, latitude, longitude), ',' ORDER BY id)) AS clubs FROM clubs`,
     );
-    expect(rows).toEqual([{ clubs: "668f0b0ba47ade38cd224e32ae135eb8" }]);
+    expect(rows).toEqual([{ clubs: "500ad6cb7f642612f9113f68b1acc892" }]);
   });
 
   it("give each club its own name, address and place", async () => {

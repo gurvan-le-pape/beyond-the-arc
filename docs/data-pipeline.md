@@ -6,7 +6,7 @@ The programs that fetched and placed them are not on this branch. The links belo
 
 ## What it holds
 
-13 leagues, one per region of metropolitan France, 96 committees, one per department, and 3,762 clubs, each with its FFBB code, name, address, town and position. One migration of this branch loads them, `apps/api/prisma/migrations/20261228133535_real_leagues_committees_clubs`. No phone number and no e-mail: those are the federation's to publish. The address is the one the federation prints for the club's post. For nine clubs it names a person: only the postcode and the town are kept. For nine others it gives a flat's number, left out.
+13 leagues, one per region of metropolitan France, 96 committees, one per department, and 3,757 clubs, each with its FFBB code, name, address, town and position. One migration of this branch loads them, `apps/api/prisma/migrations/20261228133535_real_leagues_committees_clubs`. No phone number and no e-mail: those are the federation's to publish. The address is the one the federation prints for the club's post. For nine clubs it names a person: only the postcode and the town are kept. For nine others it gives a flat's number, left out.
 
 ## How it was fetched
 
@@ -31,11 +31,11 @@ The federation lists more than clubs under "clubs". [`excluded_clubs.csv`](https
 
 ## What this branch keeps, and how it writes it
 
-The released site holds 3,804 clubs. Here a club has an address, a town and a position, all required: the 34 without a position and 8 more without an address are left out, which leaves every committee with clubs. The rest are numbered from 1 in the order they had. Those numbers are in the site's addresses, so they never change and never pass to another club.
+The released site holds 3,804 clubs. Here a club has an address, a town and a position, all required: the 34 without a position and 8 more without an address are left out, as are 5 entries that are no clubs: three All Star Games (`IDF0075023`, `IDF0075029`, `IDF0093043`), "EQUIPE" (`NAQ0033148`) and "VALENCIENNOIS" (`HDF0059505`). Every committee still has clubs. The rest are numbered from 1 in the order they had. Those numbers are in the site's addresses, so they never change and never pass to another club.
 
 The federation writes most names in capitals, without accents. Each club gets three spellings, made once and stored:
 
-- **Its town**, as the government's address service spells the commune of that postcode, when it is the same name: 3,678 clubs. The others were read by hand where an accent, an article or a "Saint" was lost or the town named wrongly, or keep the federation's town in normal case.
+- **Its town**, as the government's address service spells the commune of that postcode, when it is the same name: 3,673 clubs. The others were read by hand where an accent, an article or a "Saint" was lost or the town named wrongly, or keep the federation's town in normal case.
 - **Its name**, in normal case, initials in capitals, without what the federation adds in brackets unless it is part of the name. Accents come from the towns and from a list of common words, so a rare name can still lack one.
 - **Its short name**, for lists and scores: the name without "basket", "club" and the initials that many clubs share. Two clubs of one department that would end up with the same one keep their initials, as in "Beuvrages USM" and "Beuvrages ASM". Two pairs stay alike, in Nantes and in Montbard, because the federation gives both clubs the same name.
 
