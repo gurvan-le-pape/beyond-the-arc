@@ -58,7 +58,7 @@
       "groupName": "web"
     },
     {
-      "matchFileNames": ["apps/api/**", "docker/api/**"],
+      "matchFileNames": ["apps/api/**", "docker/api/**", "docker/migrate/**"],
       "matchUpdateTypes": ["minor", "patch", "digest"],
       "groupName": "api"
     },

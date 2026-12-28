@@ -1,0 +1,9 @@
+// Read back from the migrations by `make migration`, never written by hand (docs/ci-cd.md).
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}

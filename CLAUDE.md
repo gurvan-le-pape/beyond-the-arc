@@ -21,6 +21,8 @@ Rules load by path: `.claude/rules/web.md`, `api.md`, `engine.md`, and `shared.m
 ```bash
 make up                 # local stack in Docker Compose
 make check-web          # lint, types, tests, build of one app; also check-api, check-engine
+make check-database     # migrations and what needs a PostgreSQL, against the local stack's
+make migration NAME=x   # a new migration, written by hand; without NAME, tries them all
 make e2e                # journeys against the running stack
 ```
 
@@ -46,7 +48,7 @@ make e2e                # journeys against the running stack
 
 | Never | Why | Checked by |
 |---|---|---|
-| `prisma migrate dev` against anything but the local database | it can drop and recreate data | `make migration` refuses a non-local URL, to write |
+| `prisma migrate dev` against anything but the local database | it can drop and recreate data | `make migration` refuses a non-local URL; `prisma` called by hand, review |
 | Edit a migration once merged | `migrate deploy` silently ignores the edit | `contracts` |
 | Change a cluster by hand, except by a procedure of `docs/operations.md` (promoting a `v0` fix, the way back once the owner has asked for it, replaying a `no_result` match, a restore test); the switch-day acts only with the owner's go | Argo CD owns both clusters; CI holds no cluster access | no credentials in CI, exists; review |
 | Run the season command on production before staging | a season is written once a year and never undone lightly | review |

@@ -101,6 +101,8 @@ jobs:
   api:
     name: API
     runs-on: [self-hosted, wsl]
+    env:
+      PG: api-postgres-gh-${{ github.run_id }}-${{ github.run_attempt }}
     defaults:
       run:
         working-directory: apps/api
@@ -137,6 +139,35 @@ jobs:
       - name: Build
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run build
+
+      # Not `services:`: the runner is itself a container, and a service's port is published
+      # on the Docker host, which is not this job's localhost. Sharing the runner's network
+      # makes it so, and keeps two jobs apart.
+      - name: Start PostgreSQL
+        id: postgres
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          docker run -d --name "$PG" --network "container:$(hostname)" \
+            -e POSTGRES_HOST_AUTH_METHOD=trust "$(cat ../../scripts/ci/.postgres-image)"
+          for _ in $(seq 60); do
+            # Over TCP: while it initialises, the server listens on its Unix socket only.
+            if docker exec "$PG" pg_isready -q -h 127.0.0.1 -U postgres; then exit 0; fi
+            sleep 1
+          done
+          docker logs --tail 50 "$PG"
+          exit 1
+
+      - name: Migrations
+        if: ${{ !cancelled() && steps.postgres.outcome == 'success' }}
+        run: ../../scripts/migration.sh --check
+
+      - name: Database tests
+        if: ${{ !cancelled() && steps.postgres.outcome == 'success' }}
+        run: npm run test:database
+
+      - name: Remove PostgreSQL
+        if: always()
+        run: docker rm -fv "$PG" > /dev/null 2>&1 || true
 
   # ============================================================================
   # ENGINE

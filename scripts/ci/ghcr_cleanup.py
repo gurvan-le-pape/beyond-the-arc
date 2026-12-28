@@ -30,7 +30,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-# The images scripts/ci/images.sh lists.
+# The images scripts/ci/images.sh lists, once an overlay pins them.
 PACKAGES = ("web", "api", "engine")
 KEEP = 30
 KEEP_PROMOTED = 10

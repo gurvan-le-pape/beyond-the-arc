@@ -15,7 +15,7 @@ The commands arrive one by one. Look at `make` and at the app's folder before tr
 |---|---|
 | `make up`, `make e2e`, `make check-web`, `check-api`, `check-engine` | Now |
 | `scripts/ci/boot-check.sh` | Now |
-| `make migration` | The first change of step 1 |
+| `make migration`, `make check-database` | Now |
 
 ## 1. Pick what to run
 

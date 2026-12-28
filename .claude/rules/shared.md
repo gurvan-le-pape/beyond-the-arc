@@ -10,7 +10,7 @@ paths: ["apps/**", "docs/**", "docker/**", "infra/**", "e2e/**", "scripts/**", "
 | Only the engine writes, and never leagues, committees or clubs; the API's role only reads, and not the engine's notes; neither role migrates | integration tests as each real role, after migrations and after a restore, to write |
 | Lists stored in a row are whole: no NULL inside, no empty list of plays, no negative period | a test per refusal, to write |
 | A schema change is a new migration; one already merged is never edited | `contracts` |
-| CHECK constraints, generated columns and partial indexes are hand-written in the migration SQL first, then `prisma db pull` updates the schema file; every CHECK is named | a test per refusal; squawk, to port, for unsafe operations |
+| A migration is hand-written SQL first, then `make migration` reads the schema file back from it; every CHECK is named after its rule | `api` (`scripts/migration.sh --check`): a schema file that differs, a CHECK with PostgreSQL's own name, an operation squawk calls unsafe. That Prisma cannot see a CHECK that is missing: a test per refusal, to write with each |
 | A migration leaves a schema the running release still works with | `images-check` previous release, to port |
 | A migration that must be all-or-nothing says `BEGIN`/`COMMIT` itself | review |
 | The OpenAPI file and the web's generated types are fresh | `contracts`, to port |

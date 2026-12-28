@@ -116,7 +116,7 @@ CI builds the images of `scripts/ci/images.sh` once per commit of `main`, scans 
 
 ## Local development
 
-`make up` builds the images of `web`, `api` and `engine` from the checkout, starts them with a PostgreSQL 18 of their own (`docker/docker-compose.yml`) and returns once the site answers on `http://localhost:3000`. They are the images CI builds, not dev servers: an edit shows after another `make up`, or at once with `npm run dev` inside the app's folder.
+`make up` builds the images of `web`, `api`, `engine` and `migrate` from the checkout, starts a PostgreSQL 18 of their own (`docker/docker-compose.yml`), applies the migrations it does not have yet, starts the three programs and returns once the site answers on `http://localhost:3000`. They are the images CI builds, not dev servers: an edit shows after another `make up`, or at once with `npm run dev` inside the app's folder.
 
 A Traefik in front sends `/api` to the API and the rest to the site, with the security headers of the clusters' own file (`infra/k8s/v1/base/security-headers.yaml`), so `make e2e` runs the same journeys here as on staging. Its routes come from `docker/proxy/routes.sh`, which CI's boot check uses too.
 
@@ -131,7 +131,7 @@ The stack has no Prometheus, Grafana or Loki: those run on production only. The 
 
 ## Images
 
-`docker/web`, `docker/api` and `docker/engine` hold one Dockerfile each. The final image has what runs and nothing that builds, runs as a user without privileges, and carries its commit as `GIT_SHA`. Every base image is pinned by digest.
+`docker/web`, `docker/api`, `docker/engine` and `docker/migrate` hold one Dockerfile each. The final image has what runs and nothing that builds, and runs as a user without privileges. The three programs carry their commit as `GIT_SHA`. `migrate` holds the migrations and the Prisma CLI, which the API's own image does without: it applies them and exits. Every base image is pinned by digest.
 
 ---
 

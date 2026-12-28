@@ -1,6 +1,6 @@
 COMPOSE := docker compose -f docker/docker-compose.yml
 
-.PHONY: up down logs ps psql check-web check-api check-engine e2e
+.PHONY: up down logs ps psql migration check-web check-api check-engine check-database e2e
 
 # Start the local stack, rebuilt from this checkout, and wait until it answers
 # The proxy reads its mounted files only when it starts, and Compose does not see them change.
@@ -23,12 +23,22 @@ ps:
 psql:
 	$(COMPOSE) exec database psql -U postgres beyond_the_arc
 
+# With NAME, a new migration to write by hand. Without, tries them all in a database of
+# their own and reads apps/api/prisma/schema.prisma back from them (scripts/migration.sh)
+migration: apps/api/node_modules/.package-lock.json
+	scripts/migration.sh $(NAME)
+
 # The static checks of one app, as CI runs them
 check-web: apps/web/node_modules/.package-lock.json
 	cd apps/web && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build
 
 check-api: apps/api/node_modules/.package-lock.json
 	cd apps/api && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build
+
+# What the API's checks need a PostgreSQL for: the local stack's, which must be up
+check-database: apps/api/node_modules/.package-lock.json
+	scripts/migration.sh --check
+	cd apps/api && npm run test:database
 
 # npm writes this file at the end of an install: an app is installed again when its
 # lockfile changes.
