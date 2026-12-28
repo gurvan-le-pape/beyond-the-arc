@@ -27,6 +27,22 @@ A man of 18 to 20 whose club has no U21 team plays, and is registered, with the 
 
 Only the youngest age of each category is written, so two can neither overlap nor leave a gap: a player who grows older leaves a category once, for exactly one other.
 
+## The first season's players
+
+Later seasons continue the one before. The first has nothing to continue, so `season/players.py` gives every club its players.
+
+**As many as real clubs have.** The teams that three committees entered in 2024-25, Loire-Atlantique, Vendée and Morbihan, give the average club, at 11.3 players a team, a figure chosen here: 70 boys and men, 54 girls and women, most of them under 18. The three are larger than most, and stand for the whole country. A club's own size is then drawn around that average, since real clubs are very unequal.
+
+**A position for life.** Within an age group, each new player takes the position the club has fewest of, so that its teams can have all five. It never changes, and is kept with the player.
+
+**A level for life.** From 0.7 to 1.3, worked out from the player's number (`shared/players.py`) and kept nowhere. It follows the player from club to club, and nobody gets better or worse with age.
+
+**A height for the season,** the one of 1 September of its first year. It comes from the category and the position, guards at the short end and centres at the tall one.
+
+**Always the same ones.** The same clubs and season give the same players, so a trial run shows exactly what the real one will write.
+
+**Names of their time.** A first name is drawn among those most given in France around the year of birth, so a girl of ten is rather Jade than Aurélie. First and last names are INSEE's, kept in `season/names.json`, and nobody has the same name as someone else in the club.
+
 ## Ranking
 
 A pool's table and the order of its level teams are worked out in one place, `shared/ranking.py`, and only for a pool whose every match is over: a match that is missing, doubled or without a valid result is refused.
@@ -56,4 +72,4 @@ The season is the one just closed, the rules version that of the season being ma
 
 ## Settings
 
-The numbers of the simulation that can be changed are in `src/engine/shared/settings.py`, each with where it comes from, or the fact that it was chosen here: the share of players who stop each summer, the size of a team, the chance of a forfeit.
+The numbers of the simulation that can be changed are in `src/engine/shared/settings.py`, each with where it comes from, or the fact that it was chosen here: the share of players who stop each summer, the size of a team, the players of an average club, heights, the chance of a forfeit.
