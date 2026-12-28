@@ -2,11 +2,11 @@
 
 The leagues, committees and clubs of Beyond The Arc are real: they come from the public site of the French basketball federation (FFBB). Everything else, seasons, teams, players and matches, is generated. This page says how the real part was fetched, cleaned and placed on the map, and how to do it again.
 
-The programs that did it are not on this branch. The links below open them at one commit of the branch `v0`, the released site.
+The programs that fetched and placed them are not on this branch. The links below open them at one commit of the branch `v0`, the released site.
 
 ## What it holds
 
-13 leagues, one per region of metropolitan France, 96 committees, one per department, and 3,804 clubs, each with its FFBB code, name, address and town. No phone number, no e-mail and nobody's name: those are the federation's to publish.
+13 leagues, one per region of metropolitan France, 96 committees, one per department, and 3,762 clubs, each with its FFBB code, name, address, town and position. One migration of this branch loads them, `apps/api/prisma/migrations/20261228133535_real_leagues_committees_clubs`. No phone number and no e-mail: those are the federation's to publish. The address is the one the federation prints for the club's post. For nine clubs it names a person: only the postcode and the town are kept. For eight it gives a flat's number, left out.
 
 ## How it was fetched
 
@@ -27,9 +27,23 @@ The federation lists more than clubs under "clubs". [`excluded_clubs.csv`](https
 
 [`gym_positions.py`](https://github.com/gurvan-le-pape/beyond-the-arc/blob/79e3966b909aacabbd7240719d5c8e35442485ad/scripts/ffbb-import/gym_positions.py) looks the postal address of the club's gym up in the French government's address service (BAN). The answer is kept only if it is a street or a house number in the right postcode, scored 0.75 or more, in the club's own town or within 15 km of it. Two short lists in the file are kept by hand: gyms farther away that are known to be right, and Monaco, which the service does not cover.
 
-3,093 clubs sit on their gym's street and 677 at the centre of their town. The other 34 have no address in what the federation publishes, so they have no position and are not on the map. The club's own address is never used: it can be a volunteer's home.
+3,093 clubs sit on their gym's street and 677 at the centre of their town. The other 34 have no address in what the federation publishes, so they have no position and are not on the map. The club's own address never places it: it can be a volunteer's home. So a club can sit far from the town of its address, 61 km for the Pays de Bitche.
 
-## The SQL it became
+## What this branch keeps, and how it writes it
+
+The released site holds 3,804 clubs. Here a club has an address, a town and a position, all required: the 34 without a position and 8 more without an address are left out, which leaves every committee with clubs. The rest are numbered from 1 in the order they had. Those numbers are in the site's addresses, so they never change and never pass to another club.
+
+The federation writes most names in capitals, without accents. Each club gets three spellings, made once and stored:
+
+- **Its town**, as the government's address service spells the commune of that postcode, when it is the same name: 3,678 clubs. The others were read by hand where an accent, an article or a "Saint" was lost, or keep the federation's town in normal case.
+- **Its name**, in normal case, initials in capitals, without what the federation adds in brackets unless it is part of the name. Accents come from the towns and from a list of common words, so a rare name can still lack one.
+- **Its short name**, for lists and scores: the name without "basket", "club" and the initials that many clubs share. Two clubs of one department that would end up with the same one keep their initials, as in "Beuvrages USM" and "Beuvrages ASM". Two pairs stay alike, in Nantes and in Montbard, because the federation gives both clubs the same name.
+
+The federation gives no address for the committee of Maine-et-Loire: the one stored is on [the committee's own site](https://maineetloirebasketball.org/contact-1). The south's league has the federation's code, `SUD`, where the released site says `PCA`.
+
+A name to correct is a new migration.
+
+## The SQL of the released site
 
 | Migration | What it does |
 |---|---|
