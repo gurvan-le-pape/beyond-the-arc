@@ -1,5 +1,6 @@
 [importlinter]
 root_package = engine
+include_external_packages = True
 
 [importlinter:contract:commands]
 name = season and match share only shared
@@ -16,3 +17,16 @@ source_modules =
 forbidden_modules =
     engine.season
     engine.match
+
+[importlinter:contract:lock]
+name = match reaches the database through its lock only
+type = forbidden
+source_modules =
+    engine.match
+forbidden_modules =
+    engine.shared.database
+    psycopg
+    psycopg_pool
+ignored_imports =
+    engine.match.lock -> engine.shared.database
+    engine.match.lock -> psycopg

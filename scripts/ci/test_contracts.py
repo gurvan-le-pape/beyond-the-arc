@@ -191,9 +191,9 @@ class Rules(unittest.TestCase):
 
     def test_a_planned_document_that_exists(self):
         self.write("Makefile", "")
-        self.write("README.md", "`docs/engine.md` comes with step 2.\n")
+        self.write("README.md", "`docs/addresses.md` comes with step 5.\n")
         self.assertEqual(contracts.documents(self.root), [])
-        self.write("docs/engine.md", "# Engine\n")
+        self.write("docs/addresses.md", "# Addresses\n")
         self.assertEqual(len(contracts.documents(self.root)), 1)
 
 

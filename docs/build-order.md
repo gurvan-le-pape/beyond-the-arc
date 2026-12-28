@@ -24,7 +24,6 @@ The rule pages already name these. Each arrives with the code it describes, and 
 | What | Arrives in |
 |---|---|
 | `docs/operations.md` | Started in step 0, completed in step 7 |
-| `docs/engine.md` | Step 2, completed in step 3 |
 | Skill `add-endpoint` | Step 4, written from the first address |
 | `docs/addresses.md` | Step 5, one line per page from then on |
 | Skill `add-page` | Step 5, written from the match page |
