@@ -17,7 +17,8 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | A write is a transaction that commits at its end, never one inside another nor one that caught an error | `tests/db/test_database.py` |
 | Teams level at a deciding place: wins, then difference, in the matches between all of them, worked out once and never again among fewer; points scored; then the draw; never an id. The rank shown stays shared, the decision is recorded once, on the new season's row | `tests/test_ranking.py`, on the examples of `fixtures/ranking`: compared once, each criterion, the draw's text, no number favoured. Tests: rebuilt from the stored season, to write |
 | Teams of 8 to 12, and everyone who can have a team has one, at home or in the department; the best in the first team, every position covered where the club can | `tests/test_teams.py`, `tests/figures/test_first_season.py` |
-| Before writing a season: a tie names a pool of the season before and teams of it, none in the first season; fewer shared places down than pools; no place up from the highest division, none down from the lowest | tests, to write: the database cannot check these |
+| Before writing a season: a tie names a pool of the season before and teams of it, none in the first season | tests, to write: the database cannot check these |
+| Fewer shared places down than pools; no place up from the highest division, none down from the lowest | `tests/figures/test_first_championships.py`: the database cannot check these |
 | A new season never changes a past season; no replay in one | test: past rows identical before and after, a replay refused, to write |
 | Nothing runs `season` on a schedule | `contracts`: no CronJob for it in `infra/k8s`, to write |
 | Each batch of plays is written with the score, clock, players on court, statistics and the engine's notes, in one transaction | test: stop at a random moment, load, finish identically, to adapt `test_resume` |
@@ -30,7 +31,11 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | A fixture never changes once written: only the state, score and periods of a match do | `rights.sql`; `apps/api/test/database/matches.spec.ts`, as the engine's role |
 | No loss by default during play: two players always remain | property test, to write |
 | Only a failure shown to be local to one match makes it `no_result` while the others play; a shared or unknown failure stops the engine, alerts, and resumes from what was committed; never an automatic replay, an invented result or a forfeit; the saved point is kept | tests: a local fault, a shared fault, to write; alert rule |
-| Before writing: a club belongs to its championship's league or committee, a player in plays is on one of the two rosters | test with a wrong club and a stranger, to write |
+| Before writing: a club belongs to its championship's league or committee | `tests/test_championships.py`: a Breton club in Alsace |
+| Before writing: a player in plays is on one of the two rosters | test with a stranger, to write |
+| Pools of 8 to 12, 13 to 15 only when the division has no other; national ones of ten | `tests/test_pools.py`, `tests/figures/test_first_championships.py` |
+| Two teams of a club share a division only at the bottom of a department, or of a region when the department has no championship of its own; a pool only when no other is free; never national | the same two files |
+| The places up from a division are the places down from the one above, and fit the smallest pool | `tests/test_championships.py`, on numbers of pools worked by hand; the figures of the first season |
 | A birth year belongs to one category, counted from the year the season starts; no U21 for women | `tests/test_ages.py`: every birth year of a season |
 | The first season's players keep the proportions of the three committees' entries, by age and gender, and every position is as common; the same clubs and season give the same players | `tests/test_players.py` |
 | A player's level comes from the number alone and never changes | `tests/test_players.py`: three levels written down |

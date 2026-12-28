@@ -1,0 +1,154 @@
+"""What must be true of every championship of a first season, on 1,500 clubs shared unequally
+between departments, as the real ones are."""
+
+from collections import Counter, defaultdict
+
+import pytest
+
+from engine.season.championships import championships_of
+from engine.season.first_draw import first_ladders
+from engine.season.players import first_registrations
+from engine.season.teams import make_teams
+
+SEASON = 2026
+# 45 departments, from 1 club to about 66, in 9 leagues.
+COMMITTEE_OF = {club: int((club / 1501) ** 0.5 * 45) for club in range(1, 1501)}
+LEAGUE_OF = {committee: committee % 9 for committee in range(45)}
+
+
+@pytest.fixture(scope="module")
+def teams():
+    return make_teams(first_registrations(COMMITTEE_OF, SEASON), COMMITTEE_OF, SEASON)[0]
+
+
+@pytest.fixture(scope="module")
+def season(teams):
+    ladders, left_out = first_ladders(teams, COMMITTEE_OF, LEAGUE_OF, SEASON)
+    return [c for ladder in ladders for c in championships_of(ladder, COMMITTEE_OF, LEAGUE_OF)], left_out
+
+
+@pytest.fixture(scope="module")
+def championships(season):
+    return season[0]
+
+
+def organiser(championship):
+    c = championship
+    return c.category, c.gender, c.league_id, c.committee_id
+
+
+@pytest.fixture(scope="module")
+def divisions(championships):
+    found = defaultdict(list)
+    for championship in championships:
+        found[organiser(championship)].append(championship)
+    return found
+
+
+def test_every_team_plays_in_one_pool(teams, season):
+    championships, left_out = season
+    entered = Counter((t.group.category, t.group.gender, (t.group.club_id, t.number)) for t in teams)
+    placed = Counter((c.category, c.gender, tuple(e)) for c in championships for pool in c.pools for e in pool)
+    placed.update((category, gender, tuple(entry)) for category, gender, entry in left_out)
+
+    assert placed == entered
+    assert set(entered.values()) == {1}
+
+
+def test_pools_have_8_to_12_teams_and_national_ones_ten(championships):
+    for c in championships:
+        sizes = [len(pool) for pool in c.pools]
+        if c.league_id is None and c.committee_id is None:
+            assert sizes == [10] * c.division
+            assert c.category == "Seniors"
+        else:
+            # 13 to 15 only when the division has no other pool.
+            assert min(sizes) >= 8
+            assert max(sizes) <= 12 or (len(sizes) == 1 and sizes[0] <= 15)
+            assert max(sizes) - min(sizes) <= 1
+
+
+def test_the_pyramid(divisions):
+    for (_, _, league, committee), of_organiser in divisions.items():
+        assert [c.division for c in of_organiser] == list(range(1, len(of_organiser) + 1))
+        most = [1, 2] + [4] * 30
+        if (league, committee) != (None, None):
+            for c, pools in zip(of_organiser, most, strict=False):
+                few_clubs = len({entry.club_id for pool in c.pools for entry in pool}) < 8
+                assert len(c.pools) <= pools or (c is of_organiser[-1] and few_clubs)
+
+
+def test_two_teams_of_a_club_meet_only_in_a_last_division_without_another_pool(divisions):
+    twice = Counter()
+    for (category, gender, league, committee), of_organiser in divisions.items():
+        for c in of_organiser:
+            in_division = Counter(entry.club_id for pool in c.pools for entry in pool)
+            if max(in_division.values()) == 1:
+                continue
+            assert c is of_organiser[-1]
+            assert (league, committee) != (None, None)
+            for club, number in in_division.items():
+                in_pools = [sum(entry.club_id == club for entry in pool) for pool in c.pools]
+                assert max(in_pools) == -(-number // len(c.pools))
+                if league is not None and number > 1:
+                    # Its department is too small to have its own.
+                    assert (category, gender, None, COMMITTEE_OF[club]) not in divisions
+            twice["region" if league is not None else "department"] += 1
+
+    assert twice["region"]
+    assert twice["department"]
+
+
+def test_a_second_team_is_below_the_first_unless_in_the_last_division(divisions):
+    height = {}
+    for (category, gender, league, committee), of_organiser in divisions.items():
+        level = 0 if (league, committee) == (None, None) else 100 if league is not None else 200
+        for c in of_organiser:
+            for pool in c.pools:
+                for club, number in pool:
+                    height[category, gender, club, number] = level + c.division, c is of_organiser[-1]
+    seconds = [key for key in height if key[3] > 1]
+    for category, gender, club, number in seconds:
+        above, _ = height[category, gender, club, number - 1]
+        mine, last = height[category, gender, club, number]
+        assert above < mine or (above == mine and last)
+    assert seconds
+
+
+def test_the_places_fit_the_smallest_pool_and_balance(divisions):
+    for (category, gender, _, committee), of_organiser in divisions.items():
+        for c in of_organiser:
+            smallest = min(len(pool) for pool in c.pools)
+            assert sum(p.sure + bool(p.shared) for p in (c.up, c.down)) < smallest
+            assert c.down.shared < len(c.pools)
+        for above, below in zip(of_organiser, of_organiser[1:], strict=False):
+            down = above.down.sure * len(above.pools) + above.down.shared
+            assert down == below.up.sure * len(below.pools) + below.up.shared
+            assert down >= 1
+        if committee is not None:
+            region = (category, gender, LEAGUE_OF[committee], None)
+            assert (of_organiser[0].up.sure + of_organiser[0].up.shared > 0) == (region in divisions)
+
+
+def test_as_many_go_up_to_a_region_as_come_down_from_it(divisions):
+    regions = [key for key in divisions if key[2] is not None]
+    for category, gender, league, _ in regions:
+        down = divisions[category, gender, league, None][-1]
+        tops = [
+            of_organiser[0] for (c, g, _, committee), of_organiser in divisions.items()
+            if (c, g) == (category, gender) and committee is not None and LEAGUE_OF[committee] == league
+        ]
+        shared = {(top.up.shared, top.up.rivals) for top in tops if top.up.shared}
+        assert len(shared) <= 1
+        up = sum(top.up.sure * len(top.pools) for top in tops) + sum(places for places, _ in shared)
+        assert up == down.down.sure * len(down.pools) + down.down.shared
+        assert all(rivals == sum(len(top.pools) for top in tops) for _, rivals in shared)
+    assert regions
+
+
+def test_nobody_goes_up_from_the_top_nor_down_from_the_bottom(divisions):
+    for (category, _, league, committee), of_organiser in divisions.items():
+        if (league, committee) == (None, None) or (league is not None and category != "Seniors"):
+            assert (of_organiser[0].up.sure, of_organiser[0].up.shared) == (0, 0)
+        if committee is not None:
+            assert (of_organiser[-1].down.sure, of_organiser[-1].down.shared) == (0, 0)
