@@ -38,7 +38,7 @@ make e2e                # journeys against the running stack
 | No open Sonar finding: fix it; only the owner approves an exception. No analysis is not a clean one. Coverage and duplication are measured, not required | `sonarcloud`, in `gate`; it is green when Sonar does not answer, and says so |
 | The agent merges on proof: `gate` green, the change's own proof seen, nothing left from the second reader. Anything that touches production, Cloudflare, GitHub settings, a token, a cost or data to delete waits for the owner's yes. Nothing is merged on `main` while the release candidate is frozen | review |
 | A fix to the old site goes to branch `v0`, fixes only | ruleset on `v0`, exists; fixes only: review |
-| Updates: at most one PR per app from each Monday report, a security fix the same day, a major alone after its migration guide, releases 7 days old | Renovate report, to port; review |
+| Updates: at most one PR per app from each Monday report, a security fix the same day, a major alone after its migration guide, releases 7 days old | Renovate report, exists; review |
 | Versions, from step 7: one file, `VERSION`, the only place, changed only for what visitors notice; the OpenAPI file reads it; the git tag is set at release on the commit already built | `contracts`; the served version read in the boot test; a CI job on each `v1.2.3` tag, equal to the file, to write |
 | Production, once V1 is on it (until then it follows `v0`), runs only commits staging has run, images and configuration together, from the branch `production`; what only production has waits for the owner's yes | the promotion's refusals; ruleset on `production`, to write |
 

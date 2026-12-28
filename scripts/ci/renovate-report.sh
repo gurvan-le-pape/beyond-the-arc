@@ -29,17 +29,45 @@ jq -e '[.repositories[].packageFiles[][].deps[]] | length > 0' "$report" > /dev/
   exit 1
 }
 
-jq -r '
+# What was read of each app, so that an app without an update is known to have been looked at.
+read=$(jq '[ .repositories[].packageFiles[][] | .packageFile as $file | .deps[]
+    | {app: ($file | capture("^(?<kind>apps|docker)/(?<app>web|api|engine)/")), name: .depName} ] as $deps
+  | [ "web", "api", "engine" | . as $app
+      | { app: $app,
+          packages: ([$deps[] | select(.app == {kind: "apps", app: $app}) | .name] | unique | length),
+          images: ([$deps[] | select(.app == {kind: "docker", app: $app}) | .name] | unique | length) } ]' "$report")
+unread=$(jq -r '.[] | select(.packages == 0 or .images == 0) | .app' <<< "$read")
+if [ -n "$unread" ]; then
+  echo "::error::Renovate read no package or no image of: ${unread//$'\n'/, }"
+  exit 1
+fi
+
+# `pendingChecks`: Renovate could not see that the release is 7 days old, because it is
+# not, or because its registry gives no date. A security fix does not wait: Renovate gives
+# it a branch of its own, whose name ends in -vulnerability.
+jq -r --argjson read "$read" '
+  # The digest of an image. What npm gives is the hash of an archive, which nobody pins.
+  def digest: select(startswith("sha256:")) | ltrimstr("sha256:")[0:12];
   [ .repositories[].packageFiles | to_entries[] | .value[] | .packageFile as $file
     | .deps[] | . as $dep | .updates[]?
-    | { group: (.branchName | ltrimstr("renovate/")), major: (.updateType == "major"), name: $dep.depName, file: $file,
-        from: ($dep.lockedVersion // $dep.currentVersion // $dep.currentValue // "-"),
-        to: (.newVersion // .newValue // (.newDigest // "-")[0:19]), type: .updateType } ] | unique as $all
-  | def table: "| dependency | file | from | to | type |\n|---|---|---|---|---|\n"
-      + (map("| \(.name) | \(.file) | \(.from) | \(.to) | \(.type) |") | join("\n")) + "\n";
-  "## Updates Renovate would propose\n",
-  ($all | map(select(.major | not)) | group_by(.group)[] | "### \(.[0].group) (\(length))\n\n\(table)"),
-  ($all | map(select(.major)) | select(length > 0) | "### Major versions, on request (\(length))\n\n\(table)")
+    | (.branchName | endswith("-vulnerability")) as $security
+    | { group: (.branchName | ltrimstr("renovate/")), $security, major: (.updateType == "major"), name: $dep.depName, file: $file,
+        from: ([$dep.lockedVersion // $dep.currentVersion // $dep.currentValue, ($dep.currentDigest // empty | digest)]
+          | map(select(.)) | join(" @ ")),
+        to: ([.newVersion // .newValue, (.newDigest // empty | digest)] | map(select(.)) | join(" @ ")),
+        type: .updateType, wait: (if $security then "none" elif .pendingChecks then "to check" else "over" end) } ] | unique as $all
+  | def table: "| dependency | file | from | to | type | 7-day wait |\n|---|---|---|---|---|---|\n"
+      + (map("| \(.name) | \(.file) | \(.from) | \(.to) | \(.type) | \(.wait) |") | join("\n")) + "\n";
+  ($all | map(select(.security))) as $fixes
+  | ($all | map(select((.security or .major) | not))) as $minor
+  | "## Updates Renovate would propose\n",
+  "`to check`: Renovate could not see 7 days since the release. Look at its date before taking it.\n",
+  ($fixes | select(length > 0) | "### Security fixes, the same day (\(length))\n\n\(table)"),
+  ($read[] | . as $app | ($minor | map(select(.group == $app.app)))
+    | "### \($app.app) (\(length))\n\nRead: packages \($app.packages), base images \($app.images).\($fixes | map(select(.file | test("^(apps|docker)/\($app.app)/"))) | length | if . > 0 then " Security fixes above: \(.)." else "" end)\n",
+      (select(length > 0) | table)),
+  ($minor | map(select(.group | IN($read[].app) | not)) | group_by(.group)[] | "### \(.[0].group) (\(length))\n\n\(table)"),
+  ($all | map(select(.major and (.security | not))) | select(length > 0) | "### Major versions, on request (\(length))\n\n\(table)")
 ' "$report" > "$work/summary.md"
 cat "$work/summary.md"
 [ -z "${GITHUB_STEP_SUMMARY:-}" ] || cat "$work/summary.md" >> "$GITHUB_STEP_SUMMARY"
