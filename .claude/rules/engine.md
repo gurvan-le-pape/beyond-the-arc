@@ -42,7 +42,7 @@ Kept out of CI on purpose: the statistical acceptance of ADR 0008 (`tests/engine
 
 ## Read in review
 
-- Every height of a season is measured on 1 September of its first year, stored with it: the database refuses another day.
+- Every height of a season is measured on 1 September of its first year, stored with it: the database refuses another day. A registration copies the player's birth date, and the database works out from the two whether the height is ever public.
 - The version of the sporting rules goes up when a rule that decides who moves changes. It is not the product's version, nor that of the live notes.
 - Numbers of the season (the 24%, team sizes) are settings in one place, not literals in code.
 - A change to a season rule updates `docs/engine.md` and the `/season-rules` page in the same pull request.
