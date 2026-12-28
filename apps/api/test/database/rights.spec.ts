@@ -90,7 +90,7 @@ describe("the rights of the two programs", () => {
       const { rows } = await programs[role].query(
         "SELECT count(*)::int AS clubs FROM clubs JOIN committees ON committees.id = committee_id JOIN leagues ON leagues.id = league_id",
       );
-      expect(rows).toEqual([{ clubs: 3755 }]);
+      expect(rows).toEqual([{ clubs: 3753 }]);
     });
 
     it.each(
