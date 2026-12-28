@@ -51,7 +51,7 @@ make e2e                # journeys against the running stack
 | Change a cluster by hand, except by a procedure of `docs/operations.md` (promoting a `v0` fix, the way back once the owner has asked for it, replaying a `no_result` match, a restore test); the switch-day acts only with the owner's go | Argo CD owns both clusters; CI holds no cluster access | no credentials in CI, exists; review |
 | Run the season command on production before staging | a season is written once a year and never undone lightly | review |
 | Run the load test from CI or against production | it needs staging and many minutes | `contracts`: k6 named in a workflow |
-| Heavy local checks while CI runs | the runners share this machine; the local database restarted on 2026-12-23 | review; the 6-processor ceiling limits the damage; each CI job fails without its limit, to write |
+| Heavy local checks while CI runs | the runners share this machine; the local database restarted on 2026-12-23 | review; the 6-processor ceiling limits the damage; each job of `ci.yml` fails without its limits; `contracts`: a job that does not read them |
 | Add a library without a reason in its pull request | each one is code to keep updated and audited | review |
 
 ## Order of authority

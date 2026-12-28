@@ -142,6 +142,26 @@ def local_stack(root):
     return problems
 
 
+def runner_limits(root):
+    """Every job of the CI first checks the limits of its runner, and starts nothing outside them."""
+    name = ".github/workflows/ci.yml"
+    text = "\n".join(line for _, _, line in lines(root, name))
+    jobs = re.split(r"^  ([\w-]+):$", text.partition("\njobs:\n")[2], flags=re.M)[1:]
+    if not jobs:
+        return [f"{name} names no job"]
+    # What the `docker` of the runners does not see, or passes on unchanged.
+    outside = re.compile(r"\bdocker(?: +|-)compose(?![.\w])|/bin/docker\b|\bdocker +-\S.*\b(?:run|create|build)\b")
+    return [
+        f"{name}: the first step of {job} is not `*limit`"
+        for job, body in zip(jobs[::2], jobs[1::2])
+        if not re.search(r"^    steps:\n\s*- [&*]limit$", body, re.M)
+    ] + [
+        f"{file}:{number} starts containers outside the limits of the runners: {found[0]}"
+        for file, number, line in lines(root, ".github", "scripts/ci/*.sh")
+        if (found := outside.search(line))
+    ]
+
+
 def engine_pins(root):
     """Every package the engine installs has one exact version."""
     return [
@@ -248,7 +268,7 @@ def documents(root):
     return problems
 
 
-RULES = (tool_versions, node_version, image_digests, local_stack, engine_pins, load_tests, documents)
+RULES = (tool_versions, node_version, image_digests, local_stack, runner_limits, engine_pins, load_tests, documents)
 
 
 def main():
