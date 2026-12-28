@@ -82,7 +82,7 @@ serves_commit "$web" http://127.0.0.1:3000/version.json
 # The migrations on an empty database, then the API: ready with it, not ready once it
 # stops, alive all along.
 docker run -d --name "$database" --network "$network" \
-  -e POSTGRES_PASSWORD=boot -e POSTGRES_DB=boot "$(< scripts/ci/.postgres-image)" > /dev/null
+  -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=boot "$(< scripts/ci/.postgres-image)" > /dev/null
 elapsed=0
 # Over TCP: while it initialises, the server listens on its Unix socket only.
 until docker exec "$database" pg_isready -q -h 127.0.0.1 -U postgres -d boot; do
@@ -92,9 +92,9 @@ until docker exec "$database" pg_isready -q -h 127.0.0.1 -U postgres -d boot; do
 done
 # As on the cluster: nothing to write but /tmp.
 docker run --rm --network "$network" --read-only --tmpfs /tmp -e HOME=/tmp \
-  -e DATABASE_URL="postgres://postgres:boot@$database:5432/boot" "$prefix/migrate:$tag"
+  -e DATABASE_URL="postgres://postgres@$database:5432/boot" "$prefix/migrate:$tag"
 docker run -d --name "$api" --network "$network" \
-  -e DATABASE_URL="postgres://postgres:boot@$database:5432/boot" "$prefix/api:$tag" > /dev/null
+  -e DATABASE_URL="postgres://bta_api@$database:5432/boot" "$prefix/api:$tag" > /dev/null
 wait_for "$api" http://127.0.0.1:4000/api/health/ready
 # The whole health check, whose disk may be past its threshold on a full runner.
 docker exec "$api" node -e '

@@ -1,0 +1,55 @@
+-- What the two programs may do in the database, whole: bta_api reads, bta_engine writes.
+-- `migrate` applies this file each time it runs, after the migrations (deploy.sh), so a
+-- database restored without its rights gets them back. A table that is not named here is
+-- closed to both. Neither role owns anything, so neither can change a table's shape.
+
+-- On a cluster CloudNativePG makes the two roles, in its own time on a new one
+-- (infra/k8s/v1/base/database.yaml). Elsewhere a superuser runs this, and makes them.
+DO $$
+DECLARE
+  program text;
+BEGIN
+  FOREACH program IN ARRAY ARRAY['bta_api', 'bta_engine'] LOOP
+    IF (SELECT rolsuper FROM pg_roles WHERE rolname = current_user) THEN
+      BEGIN
+        EXECUTE format('CREATE ROLE %I LOGIN', program);
+      EXCEPTION
+        -- There already, or being made by a run on another database of the same server.
+        WHEN duplicate_object OR unique_violation THEN NULL;
+      END;
+    END IF;
+    FOR attempt IN 1..60 LOOP
+      EXIT WHEN EXISTS (SELECT FROM pg_roles WHERE rolname = program);
+      PERFORM pg_sleep(1);
+    END LOOP;
+  END LOOP;
+END $$;
+
+-- In one transaction: a program at work never sees the moment without rights.
+BEGIN;
+
+-- First nothing, so that a right taken out of this file is taken back. An extension keeps
+-- its own.
+DO $$
+DECLARE
+  relation regclass;
+BEGIN
+  FOR relation IN
+    SELECT oid FROM pg_class
+    WHERE relnamespace = 'public'::regnamespace AND relkind IN ('r', 'p', 'v', 'm', 'S')
+      AND pg_has_role(current_user, relowner, 'USAGE')
+      AND NOT EXISTS (
+        SELECT FROM pg_depend
+        WHERE classid = 'pg_class'::regclass AND objid = pg_class.oid AND deptype = 'e')
+  LOOP
+    EXECUTE format('REVOKE ALL ON %s FROM PUBLIC, bta_api, bta_engine', relation);
+  END LOOP;
+  -- PostgreSQL lets everyone make temporary tables, which fill the disk like others.
+  EXECUTE format('REVOKE TEMPORARY ON DATABASE %I FROM PUBLIC, bta_api, bta_engine', current_database());
+END $$;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC, bta_api, bta_engine;
+
+-- The real world, which no program writes.
+GRANT SELECT ON leagues, committees, clubs TO bta_api, bta_engine;
+
+COMMIT;

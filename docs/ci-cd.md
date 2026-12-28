@@ -61,13 +61,19 @@ The SQL comes first, written by hand, and Prisma's schema file is read back from
 
 1. `make migration NAME=add_clubs` makes `apps/api/prisma/migrations/<date>_add_clubs/migration.sql`. Every CHECK gets a name that says its rule: a refused row is known by that name alone.
 2. `make migration` applies every migration to an empty database, made for this and dropped after, then updates `apps/api/prisma/schema.prisma` with `prisma db pull` and requires `prisma migrate diff` to find nothing. The data of the local stack is not touched.
-3. `make up` applies it to the local stack.
+3. A new table gets its rights in `apps/api/prisma/rights.sql`, and its line in `apps/api/test/database/rights.spec.ts`: without them it is closed to the API and the engine, and that test fails.
+4. `make up` applies it to the local stack.
 
 Both refuse a `DATABASE_URL` whose host is not `localhost` or the Compose service `database`. CI runs the second with `scripts/migration.sh --check`, where a schema file that differs fails instead of being updated. It also refuses a CHECK left with the name PostgreSQL gives, and what squawk calls unsafe on a table in use: an index built without `CONCURRENTLY`, a rule added without `NOT VALID`, a column dropped or renamed, no `lock_timeout`. When squawk is wrong about one statement, `-- squawk-ignore <rule>` above it, with the reason.
 
 - **A file is not a transaction.** Prisma runs each statement on its own, so one that fails leaves the ones before it applied. `BEGIN` and `COMMIT`, which a new file already has, make it whole. `CREATE INDEX CONCURRENTLY` goes outside them.
 - **An applied migration is never read again.** Edited before it is merged, it must be applied anew: `prisma migrate reset`, on the local database only. Edited after, `contracts` refuses it.
 - **`ADD CONSTRAINT … NOT NULL … NOT VALID` makes the whole file one transaction,** which keeps its locks to the end. On a table that holds data, add a rule in one migration and validate it in the next.
+
+**The rights are not in the migrations,** which are applied once: a dump restored without its rights would leave none to give them back. `rights.sql` says all that `bta_api` and `bta_engine` may do, and the `migrate` image applies it at each run (`apps/api/prisma/deploy.sh`). A right taken out of it is taken back at the next deploy, while the previous release still runs: the same two releases as for a column. Two moments to know:
+
+- A migration that drops and makes again a table in use gives its rights itself, in its own transaction: `rights.sql` only comes after the last one.
+- Going back to a release that does not know a table closes it, a few seconds before the programs that read it are replaced.
 
 ### engine
 
@@ -113,7 +119,7 @@ Both use the composite action `.github/actions/build-images`: build the producti
 
 Then the action runs the end-to-end journeys (`E2E=1`): Playwright runs `e2e/` in its own image, for desktop and mobile viewports, through a Traefik that reads its cluster's own headers file (`infra/k8s/v1/base/security-headers.yaml`), so a header lost or a content policy that blocks the site's own scripts or error reports fails the pull request. Every test fails on an uncaught exception in the page or a 5xx response. Runs never retry: a test that fails once has a defect to find, in the app or in the test. Locally, from the repo root: `E2E=1 scripts/ci/boot-check.sh`. Against the local stack (`make up`): `make e2e`. The `verify` skill (`.claude/skills/verify/`) covers when to use which, and how to check a change's own effect.
 
-On a pull request that adds a migration, `images-check` then runs `scripts/ci/previous-release-check.sh`: the newest release of `main`, its API and the engine's `season`, must work on its own schema, then again once the new migrations have run over its data. It does not see yet what the engine's `match` writes, nor a right the API's role has lost, since it connects as the superuser. It requests every address of that release's own OpenAPI document, and fails on one that needs a value until the script knows which to give.
+On a pull request that adds a migration or changes a right, `images-check` then runs `scripts/ci/previous-release-check.sh`: the newest release of `main`, its API and the engine's `season`, must work on its own schema, then again once the new migrations have run over its data. Each program connects as its own role. It does not see yet what the engine's `match` writes. It requests every address of that release's own OpenAPI document, and fails on one that needs a value until the script knows which to give.
 
 They are the only jobs that run what ships. Every other job has dev dependencies installed and none starts an application, so they miss a crash at startup, a package missing from the production dependencies and a file the image does not copy.
 

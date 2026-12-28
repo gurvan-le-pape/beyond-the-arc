@@ -12,6 +12,7 @@ resources:
   - ../base
   - ingress.yaml
   - database-api.sealed.yaml
+  - database-engine.sealed.yaml
   - r2-cnpg.sealed.yaml
   - object-store.yaml
   - scheduled-backup.yaml

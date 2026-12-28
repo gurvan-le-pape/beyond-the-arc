@@ -1,4 +1,4 @@
-// A database with every migration applied, made for one test file, which names it, and dropped after it, on
+// A database as `migrate` leaves it, made for one test file, which names it, and dropped after it, on
 // the server DATABASE_URL names: the local stack's by default, and never one that is not local.
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
@@ -19,8 +19,9 @@ const server = localServer(
   process.env.DATABASE_URL ?? "postgresql://postgres@localhost:5432/postgres",
 );
 
-const address = (database: string) => {
+const address = (database: string, role = server.username) => {
   const url = new URL(server);
+  url.username = role;
   url.pathname = database;
   url.search = "";
   return url.href;
@@ -44,8 +45,8 @@ export async function openDisposable(name: string) {
   await drop();
   await onServer(`CREATE DATABASE ${database}`);
   const client = new Client({ connectionString: address(database) });
-  try {
-    execFileSync(join(app, "node_modules/.bin/prisma"), ["migrate", "deploy"], {
+  const migrate = () =>
+    execFileSync(join(app, "prisma/deploy.sh"), {
       cwd: app,
       env: {
         ...process.env,
@@ -54,6 +55,8 @@ export async function openDisposable(name: string) {
       },
       stdio: "pipe",
     });
+  try {
+    migrate();
     await client.connect();
   } catch (error) {
     await drop();
@@ -61,6 +64,16 @@ export async function openDisposable(name: string) {
   }
   return {
     client,
+    /** What the `migrate` image does, once more. */
+    migrate,
+    /** A connection as one of the two programs, to close before the database. */
+    connectAs: async (role: "bta_api" | "bta_engine") => {
+      const program = new Client({
+        connectionString: address(database, role),
+      });
+      await program.connect();
+      return program;
+    },
     close: async () => {
       await client.end();
       await drop();

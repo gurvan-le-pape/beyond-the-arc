@@ -211,9 +211,15 @@ BTA_CLUSTER=staging infra/k8s/k.sh kubectl -n argocd patch application v1 \
 After a change to the database's own settings, the first tries of a sync can fail while it
 restarts: the programs wait for a healthy database.
 
-It is empty until V1's migrations and engine fill it. The API
-logs in as `bta_api`, a role that may do nothing more until a migration grants it something;
-its password is the sealed `database-api` Secret.
+It holds the real leagues, committees and clubs until the engine writes a season. The API
+logs in as `bta_api`, which only reads. The engine will as `bta_engine`, which writes the
+seasons and never leagues, committees or clubs. Their passwords are the sealed
+`database-api` and `database-engine` Secrets. What each may do is
+`apps/api/prisma/rights.sql`, whole: the Job applies it at every run, after the migrations.
+
+**After a restore, run that Job again** with the sync above, before the programs start. A
+dump restored without its rights leaves both roles with none, and no migration is left to
+give them back.
 
 It archives its WAL continuously and takes a base backup every Monday, through the Barman Cloud
 Plugin, to `v1/` in the bucket `bta-staging-db-backups` (`v1/staging/object-store.yaml`). Any point in the last 14 days can be
