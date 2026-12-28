@@ -6,7 +6,7 @@ The programs that fetched and placed them are not on this branch. The links belo
 
 ## What it holds
 
-13 leagues, one per region of metropolitan France, 96 committees, one per department, and 3,757 clubs, each with its FFBB code, name, address, town and position. One migration of this branch loads them, `apps/api/prisma/migrations/20261228133535_real_leagues_committees_clubs`. No phone number and no e-mail: those are the federation's to publish. The address is the one the federation prints for the club's post. For nine clubs it names a person: only the postcode and the town are kept. For nine others it gives a flat's number, left out, and for one only a floor, left out too.
+13 leagues, one per region of metropolitan France, 96 committees, one per department, and 3,755 clubs, each with its FFBB code, name, address, town and position. One migration of this branch loads them, `apps/api/prisma/migrations/20261228133535_real_leagues_committees_clubs`. No phone number and no e-mail: those are the federation's to publish. The address is the one the federation prints for the club's post. For nine clubs it names a person: only the postcode and the town are kept. For nine others it gives a flat's number, left out, and for one only a floor, left out too.
 
 ## How it was fetched
 
@@ -31,7 +31,7 @@ The federation lists more than clubs under "clubs". [`excluded_clubs.csv`](https
 
 ## What this branch keeps, and how it writes it
 
-The released site holds 3,804 clubs. Here a club has an address, a town and a position, all required: the 34 without a position and 8 more without an address are left out, as are 5 entries that are no clubs: three All Star Games (`IDF0075023`, `IDF0075029`, `IDF0093043`), "EQUIPE" (`NAQ0033148`) and "VALENCIENNOIS" (`HDF0059505`). Every committee still has clubs. The rest are numbered from 1 in the order they had. Those numbers are in the site's addresses, so they never change and never pass to another club.
+The released site holds 3,804 clubs. Here a club has an address, a town and a position, all required: the 34 without a position and 8 more without an address are left out, as are 7 entries that are no clubs: three All Star Games (`IDF0075023`, `IDF0075029`, `IDF0093043`), "EQUIPE" (`NAQ0033148`), "VALENCIENNOIS" (`HDF0059505`), "CVL" (`CVL0036062`) and "NAQ NORD" (`CVL0036065`). Every committee still has clubs. The rest are numbered from 1 in the order they had. Those numbers are in the site's addresses, so they never change and never pass to another club.
 
 The federation writes most names in capitals, without accents. Each club gets three spellings, made once and stored:
 

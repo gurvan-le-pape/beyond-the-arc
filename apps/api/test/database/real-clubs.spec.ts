@@ -76,7 +76,7 @@ describe("the real leagues, committees and clubs", () => {
   it.each([
     ["leagues", 13],
     ["committees", 96],
-    ["clubs", 3757],
+    ["clubs", 3755],
   ])("%s are numbered from 1 to %i", async (table, count) => {
     const { rows } = await database.client.query(
       `SELECT count(*)::int, min(id), max(id) FROM ${table}`,
@@ -88,7 +88,7 @@ describe("the real leagues, committees and clubs", () => {
     const { rows } = await database.client.query(
       "SELECT md5(string_agg(id || code, ',' ORDER BY id)) AS numbers FROM clubs",
     );
-    expect(rows).toEqual([{ numbers: "824286804c85fed94b07e484bf71f988" }]);
+    expect(rows).toEqual([{ numbers: "b1f12cbfbdcd19b0d92782342b34d73b" }]);
   });
 
   // Two clubs exchanged would pass every other test. A name corrected by a later migration
@@ -98,7 +98,7 @@ describe("the real leagues, committees and clubs", () => {
       `SELECT md5(string_agg(concat_ws('|', id, committee_id, name, short_name, address,
          postcode, town, latitude, longitude), ',' ORDER BY id)) AS clubs FROM clubs`,
     );
-    expect(rows).toEqual([{ clubs: "359afa5ee5796e7135ff0b7f4cf6d8f4" }]);
+    expect(rows).toEqual([{ clubs: "10d667459847bba5dec0667ce5662761" }]);
   });
 
   it("give each club its own name, address and place", async () => {
