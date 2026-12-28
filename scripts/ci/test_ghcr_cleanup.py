@@ -14,8 +14,6 @@ NOW = datetime(2027, 3, 7, tzinfo=timezone.utc)
 OLD = NOW - timedelta(days=60)
 # origin/main, newest first, longer than what the cleanup keeps of it.
 MAIN = [f"{n:040x}" for n in range(KEEP + 20)]
-# A commit merged on v0 after it left main: origin/main never contains it.
-FIX = "f" * 40
 
 
 def version(name, *tags, updated=OLD):
@@ -33,16 +31,9 @@ def deleted(*versions, pinned=(), children=None):
 
 
 class Select(unittest.TestCase):
-    def test_keeps_a_promoted_fix_from_v0(self):
-        self.assertEqual(deleted(version("fix", f"v0-{FIX}", f"prod-{FIX}")), set())
-
-    def test_keeps_what_a_v0_image_points_at(self):
-        versions = version("fix", f"v0-{FIX}", f"prod-{FIX}"), version("layer")
-        self.assertEqual(deleted(*versions, children={"fix": {"layer"}}), set())
-
-    def test_deletes_a_promoted_fix_that_lost_its_v0_tag(self):
-        """Why a promotion adds `prod-` to the image and leaves `v0-` on it."""
-        self.assertEqual(deleted(version("fix", f"prod-{FIX}")), {"fix"})
+    def test_keeps_what_a_kept_image_points_at(self):
+        versions = version("kept", "a-name"), version("layer")
+        self.assertEqual(deleted(*versions, children={"kept": {"layer"}}), set())
 
     def test_keeps_the_newest_commits_of_main(self):
         versions = [version(sha, sha) for sha in MAIN[KEEP:]]
@@ -61,17 +52,17 @@ class Select(unittest.TestCase):
 class PinnedDigests(unittest.TestCase):
     def test_reads_every_overlay_and_refuses_a_package_none_pins(self):
         with tempfile.TemporaryDirectory() as folder:
-            for overlay, digit in (("app/production", "a"), ("v1/staging", "b")):
+            for overlay, digit in (("web/production", "a"), ("api/staging", "b")):
                 path = Path(folder, overlay)
                 path.mkdir(parents=True)
                 name = overlay.split("/")[0]
                 (path / "kustomization.yaml").write_text(
                     f"images:\n  - name: ghcr.io/o/r/{name}\n    digest: sha256:{digit * 64}\n"
                 )
-            for name, digit in (("app", "a"), ("v1", "b")):
+            for name, digit in (("web", "a"), ("api", "b")):
                 self.assertEqual(pinned_digests(name, Path(folder)), {f"sha256:{digit * 64}"})
             with self.assertRaises(RuntimeError):
-                pinned_digests("backend", Path(folder))
+                pinned_digests("engine", Path(folder))
 
 
 if __name__ == "__main__":

@@ -7,10 +7,10 @@
 #   Loki with the other pods' logs (service="traefik"). Duration is the whole request as
 #   Traefik saw it, OriginDuration the part spent waiting on the pod: the latter is the
 #   server-side time of a request. Request headers are dropped except the User-Agent,
-#   which tells load-test requests (infra/k8s/load/) apart from visitors'.
+#   which tells load-test requests apart from visitors'.
 # - No client address in that log: ClientAddr, ClientHost, ClientPort and ClientUsername
 #   are dropped. The log goes to Loki, kept 31 days, and the application keeps visitors'
-#   addresses out of Loki on purpose (apps/backend/common/utils/request-log.util.ts), so
+#   addresses out of Loki on purpose (docs/adr/0006-no-client-ips.md), so
 #   this log does too. They would not be the visitor's anyway: ServiceLB rewrites the
 #   source, so Traefik sees an address inside the cluster (10.42.0.1), and behind it a
 #   Cloudflare edge. Cloudflare's dashboard has visitors' addresses when an incident

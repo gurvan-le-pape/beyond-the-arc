@@ -8,14 +8,8 @@ inputs:
   tag:
     description: Image tag
     required: true
-  next-public-api-url:
-    description: Frontend build arg
-    required: true
-  frontend-url:
-    description: Frontend build arg
-    required: true
   sentry-auth-token:
-    description: Uploads the frontend's source maps when set
+    description: Uploads the site's source maps when set
     default: ""
 
 runs:
@@ -26,8 +20,6 @@ runs:
       env:
         PREFIX: ${{ inputs.prefix }}
         TAG: ${{ inputs.tag }}
-        NEXT_PUBLIC_API_URL: ${{ inputs.next-public-api-url }}
-        FRONTEND_URL: ${{ inputs.frontend-url }}
         SENTRY_AUTH_TOKEN: ${{ inputs.sentry-auth-token }}
       run: scripts/ci/build-images.sh "$PREFIX" "$TAG"
 
@@ -47,7 +39,6 @@ runs:
         TAG: ${{ inputs.tag }}
         E2E: "1"
         E2E_RESULTS: ${{ runner.temp }}/e2e-results
-        NEXT_PUBLIC_API_URL: ${{ inputs.next-public-api-url }}
         BOOT_CHECK_ID: gh-${{ github.run_id }}-${{ github.run_attempt }}
       run: scripts/ci/boot-check.sh "$PREFIX" "$TAG"
 

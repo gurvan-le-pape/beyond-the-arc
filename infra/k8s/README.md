@@ -5,6 +5,10 @@ The platform on Kubernetes: production on `bta-prod-k3s` (the CX33, see
 changes are tried first. Why k3s, and how it was measured before production moved, is in
 `docs/adr/0001-k3s-single-node.md`.
 
+**What production runs is on the branch `v0`**, its own copy of this folder: the released
+site, its database, the restore scripts, its alert rules. Read and run those from a checkout
+of it. This branch holds V1, and the platform both share.
+
 The lab is k3s in Docker, through k3d, shaped like the production host: one server node
 and no agent, capped at the CX33's 8 GB, with the k3s release the host will run
 (`lab/cluster.yaml`). Running the same distribution as production, rather than kind's
@@ -22,17 +26,12 @@ Traefik, ServiceLB, local-path storage and metrics-server, and its SQLite datast
 | `root.yaml` | the root Application, which renders `apps/` |
 | `apps/` | the app of apps: a chart with one Application per component; `values-production.yaml` and `values-staging.yaml` are what those two run |
 | `argocd/values.yaml` | the argo-cd chart's values, for the install and for every sync after it |
-| `database/` | the application's PostgreSQL, a CloudNativePG `Cluster` (`base/`), and production's backups to R2 (`production/`) |
-| `v1/` | V1, the next version, on staging only: its three programs, its PostgreSQL and that database's backups |
-| `restore.sh` | restores the latest production backup into it |
-| `restore-test-cnpg.sh` | restores production's CloudNativePG backups into a temporary Cluster, to a restore point, and compares it with production |
+| `v1/` | the application, V1, on staging only: its three programs, its PostgreSQL and that database's backups |
 | `sealed-secrets-key.sh` | backs up the Sealed Secrets controller's keys, encrypted, here and on R2 |
-| `app/` | the application: a Kustomize base and one overlay per cluster |
 | `issuers/` | the certificate issuers, and per cluster the Cloudflare token they use, sealed |
 | `observability/` | Grafana, Loki, the blackbox exporter, Alloy and the scrape targets: a base and one overlay per cluster |
 | `apps/values/` | the values of a chart Application, read by it and by `validate.sh` |
 | `arc/` | the GitHub App credentials the runner scale set uses, sealed |
-| `load/` | the k6 scenario latency is measured with |
 
 ## Running it
 
@@ -91,8 +90,7 @@ infra/k8s/tunnel.sh down
 `bta-staging-k3s`, the CX23, is reached the same way with `BTA_CLUSTER=staging`, in front
 of `tunnel.sh` as well, which otherwise means production. Its tunnel is on
 127.0.0.1:16444, so both can be up at once. It runs V1 (`v1/staging/`) at
-`staging.beyondthearc.app`, without observability or ARC (`apps/values-staging.yaml`). The
-released site's database is still there, and nothing uses it.
+`staging.beyondthearc.app`, without observability or ARC (`apps/values-staging.yaml`).
 
 `k.sh` reads `~/.config/bta-k8s/<cluster>.kubeconfig` (contexts named `bta-prod` and
 `bta-staging`), refuses `k3d`, and stops if the tunnel is down. `bootstrap.sh` hands root
@@ -103,7 +101,8 @@ Production's Argo CD follows the branch `v0`, the released site, and staging's a
 lab's follow `main`, the next version. A merge on `main` touching `infra/k8s` reaches
 production in no way; one on `v0` reaches it at once, with no staging before it. Run
 `bootstrap.sh` for production from a checkout of `v0`: it reads Argo CD's own version and
-values from the files beside it, whatever branch it is given.
+values from the files beside it, whatever branch it is given. It refuses to point production
+at any other branch.
 
 ### The Sealed Secrets keys
 
@@ -132,10 +131,8 @@ root (root.yaml, applied by bootstrap.sh)
     ├── argocd: the argo-cd chart, with argocd/values.yaml
     ├── cnpg: the CloudNativePG operator chart (namespace cnpg-system)
     ├── barman-cloud: the Barman Cloud Plugin chart, CloudNativePG's backups to an object store (namespace cnpg-system)
-    ├── database: database/<cluster>/, the PostgreSQL Cluster and, on production, its backups (namespace bta)
-    ├── app: app/<cluster>/, backend, frontend, scheduler, the migration and the Ingress (namespace bta)
-    ├── v1: v1/<cluster>/, V1's web, api, engine, PostgreSQL Cluster and its backups, on staging only (namespace v1)
-    ├── image-updater: Argo CD Image Updater, which moves app, or v1 on staging, to the newest images its cluster takes (namespace argocd)
+    ├── v1: v1/<cluster>/, web, api, engine, the PostgreSQL Cluster and its backups, on staging only (namespace v1)
+    ├── image-updater: Argo CD Image Updater, which moves v1 to the newest images, on staging only (namespace argocd)
     ├── cert-manager: the cert-manager chart, with its CRDs (namespace cert-manager)
     ├── sealed-secrets: the Sealed Secrets controller chart (namespace kube-system)
     ├── issuers: issuers/<cluster>/, the two ClusterIssuers and the sealed Cloudflare token
@@ -181,93 +178,19 @@ ApplicationSet controller (scaled to zero; its CRD stays, as the chart installs 
 ## Database
 
 PostgreSQL runs under the CloudNativePG operator, which turns the `Cluster` in
-`database/base/cluster.yaml` into a pod, its volume, its services (`database-rw` for
-read-write) and its Secrets. It is the release production runs, PostgreSQL 18.7, as one
-instance, like production's single container. CloudNativePG creates the `btadb`
-database, owned by the `bta` role, and writes that role's credentials and connection
-strings to the `database-app` Secret; the `postgres` superuser has no password and is
-reached only from inside the pod.
+`v1/base/database.yaml` into a pod, its volume, its services (`database-rw` for read-write)
+and its Secrets. It is the release production runs, PostgreSQL 18.7, as one instance.
+CloudNativePG creates the `btadb` database, owned by the `bta` role, and writes that role's
+credentials and connection strings to the `database-app` Secret; the `postgres` superuser has
+no password and is reached only from inside the pod.
 
-It also creates two login roles, `bta_engine` for the scheduler and `bta_api` for the
-API. Both read every table, through PostgreSQL's predefined `pg_read_all_data` role, and
-write only what a migration grants them, so the database refuses a write the API should
-never make. Their passwords come from the `database-engine` and `database-api`
-SealedSecrets of each cluster's overlay, generated inside the sealing pipe (the command
-is in each file's header). Without them the Cluster's status reports the two roles
-unreconciled, and the backend and the scheduler do not start. The `engine_role_grants`
-migration grants nothing to a role that does not exist yet: on a database migrated before
-its roles were created, run that migration's SQL again by hand.
-
-The data is production's, from the latest backup in R2:
-
-```bash
-infra/k8s/restore.sh            # the latest daily backup
-infra/k8s/restore.sh weekly
-```
-
-The restore runs on the maintainer's machine, not as a Job in the cluster. The backup is
-encrypted to the maintainer's age key; a Job would need that key, and the R2 token, as
-Secrets in the cluster, and the key decrypts every backup ever made. Instead the dump is
-streamed from R2 through `age` in the `ansible.sh` image (the read token and key that
-`../ansible/restore-test.sh` uses) into `pg_restore` inside the database pod, through
-the API server. The decrypted dump never touches a disk.
-
-`restore.sh` restores as `bta`, so that the application's role owns every object, then
-runs `ANALYZE` and prints the figures of `../ansible/backup-counts.sql`. `restore-test.sh`
-prints the same figures for a throwaway restore of the same dump, and compares those with
-production. It refuses a database that already has tables; to restore again, delete the
-`Cluster`, and Argo CD recreates it empty:
-
-```bash
-infra/k8s/k.sh kubectl -n bta delete cluster database
-```
-
-### Production's backups
-
-On production the Cluster archives its WAL continuously and takes a base backup every
-Monday at 03:00 UTC, uncompressed since R2 refuses barman-cloud's compressed multipart
-uploads (`database/production/object-store.yaml`), through the Barman Cloud Plugin, to the `bta-db-backups` bucket under
-`cnpg/production/` (`database/production/`). Any point in the last 14 days can be
-restored; the plugin deletes what is older. Unlike the nightly dumps below, nothing under
-`cnpg/` is locked in R2: Barman rewrites `backup.info` during a base backup, and may write a
-WAL key twice, and a lock refuses both (`../terraform/cloudflare/r2.tf`).
-
-The R2 token is `r2-cnpg`, sealed to production's key (`r2-cnpg.sealed.yaml`). It can read
-the bucket, which restoring and the retention both need, so these backups are encrypted at
-rest by R2 only, not by age.
-
-Beside them, the `db-backup` CronJob (`database/production/db-backup.yaml`) makes a
-nightly dump: `pg_dump` at 04:30 Paris time, in the database's own image,
-encrypted to the maintainer's age public key, uploaded under `daily/` (and `weekly/` on
-Mondays), where the bucket's lock keeps it 7 or 28 days whatever a token does. It is the
-copy that survives a deleted `cnpg/` prefix or a broken operator, and the one `restore.sh`
-reads. The lab has no backups: it is reloaded from production's.
-
-`restore-test-cnpg.sh` proves they restore. It marks the live database with a named
-restore point, restores a second Cluster, `restore-test`, from R2 up to that point (the
-latest base backup, and the WAL after it), compares `../ansible/backup-counts.sql` on both,
-and deletes the copy. Run it while the scheduler is idle. First run, 2026-11-28: the 9.2 GB
-base backup and its WAL restored in 216 s and matched production row for row, and the
-copy's timeline history showed recovery stopped at the restore point.
-
-```bash
-infra/k8s/restore-test-cnpg.sh            # deletes the copy at the end
-infra/k8s/restore-test-cnpg.sh --keep     # leaves it, to look at
-BTA_CLUSTER=production infra/k8s/k.sh kubectl -n bta get backups
-BTA_CLUSTER=production infra/k8s/k.sh kubectl -n bta get cluster database \
-  -o jsonpath='{.status.conditions[?(@.type=="ContinuousArchiving")]}'
-```
-
-### V1's database on staging
-
-V1 has a `Cluster` of its own, also named `database`, in the namespace `v1`
-(`v1/base/database.yaml`). It is empty until V1's migrations and engine fill it. The API
+It is empty until V1's migrations and engine fill it. The API
 logs in as `bta_api`, a role that may do nothing more until a migration grants it something;
 its password is the sealed `database-api` Secret.
 
-It is backed up as production's is, by the same plugin, on the same rhythm and for the same
-14 days, to `v1/` in the bucket `bta-staging-db-backups` (`v1/staging/object-store.yaml`).
-The bucket is staging's alone. An R2 token is limited to buckets, not to folders, so a
+It archives its WAL continuously and takes a base backup every Monday, through the Barman Cloud
+Plugin, to `v1/` in the bucket `bta-staging-db-backups` (`v1/staging/object-store.yaml`). Any point in the last 14 days can be
+restored; the plugin deletes what is older. The bucket is staging's alone. An R2 token is limited to buckets, not to folders, so a
 folder in `bta-db-backups` would have given staging a key able to delete production's
 backups. Tried on 2026-12-28 with staging's key on a harmless object beside production's
 backups: reading, listing, writing and deleting were each refused, `AccessDenied`.
@@ -285,108 +208,57 @@ BTA_CLUSTER=staging infra/k8s/k.sh kubectl -n v1 get cluster database \
 A `Cluster` deleted and created again refuses to archive until `v1/` is emptied in the
 bucket: it takes no folder another one has written.
 
-`restore-test-cnpg.sh` knows only production's database.
+No script proves these backups restore: `restore-test-cnpg.sh`, on `v0`, knows only
+production's database.
+
+## Application
 
 ### V1's programs
 
 `v1/base/` holds `web` (the site, port 3000), `api` (port 4000) and `engine` (its `match`
 command; `/health` and `/metrics` on port 9100, for the cluster only). `v1/staging/` adds the
-Ingress, the image digests and the `app` ConfigMap. The pods are hardened and updated as those
-of the application below, and Image Updater moves the three images. Neither the API nor the
+Ingress, the image digests and the `app` ConfigMap. Neither the API nor the
 engine sends anything to Sentry until a `sentry` Secret holds their addresses (`api`,
 `engine`).
 
-## Application
-
-`app/base/` is the application as any environment runs it, `app/lab/` what the lab sets:
-
-| Object | What it is |
-|---|---|
-| `Job/migrate` | `prisma migrate deploy`, an Argo CD `PreSync` hook |
-| `Deployment/backend`, `Service/backend` | the API, port 4000 |
-| `Deployment/frontend`, `Service/frontend` | the Next.js server, port 3000 |
-| `Deployment/scheduler` | the match generator, one replica, `Recreate` |
-| `ConfigMap/app-<hash>` | `FRONTEND_URL`, from the overlay |
-
-Compose's ordering, kept: the migration runs to completion before Argo CD applies
-anything else in a sync, so the backend and the scheduler never run on an older schema,
-and a failed migration stops the sync with the running pods untouched. It runs on every
-sync and has nothing to do when the schema is current. The frontend's init container
-waits for the backend's `/api/health/ready`, where Compose waits on a healthy backend.
-
-The images are the ones CI built, started and pushed for a commit, tagged with its SHA
-(`v0-<sha>` on the branch `v0`). They are public on GHCR, so the cluster pulls them with no credential. Argo CD
-Image Updater (`apps/templates/image-updater.yaml`) moves each cluster to the newest
-images it may take by itself: on staging and the lab those of every commit of `main`, on
-production those tagged `prod-<sha>`, by hand while promotion is off
-(`docs/operations.md`; `imageUpdater.allowTags` in `apps/values.yaml` and `apps/values-production.yaml`). Every two minutes it finds the
-most recently built of those tags, and writes the four images into the `app` Application, not into Git
-(on staging the three of V1, into `v1`: `imageUpdater.application`). Argo CD then syncs, the migration first, as its PreSync hook. The digests in `app/<cluster>/
-kustomization.yaml` are the floor a recreated `app` Application starts from, until the
-updater's next pass. `argocd app get app` shows the commit deployed, and the backend
-reports it to Sentry as its release (`SENTRY_RELEASE`, set in the image).
+The images are the ones CI built, started and pushed for a commit, tagged with its SHA. They
+are public on GHCR, so the cluster pulls them with no credential. Argo CD Image Updater
+(`apps/templates/image-updater.yaml`) moves the cluster to the newest by itself: every two
+minutes it finds the most recently built (`imageUpdater.allowTags` in `apps/values.yaml`) and
+writes the three images into the `v1` Application, not into Git. The digests in
+`v1/staging/kustomization.yaml` are the floor a recreated Application starts from, until the
+updater's next pass. `argocd app get v1` shows the commit deployed.
 
 - "Most recently built" is the image's creation date, which CI sets to the commit's
   timestamp in a second build that adds only a label, so the layers and their cache do not
   depend on it (`.github/actions/build-images`). Re-running an older
-  commit's pipeline therefore deploys nothing: a rollback is a revert, merged on `main` or, for production, on `v0`.
+  commit's pipeline therefore deploys nothing: a rollback is a revert.
 - It writes the tag, not the digest. A commit's tag is pushed once, by CI, for that
   commit.
-- The migration's image is forced (`forceUpdate`), since its Job exists only during a
-  sync. Argo CD does not compare hooks, so a sync, and with it the migration, happens
-  when the backend, frontend or scheduler image moves, which is every `main` commit:
-  all four are rebuilt each time.
-
-Measured on the lab, 2026-11-28, from `main` at `c0740070`: the updater wrote the four
-images at 15:59:27 UTC, the migration ran until 16:00:00, and the three Deployments
-started on `c0740070` at 16:00:02.
-
-The migrations connect as `bta`, through the `uri` key of the `database-app` Secret that
-CloudNativePG writes, so that password is never in Git or on the machine. The API and
-the scheduler connect as `bta_api` and `bta_engine`, with the passwords of the sealed
-`database-api` and `database-engine` Secrets and `database-app`'s host, port and
-database. The lab sets up one small league, Corse (`SEASON_LEAGUE_IDS=5`): a full season's
-past takes hours to replay and 15 GB. It sets no `SENTRY_DSN`: the SDK then
-sends nothing, and the lab stays out of production's issues.
 
 Every pod runs as its image's non-root user, with a read-only root filesystem (an
-`emptyDir` for `/tmp`, and for the frontend's image cache), no capability, the default
-seccomp profile and no service account token. The backend and the frontend update one pod
-at a time, the new one ready before the old one stops, and a stopping pod keeps serving
-for five seconds while it leaves the Service: two rolling restarts of both, under a
-request every 0.2 s, failed none of about 1,700 requests (2 of 475 without that delay).
-A deploy no longer has the seconds of 502 that recreating the compose containers gives.
+`emptyDir` for what it must write), no capability, the default seccomp profile and no service
+account token. `web` and `api` update one pod at a time, the new one ready before the old one
+stops, and a stopping pod keeps serving for five seconds while it leaves the Service.
 
-The Ingress (`app/lab/ingress.yaml`) serves `lab.beyondthearc.app` through k3s's
-Traefik, routed as production's: `/api`, the API and its Swagger UI, to
-the backend; everything else to the frontend. The frontend's bundle calls the relative
-`/api`, so the browser's requests go to the lab as well. No public DNS record points at
-the lab; a client resolves the name to it:
+The Ingress (`v1/staging/ingress.yaml`) sends `/api`, the API and its Swagger UI, to `api` and
+everything else to `web`. Plain HTTP is redirected to HTTPS (`traefik/helmchartconfig.yaml`),
+and every response carries the security headers (`v1/base/security-headers.yaml`).
 
-```bash
-curl --resolve lab.beyondthearc.app:8443:127.0.0.1 -k https://lab.beyondthearc.app:8443/en
-infra/k8s/k.sh kubectl -n bta logs deploy/scheduler -f
-```
-
-For a browser, `127.0.0.1 lab.beyondthearc.app` in the hosts file (on WSL, Windows'
-`C:\Windows\System32\drivers\etc\hosts`), then `https://lab.beyondthearc.app:8443/en`,
-past the warning for the staging certificate. As in production, plain HTTP is redirected
-to HTTPS (`traefik/helmchartconfig.yaml`) and every response carries the security
-headers, CSP and HSTS among them (the `security-headers` Middleware,
-`app/base/security-headers.yaml`).
+The lab runs the platform without an application: V1 has no overlay for it yet.
 
 ## Certificates
 
-cert-manager issues `lab.beyondthearc.app`'s certificate from Let's Encrypt's staging
+cert-manager issues certificates from Let's Encrypt by DNS-01. The lab uses its staging
 CA (`issuers/base/letsencrypt-staging.yaml`): the real ACME flow, with rate limits far above
-production's, and a certificate no browser trusts. It proves the name by DNS-01: it
+production's, and a certificate no browser trusts. To prove the name, it
 writes an `_acme-challenge` TXT record through Cloudflare's API and removes it once the
 CA has checked it, so the lab needs no public address and no inbound port. Those records
-are not in Terraform's state, and a Cloudflare plan stays empty. Issued 2026-11-27 in
-under two minutes; cert-manager renews it before it expires.
+are not in Terraform's state, and a Cloudflare plan stays empty. cert-manager renews a
+certificate before it expires.
 
 ```bash
-infra/k8s/k.sh kubectl -n bta get certificate,order
+BTA_CLUSTER=staging infra/k8s/k.sh kubectl -n v1 get certificate,order
 ```
 
 The Cloudflare token can edit DNS records on the `beyondthearc.app` zone and nothing
@@ -423,19 +295,20 @@ before that date. Staging has a token of its own, `bta-staging-cert-manager`, se
 
 ## Observability
 
-Prometheus under its operator (kube-prometheus-stack), with a `ServiceMonitor` for the
-backend and two `Probe`s through the blackbox exporter; Grafana; Loki; and Alloy, which
-ships every pod's logs through the API server.
+Prometheus under its operator (kube-prometheus-stack), with a `ServiceMonitor` for the API, a
+`PodMonitor` for the engine and two `Probe`s through the blackbox exporter; Grafana; Loki; and
+Alloy, which ships every pod's logs through the API server. No cluster has run it against V1
+yet, and it has no alert rule: production watches the released site with the files of `v0`.
 
 `observability/base/kustomization.yaml` builds its ConfigMaps from `docker/config/`:
 Grafana's provisioning, Loki's configuration and the blackbox modules. That needs Kustomize
 to read outside its directory, which Argo CD allows (`argocd/values.yaml`,
-`kustomize.buildOptions`) and `validate.sh` passes. The rules and the dashboards rely on
-these names: the backend's scrape job is `backend` (a `ServiceMonitor` takes the Service's
-name), the probe jobs are `blackbox-http` and `blackbox-tcp`, a `prometheus` Service fronts
-the operator's Prometheus, and Alloy labels logs with `service`, the pod's
-`app.kubernetes.io/name`, so `{service="backend"}` finds the backend's logs. Grafana's
-datasources get production's UIDs, which the rules name.
+`kustomize.buildOptions`) and `validate.sh` passes. A rule or a dashboard relies on these
+names: the API's scrape job is `api` (a `ServiceMonitor` takes the Service's name) and the
+engine's `engine`, the probe jobs are `blackbox-http` and `blackbox-tcp`, a `prometheus`
+Service fronts the operator's Prometheus, and Alloy labels logs with `service`, the pod's
+`app.kubernetes.io/name`, so `{service="api"}` finds the API's logs. Grafana's datasources get
+production's UIDs.
 
 Left out of the chart: Grafana (the one above), Alertmanager and the default rules (the
 alerting is Grafana's, as in production), and the scrape targets k3s does not have
@@ -444,12 +317,7 @@ kubelet's own `/metrics`: k3s runs both in one process, and those two carried 12
 140,000 series and took Prometheus from 101 to 559 MiB, for histograms nothing here
 reads.
 
-At rest, 2026-11-27: 16 targets up, 10,400 series; six rules Normal. Two fire, and both
-are true of the lab rather than faults: Disk Full finds no `/` filesystem (the k3d node is
-a container whose root node-exporter does not report; on the CX33 it is the host's), and
-Database Backup Missing has no backup to see (the lab has no backup timer; production's
-cluster gets CloudNativePG's). No notification leaves the lab: SMTP is off, so a firing
-rule shows in Grafana and its notification fails in Grafana's log.
+No notification leaves the lab: SMTP is off there.
 
 ```bash
 infra/k8s/k.sh kubectl -n monitoring port-forward svc/grafana 3001:3000   # http://127.0.0.1:3001, admin
@@ -514,7 +382,7 @@ declared in `argocd/values.yaml` (public, no credentials).
 `validate.sh` checks what reaches the cluster with kubeconform in strict mode: an unknown
 or misspelt field is an error, not a field the API server would silently drop. That is
 the plain manifests (`root.yaml`, `arc/`), the `apps/` chart as `helm
-template` renders it for each cluster, `app/`, `observability/`, `issuers/` and `database/` per cluster as
+template` renders it for each cluster, `v1/`, `observability/` and `issuers/` per cluster as
 `kubectl kustomize` builds them,
 and each upstream chart an Application installs (argo-cd with `argocd/values.yaml`,
 cloudnative-pg, cert-manager, sealed-secrets, kube-prometheus-stack with
@@ -556,7 +424,7 @@ With Argo CD (`bootstrap.sh`, ten minutes after it):
 | node cgroup, page cache included | 2.95 GiB (1.22 GiB anonymous) |
 | CPU at rest | about 85 millicores |
 
-With the database restored (`restore.sh`, the 2026-11-27 dump: 8.8 GB on disk), at rest
+With the released site's database restored (the 2026-11-27 dump: 8.8 GB on disk), at rest
 after autovacuum had finished with `match_events`:
 
 | Measure | Value |
@@ -570,12 +438,11 @@ The working set counts the active page cache, so with a database larger than the
 it settles near the limit whatever the load: it measures the cache, not what the platform
 needs. Anonymous memory is the figure that cannot be given back.
 
-With the application (`app/lab`), over three minutes at rest, the scheduler with no
-match due:
+With the released site, over three minutes at rest, no match due:
 
 | Measure | Value |
 |---|---|
-| backend, frontend, scheduler | 88 to 99 MiB, 127 to 130 MiB, 42 MiB |
+| its API, its pages, its engine | 88 to 99 MiB, 127 to 130 MiB, 42 MiB |
 | node working set | 5.22 GiB of 8 GiB (65 %), the kernel having given back database cache since |
 | anonymous memory | 1.81 GiB, +0.36 GiB for the application |
 
@@ -625,7 +492,7 @@ they place the platform's cost, not production's to the megabyte.
 | Argo CD | 3.6.3, chart 10.20.0 | `apps/values.yaml` (chart); `Dockerfile` (CLI, same release) |
 | CloudNativePG | 1.30.2, chart 0.29.2 | `apps/values.yaml` |
 | Argo CD Image Updater | v1.5.0, chart 1.5.0 | `apps/values.yaml` |
-| PostgreSQL | 18.7 (`minimal` image) | `database/base/cluster.yaml` and `v1/base/database.yaml` (by digest) |
+| PostgreSQL | 18.7 (`minimal` image) | `v1/base/database.yaml` (by digest) |
 | cert-manager | v1.21.3 (chart of the same version) | `apps/values.yaml` |
 | Sealed Secrets | 0.41.2, chart 2.22.0 | `apps/values.yaml` (chart); `Dockerfile` (kubeseal, same release) |
 | Traefik | k3s's bundled chart (41.6.1) | the k3s release |

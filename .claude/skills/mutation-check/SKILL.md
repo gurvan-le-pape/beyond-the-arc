@@ -15,7 +15,7 @@ Files holding rules someone would notice breaking: what is asked, offered, clear
 
 ## 2. Break them
 
-**Site.** Stryker, from inside the app's folder with its packages installed. It works today in `apps/frontend`; in `apps/web` only once a change brings the configuration there. About 15 s for one component, 90 s for seven files.
+**Site.** Stryker, from inside the app's folder with its packages installed. `apps/web` has it only once a change brings the configuration there: look for `mutate` in its `package.json`, and without it break by hand, as below. About 15 s for one component, 90 s for seven files.
 
 ```bash
 npm run mutate -- --mutate "path/to/useY.ts,path/to/Z.tsx"
@@ -30,8 +30,6 @@ npm test -- path/to/file.spec.ts        # API: its own script, which carries the
 docker run --rm -v "$PWD":/app -w /app -e PYTHONDONTWRITEBYTECODE=1 python:3.14-slim \
   sh -c 'pip install -q -r requirements-dev.txt && python -m pytest tests/test_file.py'   # engine
 ```
-
-The second is how `apps/scheduler` runs today; use the requirements file `apps/engine` has.
 
 0. Run the tests unbroken, and see them pass.
 1. List the decisions of the file: each comparison, bound, order, default, early return, and each write.

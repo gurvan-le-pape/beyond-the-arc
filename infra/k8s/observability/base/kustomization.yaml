@@ -1,7 +1,7 @@
 # Grafana, Loki, the blackbox exporter, Alloy, and what Prometheus scrapes, in the
 # monitoring namespace, as every cluster runs them. An overlay adds the grafana-admin
 # SealedSecret, sealed to its own cluster's key (lab/, production/). Grafana's provisioning
-# (datasources, a dashboard, the alert rules and the contact point), Loki's configuration and
+# (datasources, a dashboard and the contact point), Loki's configuration and
 # the blackbox modules are the files under docker/config/. Reading outside this directory
 # needs Kustomize's load restrictor off, which Argo CD sets (../argocd/values.yaml) and
 # validate.sh passes.
@@ -23,11 +23,9 @@ configMapGenerator:
       - ../../../../docker/config/grafana/provisioning/dashboards/dashboards.yml
   - name: grafana-dashboards
     files:
-      - ../../../../docker/config/grafana/provisioning/dashboards/backend-overview.json
       - dashboards/containers.json
   - name: grafana-alerting
     files:
-      - ../../../../docker/config/grafana/provisioning/alerting/rules.yml
       - ../../../../docker/config/grafana/provisioning/alerting/contact-points.yml
   - name: loki
     files:

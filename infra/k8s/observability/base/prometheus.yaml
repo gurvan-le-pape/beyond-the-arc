@@ -1,43 +1,40 @@
 # What Prometheus scrapes beyond the cluster itself, and the name Grafana reaches it by.
 #
-# The backend's /metrics, as production's `backend` job: a ServiceMonitor's job label is
-# the Service's name, so the alert rules' up{job="backend"} reads the same here.
+# The API's /metrics. A ServiceMonitor's job label is the Service's name: job="api".
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
-  name: backend
+  name: api
 spec:
   namespaceSelector:
-    matchNames: [bta]
+    matchNames: [v1]
   selector:
     matchLabels:
-      app.kubernetes.io/name: backend
+      app.kubernetes.io/name: api
   endpoints:
     - port: http
       path: /metrics
       interval: 15s
 ---
-# The scheduler's /metrics, as production's `scheduler` job: the live engine's tick lag,
-# tick duration and silent matches, which the alert rules Engine Lagging and Match Silent
-# read. A PodMonitor, since nothing else reaches the scheduler and it has no Service.
+# The engine's /metrics. A PodMonitor, since nothing else reaches the engine and it has no
+# Service.
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
-  name: scheduler
+  name: engine
 spec:
   jobLabel: app.kubernetes.io/name
   namespaceSelector:
-    matchNames: [bta]
+    matchNames: [v1]
   selector:
     matchLabels:
-      app.kubernetes.io/name: scheduler
+      app.kubernetes.io/name: engine
   podMetricsEndpoints:
-    - port: metrics
+    - port: status
       path: /metrics
       interval: 15s
 ---
-# Production's blackbox-http job: the page a visitor loads, and the backend's health
-# check with its database, heap and disk indicators.
+# The page a visitor loads, and the API's health check with its database, memory and disk.
 apiVersion: monitoring.coreos.com/v1
 kind: Probe
 metadata:
@@ -51,10 +48,10 @@ spec:
   targets:
     staticConfig:
       static:
-        - http://frontend.bta.svc:3000/
-        - http://backend.bta.svc:4000/api/health
+        - http://web.v1.svc:3000/
+        - http://api.v1.svc:4000/api/health
 ---
-# Production's blackbox-tcp job: the database accepts connections.
+# The database accepts connections.
 apiVersion: monitoring.coreos.com/v1
 kind: Probe
 metadata:
@@ -68,7 +65,7 @@ spec:
   targets:
     staticConfig:
       static:
-        - database-rw.bta.svc:5432
+        - database-rw.v1.svc:5432
 ---
 # Argo CD's application controller: each Application's sync and health status, which the
 # alert rule Deployment Stuck reads. From here, not the argo-cd chart's own ServiceMonitor:

@@ -5,9 +5,11 @@ name: CI
 # between jobs: the npm and tool caches stay warm, and no secret may be written
 # there.
 
+# The released site's CI is the ci.yml of its own branch, v0.
+
 on:
   push:
-    branches: [main, v0]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -16,169 +18,17 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  # Never on main or v0: a run cancelled while it pushes leaves a commit with only some
+  # Never on main: a run cancelled while it pushes leaves a commit with only some
   # of its images in the registry.
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/v0' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  # ============================================================================
-  # BACKEND
-  # ============================================================================
-
-  # One install for every check. Each step runs even if an earlier one failed, so one
-  # run shows every problem; lint comes before the steps that write coverage/ and dist/.
-  #
-  # The eslint config is type-aware and the Prisma client is gitignored: without
-  # `prisma generate` its whole surface types as `any` and rules like
-  # no-floating-promises stop firing on exactly the calls they matter most on.
-  backend:
-    name: Backend
-    runs-on: [self-hosted, wsl]
-    env:
-      PG: integration-pg-${{ github.run_id }}-${{ github.run_attempt }}
-    defaults:
-      run:
-        working-directory: apps/backend
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup apps/backend
-        id: setup
-        uses: ./.github/actions/setup-app
-        with:
-          working-directory: apps/backend
-
-      - name: Generate Prisma client
-        id: generate
-        run: npx prisma generate
-
-      - name: Lint
-        if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
-        run: npm run lint
-
-      - name: Format
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: npm run format:check
-
-      - name: Typecheck
-        if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
-        run: npm run typecheck
-
-      - name: Unit tests with coverage
-        id: unit
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: npm test -- --coverage --coverageReporters=lcov
-
-      - name: Build
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: npm run build
-
-      # Not `services:`. The runner is itself a container, and Actions publishes a
-      # service's port on the Docker host, which is not this job's localhost. Sharing
-      # the runner's network namespace makes it so, and keeps parallel jobs apart.
-      - name: Start PostgreSQL
-        id: postgres
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: |
-          docker rm -fv "$PG" >/dev/null 2>&1 || true
-          docker run -d --name "$PG" --network "container:$(hostname)" \
-            -e POSTGRES_PASSWORD=test -e POSTGRES_DB=beyondthearc_test \
-            "$(< ../../scripts/ci/.postgres-image)"
-          for _ in $(seq 1 60); do
-            # Over TCP: during initialisation the server listens on its Unix socket only.
-            if docker exec "$PG" pg_isready -q -h 127.0.0.1 -U postgres -d beyondthearc_test; then
-              exit 0
-            fi
-            sleep 1
-          done
-          docker logs --tail 50 "$PG"
-          exit 1
-
-      - name: Migrate and run integration tests
-        if: ${{ !cancelled() && steps.postgres.outcome == 'success' }}
-        env:
-          # The harness refuses any database whose name does not end in _test.
-          DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/beyondthearc_test
-        run: |
-          npx prisma migrate deploy
-          npm run test:integration
-
-      # The scheduler's repositories against the same migrated database: the
-      # schema comes from the Prisma migrations, which this job has just applied.
-      - name: Setup Python
-        id: python
-        if: ${{ !cancelled() && steps.postgres.outcome == 'success' }}
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14"
-
-      - name: Scheduler database tests
-        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
-        working-directory: apps/scheduler
-        env:
-          # tests/db/conftest.py refuses any database whose name does not end in _test.
-          TEST_DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/beyondthearc_test
-        run: |
-          pip install -r requirements-dev.txt
-          python -m pytest tests/db
-
-      - name: Remove PostgreSQL
-        if: always()
-        working-directory: .
-        run: docker rm -fv "$PG" || true
-
-  # ============================================================================
-  # FRONTEND
-  # ============================================================================
-
-  # Same shape as `backend`. Lint comes before the tests, which write coverage/.
-  frontend:
-    name: Frontend
-    runs-on: [self-hosted, wsl]
-    defaults:
-      run:
-        working-directory: apps/frontend
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup apps/frontend
-        id: setup
-        uses: ./.github/actions/setup-app
-        with:
-          working-directory: apps/frontend
-
-      - name: Lint
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: npm run lint
-
-      - name: Format
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: npm run format:check
-
-      - name: Typecheck
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: npm run typecheck
-
-      - name: Message parity
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: npm run check:messages
-
-      - name: Unit tests with coverage
-        id: unit
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: npm run test -- --coverage
-
   # ============================================================================
   # WEB
   # ============================================================================
 
-  # Same shape as `backend`. `build` runs with no API and no Sentry token.
+  # One install for every check. Each step runs even if an earlier one failed, so one run
+  # shows every problem. `build` runs with no API and no Sentry token.
   web:
     name: Web
     runs-on: [self-hosted, wsl]
@@ -221,7 +71,7 @@ jobs:
   # API
   # ============================================================================
 
-  # Same shape as `backend`. The compiled server is started by the images job.
+  # Same shape as `web`. The compiled server is started by the images job.
   api:
     name: API
     runs-on: [self-hosted, wsl]
@@ -300,45 +150,10 @@ jobs:
         run: python -m pytest
 
   # ============================================================================
-  # SCHEDULER
+  # CONTRACTS: VERSIONS, IMAGES, DOCUMENTS, SECRETS, ADVISORIES
   # ============================================================================
 
-  scheduler:
-    name: Scheduler
-    runs-on: [self-hosted, wsl]
-    defaults:
-      run:
-        working-directory: apps/scheduler
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14"
-
-      - name: Install dependencies
-        id: setup
-        run: pip install -r requirements-dev.txt
-
-      - name: Run tests
-        run: python -m pytest
-
-      # Runs even when a test fails, so one push reports both.
-      - name: Ruff
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: ruff check --no-cache --output-format concise .
-
-  # ============================================================================
-  # CONTRACTS: VERSIONS, IMAGES, DOCUMENTS, SECRETS, ADVISORIES, THEN THE OLD SITE'S
-  # ============================================================================
-
-  # Same shape as `backend`. The order matters: dependency-cruiser needs the root
-  # install alone, knip reads the tree before anything is built in it, and the barrels
-  # come last because their check looks at the whole tree.
+  # What no app's own job can see. Each step runs even if an earlier one failed.
   contracts:
     name: Contracts
     runs-on: [self-hosted, wsl]
@@ -370,118 +185,15 @@ jobs:
         shell: bash
         run: git log -p --cc "$BASE_SHA..HEAD" | scripts/ci/secret-scan.sh
 
-      # The old site's migrations. contracts.py reads those of apps/api.
-      - name: Fail on a changed migration
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
-        run: |
-          changed=$(git diff --name-status "$BASE_SHA...HEAD" -- apps/backend/prisma/migrations/ \
-            | grep -v '^A' || true)
-
-          if [ -z "$changed" ]; then
-            echo "No committed migration was changed; new migrations are unrestricted."
-            exit 0
-          fi
-
-          # The sanctioned `make refresh-static-data` rewrite, see docs/data-pipeline.md.
-          case "$PR_TITLE" in
-            *"[refresh-static-data]"*)
-              echo "::warning::This PR edits an applied migration under a [refresh-static-data] marker. The deploy will NOT pick it up: the PR body must carry the catch-up SQL."
-              echo "$changed"
-              exit 0
-              ;;
-          esac
-
-          echo "::error::This PR changes a migration that has already been committed; every database that applied it will silently ignore the change. Add a new migration instead."
-          echo "$changed"
-          exit 1
-
-      - name: Setup .
-        id: root
+      - name: Setup Node.js
+        id: node
         if: ${{ !cancelled() }}
-        uses: ./.github/actions/setup-app
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          working-directory: .
-
-      # Advisory: a finding can be the right trade on a small table.
-      - name: Squawk
-        if: ${{ !cancelled() && steps.root.outcome == 'success' && github.event_name == 'pull_request' }}
-        continue-on-error: true
-        run: |
-          mapfile -t added < <(git diff --name-only --diff-filter=A "$BASE_SHA...HEAD" -- 'apps/backend/prisma/migrations/*/migration.sql')
-          if [ "${#added[@]}" -eq 0 ]; then
-            echo "No migration added."
-            exit 0
-          fi
-          npx squawk "${added[@]}"
-
-      - name: Dependency rules
-        if: ${{ !cancelled() && steps.root.outcome == 'success' }}
-        run: npm run quality:deps
-
-      - name: Setup apps/backend
-        id: backend
-        if: ${{ !cancelled() && steps.root.outcome == 'success' }}
-        uses: ./.github/actions/setup-app
-        with:
-          working-directory: apps/backend
-
-      - name: Setup apps/frontend
-        id: frontend
-        if: ${{ !cancelled() && steps.root.outcome == 'success' }}
-        uses: ./.github/actions/setup-app
-        with:
-          working-directory: apps/frontend
-
-      # A measurement: its findings do not fail the job, and neither does a crash.
-      - name: Quality report
-        if: ${{ !cancelled() && steps.backend.outcome == 'success' && steps.frontend.outcome == 'success' }}
-        continue-on-error: true
-        run: npm run quality
-
-      # Regenerates the OpenAPI document and the frontend types from it, and fails if
-      # either differs from the commit. The checkout keeps that drift out of the
-      # barrels check below.
-      - name: OpenAPI drift
-        if: ${{ !cancelled() && steps.backend.outcome == 'success' && steps.frontend.outcome == 'success' }}
-        run: |
-          generated=(docs/openapi.json apps/frontend/shared/types/api.generated.ts)
-          trap 'git checkout -- "${generated[@]}"' EXIT
-          (cd apps/backend && npm run build && node dist/scripts/generate-openapi.js)
-          (cd apps/frontend && npm run typegen)
-          git diff --exit-code "${generated[@]}" || {
-            echo "::error::docs/openapi.json or api.generated.ts is stale — from apps/backend run 'npm run build && node dist/scripts/generate-openapi.js', then from apps/frontend run 'npm run typegen', and commit both files."
-            exit 1
-          }
-
-      # The colour roles, solved from tones.json, the surfaces in globals.css and the
-      # Radix scales. The checkout has the same purpose as above.
-      - name: Palette drift
-        if: ${{ !cancelled() && steps.frontend.outcome == 'success' }}
-        run: |
-          generated=apps/frontend/styles/roles.css
-          trap 'git checkout -- "$generated"' EXIT
-          (cd apps/frontend && npm run palette)
-          git diff --exit-code "$generated" || {
-            echo "::error::roles.css is stale. Run 'npm run palette' in apps/frontend and commit the file."
-            exit 1
-          }
-
-      # The backend's common/ barrels.
-      - name: Barrels drift
-        if: ${{ !cancelled() && steps.backend.outcome == 'success' }}
-        run: |
-          (cd apps/backend && npm run barrels)
-          # `git add -A` first: `git diff` alone does not see an untracked barrel.
-          git add -A
-          git diff --cached --exit-code || {
-            echo "::error::Generated barrels are stale. Run 'make barrels' (or 'npm run barrels' in apps/backend) and commit the result."
-            exit 1
-          }
+          node-version-file: .nvmrc
 
       - name: No known advisory in what V1 ships
-        if: ${{ !cancelled() && steps.root.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
         run: scripts/ci/audit.sh
 
   # ============================================================================
@@ -489,16 +201,12 @@ jobs:
   # ============================================================================
 
   # A run has exactly one of these two jobs: what ships is built and started by `images`
-  # on main and v0, and `images-check` does the same elsewhere without any secret or
-  # write access. Both start the images they built.
-  #
-  # `images-check` uses other frontend URLs on purpose. The daemon's layer cache is
-  # shared and a BuildKit secret is not part of the cache key: with the same build args,
-  # main would reuse a frontend built here, whose source maps never reached Sentry.
+  # on main, and `images-check` does the same elsewhere without any secret or write
+  # access. Both start the images they built.
   images-check:
     name: Images – Check
     runs-on: [self-hosted, wsl]
-    if: ${{ (github.ref != 'refs/heads/main' && github.ref != 'refs/heads/v0') || github.event_name == 'pull_request' }}
+    if: ${{ github.ref != 'refs/heads/main' || github.event_name == 'pull_request' }}
     env:
       PREFIX: images-check
       TAG: gh-${{ github.run_id }}-${{ github.run_attempt }}
@@ -507,42 +215,19 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # A pull request's merge commit and its parents, for the migrations it adds.
-          fetch-depth: 2
 
       - name: Build and start the images
         uses: ./.github/actions/build-images
         with:
           prefix: ${{ env.PREFIX }}
           tag: ${{ env.TAG }}
-          next-public-api-url: https://images-check.invalid/api
-          frontend-url: https://images-check.invalid
-
-      # A deploy runs the migrations while the previous release still serves: v0's last
-      # commit for a pull request to v0, else the newest that main published.
-      - name: Previous release on the new schema
-        if: github.event_name == 'pull_request'
-        env:
-          PREVIOUS: ghcr.io/${{ github.repository }}
-          BASE: ${{ github.base_ref }}
-          BOOT_CHECK_ID: gh-${{ github.run_id }}-${{ github.run_attempt }}
-        run: |
-          if git diff --quiet HEAD^1 HEAD -- apps/backend/prisma/migrations/; then
-            echo "No migration added."
-            exit 0
-          fi
-          released=""
-          [ "$BASE" != v0 ] || released="v0-$(git rev-parse HEAD^1)"
-          scripts/ci/previous-release-check.sh "$PREFIX/backend-migrate:$TAG" "$PREVIOUS" "$released"
 
       - name: Remove the images
         if: always()
         run: scripts/ci/images.sh "$PREFIX" "$TAG" | xargs docker image rm || true
 
-  # Pushes this commit's tag after the images started. On main that is its SHA, which
-  # staging's Argo CD Image Updater deploys, and `latest` then moves to it. On v0, the
-  # branch of fixes to the released site, it is `v0-<sha>`, which no cluster takes: a fix
-  # reaches production by hand (docs/operations.md).
+  # Pushes this commit's tag, its SHA, after the images started: staging's Argo CD Image
+  # Updater deploys it, and `latest` then moves to it.
   #
   # After every other job `gate` requires: pushing an image is deploying it, so a commit
   # that fails a check publishes nothing.
@@ -553,8 +238,8 @@ jobs:
   images:
     name: Images
     runs-on: [self-hosted, wsl]
-    needs: [backend, frontend, web, api, engine, contracts, infra, scheduler]
-    if: ${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v0') && github.event_name != 'pull_request' }}
+    needs: [web, api, engine, contracts, infra]
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     permissions:
       contents: read
       packages: write
@@ -563,7 +248,7 @@ jobs:
       deployment: false
     env:
       IMAGE: ghcr.io/${{ github.repository }}
-      TAG: ${{ github.ref == 'refs/heads/v0' && format('v0-{0}', github.sha) || github.sha }}
+      TAG: ${{ github.sha }}
     outputs:
       digests: ${{ steps.push.outputs.digests }}
     steps:
@@ -586,8 +271,6 @@ jobs:
         with:
           prefix: ${{ env.IMAGE }}
           tag: ${{ env.TAG }}
-          next-public-api-url: ${{ vars.NEXT_PUBLIC_API_URL }}
-          frontend-url: ${{ vars.FRONTEND_URL }}
           sentry-auth-token: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
       - name: Log in to GHCR
@@ -621,7 +304,6 @@ jobs:
 
       # On the registry, so nothing is pulled or rebuilt. The weekly image scan reads it.
       - name: Move the latest tags
-        if: github.ref == 'refs/heads/main'
         env:
           DIGESTS: ${{ steps.push.outputs.digests }}
         run: |
@@ -753,8 +435,6 @@ jobs:
     runs-on: [self-hosted, wsl]
     if: always()
     needs:
-      - backend
-      - frontend
       - web
       - api
       - engine
@@ -762,13 +442,12 @@ jobs:
       - images
       - contracts
       - infra
-      - scheduler
       - sonarcloud
     steps:
       - name: Fail unless every job succeeded
         env:
           NEEDS: ${{ toJSON(needs) }}
-          SKIPPED: ${{ ((github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v0') && github.event_name != 'pull_request') && 'images-check' || 'images' }}
+          SKIPPED: ${{ (github.ref == 'refs/heads/main' && github.event_name != 'pull_request') && 'images-check' || 'images' }}
         run: |
           jq -r 'to_entries[] | "\(.value.result)\t\(.key)"' <<< "$NEEDS"
           jq -e --arg skipped "$SKIPPED" 'has($skipped) and

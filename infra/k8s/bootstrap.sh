@@ -22,8 +22,12 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 revision="${1:-main}"
-# main holds the next version, which production must not take by a forgotten argument.
-[ "${BTA_CLUSTER:-lab}" != production ] || revision="${1:-v0}"
+# Production follows the released site's branch and nothing else: on another, root would
+# drop the applications that run it.
+if [ "${BTA_CLUSTER:-lab}" = production ]; then
+  revision="${1:-v0}"
+  [ "$revision" = v0 ] || { echo "bootstrap.sh: production follows v0, not $revision" >&2; exit 2; }
+fi
 case "${BTA_CLUSTER:-lab}" in
   lab) value_files='[]' ;;
   staging | production) value_files="[\"values-$BTA_CLUSTER.yaml\"]" ;;

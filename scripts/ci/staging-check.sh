@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks a commit on staging, before production may take it (docs/adr/0007): waits until
-# staging serves it, then runs V1's end-to-end journeys against it. Run from the repo root:
+# staging serves it, then runs the end-to-end journeys against it. Run from the repo root:
 #
 #   E2E_ACCESS_CLIENT_ID=… E2E_ACCESS_CLIENT_SECRET=… scripts/ci/staging-check.sh <commit sha>
 #
@@ -50,4 +50,4 @@ playwright=$(sed -n 's/^playwright=//p' scripts/ci/boot-check.sh)
 tar -C e2e --exclude node_modules --exclude test-results -c . |
   docker run --rm -i --ipc host -e E2E_BASE_URL="$site" \
     -e E2E_ACCESS_CLIENT_ID -e E2E_ACCESS_CLIENT_SECRET "$playwright" \
-    sh -c 'mkdir /e2e && cd /e2e && tar -x && npm ci --no-audit --no-fund --loglevel error && npx playwright test -c playwright.v1.config.ts'
+    sh -c 'mkdir /e2e && cd /e2e && tar -x && npm ci --no-audit --no-fund --loglevel error && npx playwright test'

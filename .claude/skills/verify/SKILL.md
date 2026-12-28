@@ -9,13 +9,12 @@ Lint, types and unit tests say the code agrees with itself. They do not say it w
 
 ## What exists when
 
-V1 is built beside the old site, so the commands arrive one by one. Look at `make` and at the app's folder before trusting a line of this page.
+The commands arrive one by one. Look at `make` and at the app's folder before trusting a line of this page.
 
 | Command | From which change on |
 |---|---|
-| `make up`, `make e2e`, `make check-web`, `check-api`, `check-engine` | Now. `make e2e` runs V1's journeys (`e2e/v1`) |
-| `scripts/ci/boot-check.sh` | Now, against the old site's images and V1's, with the journeys of both |
-| An app's own scripts (`npm run …`, `python -m …`) | The change that adds `apps/web`, `apps/api` or `apps/engine` |
+| `make up`, `make e2e`, `make check-web`, `check-api`, `check-engine` | Now |
+| `scripts/ci/boot-check.sh` | Now |
 | `make migration` | The first change of step 1 |
 
 ## 1. Pick what to run

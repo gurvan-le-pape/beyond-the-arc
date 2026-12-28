@@ -2,9 +2,6 @@
 # the folders below: everything else stays out. So does what
 # a clean checkout lacks, so that a local build sees the files CI's does.
 *
-!apps/backend
-!apps/frontend
-!apps/scheduler
 !apps/web
 !apps/api
 !apps/engine
@@ -13,4 +10,3 @@
 **/.next
 **/coverage
 **/__pycache__
-apps/backend/prisma/generated

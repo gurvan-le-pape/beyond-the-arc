@@ -32,22 +32,6 @@
   ],
   "packageRules": [
     {
-      "description": "One PR per project for what is not a major version",
-      "matchFileNames": ["apps/backend/package.json"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "npm backend"
-    },
-    {
-      "matchFileNames": ["apps/frontend/package.json"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "npm frontend"
-    },
-    {
-      "matchFileNames": ["package.json"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "npm root"
-    },
-    {
       "matchManagers": ["pip_requirements"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "python"

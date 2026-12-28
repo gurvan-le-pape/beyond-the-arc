@@ -13,9 +13,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-# The old site's files, which no rule on images and Node reads: its Dockerfiles follow
-# their tags.
-OLD_SITE = re.compile(r"docker/(backend|frontend|scheduler)/")
 # This repository's own images, which the overlays of infra/k8s pin.
 OWN_IMAGES = "ghcr.io/gurvan-le-pape/beyond-the-arc/"
 # Named by the documents before they exist (docs/build-order.md). One that exists must
@@ -24,6 +21,7 @@ PLANNED = {
     "docs/addresses.md",
     "docs/engine.md",
     "docs/load-tests/",
+    "docs/openapi.json",
     "make migration",
 }
 
@@ -75,7 +73,6 @@ def node_version(root):
     return [
         f"{name}:{number} names Node {version}, .nvmrc says {expected}"
         for name, number, line in lines(root, "docker", ".github", "scripts/ci", "e2e", "Makefile", ":!*/test_*.py")
-        if not OLD_SITE.match(name)
         for match in named.finditer(line)
         if (version := match[1] or match[2]) != expected
     ]
@@ -107,7 +104,7 @@ def image_digests(root):
     """Every image is named with its digest."""
     problems, stages = [], {}
     for name, number, line in lines(root, "docker", "infra", ".github", "scripts/ci", "Makefile"):
-        if OLD_SITE.match(name) or not re.search(r"Dockerfile|Makefile|\.ya?ml$|\.sh$|image$", name):
+        if not re.search(r"Dockerfile|Makefile|\.ya?ml$|\.sh$|image$", name):
             continue
         known = stages.setdefault(name, set())
         problems += [f"{name}:{number} names {image} without its digest" for image in _images(name, line, known)]

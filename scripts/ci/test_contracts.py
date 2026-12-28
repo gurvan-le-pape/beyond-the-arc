@@ -64,7 +64,6 @@ class Rules(unittest.TestCase):
 
     def test_another_node(self):
         self.write(".nvmrc", "24.12.0\n")
-        self.write("docker/backend/Dockerfile", "FROM node:24-alpine\n")
         self.refuses(
             contracts.node_version,
             "docker/web/Dockerfile",
@@ -86,7 +85,6 @@ class Rules(unittest.TestCase):
         )
 
     def test_an_image_without_its_digest(self):
-        self.write("docker/backend/Dockerfile", "FROM node:24-alpine\n")
         for name, line in {
             "docker/web/Dockerfile": "FROM node:24-alpine{} AS build\nFROM build\nCOPY --from=build /a /a\nFROM scratch\n",
             "docker/api/Dockerfile": "FROM --platform=linux/amd64 node{}\n",

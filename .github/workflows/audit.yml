@@ -25,9 +25,19 @@ jobs:
         with:
           persist-credentials: false
 
+      # Until the switch, the site people visit is the branch v0, and a schedule runs on
+      # main only: its lockfiles are read from here.
+      - name: Checkout the released site
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: v0
+          path: released
+          persist-credentials: false
+
       # No `npm ci`: `npm audit` resolves against the lockfile and the registry,
       # not against an installed tree. One run per lockfile: there are no
-      # workspaces, so the root and each npm app own one.
+      # workspaces, so each npm app owns one.
       - name: Setup Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -45,8 +55,13 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
           criticals=0
+          released=()
+          if [ -d released ]; then
+            mapfile -t released < <(git -C released ls-files '*package-lock.json' | sed 's,^,released/,' | xargs -n 1 dirname)
+            [ "${#released[@]}" -gt 0 ] || { echo "::error::No lockfile on v0."; exit 1; }
+          fi
 
-          for dir in . apps/backend apps/frontend apps/web apps/api; do
+          for dir in apps/web apps/api "${released[@]}"; do
             # `npm audit` exits non-zero whenever it finds anything, so its
             # status says nothing useful here. The counts are the signal.
             report=$(cd "$dir" && npm audit --json 2>/dev/null || true)
@@ -90,3 +105,9 @@ jobs:
       - name: What V1 ships
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         run: scripts/ci/audit.sh
+
+      - name: What the released site's Python ships
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        run: |
+          mapfile -t files < <(git -C released ls-files 'apps/*/requirements.txt' | sed 's,^,released/,')
+          scripts/ci/audit.sh python "${files[@]}"

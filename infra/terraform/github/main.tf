@@ -7,9 +7,9 @@ locals {
     build = {
       branch_policy_id = 68248639
       variables = {
+        # Both are read by the released site's build, on the branch v0.
         FRONTEND_URL = "https://beyondthearc.app"
-        # Relative: the browser calls the API on whatever host served the page, so the one
-        # frontend image works behind any proxy that routes /api to the backend.
+        # Relative: the browser calls the API on whatever host served the page.
         NEXT_PUBLIC_API_URL = "/api"
       }
     }

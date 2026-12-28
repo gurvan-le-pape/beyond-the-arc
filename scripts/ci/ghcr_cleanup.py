@@ -4,11 +4,13 @@ Every image is an index pointing at untagged manifests, so "untagged" does not
 mean unused: the manifests of a kept index are read from the registry and kept.
 Nothing is deleted from a package until all of its kept indexes have been read.
 
-Kept: every tag that is neither a commit SHA nor `prod-<sha>` (`latest`, and `v0-<sha>`,
-which alone keeps a fix built on v0: origin/main does not contain its commit), the newest
+Only the packages listed below are read. The released site's images, built on the branch
+v0, are other packages: none of them is ever deleted.
+
+Kept: every tag that is neither a commit SHA nor `prod-<sha>` (`latest`), the newest
 KEEP commits of origin/main that have an image, the newest KEEP_PROMOTED that were
 promoted to production (`prod-<sha>`, ci.yml's promote job), however old, the digests the
-overlays of infra/k8s pin (`app/<cluster>` and `v1/<cluster>`), whatever a kept index
+overlays of infra/k8s pin (`v1/<cluster>`), whatever a kept index
 points at, and anything updated in the last MIN_AGE_DAYS, which covers a push in
 progress. A pinned digest that is not in the registry fails the run: a recreated
 Application would start from it.
@@ -29,7 +31,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 # The images scripts/ci/images.sh lists.
-PACKAGES = ("backend", "backend-migrate", "scheduler", "frontend", "web", "api", "engine")
+PACKAGES = ("web", "api", "engine")
 KEEP = 30
 KEEP_PROMOTED = 10
 MIN_AGE_DAYS = 2

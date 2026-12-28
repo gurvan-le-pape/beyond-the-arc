@@ -103,7 +103,7 @@ infra/ansible/ansible.sh sops edit r2-backups-write.sops.yml
 ## Database backups
 
 Production's backups are made in its cluster: `docs/infrastructure.md`, *Database and
-backups*, and `../k8s/README.md`.
+backups*, and `infra/k8s/README.md` of the branch `v0`, which production follows.
 
 ### Restore test
 
@@ -112,7 +112,7 @@ latest nightly dump into a throwaway PostgreSQL, at the version
 `docker/docker-compose.yml` names, on the maintainer's machine, and prints its row counts
 next to production's, read through `../k8s/k.sh` (the tunnel must be up:
 `../k8s/tunnel.sh up`). Run it after any change to the backup job
-(`../k8s/database/production/db-backup.yaml`), and monthly:
+(`db-backup.yaml`, on the branch `v0`), and monthly:
 
 ```bash
 infra/ansible/restore-test.sh          # latest under daily/

@@ -15,15 +15,10 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
-  # Image Updater writes the images of app, or of v1 where it runs
+  # Image Updater writes the images of v1
   # (apps/templates/image-updater.yaml); the root leaves that field to it rather than
   # resetting it to the chart's empty value.
   ignoreDifferences:
-    - group: argoproj.io
-      kind: Application
-      name: app
-      jsonPointers:
-        - /spec/source/kustomize
     - group: argoproj.io
       kind: Application
       name: v1

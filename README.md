@@ -1,25 +1,25 @@
 # Beyond The Arc
 
-> `main` is being rebuilt as V1, the next version of the site: what follows describes the version it replaces.
+> `main` is being rebuilt as V1, the next version of the site.
 > The site people visit is on the branch [`v0`](https://github.com/gurvan-le-pape/beyond-the-arc/tree/v0).
 
-A basketball data platform modelling the French competition structure: leagues, committees, clubs, teams, players and matches. Live at [beyondthearc.app](https://beyondthearc.app).
-
-The competition structure is real: clubs, leagues and committees scraped from the French federation's public site and geocoded. The matches and stats are simulated: a Python scheduler plays each match when its start time passes, possession by possession.
+French basketball, simulated. The leagues, committees and clubs are real, from the French federation's public site. The seasons, teams, players and matches are generated, and an engine plays each match live when its time comes. Anyone can read everything, without an account. Live at [beyondthearc.app](https://beyondthearc.app).
 
 ## Stack
 
-| Part      | Technology                                                                            | Code                         |
-| --------- | ------------------------------------------------------------------------------------- | ---------------------------- |
-| Frontend  | Next.js 16 (App Router), TanStack Query, MapLibre                                     | `apps/frontend`              |
-| Backend   | NestJS 11, read-only public REST API                                                  | `apps/backend`               |
-| Database  | PostgreSQL through Prisma 7                                                           | `apps/backend/prisma`        |
-| Scheduler | Python, generates match results, stats and shot charts                                | `apps/scheduler`             |
-| Ops       | k3s, Argo CD, Terraform, Ansible, Docker Compose, GitHub Actions, Prometheus, Grafana | `infra`, `docker`, `.github` |
+| Part     | Technology                                                                            | Code                              |
+| -------- | ------------------------------------------------------------------------------------- | --------------------------------- |
+| Site     | Next.js 16, React 19, Tailwind 4                                                      | `apps/web`                        |
+| API      | NestJS 12, public and read-only                                                       | `apps/api`                        |
+| Engine   | Python 3.14, the only program that writes: the seasons, then the matches              | `apps/engine`                     |
+| Database | PostgreSQL 18                                                                         | `infra/k8s/v1`                    |
+| Ops      | k3s, Argo CD, Terraform, Ansible, Docker Compose, GitHub Actions, Prometheus, Grafana | `infra`, `docker`, `.github`      |
+
+The three programs start and answer, and hold nothing yet. [The order they are built in](docs/build-order.md) says what comes next.
 
 ## Run it locally
 
-This runs the next version, still empty: a waiting page, an API that only reports its health and an engine that plays nothing yet. To run the version it replaces, use the branch `v0`.
+You get a waiting page, an API that only reports its health and an engine that plays nothing yet.
 
 You need Docker with Compose and `make`. There is nothing to configure, but ports 3000 and 5432 must be free.
 
@@ -45,10 +45,7 @@ make e2e          # the end-to-end journeys, against the running stack
 
 ## Documentation
 
-- [Architecture](docs/architecture.md): the overview, start here
-- [API](docs/api.md) and its [OpenAPI snapshot](docs/openapi.json)
-- [Data model](docs/data-model.md)
-- [Data pipeline](docs/data-pipeline.md): the static-data import and the match simulator
-- [Frontend](docs/frontend.md) and its [conventions](docs/frontend-conventions.md)
-- [Frontend/backend boundary](docs/boundary.md)
-- [Infrastructure](docs/infrastructure.md), [CI/CD](docs/ci-cd.md), [Observability](docs/observability.md), [Operations](docs/operations.md)
+- [Build order](docs/build-order.md) and [launch list](docs/launch.md)
+- [Infrastructure](docs/infrastructure.md), [CI/CD](docs/ci-cd.md), [Operations](docs/operations.md), [Rebuilding staging](docs/rebuild-staging.md)
+- [The federation's data](docs/data-pipeline.md): where the real clubs come from
+- [Decision records](docs/adr/README.md)

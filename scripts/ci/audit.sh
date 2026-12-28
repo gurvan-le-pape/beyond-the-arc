@@ -5,12 +5,19 @@
 # Run from the repo root, with Python 3.
 #
 #   scripts/ci/audit.sh [<requirements file of the engine>]
+#   scripts/ci/audit.sh python <requirements file>...        these files alone
 set -euo pipefail
 
-requirements="${1:-apps/engine/requirements.txt}"
+apps=(web api)
+if [ "${1:-}" = python ]; then
+  apps=()
+  shift
+  [ $# -gt 0 ] || { echo "::error::No requirements file: NOT CHECKED."; exit 1; }
+fi
+[ $# -gt 0 ] || set -- apps/engine/requirements.txt
 failed=0
 
-for app in web api; do
+for app in "${apps[@]}"; do
   # `npm audit` fails whenever it finds anything: the counts are the signal.
   report=$(cd "apps/$app" && npm audit --omit=dev --json 2> /dev/null || true)
   found=$(jq -er '.metadata.vulnerabilities | .high + .critical' <<< "$report") || {
@@ -32,9 +39,11 @@ python3 -m venv "$work/venv"
 "$work/venv/bin/pip" install --disable-pip-version-check -q -r scripts/ci/requirements-audit.txt
 # --disable-pip --no-deps: the file names every package, nothing is to be resolved.
 # --cache-dir: it refuses the runners' home, which their group may write.
-"$work/venv/bin/pip-audit" --cache-dir "$work/cache" --disable-pip --no-deps --progress-spinner off -r "$requirements" || {
-  echo "::error::pip-audit refuses $requirements, or got no answer."
-  failed=1
-}
+for file in "$@"; do
+  "$work/venv/bin/pip-audit" --cache-dir "$work/cache" --disable-pip --no-deps --progress-spinner off -r "$file" || {
+    echo "::error::pip-audit refuses $file, or got no answer."
+    failed=1
+  }
+done
 
 exit "$failed"

@@ -4,9 +4,8 @@
 # as a query parameter and names the module to use. So this file defines *how*
 # to probe; the cluster's `Probe`s define *what*.
 #
-# Why blackbox rather than a scrape target per service: the frontend, the
-# database and the scheduler expose no metrics at all, so there is nothing for
-# Prometheus to scrape. A probe asks the only question that matters for
+# Why blackbox rather than a scrape target per service: the site and the
+# database expose no metrics to Prometheus, so there is nothing for it to scrape. A probe asks the only question that matters for
 # availability — does a request to this service succeed — and it answers it for
 # a service that has no instrumentation of its own.
 modules:
@@ -20,9 +19,9 @@ modules:
       valid_status_codes: [] # empty means any 2xx
       method: GET
       # Redirects are followed, and this is load-bearing rather than a default
-      # left alone: the frontend's `/` answers **307** to `/en` (the next-intl
+      # left alone: the site's `/` answers **307** to `/en` (the next-intl
       # locale middleware), so a probe that does not follow scores every healthy
-      # frontend as down. Measured with follow_redirects off — probe_success 0,
+      # site as down. Measured with follow_redirects off — probe_success 0,
       # probe_http_status_code 307 — which would have shipped an alert that fires
       # forever. Following it also makes the probe measure what a visitor gets:
       # a rendered page, not a middleware hop.
