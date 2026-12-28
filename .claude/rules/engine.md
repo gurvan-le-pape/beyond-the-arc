@@ -30,7 +30,7 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | No loss by default during play: two players always remain | property test, to write |
 | Only a failure shown to be local to one match makes it `no_result` while the others play; a shared or unknown failure stops the engine, alerts, and resumes from what was committed; never an automatic replay, an invented result or a forfeit; the saved point is kept | tests: a local fault, a shared fault, to write; alert rule |
 | Before writing: a club belongs to its championship's league or committee, a player in plays is on one of the two rosters | test with a wrong club and a stranger, to write |
-| A birth year belongs to one category | `test_birthdates`, to adapt |
+| A birth year belongs to one category, counted from the year the season starts; no U21 for women | `tests/test_ages.py`: every birth year of a season |
 | Teams of 8 to 12; every player who can have a team has one | season figure checks, to write |
 | At a season's end, what a team's page announces (up, down, stays) equals what the next season does; during it, "in line for", never "promoted" | season figure checks, to write |
 | A team not where its place said carries one of the eight reason codes, beside the record of a tie if there was one | figure checks, to write; the database allows only the eight |
