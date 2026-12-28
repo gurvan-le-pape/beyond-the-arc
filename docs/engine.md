@@ -41,7 +41,7 @@ Later seasons continue the one before. The first has nothing to continue, so `se
 
 **Always the same ones.** The same clubs and season give the same players, so a trial run shows exactly what the real one will write.
 
-**Names of their time.** A first name is drawn among those most given in France around the year of birth, so a girl of ten is rather Jade than Aurélie. First and last names are INSEE's, kept in `season/names.json`, and nobody has the same name as someone else in the club.
+**Names of their time.** A first name is drawn among those most given in France around the year of birth, so a girl of ten is rather Jade than Aurélie. First and last names are INSEE's, kept in `season/names.json`: 150 first names for each five birth years, and the 3,000 most common last names of people born from 1971 to 2000, without a few that would hurt. Nobody has the same name as someone else in the club.
 
 ## Ranking
 

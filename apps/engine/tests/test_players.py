@@ -1,6 +1,7 @@
 """The first season's players: as many as real clubs have, of every position, right for their age."""
 
 import random
+import re
 import unicodedata
 from collections import Counter, defaultdict
 from datetime import date, timedelta
@@ -147,7 +148,7 @@ def test_a_first_name_fits_the_gender_and_the_year_of_birth(registrations):
     assert given["female", "child"]["Jade"] > 100
     assert given["female", "child"]["Aurélie"] == 0
     assert given["male", "adult"]["Nicolas"] > 50
-    assert given["male", "adult"]["Gabriel"] == 0
+    assert given["male", "adult"]["Gabriel"] < given["male", "adult"]["Nicolas"] / 5
     assert given["female", "adult"]["Aurélie"] > 20
     assert given["female", "adult"]["Jade"] == 0
 
@@ -159,10 +160,37 @@ def test_a_name_has_one_spelling(registrations):
 
     spellings = defaultdict(set)
     for r in registrations:
-        first_name = r.player.name.split()[0]
-        spellings[plain(first_name)].add(first_name)
+        # A first name apart from a last name: Roméo and Romeo are both right.
+        for kind, name in enumerate(r.player.name.split(maxsplit=1)):
+            spellings[kind, plain(name)].add(name)
 
     assert [names for names in spellings.values() if len(names) > 1] == []
+
+
+def test_the_last_names_are_those_of_todays_players(registrations):
+    last_names = {r.player.name.split(maxsplit=1)[1] for r in registrations}
+
+    # Common among those born since 1971, not in the whole twentieth century.
+    assert {"Diallo", "Traoré", "Benali", "Yilmaz"} <= last_names
+    assert len(last_names) == 3000
+    # Left out: with some first names, the whole name of a murdered child.
+    assert not {"De Araujo", "Villemin"} & last_names
+
+
+def test_a_name_starts_with_a_capital_and_goes_on_without(registrations):
+    words = {word for r in registrations for word in re.split(r"[ '-]", r.player.name)}
+
+    # "homme" is in Prud'homme.
+    assert [word for word in words if word != word.capitalize()] == ["homme"]
+
+
+@pytest.mark.parametrize("gender", ["male", "female"])
+@pytest.mark.parametrize("birth_year", [1988, 2002, 2017])
+def test_first_names_are_drawn_among_150(gender, birth_year):
+    chance = random.Random(1)
+    drawn = {draw_name(chance, gender, birth_year).split()[0] for _ in range(20000)}
+
+    assert len(drawn) == 150
 
 
 @pytest.mark.parametrize(("birth_year", "same_as"), [(1950, 1985), (2060, 2025)])
