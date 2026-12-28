@@ -1,7 +1,8 @@
 // Read back from the migrations by `make migration`, never written by hand (docs/ci-cd.md).
 generator client {
-  provider = "prisma-client"
-  output   = "./generated"
+  provider        = "prisma-client"
+  output          = "./generated"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -134,6 +135,7 @@ model players {
   registrations                                  registrations[]
 
   @@unique([id, gender, birth_date], map: "players_copied_key")
+  @@index([search_text(ops: raw("gin_trgm_ops"))], type: Gin)
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -155,6 +157,7 @@ model registrations {
 
   @@id([player_id, season])
   @@unique([team_id, shirt], map: "registrations_one_per_shirt")
+  @@index([club_id], map: "registrations_without_team_idx", where: raw("(team_id IS NULL)"))
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -177,6 +180,10 @@ model matches {
   player_match_statistics                   player_match_statistics[]
 
   @@unique([home_team_id, away_team_id], map: "matches_one_per_direction")
+  @@index([away_team_id])
+  @@index([pool_id])
+  @@index([starts_at])
+  @@index([status, starts_at], map: "matches_unfinished_idx", where: raw("(((status)::text <> 'finished'::text) AND ((status)::text <> 'forfeit'::text))"))
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -260,4 +267,5 @@ model player_match_statistics {
   players            players @relation(fields: [player_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([match_id, player_id])
+  @@index([player_id])
 }
