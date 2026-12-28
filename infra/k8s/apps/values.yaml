@@ -37,6 +37,8 @@ argocd:
 imageUpdater:
   chartVersion: 1.5.0
   allowTags: "regexp:^[0-9a-f]{40}$"
+  # The Application it moves: app, the released site, or v1.
+  application: app
 
 # The CloudNativePG operator chart; its appVersion is the operator release.
 cnpg:

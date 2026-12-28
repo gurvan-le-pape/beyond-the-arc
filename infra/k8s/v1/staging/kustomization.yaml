@@ -1,14 +1,26 @@
-# V1 on staging (bta-staging-k3s, the CX23): the base, its database backed up to a bucket of
-# staging's own, so that what V1 writes there and how long a restore takes are measured
-# before production depends on them.
+# V1 on staging (bta-staging-k3s, the CX23): the base, served at staging.beyondthearc.app, its
+# database backed up to a bucket of staging's own, so that what V1 writes there and how long
+# a restore takes are measured before production depends on them.
+#
+# Argo CD Image Updater keeps the programs on main's newest images
+# (../../apps/templates/image-updater.yaml); the digests below are only where a recreated v1
+# Application starts from, until the updater's next pass.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: v1
 resources:
   - ../base
+  - ingress.yaml
+  - database-api.sealed.yaml
   - r2-cnpg.sealed.yaml
   - object-store.yaml
   - scheduled-backup.yaml
+# A changed value renames the ConfigMap (a hash suffix), which rolls the pods that use it.
+configMapGenerator:
+  - name: app
+    literals:
+      # The servers' Sentry environment. The browser names its own, by its address.
+      - SENTRY_ENVIRONMENT=staging
 patches:
   - target:
       kind: Cluster
@@ -21,3 +33,11 @@ patches:
             isWALArchiver: true
             parameters:
               barmanObjectName: r2
+# main at 17d81620.
+images:
+  - name: ghcr.io/gurvan-le-pape/beyond-the-arc/api
+    digest: sha256:eb732de2ce8baac508c20c6ba2184e3c34c2004927fc2d60497fb21aed15860b
+  - name: ghcr.io/gurvan-le-pape/beyond-the-arc/web
+    digest: sha256:b2c3d47ff4faf43d41ff636021998f0fb0d5adb1a581aea1a8fbb67e57dea1d1
+  - name: ghcr.io/gurvan-le-pape/beyond-the-arc/engine
+    digest: sha256:da0ab1ade8254794643e478add91c8c6f0b2fa00de7122c9bd3abdc6f3762731

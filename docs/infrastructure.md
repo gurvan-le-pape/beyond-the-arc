@@ -26,7 +26,7 @@ visitor ─▶ Cloudflare (proxy, TLS, crawler rules, Access for Grafana)
 | Host | What it is |
 |---|---|
 | `bta-prod-k3s` (CX33) | production: k3s, Argo CD, the application, PostgreSQL, observability |
-| `bta-staging-k3s` (CX23) | staging: the application with two leagues, and V1's own database, backed up, under its own Argo CD, without observability ([ADR 0007](./adr/0007-staging-ahead-of-production.md), [rebuilding it](./rebuild-staging.md)) |
+| `bta-staging-k3s` (CX23) | staging: V1 and its database, backed up, under its own Argo CD, without observability ([ADR 0007](./adr/0007-staging-ahead-of-production.md), [rebuilding it](./rebuild-staging.md)) |
 | the lab | k3s in Docker (k3d) on the maintainer's machine, the same k3s release capped at 8 GB, where cluster changes are tried first |
 
 What defines each part:
@@ -48,7 +48,7 @@ What defines each part:
 
 **The firewall.** `firewall-k3s` (`infra/terraform/hetzner/main.tf`) opens TCP 22 to everyone, and 80 and 443 to Cloudflare's published ranges only, so a request sent straight to the server's address times out instead of skipping Cloudflare's rules and the Access gate. The Kubernetes API (6443) is not open: it is reached through an SSH tunnel (`infra/k8s/tunnel.sh`). The ranges are a list in that file, as they stood on 2026-11-18: if Cloudflare adds one, traffic through it is refused until the list is updated.
 
-**Traefik**, k3s's bundled ingress controller, is the only entry point in the cluster. It redirects HTTP to HTTPS, routes `/api` (the API and its Swagger UI) to the backend and everything else to the frontend, and writes a JSON access log with each request's `OriginDuration`, the time spent on the pod (`infra/k8s/traefik/helmchartconfig.yaml`). It records no client address: behind k3s's ServiceLB every request appears to come from inside the cluster, and recovering the real one was decided against ([ADR 0006](./adr/0006-no-client-ips.md)).
+**Traefik**, k3s's bundled ingress controller, is the only entry point in the cluster. It redirects HTTP to HTTPS, routes `/api` (the API and its Swagger UI) to the backend, `api` for V1, and everything else to the frontend, `web` for V1, and writes a JSON access log with each request's `OriginDuration`, the time spent on the pod (`infra/k8s/traefik/helmchartconfig.yaml`). It records no client address: behind k3s's ServiceLB every request appears to come from inside the cluster, and recovering the real one was decided against ([ADR 0006](./adr/0006-no-client-ips.md)).
 
 **Security headers** are a Traefik Middleware on the application's routes (`infra/k8s/app/base/security-headers.yaml`), on every response including errors: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Strict-Transport-Security`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-XSS-Protection: 0` and a `Content-Security-Policy`:
 
@@ -59,6 +59,8 @@ worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; fo
 ```
 
 The external origins are the OpenStreetMap tile server the clubs map draws from (`basemap.ts`): `tile.openstreetmap.org`, the one hostname OSM's tile policy accepts. MapLibre fetches tiles, paints them through `blob:` URLs and runs a `blob:` worker. Sentry needs no entry, since it reports through the same-origin `/monitoring` tunnel. `'unsafe-inline'` in `script-src` is for the inline scripts Next.js emits without a nonce. A change that loads anything from another origin (a tile server, a font, an analytics script) needs this header updated in the same pull request, or the browser blocks it.
+
+V1 answers with the same six headers (`infra/k8s/v1/base/security-headers.yaml`), but for two addresses of the policy. The map tiles are gone, since its map draws from its own files. Sentry's address is in `connect-src`, since the browser sends its reports there directly: a relay on the site would forward the visitor's address. `e2e/v1/headers.spec.ts` checks the six on a page, a missing page and the API, and that a report leaves the browser and a tile does not.
 
 **Certificates.** cert-manager issues them from Let's Encrypt by DNS-01: it writes an `_acme-challenge` TXT record through Cloudflare's API, so issuance needs no inbound port and works behind the proxy. One certificate covers the apex and `www`, another Grafana; cert-manager renews both. The Cloudflare token it uses can edit DNS records on this zone only, is sealed per cluster, and **expires on 2027-02-25**: replace and reseal it before then, or renewals stop (`infra/k8s/README.md`, *Certificates*).
 
@@ -87,7 +89,7 @@ The way back in when SSH is unusable is the Hetzner console. It types as a **US 
 | Namespace | What runs there |
 |---|---|
 | `bta` | the application: `backend`, `frontend`, `scheduler` Deployments, the `migrate` Job, and the `database` PostgreSQL Cluster |
-| `v1` | on staging only: the next version's `database` PostgreSQL Cluster |
+| `v1` | on staging only: the next version's `web`, `api` and `engine` Deployments, and its `database` PostgreSQL Cluster |
 | `argocd` | Argo CD and Image Updater |
 | `cnpg-system` | the CloudNativePG operator and the Barman Cloud Plugin |
 | `cert-manager` | cert-manager and the Cloudflare token |
@@ -169,7 +171,7 @@ The scheduler's Dockerfile creates a dedicated `appuser` and sets `PYTHONPATH` s
 
 ## Known limitations
 
-**Cluster changes are tried on the lab, not on a copy of production.** The lab runs the same k3s release and the same manifests, but not the same data volume or traffic. Staging is a real server, but receives a manifest change at the same time as production, with two leagues and no observability (see [`architecture.md`](./architecture.md#known-limitations)).
+**Cluster changes are tried on the lab, not on a copy of production.** The lab runs the same k3s release and the same manifests, but not the same data volume or traffic. Staging is a real server, but it runs V1, not what production runs, and has no observability (see [`architecture.md`](./architecture.md#known-limitations)).
 
 **Host configuration is applied by hand.** The Ansible playbooks reproduce each host and `--check --diff` reports drift, but nothing runs them on a schedule or in CI, which holds no server access.
 

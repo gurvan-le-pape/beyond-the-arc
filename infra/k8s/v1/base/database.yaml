@@ -13,6 +13,15 @@ spec:
     initdb:
       database: btadb
       owner: bta
+  # bta owns the database. The API logs in as a role of its own, which may read and write
+  # nothing until a migration grants it something: PostgreSQL itself refuses what the API
+  # should never do.
+  managed:
+    roles:
+      - name: bta_api
+        login: true
+        passwordSecret:
+          name: database-api
   # A pg_stat_statements.* parameter makes CloudNativePG load the library and create the
   # extension: the time each query takes, for finding slow ones.
   postgresql:

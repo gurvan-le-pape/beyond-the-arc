@@ -1,7 +1,12 @@
-# The next version, V1, in its own namespace: its PostgreSQL. Each overlay (../staging) adds
-# what is its cluster's own.
+# The next version, V1, in its own namespace: its PostgreSQL and its three programs. Each
+# overlay (../staging) adds what is its cluster's own: the image digests, the app ConfigMap
+# and the way in.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: v1
 resources:
   - database.yaml
+  - api.yaml
+  - web.yaml
+  - engine.yaml
+  - security-headers.yaml

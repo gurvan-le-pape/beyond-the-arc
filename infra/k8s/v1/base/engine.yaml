@@ -1,0 +1,86 @@
+# The engine's `match` command (apps/engine), the only program that writes. One at a time:
+# Recreate stops the old pod before the new one starts, where a rolling update would run
+# two side by side. No Service: nothing calls it but the kubelet's probes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: engine
+  labels:
+    app.kubernetes.io/name: engine
+    app.kubernetes.io/part-of: beyond-the-arc
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: engine
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: engine
+        app.kubernetes.io/part-of: beyond-the-arc
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999 # engine, which the image names but not by number
+        runAsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: engine
+          image: ghcr.io/gurvan-le-pape/beyond-the-arc/engine
+          ports:
+            - name: status
+              containerPort: 9100
+          envFrom:
+            - configMapRef:
+                name: app
+          env:
+            # Without the Secret nothing is sent to Sentry, and the program runs the same.
+            - name: SENTRY_DSN
+              valueFrom:
+                secretKeyRef:
+                  name: sentry
+                  key: engine
+                  optional: true
+          # 503 once its loop has stopped turning: the pod is then restarted.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: status
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: status
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: status
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
