@@ -1,6 +1,6 @@
 ---
 description: Rules true in all three apps.
-paths: ["apps/**", "docs/**", "docker/**", "infra/**", "e2e/**", "scripts/**", ".github/**"]
+paths: ["apps/**", "fixtures/**", "docs/**", "docker/**", "infra/**", "e2e/**", "scripts/**", ".github/**"]
 ---
 
 # Shared

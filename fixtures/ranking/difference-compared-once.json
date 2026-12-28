@@ -1,0 +1,38 @@
+{
+  "proves": "Three teams level: 33 is first by the wins. The difference over the three, -6 against -16, then puts 11 before 22, which would come first if the two were compared again alone.",
+  "rules_version": 1,
+  "season": 2027,
+  "pool": 416,
+  "matches": [
+    {"home": 33, "away": 11, "home_score": 71, "away_score": 70, "status": "finished"},
+    {"home": 11, "away": 33, "home_score": 69, "away_score": 70, "status": "finished"},
+    {"home": 33, "away": 22, "home_score": 80, "away_score": 70, "status": "finished"},
+    {"home": 22, "away": 33, "home_score": 60, "away_score": 70, "status": "finished"},
+    {"home": 11, "away": 22, "home_score": 71, "away_score": 70, "status": "finished"},
+    {"home": 22, "away": 11, "home_score": 75, "away_score": 70, "status": "finished"},
+    {"home": 33, "away": 44, "home_score": 71, "away_score": 70, "status": "finished"},
+    {"home": 44, "away": 33, "home_score": 75, "away_score": 70, "status": "finished"},
+    {"home": 33, "away": 55, "home_score": 64, "away_score": 70, "status": "finished"},
+    {"home": 55, "away": 33, "home_score": 76, "away_score": 70, "status": "finished"},
+    {"home": 11, "away": 44, "home_score": 73, "away_score": 70, "status": "finished"},
+    {"home": 44, "away": 11, "home_score": 67, "away_score": 70, "status": "finished"},
+    {"home": 11, "away": 55, "home_score": 73, "away_score": 70, "status": "finished"},
+    {"home": 55, "away": 11, "home_score": 67, "away_score": 70, "status": "finished"},
+    {"home": 22, "away": 44, "home_score": 74, "away_score": 70, "status": "finished"},
+    {"home": 44, "away": 22, "home_score": 64, "away_score": 70, "status": "finished"},
+    {"home": 22, "away": 55, "home_score": 76, "away_score": 70, "status": "finished"},
+    {"home": 55, "away": 22, "home_score": 64, "away_score": 70, "status": "finished"},
+    {"home": 44, "away": 55, "home_score": 71, "away_score": 70, "status": "finished"},
+    {"home": 55, "away": 44, "home_score": 71, "away_score": 70, "status": "finished"}
+  ],
+  "table": [
+    {"rank": 1, "team": 11, "points": 13, "won": 5, "lost": 3, "forfeited": 0, "scored": 566, "conceded": 560},
+    {"rank": 1, "team": 22, "points": 13, "won": 5, "lost": 3, "forfeited": 0, "scored": 565, "conceded": 559},
+    {"rank": 1, "team": 33, "points": 13, "won": 5, "lost": 3, "forfeited": 0, "scored": 566, "conceded": 560},
+    {"rank": 4, "team": 55, "points": 11, "won": 3, "lost": 5, "forfeited": 0, "scored": 558, "conceded": 564},
+    {"rank": 5, "team": 44, "points": 10, "won": 2, "lost": 6, "forfeited": 0, "scored": 557, "conceded": 569}
+  ],
+  "ties": [
+    {"rank": 1, "pool": 416, "teams": [33, 11, 22], "separated_by": ["wins_between", "difference_between"], "draws": []}
+  ]
+}

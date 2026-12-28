@@ -1,0 +1,22 @@
+{
+  "proves": "Two teams level, one win each between them: the better difference in those two matches comes first, though the other scored more in all.",
+  "rules_version": 1,
+  "season": 2027,
+  "pool": 403,
+  "matches": [
+    {"home": 22, "away": 11, "home_score": 80, "away_score": 70, "status": "finished"},
+    {"home": 11, "away": 22, "home_score": 70, "away_score": 65, "status": "finished"},
+    {"home": 22, "away": 33, "home_score": 70, "away_score": 60, "status": "finished"},
+    {"home": 33, "away": 22, "home_score": 66, "away_score": 61, "status": "finished"},
+    {"home": 11, "away": 33, "home_score": 85, "away_score": 65, "status": "finished"},
+    {"home": 33, "away": 11, "home_score": 70, "away_score": 65, "status": "finished"}
+  ],
+  "table": [
+    {"rank": 1, "team": 11, "points": 6, "won": 2, "lost": 2, "forfeited": 0, "scored": 290, "conceded": 280},
+    {"rank": 1, "team": 22, "points": 6, "won": 2, "lost": 2, "forfeited": 0, "scored": 276, "conceded": 266},
+    {"rank": 3, "team": 33, "points": 6, "won": 2, "lost": 2, "forfeited": 0, "scored": 261, "conceded": 281}
+  ],
+  "ties": [
+    {"rank": 1, "pool": 403, "teams": [22, 11], "separated_by": ["difference_between"], "draws": []}
+  ]
+}

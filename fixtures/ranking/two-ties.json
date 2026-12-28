@@ -1,0 +1,30 @@
+{
+  "proves": "Two ties in one pool, at the first rank and at the third: each has its own draw.",
+  "rules_version": 1,
+  "season": 2027,
+  "pool": 414,
+  "matches": [
+    {"home": 51, "away": 52, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 52, "away": 51, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 53, "away": 54, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 54, "away": 53, "home_score": 80, "away_score": 79, "status": "finished"},
+    {"home": 51, "away": 53, "home_score": 70, "away_score": 60, "status": "finished"},
+    {"home": 51, "away": 54, "home_score": 70, "away_score": 60, "status": "finished"},
+    {"home": 52, "away": 53, "home_score": 70, "away_score": 60, "status": "finished"},
+    {"home": 52, "away": 54, "home_score": 70, "away_score": 60, "status": "finished"},
+    {"home": 53, "away": 51, "home_score": 60, "away_score": 70, "status": "finished"},
+    {"home": 53, "away": 52, "home_score": 60, "away_score": 70, "status": "finished"},
+    {"home": 54, "away": 51, "home_score": 60, "away_score": 70, "status": "finished"},
+    {"home": 54, "away": 52, "home_score": 60, "away_score": 70, "status": "finished"}
+  ],
+  "table": [
+    {"rank": 1, "team": 51, "points": 11, "won": 5, "lost": 1, "forfeited": 0, "scored": 439, "conceded": 399},
+    {"rank": 1, "team": 52, "points": 11, "won": 5, "lost": 1, "forfeited": 0, "scored": 439, "conceded": 399},
+    {"rank": 3, "team": 53, "points": 7, "won": 1, "lost": 5, "forfeited": 0, "scored": 399, "conceded": 439},
+    {"rank": 3, "team": 54, "points": 7, "won": 1, "lost": 5, "forfeited": 0, "scored": 399, "conceded": 439}
+  ],
+  "ties": [
+    {"rank": 1, "pool": 414, "teams": [52, 51], "separated_by": ["draw"], "draws": [[51, 52]]},
+    {"rank": 3, "pool": 414, "teams": [54, 53], "separated_by": ["draw"], "draws": [[53, 54]]}
+  ]
+}

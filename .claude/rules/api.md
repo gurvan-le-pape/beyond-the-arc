@@ -30,7 +30,7 @@ New address: skill `add-endpoint` (from step 4). The 22 addresses and what each 
 | No rate limit in the API; stream limits sit at Traefik; a ceiling per process answers "too many" | stream test, to write |
 | No `/seasons`: one shared lookup gives the latest season and refuses an unknown one; visitors asking at once share one calculation | integration test, to write |
 | The API's pool size and wait, a `statement_timeout` on the API's role only (never the database or the engine's role), one request deadline for ordinary reads (not the stream or probes); values measured | startup test; a stream that outlives the deadline, to write |
-| The ranking passes the same worked examples as the engine | shared fixture file read by both suites, to write |
+| The ranking passes the same worked examples as the engine | the examples of `fixtures/ranking`, which the engine's tests read; the API's test, to write |
 | An engine write is read back correctly through HTTP | integration test, to write |
 | Answers match independent product examples and the OpenAPI | HTTP tests, to write |
 | Each integration test brings its own data on a disposable `_test` database | `test/database/disposable.ts`, which refuses a server that is not local; a run in another order, to write |

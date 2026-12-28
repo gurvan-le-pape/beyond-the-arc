@@ -1,0 +1,29 @@
+{
+  "proves": "Two teams level: the one that won the matches between them comes first, whatever its number.",
+  "rules_version": 1,
+  "season": 2027,
+  "pool": 401,
+  "matches": [
+    {"home": 44, "away": 11, "home_score": 70, "away_score": 60, "status": "finished"},
+    {"home": 11, "away": 44, "home_score": 60, "away_score": 66, "status": "finished"},
+    {"home": 44, "away": 22, "home_score": 70, "away_score": 75, "status": "finished"},
+    {"home": 22, "away": 44, "home_score": 80, "away_score": 70, "status": "finished"},
+    {"home": 44, "away": 33, "home_score": 70, "away_score": 65, "status": "finished"},
+    {"home": 33, "away": 44, "home_score": 71, "away_score": 65, "status": "finished"},
+    {"home": 11, "away": 22, "home_score": 80, "away_score": 70, "status": "finished"},
+    {"home": 22, "away": 11, "home_score": 75, "away_score": 70, "status": "finished"},
+    {"home": 11, "away": 33, "home_score": 66, "away_score": 60, "status": "finished"},
+    {"home": 33, "away": 11, "home_score": 60, "away_score": 65, "status": "finished"},
+    {"home": 22, "away": 33, "home_score": 70, "away_score": 68, "status": "finished"},
+    {"home": 33, "away": 22, "home_score": 72, "away_score": 75, "status": "finished"}
+  ],
+  "table": [
+    {"rank": 1, "team": 22, "points": 11, "won": 5, "lost": 1, "forfeited": 0, "scored": 445, "conceded": 430},
+    {"rank": 2, "team": 11, "points": 9, "won": 3, "lost": 3, "forfeited": 0, "scored": 401, "conceded": 401},
+    {"rank": 2, "team": 44, "points": 9, "won": 3, "lost": 3, "forfeited": 0, "scored": 411, "conceded": 411},
+    {"rank": 4, "team": 33, "points": 7, "won": 1, "lost": 5, "forfeited": 0, "scored": 396, "conceded": 411}
+  ],
+  "ties": [
+    {"rank": 2, "pool": 401, "teams": [44, 11], "separated_by": ["wins_between"], "draws": []}
+  ]
+}

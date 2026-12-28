@@ -27,6 +27,33 @@ A man of 18 to 20 whose club has no U21 team plays, and is registered, with the 
 
 Only the youngest age of each category is written, so two can neither overlap nor leave a gap: a player who grows older leaves a category once, for exactly one other.
 
+## Ranking
+
+A pool's table and the order of its level teams are worked out in one place, `shared/ranking.py`, and only for a pool whose every match is over: a match that is missing, doubled or without a valid result is refused.
+
+**The table shows shared ranks.** A win is 2 points, a loss 1, a forfeit 0. Teams with the same points and the same difference share a rank.
+
+**A tie is ended only when a place decides who goes up or down.** Then, in this order:
+
+1. the wins in the matches between the level teams;
+2. the point difference in those matches, where a forfeit counts 20-0, as in the table;
+3. the points scored in all the pool's matches;
+4. a draw.
+
+The first two are worked out once, over every team of the shared rank. If they separate one team and leave two equal, those two are not compared again as two: the points scored decide. One rule then gives one order, read from the top for who goes up and from the bottom for who goes down.
+
+A team's number decides nothing. It would favour the same clubs every year.
+
+**The draw can be made again by anyone.** Each team gets the SHA-256 of this text, and the lowest comes first:
+
+```text
+rules version|season|pool|teams in the draw|team
+```
+
+The season is the one just closed, the rules version that of the season being made, and the teams are in order of number, with commas. For version 1, season 2027 and pool 412, the team 9880 has `1|2027|412|9871,9874,9880|9880` and comes first, before 9874 and 9871. If two teams ever had the same result, the command would stop rather than choose.
+
+`fixtures/ranking` holds examples worked out by hand (the draws with `sha256sum`), at least one for each rule above. They are the reference: the engine's tests read them, and so will the API's.
+
 ## Settings
 
 The numbers of the simulation that can be changed are in `src/engine/shared/settings.py`, each with where it comes from, or the fact that it was chosen here: the share of players who stop each summer, the size of a team, the chance of a forfeit.

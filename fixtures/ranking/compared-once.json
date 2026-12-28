@@ -1,0 +1,29 @@
+{
+  "proves": "Three teams level, two wins each between them. The difference puts 22 first and leaves 11 and 33 equal. They are not compared again as two, which would put 11 first, having beaten 33 twice: 33 scored more in all.",
+  "rules_version": 1,
+  "season": 2027,
+  "pool": 405,
+  "matches": [
+    {"home": 11, "away": 33, "home_score": 70, "away_score": 66, "status": "finished"},
+    {"home": 33, "away": 11, "home_score": 60, "away_score": 66, "status": "finished"},
+    {"home": 33, "away": 22, "home_score": 71, "away_score": 68, "status": "finished"},
+    {"home": 22, "away": 33, "home_score": 64, "away_score": 66, "status": "finished"},
+    {"home": 22, "away": 11, "home_score": 75, "away_score": 67, "status": "finished"},
+    {"home": 11, "away": 22, "home_score": 61, "away_score": 68, "status": "finished"},
+    {"home": 22, "away": 44, "home_score": 70, "away_score": 69, "status": "finished"},
+    {"home": 44, "away": 22, "home_score": 60, "away_score": 61, "status": "finished"},
+    {"home": 33, "away": 44, "home_score": 80, "away_score": 70, "status": "finished"},
+    {"home": 44, "away": 33, "home_score": 63, "away_score": 70, "status": "finished"},
+    {"home": 11, "away": 44, "home_score": 75, "away_score": 66, "status": "finished"},
+    {"home": 44, "away": 11, "home_score": 62, "away_score": 70, "status": "finished"}
+  ],
+  "table": [
+    {"rank": 1, "team": 11, "points": 10, "won": 4, "lost": 2, "forfeited": 0, "scored": 409, "conceded": 397},
+    {"rank": 1, "team": 22, "points": 10, "won": 4, "lost": 2, "forfeited": 0, "scored": 406, "conceded": 394},
+    {"rank": 1, "team": 33, "points": 10, "won": 4, "lost": 2, "forfeited": 0, "scored": 413, "conceded": 401},
+    {"rank": 4, "team": 44, "points": 6, "won": 0, "lost": 6, "forfeited": 0, "scored": 390, "conceded": 426}
+  ],
+  "ties": [
+    {"rank": 1, "pool": 405, "teams": [22, 33, 11], "separated_by": ["difference_between", "points_scored"], "draws": []}
+  ]
+}
