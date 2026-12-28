@@ -18,12 +18,12 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | A new season never changes a past season; no replay in one | test: past rows identical before and after, a replay refused, to write |
 | Nothing runs `season` on a schedule | `contracts`: no CronJob for it in `infra/k8s`, to write |
 | Each batch of plays is written with the score, clock, players on court, statistics and the engine's notes, in one transaction | test: stop at a random moment, load, finish identically, to adapt `test_resume` |
-| The live row holds fifteen figures for each player, in the order of `docs/live-statistics.json`, which the tests of both programs read | the database allows only fifteen for each player: `apps/api/test/database/live.spec.ts`; the engine's test, with the code that writes them, to write |
+| The live row holds fifteen figures for each player, in the order of `docs/live-statistics.json`, which the tests of both programs read | the database allows only fifteen for each player: `apps/api/test/database/live.spec.ts`; the same names in the same order in `player_match_statistics`: `finished.spec.ts`; the engine's test, with the code that writes them, to write |
 | A play is never written before it happened, nor changed | the database refuses it, and dates the writing itself: the engine gives no `written_at`; `live.spec.ts`, as the engine's role |
 | The notes carry a version; a release reads the previous version's notes, or goes out when nothing is being played | test against committed notes of the previous version, to write |
 | At the final whistle the match is counted again from its plays, never from the running totals, and must agree before the result is written | test, to write |
 | The live rows are removed and the finished row written in the same transaction | test, to write |
-| A forfeit is decided before the start: 20–0, no plays, no statistics | database check; test, to adapt `test_forfeits` |
+| A forfeit is decided before the start: 20–0, no plays, no statistics | the database refuses another score, `matches.spec.ts`, but not plays beside it; test, to adapt `test_forfeits` |
 | A fixture never changes once written: only the state, score and periods of a match do | `rights.sql`; `apps/api/test/database/matches.spec.ts`, as the engine's role |
 | No loss by default during play: two players always remain | property test, to write |
 | Only a failure shown to be local to one match makes it `no_result` while the others play; a shared or unknown failure stops the engine, alerts, and resumes from what was committed; never an automatic replay, an invented result or a forfeit; the saved point is kept | tests: a local fault, a shared fault, to write; alert rule |

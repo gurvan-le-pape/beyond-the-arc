@@ -77,4 +77,8 @@ GRANT SELECT ON live_plays TO bta_api;
 GRANT SELECT, INSERT (match_id, number, kind, side, player_id, other_player_id, x_cm, y_cm,
   period, clock_seconds, home_score, away_score, occurred_at) ON live_plays TO bta_engine;
 
+-- What stays of a finished match is written once.
+GRANT SELECT ON match_plays, player_match_statistics TO bta_api;
+GRANT SELECT, INSERT ON match_plays, player_match_statistics TO bta_engine;
+
 COMMIT;

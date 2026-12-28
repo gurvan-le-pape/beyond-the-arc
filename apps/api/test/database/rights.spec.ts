@@ -27,6 +27,8 @@ const rights: Record<string, Record<Role, string>> = {
     bta_engine: "SELECT INSERT UPDATE (columns) DELETE",
   },
   live_plays: { bta_api: "SELECT", bta_engine: "SELECT INSERT (columns)" },
+  match_plays: { bta_api: "SELECT", bta_engine: "SELECT INSERT" },
+  player_match_statistics: { bta_api: "SELECT", bta_engine: "SELECT INSERT" },
 };
 
 /** The rights PostgreSQL would accept on each table, those of a single column included. */

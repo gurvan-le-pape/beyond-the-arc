@@ -49,6 +49,7 @@ const others: Record<string, Row> = {
 const alone = { team_id: null, shirt: null };
 
 const refused: [rule: string, table: string, change: Row][] = [
+  ["players_id_from_1", "players", { id: 0 }],
   ["players_name_not_blank", "players", { name: "" }],
   ["players_name_not_blank", "players", { name: " \u200b-" }],
   ["players_gender_known", "players", { gender: "mixed" }],
