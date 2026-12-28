@@ -280,12 +280,27 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # And the commit it is compared with.
+          fetch-depth: 2
 
       - name: Build and start the images
         uses: ./.github/actions/build-images
         with:
           prefix: ${{ env.PREFIX }}
           tag: ${{ env.TAG }}
+
+      # A deploy runs the migrations while the previous release still serves.
+      - name: Previous release on the new schema
+        if: github.event_name == 'pull_request'
+        env:
+          BOOT_CHECK_ID: gh-${{ github.run_id }}-${{ github.run_attempt }}
+          PREVIOUS: ghcr.io/${{ github.repository }}
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- apps/api/prisma/migrations/; then
+            echo "No migration added."
+            exit 0
+          fi
+          scripts/ci/previous-release-check.sh "$PREFIX/migrate:$TAG" "$PREVIOUS"
 
       - name: Remove the images
         if: always()

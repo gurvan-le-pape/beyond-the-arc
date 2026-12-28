@@ -38,9 +38,14 @@ spec:
                     updateStrategy: newest-build
                     allowTags: {{ .Values.imageUpdater.allowTags | quote }}
                   images:
-                    {{- range list "api" "web" "engine" }}
+                    {{- range list "migrate" "api" "web" "engine" }}
                     - alias: {{ . }}
                       imageName: ghcr.io/gurvan-le-pape/beyond-the-arc/{{ . }}
+                      {{- if eq . "migrate" }}
+                      # Otherwise left out whenever no pod of the Job exists.
+                      commonUpdateSettings:
+                        forceUpdate: true
+                      {{- end }}
                     {{- end }}
   destination:
     server: https://kubernetes.default.svc

@@ -11,7 +11,7 @@ components:
   sealedSecrets: true
   cnpg: true
   barmanCloud: true
-  # The three programs and their database, and what moves them to new images: only staging
+  # The three programs, their migrations and their database, and what moves them to new images: only staging
   # has an overlay for them (values-staging.yaml).
   v1: false
   imageUpdater: false
