@@ -19,6 +19,8 @@ const rights: Record<string, Record<Role, string>> = {
   players: { bta_api: "SELECT", bta_engine: "SELECT INSERT" },
   // Which columns: players.spec.ts.
   registrations: { bta_api: "SELECT (columns)", bta_engine: "SELECT INSERT" },
+  // Which columns: matches.spec.ts.
+  matches: { bta_api: "SELECT", bta_engine: "SELECT INSERT UPDATE (columns)" },
 };
 
 /** The rights PostgreSQL would accept on each table, those of a single column included. */

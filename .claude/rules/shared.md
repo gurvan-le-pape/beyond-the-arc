@@ -8,7 +8,7 @@ paths: ["apps/**", "docs/**", "docker/**", "infra/**", "e2e/**", "scripts/**", "
 | Rule | Checked by |
 |---|---|
 | Only the engine writes, and never leagues, committees or clubs; the API's role only reads, and not the engine's notes; neither role migrates | `apps/api/prisma/rights.sql`, applied after every migration and every restore; `apps/api/test/database/rights.spec.ts` as each real role, where a table without its line fails. The engine's notes, once they have a table, to write |
-| Lists stored in a row are whole: no NULL inside, no empty list of plays, no negative period | a test per refusal: `seasons.spec.ts` for the ties of a season's row; for periods and plays, to write |
+| Lists stored in a row are whole: no NULL inside, no empty list of plays, no negative period | a test per refusal: `seasons.spec.ts` for the ties of a season's row, `matches.spec.ts` for the periods of a match; for a live match and for plays, to write |
 | A schema change is a new migration; one already merged is never edited | `contracts` |
 | A migration is hand-written SQL first, then `make migration` reads the schema file back from it; every CHECK is named after its rule | `api` (`scripts/migration.sh --check`): a schema file that differs, a CHECK with PostgreSQL's own name, an operation squawk calls unsafe. Prisma cannot see a CHECK that is missing: `apps/api/test/database`, a refused row for each rule, and a rule without one fails |
 | A migration leaves a schema the running release still works with | `images-check` (`scripts/ci/previous-release-check.sh`), on a pull request that adds one or changes a right, each program as its own role; with a match to play, to write |

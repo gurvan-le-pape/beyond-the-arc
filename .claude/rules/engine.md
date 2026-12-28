@@ -22,6 +22,7 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | At the final whistle the match is counted again from its plays, never from the running totals, and must agree before the result is written | test, to write |
 | The live rows are removed and the finished row written in the same transaction | test, to write |
 | A forfeit is decided before the start: 20–0, no plays, no statistics | database check; test, to adapt `test_forfeits` |
+| A fixture never changes once written: only the state, score and periods of a match do | `rights.sql`; `apps/api/test/database/matches.spec.ts`, as the engine's role |
 | No loss by default during play: two players always remain | property test, to write |
 | Only a failure shown to be local to one match makes it `no_result` while the others play; a shared or unknown failure stops the engine, alerts, and resumes from what was committed; never an automatic replay, an invented result or a forfeit; the saved point is kept | tests: a local fault, a shared fault, to write; alert rule |
 | Before writing: a club belongs to its championship's league or committee, a player in plays is on one of the two rosters | test with a wrong club and a stranger, to write |
