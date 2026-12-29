@@ -10,7 +10,9 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | Rule | Checked by |
 |---|---|
 | `season` and `match` share only `shared/` (ages, positions, sizes, ranking, kinds of plays, database access) | import-linter (`apps/engine/.importlinter`) |
-| A season is written in one transaction, complete or not at all, for a year named in the command; run again for that year, it changes nothing | tests: a failure midway, a lost answer, to write |
+| A season is written in one transaction, complete or not at all, for a year named in the command; run again for that year, it changes nothing | `tests/db/test_season.py`: a failure midway, a cut connection, a lost answer, two runs at once; run twice in the boot check |
+| What the database cannot refuse in a season is read back from its rows before the commit | `season/checks.py`; `tests/db/test_season.py`, a fault for each rule |
+| `season` empties Cloudflare for the site's address only; a failure leaves the season written, and the same command empties it again | `tests/test_cloudflare.py`, `tests/db/test_season.py` |
 | A season is made only from a closed one: every expected fixture once, finished or forfeit | test: missing, doubled, invalid, live, late, `no_result`, to write |
 | `match` writes only on the connection that holds its lock, never through a pool | import-linter: only `match/lock.py` imports what opens a connection; `tests/db/test_lock.py`: a write on another connection, or after the lock is lost |
 | The lock lost, `match` stops, takes it again, rebuilds from what was committed and reads back an uncertain commit | test with two engines, to write |
@@ -18,9 +20,9 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | Teams level at a deciding place: wins, then difference, in the matches between all of them, worked out once and never again among fewer; points scored; then the draw; never an id. The rank shown stays shared, the decision is recorded once, on the new season's row | `tests/test_ranking.py`, on the examples of `fixtures/ranking`: compared once, each criterion, the draw's text, no number favoured. Tests: rebuilt from the stored season, to write |
 | Teams of 8 to 12, and everyone who can have a team has one, at home or in the department; the best in the first team, every position covered where the club can | `tests/test_teams.py`, `tests/figures/test_first_season.py` |
 | Before writing a season: a tie names a pool of the season before and teams of it, none in the first season | tests, to write: the database cannot check these |
-| Fewer shared places down than pools; no place up from the highest division, none down from the lowest | `tests/figures/test_first_championships.py`: the database cannot check these |
+| Fewer shared places down than pools; no place up from the highest division, none down from the lowest | `tests/figures/test_first_championships.py`; the first also in `season/checks.py` |
 | A new season never changes a past season; no replay in one | test: past rows identical before and after, a replay refused, to write |
-| Nothing runs `season` on a schedule | `contracts`: no CronJob for it in `infra/k8s`, to write |
+| Nothing runs `season` on a schedule | `contracts`: no CronJob for it in `infra/k8s` |
 | Each batch of plays is written with the score, clock, players on court, statistics and the engine's notes, in one transaction | test: stop at a random moment, load, finish identically, to adapt `test_resume` |
 | The live row holds fifteen figures for each player, in the order of `docs/live-statistics.json`, which the tests of both programs read | the database allows only fifteen for each player: `apps/api/test/database/live.spec.ts`; the same names in the same order in `player_match_statistics`: `finished.spec.ts`; the engine's test, with the code that writes them, to write |
 | A play is never written before it happened, nor changed | the database refuses it, and dates the writing itself: the engine gives no `written_at`; `live.spec.ts`, as the engine's role |
@@ -49,7 +51,7 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | Its delay to `/metrics` | boot test, to write |
 | It is healthy only while its loop turns, and stops when asked | `tests/test_commands.py`, `images-check` |
 | Any change to the simulator updates the committed season sample report | `test_season_sample`, to port |
-| The demo league and the journeys' data come from `season` with a few committees, no seed of their own | e2e setup calls `season`, to write |
+| The demo league and the journeys' data come from `season` with a few committees, no seed of their own | `boot-check.sh` and `make up` call `season` |
 | Ruff clean | `engine` job |
 
 Kept out of CI on purpose: the statistical acceptance of ADR 0008 (`tests/engine_acceptance.py`), run by hand when the engine's play changes.

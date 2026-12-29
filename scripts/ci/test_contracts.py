@@ -50,6 +50,23 @@ class Rules(unittest.TestCase):
         self.write(name, good)
         self.assertEqual(rule(self.root), [])
 
+    def test_a_scheduled_season(self):
+        cron = "kind: {}\nspec:\n  args: [{}]\n"
+        self.refuses(
+            contracts.scheduled_season,
+            "infra/k8s/v1/base/season.yaml",
+            "kind: Service\n---\n" + cron.format("CronJob", "season, '2027'"),
+            # By hand, beside something else on a schedule.
+            cron.format("Job", "season, '2027'") + "---\n# after the season\n" + cron.format("CronJob", "purge"),
+            "season.yaml names `season` in a CronJob",
+        )
+        self.refuses(
+            contracts.scheduled_season,
+            "infra/k8s/apps/templates/season.json",
+            '{"kind": "CronJob", "args": ["season"]}',
+            '{"kind": "Job", "args": ["season"]}',
+        )
+
     def test_a_tool_at_two_versions(self):
         self.write("apps/api/package-lock.json", lock(typescript="6.0.3", sentry_nestjs="11.28.0", jest="30.5.2"))
         self.refuses(

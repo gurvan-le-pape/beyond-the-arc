@@ -52,7 +52,10 @@ def _draw_national(
     first_teams = sorted(entry for entry in entries if entry.number == 1)
     sizes = [pools * NATIONAL_POOL_SIZE for pools in NATIONAL_POOLS]
     if len(first_teams) < sum(sizes):
-        raise ValueError(f"{len(first_teams)} first teams for {sum(sizes)} national places.")
+        raise ValueError(
+            f"{len(first_teams)} first teams for {sum(sizes)} national places."
+            " For a few committees, leave them aside: --without-national."
+        )
     drawn = chance.sample(first_teams, sum(sizes))
     divisions, start = [], 0
     for pools, size in zip(NATIONAL_POOLS, sizes, strict=True):

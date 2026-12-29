@@ -23,7 +23,7 @@ The commands arrive one by one. Look at `make` and at the app's folder before tr
 |---|---|
 | A page, a component, an address, a query, words | The local stack |
 | A Dockerfile, a dependency, the build, configuration, start-up, environment variables, a migration | The production images: `scripts/ci/boot-check.sh`, several minutes. With `E2E=1` it also runs the journeys |
-| The engine | Its command against a disposable database, on a clock you set |
+| The engine | Its command against a disposable database, on a clock you set; `season 2026 --dry-run` keeps nothing |
 | Documents, rules, skills | A fresh session that uses them |
 
 The stack serves the code of the checkout it was started from: from a worktree, start it there, and again after an edit, since it runs built images. The site answers on `localhost:3000`, the API on `localhost:3000/api`; `make up` returns once both do. One stack at a time: starting it from another checkout replaces the first, on the same database. No heavy local run while CI runs, and never two together: they share this machine.

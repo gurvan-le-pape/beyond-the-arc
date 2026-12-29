@@ -29,6 +29,9 @@ journeys="boot-check-e2e-$id"
 timeout_seconds=60
 # Its version is e2e/package.json's @playwright/test, which Renovate moves with it.
 playwright=mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
+# The season the journeys start from, `season` itself for one league, Brittany: every level of
+# championship, in a few seconds. The Makefile and previous-release-check.sh read it here.
+journeys_season="2026 --committees 22,29,35,56"
 # The local stack's proxy, which is the release of k3s's own Traefik.
 traefik_image=$(sed -n 's/^ *image: \(traefik:.*\)$/\1/p' docker/docker-compose.yml)
 
@@ -93,6 +96,15 @@ done
 # As on the cluster: nothing to write but /tmp.
 docker run --rm --network "$network" --read-only --tmpfs /tmp -e HOME=/tmp \
   -e DATABASE_URL="postgres://postgres@$database:5432/boot" "$prefix/migrate:$tag"
+# The season, then the same again, as after a lost answer: it must change nothing.
+for said in "Season 2026 written" "Season 2026 exists already"; do
+  # shellcheck disable=SC2086 # a year and its options
+  logs=$(docker run --rm --network "$network" --read-only --memory 1g \
+    -e DATABASE_URL="postgres://bta_engine@$database:5432/boot" \
+    "$prefix/engine:$tag" season $journeys_season 2>&1) || { echo "$logs"; exit 1; }
+  echo "$logs"
+  [[ "$logs" == *"$said"* ]] || { echo "boot check failed: season does not say: $said" >&2; exit 1; }
+done
 docker run -d --name "$api" --network "$network" \
   -e DATABASE_URL="postgres://bta_api@$database:5432/boot" "$prefix/api:$tag" > /dev/null
 wait_for "$api" http://127.0.0.1:4000/api/health/ready
@@ -137,8 +149,7 @@ ready=$(docker exec "$api" wget -S -q -O /dev/null http://127.0.0.1:4000/api/hea
 [[ "$ready" == *" 503 "* ]] || fail "ready does not answer 503 without its database" "$api"
 wait_for "$api" http://127.0.0.1:4000/api/health/live
 
-# The engine's two commands. The image has no wget: its own Python asks.
-docker run --rm "$prefix/engine:$tag" season
+# The engine's other command. The image has no wget: its own Python asks.
 docker run -d --name "$engine" "$prefix/engine:$tag" > /dev/null
 elapsed=0
 until health=$(docker exec "$engine" python -c '

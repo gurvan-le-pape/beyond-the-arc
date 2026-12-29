@@ -27,6 +27,14 @@ def test_a_transaction_is_seen_by_others_once_it_ends(notes):
         assert notes() == ["first", "second"]
 
 
+def test_a_trial_is_undone_at_its_end(notes):
+    with database.connect() as connection:
+        with database.transaction(connection, undo=True):
+            write(connection, "tried")
+        write_all(connection, "then")
+        assert notes() == ["then"]
+
+
 def test_a_failure_undoes_the_whole_transaction_and_only_it(notes):
     with database.connect() as connection:
         write_all(connection, "before")
