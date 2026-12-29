@@ -158,9 +158,10 @@ def test_a_connection_cut_before_the_end_leaves_no_row_and_the_next_run_writes(c
     def cut(connection, _):
         clubs.execute("SELECT pg_terminate_backend(%s)", (connection.info.backend_pid,))
 
-    with monkeypatch.context() as during, pytest.raises(psycopg.OperationalError):
+    with monkeypatch.context() as during:
         during.setattr(checks, "check", cut)
-        run()
+        with pytest.raises(psycopg.OperationalError):
+            run()
     assert counts(clubs) == NOTHING
 
     run()
@@ -207,9 +208,10 @@ def test_a_lost_answer_then_a_second_run_make_one_season(clubs, monkeypatch, emp
             yield
         raise psycopg.OperationalError("the answer never came")
 
-    with monkeypatch.context() as during, pytest.raises(psycopg.OperationalError):
+    with monkeypatch.context() as during:
         during.setattr(database, "transaction", answer_lost)
-        run()
+        with pytest.raises(psycopg.OperationalError):
+            run()
     written = everything(clubs)
     assert len(written["seasons"]) == 1
     assert emptied == []
@@ -228,11 +230,13 @@ def test_cloudflare_not_emptied_leaves_the_season_written_and_can_be_run_alone(
     def refused():
         raise cloudflare.NotEmptied("it refused")
 
-    with monkeypatch.context() as during, pytest.raises(SystemExit) as stopped:
+    with monkeypatch.context() as during:
         during.setattr(cloudflare, "empty", refused)
-        run()
+        with pytest.raises(SystemExit) as stopped:
+            run()
     assert stopped.value.code == 1
     assert "Season 2026 is written, but Cloudflare" in caplog.text
+    assert "it refused" in caplog.text
     written = everything(clubs)
     assert len(written["seasons"]) == 1
 

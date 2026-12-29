@@ -7,7 +7,7 @@ from engine.match import STOP
 
 
 def _year(text: str) -> int:
-    if not re.fullmatch("2[0-9]{3}", text):
+    if not re.fullmatch(r"2\d{3}", text):
         raise argparse.ArgumentTypeError(f"{text!r} is not a year of four digits")
     return int(text)
 

@@ -59,11 +59,11 @@ def _empty_cloudflare(year: int) -> None:
     try:
         host = cloudflare.empty()
     except cloudflare.NotEmptied as error:
-        logger.error(
-            "Season %s is written, but Cloudflare still holds the old pages: %s. Run the same"
-            " command again: it writes nothing more, and empties Cloudflare.",
+        # The reason is under it, with the exception.
+        logger.exception(
+            "Season %s is written, but Cloudflare still holds the old pages. Run the same command"
+            " again: it writes nothing more, and empties Cloudflare.",
             year,
-            error,
         )
         raise SystemExit(1) from error
     if host:
