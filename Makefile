@@ -1,12 +1,15 @@
 COMPOSE := docker compose -f docker/docker-compose.yml
+JOURNEYS_SEASON := $(shell sed -n 's/^journeys_season="\(.*\)"$$/\1/p' scripts/ci/boot-check.sh)
 
 .PHONY: up down logs ps psql migration check-web check-api check-engine check-database e2e
 
-# Start the local stack, rebuilt from this checkout, and wait until it answers
+# Start the local stack, rebuilt from this checkout, and wait until it answers. Then write the
+# season CI's journeys start from, which does nothing if the database holds it already.
 # The proxy reads its mounted files only when it starts, and Compose does not see them change.
 up:
 	$(COMPOSE) rm -sf proxy
 	$(COMPOSE) up -d --build --wait
+	$(COMPOSE) exec -T engine python -m engine season $(JOURNEYS_SEASON)
 	@echo "The site: http://localhost:3000, the API: http://localhost:3000/api"
 
 # Stop it. The database stays, in the volume beyond-the-arc_database

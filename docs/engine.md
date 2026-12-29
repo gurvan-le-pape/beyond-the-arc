@@ -1,12 +1,34 @@
 # The engine
 
-`apps/engine` is the only program that writes, in two commands that share only `src/engine/shared`: `season` prepares a season once a year, run by hand, and `match` plays the matches all the time. This page says why it works the way it does. It grows with them: neither writes anything yet.
+`apps/engine` is the only program that writes, in two commands that share only `src/engine/shared`: `season` prepares a season once a year, run by hand, and `match` plays the matches all the time. This page says why it works the way it does. It grows with them: `match` writes nothing yet.
 
 ## Writing
 
 **One transaction, or nothing.** Both commands write through `shared/database.py`. A block of writes is committed whole at its end, or undone whole. A block opened inside another is refused, and so is one that caught an error of PostgreSQL on its way: its end would commit nothing, and the program would believe it had.
 
 **One engine plays at a time.** Two engines on the same match would play it twice. `match` first takes a lock in the database, which PostgreSQL ties to one connection and frees when that connection ends. It then writes on that connection and no other, so an engine that has lost the lock can no longer write. That is also why it has no pool of connections, where a write could leave by one that holds nothing. `match/lock.py` checks the lock again at the start of each transaction, and the import rules (`.importlinter`) refuse that any other module of `match` imports what opens a connection.
+
+## Making a season
+
+```bash
+python -m engine season 2026 --dry-run
+```
+
+The command reads the clubs, works out the whole season in memory, writes it in one transaction, reads the rows back, then commits. If anything stops it before, nothing was written.
+
+**It names its year,** the one the season starts in, never "the next one". For a year that is already written it changes nothing and says so. So after an answer that was lost, on a connection cut at the wrong moment, the thing to do is always the same: run it again. Stopped halfway, it writes nothing, and a second run started beside the first is refused. For now it makes a first season only, and refuses another year once there is one.
+
+**Before the commit** it checks what the database cannot refuse by itself (`season/checks.py`): the players of a team, the teams of a pool, every match of a pool there, one match a round and a weekend for each team, the shared places. They are read from the rows, not from memory, so a fault in the writing is seen too.
+
+| Option | Effect |
+| ------ | ------ |
+| `--dry-run` | does all of it, checks included, then undoes it |
+| `--committees 22,29` | only the clubs of these departments, by code |
+| `--without-national` | no national championships, for committees with fewer than thirty first teams of senior men or of women |
+
+**Then Cloudflare is emptied** for the site's address and nothing else, or visitors would go on reading pages of the season before. It takes `SITE_HOST`, `CLOUDFLARE_ZONE_ID` and `CLOUDFLARE_PURGE_TOKEN`, a token that can do only that. With none of the three set, as on a developer's machine, there is nothing to empty, and the command says so. With only some of them, or if Cloudflare refuses or does not answer, the season stays written, and the command says so and ends in failure. Run it again: it writes nothing, and empties Cloudflare.
+
+On the 3,753 clubs, 466,250 players and 394,182 matches take 12 s to work out and 17 s to write and check, on two processors, within 300 MB of memory. The local stack and the journeys start from a season of Brittany's four departments, made by this same command.
 
 ## Ages
 

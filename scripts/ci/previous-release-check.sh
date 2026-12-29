@@ -20,6 +20,7 @@ migrate="$1"
 previous="${2:-ghcr.io/gurvan-le-pape/beyond-the-arc}"
 tag="${3:-}"
 id="${BOOT_CHECK_ID:-local}"
+season=$(sed -n 's/^journeys_season="\(.*\)"$/\1/p' scripts/ci/boot-check.sh)
 network="previous-release-$id"
 database="previous-release-db-$id"
 api="previous-release-api-$id"
@@ -108,7 +109,8 @@ docker exec "$database" psql -q -U postgres -d boot -c 'CREATE ROLE bta LOGIN' \
 echo "== The previous release, on its own schema"
 broken="The previous release fails on its own schema: the check is broken, not the migration."
 run bta "$previous/migrate:$tag" || fail "$broken"
-run bta_engine "$previous/engine:$tag" season || fail "$broken"
+# shellcheck disable=SC2086 # a year and its options
+run bta_engine "$previous/engine:$tag" season $season || fail "$broken"
 docker run -d --name "$api" --network "$network" \
   -e DATABASE_URL="postgres://bta_api@$database:5432/boot" "$previous/api:$tag" > /dev/null
 probe || { docker logs --tail 20 "$api"; fail "$broken"; }
@@ -121,5 +123,8 @@ hint="The deployed release breaks on this commit's schema. Add what the new code
 # Restarted, so that no answer comes from its memory or an open connection.
 docker restart -t 5 "$api" > /dev/null
 probe || { docker logs --tail 20 "$api"; fail "$hint"; }
-run bta_engine "$previous/engine:$tag" season || fail "$hint"
+# Without the season it wrote before, or it would write nothing.
+docker exec "$database" psql -q -U postgres -d boot -c 'TRUNCATE seasons, players CASCADE'
+# shellcheck disable=SC2086
+run bta_engine "$previous/engine:$tag" season $season || fail "$hint"
 echo "previous release check passed"

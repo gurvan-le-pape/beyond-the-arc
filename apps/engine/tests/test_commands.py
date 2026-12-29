@@ -91,12 +91,50 @@ def test_a_caller_that_leaves_is_no_fault(start, sentry):
     assert sentry.received == []
 
 
-def test_season_runs_once(start, sentry):
-    code, logs = start("season").wait()
+@pytest.mark.parametrize(
+    ("command", "said"),
+    [
+        ("season", "required: year"),
+        ("season 26", "'26' is not a year"),
+        ("season 20266", "'20266' is not a year"),
+        ("season 2026 --committees 22,", "'22,' is not a list"),
+    ],
+)
+def test_a_season_asked_wrongly_is_refused(start, sentry, command, said):
+    code, logs = start(command).wait()
 
-    assert code == 0
-    assert "nothing to write yet" in logs
+    assert code == 2
+    assert said in logs
     assert sentry.received == []
+
+
+def test_a_season_stops_when_asked(start, sentry):
+    engine = start(
+        "season 2026",
+        "import time\n"
+        "from engine.season import command\n"
+        "command.run = lambda *_, **__: (print('at work', flush=True), time.sleep(60))",
+    )
+    assert engine.process.stdout.readline() == "at work\n"
+    code, logs = engine.stop()
+
+    assert code == 1
+    assert "Season: stopped." in logs
+    assert sentry.received == []
+
+
+def test_a_season_that_fails_is_reported(start, sentry):
+    # Nothing listens there.
+    engine = start(
+        "season 2026",
+        "import os\nos.environ['DATABASE_URL'] = 'postgres://bta_engine:secret-word@127.0.0.1:1/none'",
+    )
+    code, logs = engine.wait()
+
+    assert code == 1
+    assert len(sentry.received) == 1
+    assert "connection failed" in sentry.received[0]
+    assert "secret-word" not in logs + sentry.received[0]
 
 
 def test_a_failed_start_is_reported(start, sentry):

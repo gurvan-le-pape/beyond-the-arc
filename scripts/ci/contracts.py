@@ -178,6 +178,22 @@ def load_tests(root):
     ]
 
 
+def scheduled_season(root):
+    """Nothing runs the engine's `season` on a schedule."""
+    problems = []
+    for name in tracked(root, "infra/k8s"):
+        if not re.search(r"\.(ya?ml|json|tpl)$", name):
+            continue
+        text = "\n".join(line for _, _, line in lines(root, name))
+        # A file may hold several objects.
+        problems += [
+            f"{name} names `season` in a CronJob: a season is written by hand"
+            for part in re.split(r"^---.*$", text, flags=re.M)
+            if re.search(r"\bkind[\"']?: *[\"']?CronJob\b", part) and re.search(r"\bseason\b", part)
+        ]
+    return problems
+
+
 def edited_migrations(root, base):
     """A migration that is merged is never changed."""
     changed = subprocess.check_output(
@@ -266,7 +282,7 @@ def documents(root):
     return problems
 
 
-RULES = (tool_versions, node_version, image_digests, local_stack, runner_limits, engine_pins, load_tests, documents)
+RULES = (tool_versions, node_version, image_digests, local_stack, runner_limits, engine_pins, load_tests, scheduled_season, documents)
 
 
 def main():

@@ -25,15 +25,16 @@ def connect() -> psycopg.Connection:
 
 
 @contextmanager
-def transaction(connection: psycopg.Connection) -> Iterator[None]:
-    """Committed at the end of the block, or undone whole if it fails.
+def transaction(connection: psycopg.Connection, *, undo: bool = False) -> Iterator[None]:
+    """Committed at the end of the block, or undone whole if it fails. With `undo`, a trial:
+    undone at the end too.
 
     Refused where the end of the block would commit nothing: inside another transaction, or
     after an error of PostgreSQL that the block caught.
     """
     if connection.info.transaction_status in (TransactionStatus.INTRANS, TransactionStatus.INERROR):
         raise RuntimeError("A transaction is already open on this connection.")
-    with connection.transaction():
+    with connection.transaction(force_rollback=undo):
         yield
         # PostgreSQL then answers the COMMIT by undoing everything, and psycopg says nothing.
         if connection.info.transaction_status == TransactionStatus.INERROR:

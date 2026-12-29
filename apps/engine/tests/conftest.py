@@ -47,7 +47,7 @@ def sentry():
 class Engine:
     """The engine as the image starts it, after `planted`, a line of Python that breaks it."""
 
-    def __init__(self, command, dsn, planted):
+    def __init__(self, arguments, dsn, planted):
         with socket.socket() as free:
             free.bind(("127.0.0.1", 0))
             self.port = free.getsockname()[1]
@@ -55,7 +55,7 @@ class Engine:
         if planted:
             start = ["-c", f"{planted}\nfrom engine.__main__ import main\nmain()"]
         self.process = subprocess.Popen(
-            [sys.executable, *start, command],
+            [sys.executable, *start, *arguments],
             env={
                 **os.environ,
                 "PYTHONPATH": str(SRC),
@@ -63,6 +63,7 @@ class Engine:
                 "SENTRY_DSN": dsn,
                 "GIT_SHA": "a-commit",
             },
+            stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
         )
@@ -100,7 +101,7 @@ def start(sentry):
     engines = []
 
     def start(command, planted=""):
-        engines.append(Engine(command, sentry.dsn, planted))
+        engines.append(Engine(command.split(), sentry.dsn, planted))
         return engines[-1]
 
     yield start

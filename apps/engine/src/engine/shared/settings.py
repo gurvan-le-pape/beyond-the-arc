@@ -1,5 +1,9 @@
 """The numbers of the simulation that can be changed, each with where it comes from."""
 
+# The version of the sporting rules, kept with each season. It goes up when a rule that decides
+# who moves changes, and a draw is made from it. Not the site's version.
+RULES_VERSION = 1
+
 # The share of players who stop each summer, the same at every age. In 2024-25, 24% of the
 # 9,379 players of Morbihan held a first licence. No report read says how many stop: the
 # same share is taken, since the number of players stays level.

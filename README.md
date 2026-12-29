@@ -15,16 +15,16 @@ French basketball, simulated. The leagues, committees and clubs are real, from t
 | Database | PostgreSQL 18                                                                         | `infra/k8s/v1`                    |
 | Ops      | k3s, Argo CD, Terraform, Ansible, Docker Compose, GitHub Actions, Prometheus, Grafana | `infra`, `docker`, `.github`      |
 
-The three programs start and answer, and hold nothing yet. [The order they are built in](docs/build-order.md) says what comes next.
+The engine makes a season; the site and the API only start and answer. [The order they are built in](docs/build-order.md) says what comes next.
 
 ## Run it locally
 
-You get a waiting page, an API that only reports its health and an engine that plays nothing yet.
+You get a waiting page, an API that only reports its health and an engine that writes a season but plays nothing yet.
 
 You need Docker with Compose and `make`. There is nothing to configure, but ports 3000 and 5432 must be free.
 
 ```bash
-make up      # builds the images, starts them and waits until the site answers
+make up      # builds the images, starts them, waits for the site and writes a season
 make down    # stops them, the database stays
 ```
 
