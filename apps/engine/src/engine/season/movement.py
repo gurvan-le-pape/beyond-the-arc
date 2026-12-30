@@ -164,23 +164,33 @@ class _Movement:
             height = (REGIONAL, len(made))
             last = self._joined(height, made.pop(), last)
             self._take_over(height, last, committees)
-        while last.members and not made and len(last.members) < SMALLEST_POOL:
-            # Whoever must play here needs others: the best of the departments, or else the
-            # smallest of them, whole.
-            missing = SMALLEST_POOL - len(last.members)
-            if not self._fill(height, last, champions, missing):
+        if last.members and not made and not self._gather(height, last, committees, champions):
+            for entry in last.members:
+                del self._now[entry]
+            self._entries -= set(last.members)
+            return [], sorted(last.members)
+        return self._cut(REGIONAL, made, last.members), []
+
+    def _gather(
+        self,
+        height: Height,
+        only: _NextDivision,
+        committees: list[int],
+        champions: list[PastDivision],
+    ) -> bool:
+        """Others for those who must play in the region's only division, until they are eight: the
+        best of the departments, or else the smallest of them, whole. False if there is nobody."""
+        while (missing := SMALLEST_POOL - len(only.members)) > 0:
+            if not self._fill(height, only, champions, missing):
                 others = [c for c in committees if self._waiting([c])]
                 if not others:
-                    for entry in last.members:
-                        del self._now[entry]
-                    self._entries -= set(last.members)
-                    return [], sorted(last.members)
+                    return False
                 smallest = min(
                     self._chance.sample(others, len(others)), key=lambda c: len(self._waiting([c]))
                 )
-                self._join(height, last, smallest)
-            self._take_over(height, last, committees)
-        return self._cut(REGIONAL, made, last.members), []
+                self._join(height, only, smallest)
+            self._take_over(height, only, committees)
+        return True
 
     def _department(self, committee: int) -> list[Division]:
         before = self._before[DEPARTMENTAL, committee]
@@ -393,7 +403,9 @@ class _Movement:
         return reasons
 
     def _reason(self, ladder: Ladder, entry: Entry, says: str, old: Height, new: Height) -> str | None:
-        way = "up" if new < old else "down" if new > old else "stays"
+        way = "stays"
+        if new != old:
+            way = "up" if new < old else "down"
         if way in says or (way, says) == ("stays", "maybe down"):
             return None
         if way == "down":

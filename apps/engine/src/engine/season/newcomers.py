@@ -4,7 +4,7 @@ import heapq
 import random
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from itertools import count
 
 from engine.season.players import AGES, Registration, grown, new_player
@@ -51,7 +51,7 @@ def _a_year_older(registration: Registration) -> Registration:
     year = player.birth_date.year
     before, after = (category_of(year, player.gender, s) for s in (season - 1, season))
     height = grown(registration.height_cm, player.gender, before, after)
-    return replace(registration, season=season, category=after, height_cm=height)
+    return Registration(player, season, registration.club_id, after, height)
 
 
 def _places_left(

@@ -485,5 +485,6 @@ def test_a_national_place_left_empty_goes_first_to_who_was_due_down():
 def test_too_few_first_teams_for_the_national_level_stops_the_command():
     n1 = first(*range(41, 51))
     n2 = [first(*range(51, 61)), first(*range(61, 71))]
+    region, gone = [[[second(41 + n) for n in range(8)]]], first(45)
     with pytest.raises(ValueError, match="National 2 has 19 teams for 20 places"):
-        summer(national=[[n1], n2], region=[[[second(41 + n) for n in range(8)]]], gone=first(45))
+        summer(national=[[n1], n2], region=region, gone=gone)
