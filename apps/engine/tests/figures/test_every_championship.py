@@ -1,35 +1,19 @@
-"""What must be true of every championship of a first season, on 1,500 clubs shared unequally
-between departments, as the real ones are."""
+"""What must be true of every championship, in a first season and after one summer and two."""
 
 from collections import Counter, defaultdict
 
 import pytest
-
-from engine.season.championships import championships_of
-from engine.season.first_draw import first_ladders
-from engine.season.players import first_registrations
-from engine.season.teams import make_teams
-
-SEASON = 2026
-# 45 departments, from 1 club to about 66, in 9 leagues.
-COMMITTEE_OF = {club: int((club / 1501) ** 0.5 * 45) for club in range(1, 1501)}
-LEAGUE_OF = {committee: committee % 9 for committee in range(45)}
+from conftest import COMMITTEE_OF, LEAGUE_OF
 
 
-@pytest.fixture(scope="module")
-def teams():
-    return make_teams(first_registrations(COMMITTEE_OF, SEASON), COMMITTEE_OF, SEASON)[0]
-
-
-@pytest.fixture(scope="module")
-def season(teams):
-    ladders, left_out = first_ladders(teams, COMMITTEE_OF, LEAGUE_OF, SEASON)
-    return [c for ladder in ladders for c in championships_of(ladder, COMMITTEE_OF, LEAGUE_OF)], left_out
+@pytest.fixture(scope="module", params=[0, 1, 2], ids=["first", "second", "third"])
+def season(request, seasons):
+    return seasons[request.param][1]
 
 
 @pytest.fixture(scope="module")
 def championships(season):
-    return season[0]
+    return list({id(c): c for c, _, _ in season.calendar}.values())
 
 
 def organiser(championship):
@@ -45,14 +29,21 @@ def divisions(championships):
     return found
 
 
-def test_every_team_plays_in_one_pool(teams, season):
-    championships, left_out = season
-    entered = Counter((t.group.category, t.group.gender, (t.group.club_id, t.number)) for t in teams)
+def test_every_team_plays_in_one_pool(season, championships, divisions):
+    entered = Counter(
+        (t.group.category, t.group.gender, (t.group.club_id, t.number)) for t in season.teams
+    )
     placed = Counter((c.category, c.gender, tuple(e)) for c in championships for pool in c.pools for e in pool)
-    placed.update((category, gender, tuple(entry)) for category, gender, entry in left_out)
 
     assert placed == entered
     assert set(entered.values()) == {1}
+    # A club with eight players or more in none: its league has no championship for them.
+    without = Counter((r.category, r.player.gender, r.club_id) for r in season.without_team)
+    for (category, gender, club), players in without.items():
+        if players >= 8:
+            committee = COMMITTEE_OF[club]
+            assert (category, gender, None, committee) not in divisions
+            assert (category, gender, LEAGUE_OF[committee], None) not in divisions
 
 
 def test_pools_have_8_to_12_teams_and_national_ones_ten(championships):

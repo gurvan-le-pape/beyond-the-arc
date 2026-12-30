@@ -1,8 +1,8 @@
-"""The players of the first season. Those of the next ones come from the season before."""
+"""New players, and those of the first season, where everybody is new."""
 
 import random
 from collections import Counter
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, timedelta
 from itertools import pairwise
@@ -61,33 +61,44 @@ def first_registrations(club_ids: Iterable[int], season: int) -> list[Registrati
         # 1 on average: a few large clubs, many small ones.
         size = chance.lognormvariate(-(CLUB_SIZE_SPREAD**2) / 2, CLUB_SIZE_SPREAD)
         names = set()
-        for gender, age, position in _members(chance, size):
-            name = _new_name(chance, names, gender, season - age)
-            player = Player(
-                id=len(registrations) + 1,
-                name=name,
-                gender=gender,
-                birth_date=_day_of(chance, season - age),
-                position=position,
-            )
-            category = category_of(player.birth_date.year, gender, season)
-            height = _height(chance, gender, category, position)
-            registrations.append(Registration(player, season, club_id, category, height))
+        for gender, groups in PLAYERS_PER_CLUB.items():
+            positions = Counter()
+            for group, average in groups.items():
+                # Those of 18 to 20 may play with the seniors, who then fill what they lack.
+                if group != "Seniors":
+                    positions.clear()
+                for _ in range(_around(chance, average * size)):
+                    player_id = len(registrations) + 1
+                    registrations.append(
+                        new_player(chance, player_id, club_id, gender, group, season, positions, names)
+                    )
     return registrations
 
 
-def _members(chance: random.Random, size: float) -> Iterator[tuple[str, int, str]]:
-    """The gender, age and position of each player of a club."""
-    for gender, groups in PLAYERS_PER_CLUB.items():
-        positions = Counter()
-        for group, average in groups.items():
-            # Those of 18 to 20 may play with the seniors, who then fill what they lack.
-            if group != "Seniors":
-                positions.clear()
-            for _ in range(_around(chance, average * size)):
-                position = _scarcest(chance, positions)
-                positions[position] += 1
-                yield gender, _age(chance, group), position
+def new_player(
+    chance: random.Random,
+    player_id: int,
+    club_id: int,
+    gender: str,
+    group: str,
+    season: int,
+    positions: Counter,
+    names: set[str],
+) -> Registration:
+    """Someone of the age group, in the position fewest of `positions` hold, with a name that
+    is not in `names`, those of the club. Both then count the new player."""
+    position = _scarcest(chance, positions)
+    positions[position] += 1
+    birth_year = season - _age(chance, group)
+    player = Player(
+        id=player_id,
+        name=_new_name(chance, names, gender, birth_year),
+        gender=gender,
+        birth_date=_day_of(chance, birth_year),
+        position=position,
+    )
+    category = category_of(birth_year, gender, season)
+    return Registration(player, season, club_id, category, _height(chance, gender, category, position))
 
 
 def _around(chance: random.Random, average: float) -> int:
@@ -122,6 +133,16 @@ def _new_name(chance: random.Random, names: set[str], gender: str, birth_year: i
 def _day_of(chance: random.Random, year: int) -> date:
     first = date(year, 1, 1)
     return first + timedelta(days=chance.randrange((date(year + 1, 1, 1) - first).days))
+
+
+def grown(height_cm: int, gender: str, before: str, after: str) -> int:
+    """The height in the next category: as tall among its players as among those of the one
+    before. Nobody shrinks, and nobody grows from 18, when the usual heights stay the same."""
+    if before == after or before in ("U21", "Seniors"):
+        return height_cm
+    (low, high), (next_low, next_high) = (HEIGHTS_CM[gender][category] for category in (before, after))
+    taller = next_low + (next_high - next_low) * (height_cm - low) / (high - low)
+    return max(height_cm, round(taller))
 
 
 def _height(chance: random.Random, gender: str, category: str, position: str) -> int:

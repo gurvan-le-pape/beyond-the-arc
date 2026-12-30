@@ -14,11 +14,13 @@
 python -m engine season 2026 --dry-run
 ```
 
-The command reads the clubs, works out the whole season in memory, writes it in one transaction, reads the rows back, then commits. If anything stops it before, nothing was written.
+The command reads the clubs, or the season before if there is one, works out the whole new season in memory, writes it in one transaction, reads the rows back, then commits. If anything stops it before, nothing was written.
 
-**It names its year,** the one the season starts in, never "the next one". For a year that is already written it changes nothing and says so. So after an answer that was lost, on a connection cut at the wrong moment, the thing to do is always the same: run it again. Stopped halfway, it writes nothing, and a second run started beside the first is refused. For now it makes a first season only, and refuses another year once there is one.
+**It names its year,** the one the season starts in, never "the next one". For a year that is already written it changes nothing and says so. So after an answer that was lost, on a connection cut at the wrong moment, the thing to do is always the same: run it again. Stopped halfway, it writes nothing, and a second run started beside the first is refused.
 
-**Before the commit** it checks what the database cannot refuse by itself (`season/checks.py`): the players of a team, the teams of a pool, every match of a pool there, one match a round and a weekend for each team, the shared places. They are read from the rows, not from memory, so a fault in the writing is seen too.
+**Before the commit** it checks what the database cannot refuse by itself (`season/checks.py`): the players of a team, the teams of a pool, every match of a pool there, one match a round and a weekend for each team, the shared places, a second team below the first, the ties of the season before. They are read from the rows, not from memory, so a fault in the writing is seen too.
+
+**It follows a closed season only.** Once there is a season, the command makes the year after it and no other, and only if every match of that season is there once, finished or forfeit, with a score that can be. Otherwise it writes nothing and names the matches: missing, one too many, live, late, still to come, or without a result. Its clubs and its levels are those of the season before, so the last two options below are for a first season.
 
 | Option | Effect |
 | ------ | ------ |
@@ -28,7 +30,7 @@ The command reads the clubs, works out the whole season in memory, writes it in 
 
 **Then Cloudflare is emptied** for the site's address and nothing else, or visitors would go on reading pages of the season before. It takes `SITE_HOST`, `CLOUDFLARE_ZONE_ID` and `CLOUDFLARE_PURGE_TOKEN`, a token that can do only that. With none of the three set, as on a developer's machine, there is nothing to empty, and the command says so. With only some of them, or if Cloudflare refuses or does not answer, the season stays written, and the command says so and ends in failure. Run it again: it writes nothing, and empties Cloudflare.
 
-On the 3,753 clubs, 466,250 players and 394,182 matches take 12 s to work out and 17 s to write and check, on two processors, within 300 MB of memory. The local stack and the journeys start from a season of Brittany's four departments, made by this same command.
+On the 3,753 clubs, 466,250 players and 394,182 matches take 12 s to work out and 17 s to write and check, on two processors, within 310 MB of memory. A season made from the one before takes about as long, and 660 MB, also after seven others. The local stack and the journeys start from a season of Brittany's four departments, made by this same command.
 
 ## Ages
 
@@ -51,7 +53,7 @@ Only the youngest age of each category is written, so two can neither overlap no
 
 ## The first season's players
 
-Later seasons continue the one before. The first has nothing to continue, so `season/players.py` gives every club its players.
+Later seasons [continue the one before](#the-summer). The first has nothing to continue, so `season/players.py` gives every club its players.
 
 **As many as real clubs have.** The teams that three committees entered in 2024-25, Loire-Atlantique, Vendée and Morbihan, give the average club, at 11.3 players a team, a figure chosen here: 70 boys and men, 54 girls and women, most of them under 18. The three are larger than most, and stand for the whole country. A club's own size is then drawn around that average, since real clubs are very unequal.
 
@@ -64,6 +66,18 @@ Later seasons continue the one before. The first has nothing to continue, so `se
 **Always the same ones.** The same clubs and season give the same players, so a trial run shows exactly what the real one will write.
 
 **Names of their time.** A first name is drawn among those most given in France around the year of birth, so a girl of ten is rather Jade than Aurélie. First and last names are INSEE's, kept in `season/names.json`: 150 first names for each five birth years, and the 3,000 most common last names of people born from 1971 to 2000, without a few that would hurt. Nobody has the same name as someone else in the club.
+
+## The summer
+
+From the second season, `season/next_season.py` starts from the rows of the season before (`season/last_season.py`) and nothing else. In this order, `season/newcomers.py` for the first three:
+
+1. **Players stop.** Each has a chance of 24%, the same at every age.
+2. **The others are a year older,** and some change category. A player keeps the same place among the usual heights of the new one: in the middle at U11, in the middle at U13. Nobody shrinks, and nobody grows from 18.
+3. **Others start,** as many as stopped, by department, women and men apart, in the age groups that lost the most players. They go first where one player is enough for a club to keep a team of last season, then where two are, and so on. Those left go by chance, more often to the larger clubs. Each takes the position the club has fewest of.
+4. **The clubs make their teams,** [as every season](#the-teams): only somebody without a team at home changes club.
+5. **Teams go up and down,** [below](#who-goes-up-and-down), then the matches are drawn up.
+
+A season that is over is only read. The database gives the engine no right to change a season, a team or a registration once written.
 
 ## The teams
 
@@ -106,6 +120,44 @@ On the real clubs, 39,804 teams of a first season play in 3,700 pools of 2,333 c
 
 Before anything is written, a club in a championship of another league or committee stops the command.
 
+## Who goes up and down
+
+`season/tables.py` reads the final tables, `season/movement.py` places the teams, from the highest division down. A place belongs to the club's team, first or second, not to its players.
+
+**First what the tables say.** In each division, the places down that its championship announces, then as many up from below, from the same stored numbers a visitor reads. A team that cannot go up leaves its place to the next of its pool: a club's team never plays as high as the one before it, except [in a last division](#the-championships), and only a first team can be national. Between pools, the shared places go by the place in the pool, then the share of matches won, then the point difference for each match, and only then by the club's number.
+
+**Then what a division needs to hold.**
+
+| When | What happens |
+| ---- | ------------ |
+| the club's team before it comes down into the division | the second team goes one lower |
+| more than 12 teams for each pool | the last of those that stayed go down |
+| fewer than 8 for each pool, or than ten for a national one | the best of those due down stay, then the best of those below go up |
+| too few teams below that are allowed up | the division has fewer pools |
+| fewer than 8 teams left in a department | all of them play in the last division of the region, which is made if there was none |
+| fewer than 8 in the only division of a region | the best of the departments join it, or else the smallest department, whole |
+| fewer than 8 in the last division | it is joined with the one above, and the two are cut again. In a region, a second team that would then meet the first goes back to its department |
+| more than its pools can hold in the last division | it is cut in two by [the pyramid](#the-championships) |
+
+When divisions are cut again, those who won their place up come first, then those who came down, then the others by their results, and the new teams last. So a champion always goes up. If one did not, with no team of its club in the way, the command would stop.
+
+**Why a team is not where its place said.** Its row says it, in one of eight words:
+
+| `reason` | |
+| -------- | --- |
+| `not_among_best` | it had one of the shared places to win, and others did better |
+| `club_already_above` | the club's team before it is not higher than the division it would enter, or stay in |
+| `place_free` | it goes up without having won it, since a place was free |
+| `relegation_cancelled` | it was due down, and stays, since a place was free |
+| `made_room` | it goes down, since the division had too many teams |
+| `first_team_came_down` | it goes down, since the club's team before it came down that far |
+| `league_took_over` | its department has too few teams, and plays in the region |
+| `own_league_opened` | its department has enough teams again, and leaves the region |
+
+A team that no longer has eight players has no row in the new season, so no word either. Nor has one that no championship can take, when its region cannot find eight: the command counts them.
+
+**The ties are kept with the season they made,** in `seasons.tie_decisions`: the pool, its level teams in the order decided, what separated each from the next, and the teams of each draw. Those kept are the ones where the places say different things, and those lower in a table that decided who took a free place. From the stored matches and `rules_version`, anyone can make the order again, also for a team that is no more.
+
 ## The calendar
 
 `season/calendar.py` gives every pool its matches. In each pool every team meets every other twice, once at home and once away.
@@ -116,7 +168,7 @@ Before anything is written, a club in a championship of another league or commit
 
 **Hours.** Each category has its own, in Paris time: U11 on Saturday at 13:30, U13 at 15:30, U15 at 17:30; seniors at 20:30 or on Sunday at 15:30, half the pools each; U18 on Sunday at 10:30 and U21 at 13:30. They are two hours apart at least, so the matches of one category are over when the next ones start.
 
-The first season of the real clubs has 394,182 matches. Up to 4,821 start at once, on the weekends when every U11 pool plays: slightly more than the 4,600 the released site's engine was tested with, so the new one must be tested with that many.
+The first season of the real clubs has 394,182 matches, and a trial of seven seasons went up to 463,406. Up to 4,821 start at once in the first, on the weekends when every U11 pool plays, and 4,959 later: slightly more than the 4,600 the released site's engine was tested with, so the new one must be tested with that many.
 
 ## Ranking
 

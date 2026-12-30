@@ -3,8 +3,11 @@ import time
 
 import psycopg
 
-from engine.season import checks, cloudflare, storage
+from engine.season import checks, cloudflare, last_season, storage
 from engine.season.first_season import first_season
+from engine.season.last_season import NotClosed
+from engine.season.next_season import next_season
+from engine.season.whole_season import Season
 from engine.shared import database
 
 logger = logging.getLogger(__name__)
@@ -21,37 +24,52 @@ def run(year: int, *, committees: list[str] | None, national: bool, dry_run: boo
         years = storage.years(connection)
         if year in years:
             logger.info("Season %s exists already: nothing written.", year)
-        elif years:
-            raise SystemExit(f"Season {year} cannot be made from season {max(years)} yet: nothing written.")
         else:
-            _write(connection, year, committees, national, dry_run)
+            _write(connection, _worked_out(connection, year, years, committees, national), dry_run)
     if not dry_run:
         _empty_cloudflare(year)
 
 
-def _write(
+def _worked_out(
     connection: psycopg.Connection,
     year: int,
+    years: list[int],
     committees: list[str] | None,
     national: bool,
-    dry_run: bool,
-) -> None:
-    clubs = storage.clubs(connection, committees)
+) -> Season:
     started = time.monotonic()
-    season = first_season(clubs, year, national=national)
-    worked_out = time.monotonic()
+    if not years:
+        season = first_season(storage.clubs(connection, committees), year, national=national)
+    else:
+        last = max(years)
+        if year != last + 1:
+            raise SystemExit(f"After season {last} comes {last + 1}, not {year}: nothing written.")
+        if committees or not national:
+            raise SystemExit(
+                f"Season {year} has the clubs and the levels of season {last}. Run it without"
+                " --committees and --without-national: nothing written."
+            )
+        try:
+            season = next_season(last_season.read(connection, last))
+        except NotClosed as error:
+            raise SystemExit(f"Season {last} is not closed: nothing written. {error}.") from error
+    logger.info("Season %s worked out in %.0f s.", year, time.monotonic() - started)
+    return season
+
+
+def _write(connection: psycopg.Connection, season: Season, dry_run: bool) -> None:
+    started = time.monotonic()
     with database.transaction(connection, undo=dry_run):
         written = storage.write(connection, season)
-        checks.check(connection, year)
-        checked = time.monotonic()
-    for what, number in written.items():
+        checks.check(connection, season.year)
+        seconds = time.monotonic() - started
+    for what, number in {**season.counts, **written}.items():
         logger.info("%s: %s", what, f"{number:,}")
     logger.info(
-        "Season %s %s: worked out in %.0f s, written and checked in %.0f s.",
-        year,
+        "Season %s %s: written and checked in %.0f s.",
+        season.year,
         "tried, then undone: nothing is written" if dry_run else "written",
-        worked_out - started,
-        checked - worked_out,
+        seconds,
     )
 
 
