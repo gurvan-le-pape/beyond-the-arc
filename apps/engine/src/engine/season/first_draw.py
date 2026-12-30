@@ -8,6 +8,7 @@ from collections.abc import Iterable, Mapping
 from engine.season.championships import Ladder
 from engine.season.pools import Division, Entry, draw, pyramid
 from engine.season.teams import Team
+from engine.season.whole_season import entries_of
 from engine.shared.settings import (
     NATIONAL_POOL_SIZE,
     NATIONAL_POOLS,
@@ -29,12 +30,8 @@ def first_ladders(
     `national` is false for a few committees, too few for the national championships. The
     order the teams come in changes nothing.
     """
-    entries = defaultdict(list)
-    for team in teams:
-        group = team.group
-        entries[group.category, group.gender].append(Entry(group.club_id, team.number))
     ladders, left_out = [], []
-    for (category, gender), of_group in sorted(entries.items()):
+    for (category, gender), of_group in sorted(entries_of(teams).items()):
         chance = random.Random(f"championships of {season}, {category} {gender}")
         ladder = Ladder(category, gender)
         if national and category == "Seniors":

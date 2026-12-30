@@ -77,6 +77,38 @@ RULES = {
         WHERE championships.season = %(year)s
         GROUP BY championships.id
         HAVING down_shared > 0 AND down_shared >= count(pools.id)""",
+    # Only from the lowest division of a department, or of a region for a club whose department
+    # has no championship.
+    "a club's second team plays lower than the first, or in the last division with it": """
+        WITH places AS (
+          SELECT teams.id, club_id, number, teams.category, teams.gender, level, division,
+            championships.league_id, clubs.committee_id,
+            CASE level WHEN 'national' THEN 1 WHEN 'regional' THEN 2 ELSE 3 END AS height,
+            max(division) OVER (PARTITION BY teams.category, teams.gender, championships.league_id,
+              championships.committee_id) AS last_division
+          FROM championships
+          JOIN pools ON championship_id = championships.id
+          JOIN teams ON pool_id = pools.id
+          JOIN clubs ON clubs.id = club_id
+          WHERE championships.season = %(year)s)
+        SELECT second.id
+        FROM places AS second
+        JOIN places AS first USING (club_id, category, gender)
+        WHERE first.number = second.number - 1
+          AND (first.height, first.division) >= (second.height, second.division)
+          AND NOT ((first.height, first.division) = (second.height, second.division)
+            AND second.division = second.last_division
+            AND (second.level = 'departmental' OR second.level = 'regional' AND NOT EXISTS (
+              SELECT FROM championships
+              WHERE season = %(year)s AND committee_id = second.committee_id
+                AND category = second.category AND gender = second.gender)))""",
+    "a tie names a pool of the season before, and teams of it": """
+        SELECT (tie -> 'pool')::integer
+        FROM seasons CROSS JOIN jsonb_array_elements(tie_decisions) AS tie
+        CROSS JOIN jsonb_array_elements(tie -> 'teams') AS team
+        LEFT JOIN teams ON teams.id = team::integer AND pool_id = (tie -> 'pool')::integer
+          AND teams.season = year - 1
+        WHERE year = %(year)s AND teams.id IS NULL""",
 }
 
 

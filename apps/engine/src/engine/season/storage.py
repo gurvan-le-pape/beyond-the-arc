@@ -1,4 +1,4 @@
-"""What `season` reads in the database, and how a whole season goes into it."""
+"""What `season` asks the database before it starts, and how a whole season goes into it."""
 
 from collections.abc import Iterable, Iterator
 from datetime import date
@@ -8,10 +8,10 @@ import psycopg
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
-from engine.season.first_season import Clubs, Season
 from engine.season.players import Registration
 from engine.season.pools import Entry
 from engine.season.teams import Team
+from engine.season.whole_season import Clubs, Season
 from engine.shared.settings import RULES_VERSION
 
 # A team, for the length of a season.
@@ -56,10 +56,10 @@ def write(connection: psycopg.Connection, season: Season) -> dict[str, int]:
     connection.execute(
         "INSERT INTO seasons (year, rules_version, tie_decisions, heights_measured_on)"
         " VALUES (%s, %s, %s, %s)",
-        # The first season follows no other: it has no tie to end.
-        (season.year, RULES_VERSION, Jsonb([]), date(season.year, 9, 1)),
+        (season.year, RULES_VERSION, Jsonb([t._asdict() for t in season.ties]), date(season.year, 9, 1)),
     )
-    championships, pools, team_ids = _numbered(season)
+    last_player = last_number(connection, "players")
+    championships, pools, team_ids = _numbered(connection, season)
     registered = [
         *(
             (registration, team_ids[_key(team)], shirt)
@@ -82,11 +82,15 @@ def write(connection: psycopg.Connection, season: Season) -> dict[str, int]:
         "Teams": _copy(
             connection,
             "teams",
-            "id club_id number pool_id season category gender",
-            _teams(season, team_ids),
+            "id club_id number pool_id season category gender reason",
+            _teams(season, pools, team_ids),
         ),
-        "Players": _copy(
-            connection, "players", "id name gender birth_date position", _players(registered)
+        "New players": _copy(
+            connection,
+            "players",
+            "id name gender birth_date position",
+            # The others are there already, from the season they started.
+            (row for row in _players(registered) if row[0] > last_player),
         ),
         "Registrations": _copy(
             connection,
@@ -98,14 +102,27 @@ def write(connection: psycopg.Connection, season: Season) -> dict[str, int]:
             connection,
             "matches",
             "id pool_id round starts_at home_team_id away_team_id status home_periods away_periods",
-            _matches(season, team_ids),
+            _matches(season, pools, team_ids, last_number(connection, "matches")),
         ),
         "Players without a team": len(season.without_team),
     }
 
 
-def _numbered(season: Season) -> tuple[list[tuple], list[tuple], dict[TeamKey, int]]:
-    """The rows of the championships and of the pools, and a number for each team, from 1."""
+def last_number(connection: psycopg.Connection, table: str) -> int:
+    """The highest given to a row of the table, 0 if it is empty."""
+    query = sql.SQL("SELECT coalesce(max(id), 0) FROM {}").format(sql.Identifier(table))
+    [number] = connection.execute(query).fetchone()
+    return number
+
+
+def _numbered(
+    connection: psycopg.Connection, season: Season
+) -> tuple[list[tuple], list[tuple], dict[TeamKey, int]]:
+    """The rows of the championships and of the pools, and a number for each team, all after
+    those of the seasons before."""
+    championship_ids, pool_ids, ids_of_teams = (
+        count(last_number(connection, table) + 1) for table in ("championships", "pools", "teams")
+    )
     championships, pools, team_ids = [], [], {}
     # The pools of one championship follow one another. Two could be equal: compared as objects.
     for _, group in groupby(season.calendar, key=lambda pool: id(pool[0])):
@@ -113,16 +130,17 @@ def _numbered(season: Season) -> tuple[list[tuple], list[tuple], dict[TeamKey, i
         championship = of_championship[0][0]
         category, gender = championship.category, championship.gender
         up, down = championship.up, championship.down
+        championship_id = next(championship_ids)
         championships.append((
-            len(championships) + 1, season.year, championship.league_id, championship.committee_id,
+            championship_id, season.year, championship.league_id, championship.committee_id,
             category, gender, championship.division,
             up.sure, up.shared, up.rivals, down.sure, down.shared,
         ))
         for place, (_, pool, _) in enumerate(of_championship):
             letter = chr(ord("A") + place)
-            pools.append((len(pools) + 1, len(championships), letter, season.year, category, gender))
+            pools.append((next(pool_ids), championship_id, letter, season.year, category, gender))
             for entry in pool:
-                team_ids[category, gender, entry] = len(team_ids) + 1
+                team_ids[category, gender, entry] = next(ids_of_teams)
     return championships, pools, team_ids
 
 
@@ -130,12 +148,13 @@ def _key(team: Team) -> TeamKey:
     return team.group.category, team.group.gender, Entry(team.group.club_id, team.number)
 
 
-def _teams(season: Season, team_ids: dict[TeamKey, int]) -> Iterator[tuple]:
-    for pool_id, (championship, pool, _) in enumerate(season.calendar, start=1):
+def _teams(season: Season, pools: list[tuple], team_ids: dict[TeamKey, int]) -> Iterator[tuple]:
+    for (pool_id, *_), (championship, pool, _) in zip(pools, season.calendar, strict=True):
         category, gender = championship.category, championship.gender
         for entry in pool:
             id_ = team_ids[category, gender, entry]
-            yield id_, entry.club_id, entry.number, pool_id, season.year, category, gender
+            reason = season.reasons.get((category, gender, entry))
+            yield id_, entry.club_id, entry.number, pool_id, season.year, category, gender, reason
 
 
 def _players(registered: list[tuple[Registration, int | None, int | None]]) -> Iterator[tuple]:
@@ -155,9 +174,11 @@ def _registrations(
         )
 
 
-def _matches(season: Season, team_ids: dict[TeamKey, int]) -> Iterator[tuple]:
-    ids = count(1)
-    for pool_id, (championship, _, fixtures) in enumerate(season.calendar, start=1):
+def _matches(
+    season: Season, pools: list[tuple], team_ids: dict[TeamKey, int], last_match: int
+) -> Iterator[tuple]:
+    ids = count(last_match + 1)
+    for (pool_id, *_), (championship, _, fixtures) in zip(pools, season.calendar, strict=True):
         category, gender = championship.category, championship.gender
         for fixture in fixtures:
             home = team_ids[category, gender, fixture.home]

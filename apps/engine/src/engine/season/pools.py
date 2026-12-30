@@ -24,18 +24,19 @@ type Pool = list[Entry]
 type Division = list[Pool]
 
 
-def pyramid(chance: random.Random, entries: list[Entry]) -> list[Division]:
+def pyramid(chance: random.Random, entries: list[Entry], *, above: int = 0) -> list[Division]:
     """Divisions of one pool, two, then four, filled in the order of `entries`.
 
     A club's teams must come in the order of their numbers. It has one team in each division,
-    except in the last, which takes all that are left. At least eight entries.
+    except in the last, which takes all that are left. At least eight entries. `above` is the
+    number of divisions there are already, higher than these.
     """
     if len(entries) < SMALLEST_POOL:
         raise ValueError(f"No pool can be made of {len(entries)} teams.")
     divisions = []
     waiting = list(entries)
     while True:
-        most = POOLS_OF_DIVISIONS[min(len(divisions), len(POOLS_OF_DIVISIONS) - 1)]
+        most = POOLS_OF_DIVISIONS[min(above + len(divisions), len(POOLS_OF_DIVISIONS) - 1)]
         pools = _pools_for(len(waiting))
         size = round(len(waiting) / pools) * most
         first_of_club = {}

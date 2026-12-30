@@ -252,12 +252,7 @@ def test_what_it_cannot_make_is_refused(clubs, emptied):
     with pytest.raises(ValueError, match="for 30 national places"):
         run(national=True)
     assert counts(clubs) == NOTHING
-
-    run()
-    with pytest.raises(SystemExit, match="2027 cannot be made from season 2026"):
-        run(2027)
-    assert counts(clubs)["seasons"] == 1
-    assert emptied == [1]
+    assert emptied == []
 
 
 def test_no_club_makes_no_season(clubs):
