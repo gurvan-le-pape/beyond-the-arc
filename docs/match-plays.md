@@ -14,6 +14,8 @@ A list never holds a NULL, which Prisma cannot read. What a play does not have i
 | `player_ids`, `other_player_ids` | the player, or NULL  | the player, or 0         |
 | `xs_cm`, `ys_cm`                 | the place, or NULL   | the place, or -1 in both |
 
+A `substitution` names who leaves, then who comes on: nobody, when a player is sent off and the bench is empty.
+
 No player is numbered 0, and a place starts at 0. The other lists always have a value. A live play's two times, when it happened and when it was written, are not kept: the period and the clock are what a page shows.
 
 A finished match has at least one play. A forfeit has no row at all, here or in `player_match_statistics`.

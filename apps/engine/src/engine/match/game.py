@@ -9,9 +9,10 @@ to it:
 3. `rebound`: the ball to one side or the other, which shoots at once if its time is short;
 4. `dead_ball`, until the inbound.
 
-Free throws are steps of their own, and so are the start of a period and a shot clock that
-runs out. Players change only where the rules let them: before a period's first second, during a
-timeout, and while the ball is dead until an inbound.
+A foul may send its player off and give free throws, which are steps of their own. So are the
+start of a period and a shot clock that runs out. The coaches change players only where the rules
+let them: before a period's first second, during a timeout, and while the ball is dead until an
+inbound.
 """
 
 from collections.abc import Sequence
@@ -21,10 +22,12 @@ from typing import NamedTuple
 from engine.match.coach import Coach, Player
 from engine.match.court import Place
 from engine.match.draws import Involved, involved, next_step, pick
+from engine.match.fouls import Fouls
 from engine.match.rules import (
     BREAK_SECONDS,
     HALF_TIME_SECONDS,
     LATE_SECONDS,
+    ON_COURT_AT_LEAST,
     OPPONENT,
     OVERTIME_SECONDS,
     PERIOD_SECONDS,
@@ -41,9 +44,14 @@ from engine.match.rules import (
 from engine.shared.plays import (
     BALL_LOST,
     DEFENSIVE_FOULS,
+    FOULS,
+    FOULS_ON_A_SHOT,
     MADE_SHOTS,
     MISSED_SHOTS,
     OFFENSIVE_FOULS,
+    SERIOUS_FOULS,
+    TECHNICAL,
+    UNSPORTSMANLIKE,
     free_throws,
     points,
 )
@@ -88,6 +96,16 @@ class Play(NamedTuple):
     after_ms: int
 
 
+class FreeThrows(NamedTuple):
+    """Those left to take."""
+
+    shooter: Player
+    side: Side
+    left: int
+    # The ball goes back to the side that had it, whatever the last one does.
+    ball_kept: bool
+
+
 class Game:
     """Two clocks run: the game's stops at each whistle, and everybody's goes on."""
 
@@ -107,8 +125,8 @@ class Game:
         self._played = 0
         self._elapsed = 0
         self._last_play_ms = -1
-        # Who is at the line, and how many are left to take.
-        self._at_the_line: tuple[Player, int] | None = None
+        self._at_the_line: FreeThrows | None = None
+        self._fouls = {"home": Fouls(), "away": Fouls()}
         self._timeouts: dict[Side, int] = {"home": 0, "away": 0}
         # The points of each side since the other scored, or called a timeout.
         self._run: dict[Side, int] = {"home": 0, "away": 0}
@@ -173,6 +191,9 @@ class Game:
         self._shot_clock = SHOT_CLOCK
         self._hurried = False
         self._state = "period_start"
+        if self.period <= PERIODS:
+            for fouls in self._fouls.values():
+                fouls.start_period()
         given = TIMEOUTS_FROM_PERIOD.get(self.period)
         if self.period > PERIODS:
             given = TIMEOUTS_IN_OVERTIME
@@ -205,6 +226,8 @@ class Game:
             cost = HURRIED_SHOT_COST if self._hurried else 0
             self._hurried = False
             following, kind = next_step(self._state, *self._sides(), self._chance, cost)
+            while kind in FOULS and not self._foulers(kind):
+                following, kind = next_step(self._state, *self._sides(), self._chance, cost)
             if kind:
                 self._play(kind, following)
             else:
@@ -212,14 +235,15 @@ class Game:
 
     def _play(self, kind: str, following: str) -> None:
         attackers, defenders = self._sides()
-        who = involved(kind, attackers, defenders, self._chance)
+        who = involved(kind, attackers, defenders, self._foulers(kind), self._chance)
         side = self._attacker if who.player in attackers else OPPONENT[self._attacker]
         self._record(kind, side, who)
-        if given := free_throws(kind):
-            self._at_the_line = who.player, given
-            self._wait(FREE_THROW_SECONDS)
-            return
         self._set_shot_clock(kind, side)
+        if kind in FOULS:
+            self._punish(kind, side, who)
+            if self._at_the_line:
+                self._wait(FREE_THROW_SECONDS)
+                return
         if kind in _BALL_TO_THE_OTHER:
             self._attacker = OPPONENT[self._attacker]
         if kind in MADE_SHOTS:
@@ -238,17 +262,58 @@ class Game:
             self.coaches[OPPONENT[self._attacker]].on_court,
         )
 
+    def _foulers(self, kind: str) -> list[Player]:
+        """Those on court who may commit this foul, if it is one: nobody whose last it would be
+        when their side has only two players left."""
+        if kind not in FOULS:
+            return []
+        sides = [OPPONENT[self._attacker]]
+        if kind in OFFENSIVE_FOULS:
+            sides = [self._attacker]
+        elif kind == TECHNICAL:
+            sides = [self._attacker, *sides]
+        return [
+            player
+            for side in sides
+            for player in self.coaches[side].on_court
+            if self.coaches[side].players_left > ON_COURT_AT_LEAST
+            or not self._fouls[side].is_last(kind, player)
+        ]
+
+    def _punish(self, kind: str, side: Side, who: Involved) -> None:
+        """Counts the foul, sends its player off if it is the last, then gives the free throws.
+        `side` is that of the first player named."""
+        on_a_shot = kind in FOULS_ON_A_SHOT
+        fouler, fouled = (who.other, who.player) if on_a_shot else (who.player, who.other)
+        by = OPPONENT[side] if on_a_shot else side
+        fouls = self._fouls[by]
+        last = fouls.is_last(kind, fouler)
+        fouls.add(kind, fouler)
+        if last:
+            off, on = self.coaches[by].send_off(fouler, self._played)
+            self._record("substitution", by, Involved(off, on))
+        if given := free_throws(kind, in_the_bonus=fouls.give_free_throws):
+            # Nobody in particular is fouled by a technical foul: the best of the others shoots.
+            shooter = fouled or max(
+                self.coaches[OPPONENT[by]].on_court, key=lambda player: player.level
+            )
+            self._at_the_line = FreeThrows(
+                shooter, OPPONENT[by], given, ball_kept=kind in SERIOUS_FOULS
+            )
+
     def _take_free_throw(self) -> None:
-        shooter, left = self._at_the_line
+        shooter, side, left, ball_kept = self._at_the_line
         made = self._chance.random() < FREE_THROWS_MADE
         kind = "free_throw_made" if made else "free_throw_missed"
-        self._record(kind, self._attacker, Involved(shooter))
+        self._record(kind, side, Involved(shooter))
         if left > 1:
-            self._at_the_line = shooter, left - 1
+            self._at_the_line = self._at_the_line._replace(left=left - 1)
             self._wait(FREE_THROW_SECONDS)
             return
         self._at_the_line = None
-        if made:
+        if ball_kept:
+            self._enter("dead_ball")
+        elif made:
             self._attacker = OPPONENT[self._attacker]
             self._shot_clock = SHOT_CLOCK
             self._enter("dead_ball")
@@ -283,7 +348,9 @@ class Game:
             self._let_rebound(off_the_rim=kind in MISSED_SHOTS)
         elif kind == "offensive_rebound" and self._off_the_rim:
             self._shot_clock = SHOT_CLOCK_KEPT_BALL
-        elif kind in DEFENSIVE_FOULS or kind == "technical_foul" and side != self._attacker:
+        elif kind == UNSPORTSMANLIKE:
+            self._shot_clock = SHOT_CLOCK_KEPT_BALL
+        elif kind in DEFENSIVE_FOULS or kind == TECHNICAL and side != self._attacker:
             self._shot_clock = max(SHOT_CLOCK_KEPT_BALL, self._shot_clock)
 
     def _let_rebound(self, *, off_the_rim: bool) -> None:

@@ -43,11 +43,11 @@ def test_every_kind_that_can_be_drawn_has_its_players():
     attackers = [Player(number, "SF", 1.0) for number in range(1, 6)]
     defenders = [Player(number, "SF", 1.0) for number in range(6, 11)]
     drawn = [kind for plays in PLAYS_BETWEEN.values() for kind in kinds(plays)]
-    assert len(drawn) == len(set(drawn)) == 34
+    assert len(drawn) == len(set(drawn)) == 35
     for kind in drawn:
-        assert involved(kind, attackers, defenders, Random(1)).player
+        assert involved(kind, attackers, defenders, defenders, Random(1)).player
     with pytest.raises(ValueError, match="quarter_start"):
-        involved("quarter_start", attackers, defenders, Random(1))
+        involved("quarter_start", attackers, defenders, [], Random(1))
 
 
 def side_of(level):

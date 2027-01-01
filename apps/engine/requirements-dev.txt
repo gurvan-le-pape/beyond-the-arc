@@ -4,6 +4,7 @@
 -r requirements.txt
 
 coverage==7.18.0
+hypothesis==6.177.1
 import-linter==2.18
 pytest==9.2.0
 ruff==0.17.8
@@ -18,3 +19,4 @@ packaging==26.4
 pluggy==1.7.0
 Pygments==2.21.1
 rich==15.0.0
+sortedcontainers==2.4.0

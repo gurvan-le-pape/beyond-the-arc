@@ -3,12 +3,16 @@ taken from the code that plays."""
 
 import math
 from collections import Counter
-from itertools import pairwise
+from itertools import pairwise, takewhile
 from random import Random
 from statistics import mean
+from typing import NamedTuple
+from unittest.mock import patch
 
 import pytest
-from tests.sample import figures, matches, team
+from hypothesis import given, settings
+from hypothesis import strategies as st
+from tests.sample import figures, matches, play, team
 
 from engine.match import draws
 from engine.match.game import Game
@@ -29,7 +33,8 @@ FREE_THROWS = {"free_throw_made", "free_throw_missed"}
 GIVEN = {
     "3_point_shooting_foul": 3, "2_point_ext_shooting_foul": 2, "2_point_int_shooting_foul": 2,
 } | dict.fromkeys(AND_ONE, 1)
-BY_THE_DEFENCE = {"steal", "defensive_rebound"} | DEFENSIVE_FOULS
+SERIOUS_FOULS = {"technical_foul", "unsportsmanlike_foul"}
+BY_THE_DEFENCE = {"steal", "defensive_rebound", "unsportsmanlike_foul"} | DEFENSIVE_FOULS
 # They do not tell who has the ball.
 NEUTRAL = {"tip_off", "quarter_end", "substitution", "timeout", "technical_foul"}
 OTHER = {"home": "away", "away": "home"}
@@ -38,6 +43,59 @@ OTHER = {"home": "away", "away": "home"}
 @pytest.fixture(scope="module")
 def played():
     return list(matches(300, Random(11)))
+
+
+@pytest.fixture(scope="module")
+def fouled():
+    """Enough matches for the rare fouls, and for those of overtimes."""
+    return list(matches(1500, Random(12)))
+
+
+class Foul(NamedTuple):
+    index: int
+    kind: str
+    side: str
+    player: object
+    fouled: object
+    # Free throws, and whether the side that had the ball keeps it after them.
+    gives: int
+    kept: bool
+    sent_off: bool
+
+
+def referee(match):
+    """Each foul, with what the rules make of it, counted again from the plays alone."""
+    side = dict.fromkeys(match.home, "home") | dict.fromkeys(match.away, "away")
+    of_team, of_player, serious = Counter(), Counter(), Counter()
+    for index, one in enumerate(match.plays):
+        # The fouls of the fourth period still count in the overtimes.
+        if one.kind == "quarter_end" and one.period < 4:
+            of_team.clear()
+        if one.kind not in GIVEN.keys() | OFFENSIVE_FOULS | DEFENSIVE_FOULS | SERIOUS_FOULS:
+            continue
+        player, fouled = (one.other, one.player) if one.kind in GIVEN else (one.player, one.other)
+        of_team[side[player]] += 1
+        of_player[player] += 1
+        serious[player] += one.kind in SERIOUS_FOULS
+        bonus = one.kind in DEFENSIVE_FOULS and of_team[side[player]] >= 5
+        yield Foul(
+            index, one.kind, side[player], player, fouled,
+            (GIVEN | {"technical_foul": 1, "unsportsmanlike_foul": 2}).get(one.kind, 2 * bonus),
+            one.kind in SERIOUS_FOULS,
+            of_player[player] == 5 or serious[player] == 2,
+        )
+
+
+def without_kept_ball(plays):
+    """Without the free throws after which the ball goes back to who had it."""
+    kept, rest = False, []
+    for one in plays:
+        if one.kind in FREE_THROWS and kept:
+            continue
+        if one.kind != "substitution":
+            kept = one.kind in SERIOUS_FOULS
+        rest.append(one)
+    return rest
 
 
 def by_period(match):
@@ -51,7 +109,7 @@ def with_ball(plays):
     """The plays that tell who attacks, with that side."""
     return [
         (one, OTHER[one.side] if one.kind in BY_THE_DEFENCE else one.side)
-        for one in plays
+        for one in without_kept_ball(plays)
         if one.kind not in NEUTRAL
     ]
 
@@ -115,11 +173,10 @@ def test_the_winner_of_the_tip_off_attacks_first_then_each_in_turn(played):
     assert overtimes
 
 
-def has_ball_after(one, attacker, following):
+def has_ball_after(one, attacker, its_free_throws):
     """Who attacks once the play is over, or None when the next play decides it."""
-    if one.kind in GIVEN:
-        last = following[GIVEN[one.kind] - 1][0]
-        return OTHER[attacker] if last.kind == "free_throw_made" else None
+    if its_free_throws:
+        return OTHER[attacker] if its_free_throws[-1][0].kind == "free_throw_made" else None
     if one.kind in MISSED | FREE_THROWS:
         return None
     gone = one.kind in MADE | dict.fromkeys(LOST | OFFENSIVE_FOULS | {"steal", "defensive_rebound"})
@@ -133,17 +190,23 @@ def test_the_ball_goes_where_the_rules_send_it(played):
             ball = with_ball(plays)
             for index, (one, attacker) in enumerate(ball):
                 following = ball[index + 1 :]
-                skipped = GIVEN.get(one.kind, 0)
+                shots = []
+                if one.kind in GIVEN.keys() | DEFENSIVE_FOULS:
+                    shots = list(takewhile(lambda next_: next_[0].kind in FREE_THROWS, following))
+                skipped = len(shots)
                 if len(following) <= skipped:
                     continue
-                if expected := has_ball_after(one, attacker, following):
+                if expected := has_ball_after(one, attacker, shots):
                     assert following[skipped][1] == expected, (one, following[skipped])
                     checked[one.kind] += 1
-    assert checked.keys() >= {*MADE, *GIVEN, *LOST, *OFFENSIVE_FOULS, *DEFENSIVE_FOULS, "steal"}
+    assert checked.keys() >= {
+        *MADE, *GIVEN, *LOST, *OFFENSIVE_FOULS, *DEFENSIVE_FOULS, "unsportsmanlike_foul", "steal"
+    }
 
 
 def test_a_miss_is_followed_by_a_rebound_and_a_whistle_by_an_inbound(played):
-    whistles = LOST - {"shot_clock_violation"} | OFFENSIVE_FOULS | DEFENSIVE_FOULS
+    """Or by the free throws of the whistle."""
+    whistles = LOST | OFFENSIVE_FOULS | DEFENSIVE_FOULS | SERIOUS_FOULS | {"steal"}
     for match in played:
         for plays in by_period(match):
             real = [one.kind for one in plays if one.kind not in ("substitution", "timeout")]
@@ -151,20 +214,173 @@ def test_a_miss_is_followed_by_a_rebound_and_a_whistle_by_an_inbound(played):
                 if before in MISSED:
                     assert after in {"offensive_rebound", "defensive_rebound", "quarter_end",
                                      "shot_clock_violation"}
-                if before in whistles | {"shot_clock_violation", "technical_foul", "steal"}:
-                    assert after in {"inbound", "quarter_end"}
+                if before in whistles:
+                    may_shoot = before in DEFENSIVE_FOULS | SERIOUS_FOULS
+                    assert after in {"inbound", "quarter_end"} | (FREE_THROWS if may_shoot else set())
 
 
-def test_a_foul_on_a_shot_sends_its_shooter_to_the_line(played):
-    """For as many as the shot was worth, or one if it went in."""
-    for match in played:
-        plays = [one for one in match.plays if one.kind != "substitution"]
-        for index, one in enumerate(plays):
-            if one.kind in GIVEN:
-                shots = plays[index + 1 : index + 1 + GIVEN[one.kind]]
-                assert all(shot.kind in FREE_THROWS for shot in shots)
-                assert {shot.player for shot in shots} == {one.player}
-                assert plays[index + 1 + len(shots)].kind not in FREE_THROWS
+def test_a_foul_gives_the_free_throws_of_the_rules(fouled):
+    """On a shot, as many as it was worth, or one if it went in; two from the fifth foul of the
+    team in the period, overtimes going on with the fourth; none for a foul by the attack."""
+    checked = Counter()
+    for match in fouled:
+        for foul in referee(match):
+            after = [one for one in match.plays[foul.index + 1 :] if one.kind != "substitution"]
+            shots = list(takewhile(lambda one: one.kind in FREE_THROWS, after))
+            assert len(shots) == foul.gives, foul
+            assert all(shot.side == OTHER[foul.side] for shot in shots)
+            if foul.fouled and shots:
+                assert {shot.player for shot in shots} == {foul.fouled}
+            if foul.kept:
+                checked[foul.kind, shots[-1].kind] += 1
+                assert after[len(shots)].kind == "inbound"
+            checked[foul.kind, foul.gives] += 1
+            overtime = match.plays[foul.index].period > 4
+            checked["overtime", foul.gives] += overtime and foul.kind in DEFENSIVE_FOULS
+    for kind in DEFENSIVE_FOULS | {"overtime"}:
+        assert checked[kind, 0]
+        assert checked[kind, 2]
+    for kind in SERIOUS_FOULS:
+        assert checked[kind, "free_throw_made"]
+        assert checked[kind, "free_throw_missed"]
+
+
+def test_the_ball_stays_with_who_had_it_after_a_technical_foul(fouled):
+    """Whichever side a technical foul is called on."""
+    by = Counter()
+    for match in fouled:
+        for foul in referee(match):
+            if foul.kind != "technical_foul":
+                continue
+            # An inbound tells who had the ball, when it is the last play before the foul.
+            before = with_ball(match.plays[: foul.index])[-1:]
+            for one, attacker in before:
+                if one.kind == "inbound" and one.period == match.plays[foul.index].period:
+                    after = next(one for one in match.plays[foul.index :] if one.kind == "inbound")
+                    assert after.side == attacker
+                    by[foul.side == attacker] += 1
+    assert min(by[True], by[False]) > 20
+
+
+def test_the_best_player_of_the_other_side_shoots_after_a_technical_foul(fouled):
+    for match in fouled:
+        on_court = starters(match)
+        called = None
+        for one in match.plays:
+            if one.kind == "substitution":
+                change(on_court, one)
+            elif one.kind == "technical_foul":
+                called = one
+            elif called:
+                assert one.kind in FREE_THROWS
+                assert one.side == OTHER[called.side]
+                assert one.player.level == max(player.level for player in on_court[one.side])
+                called = None
+
+
+def test_a_player_leaves_at_the_fifth_foul_or_the_second_serious_one(fouled):
+    """Before the free throws, for the rest of the match, and nobody else is sent off."""
+    reasons = Counter()
+    for match in fouled:
+        gone = set()
+        sent_off = {foul.index: foul for foul in referee(match) if foul.sent_off}
+        for index, one in enumerate(match.plays):
+            assert not gone & {one.player, one.other}, one
+            if index - 1 in sent_off:
+                foul = sent_off[index - 1]
+                assert (one.kind, one.side, one.player) == ("substitution", foul.side, foul.player)
+                assert one.clock_seconds == match.plays[index - 1].clock_seconds
+                gone.add(one.player)
+                reasons[foul.kind in SERIOUS_FOULS, one.period > 4] += 1
+    assert reasons[False, False] > 100
+    assert reasons[False, True]
+    assert reasons[True, False]
+
+
+def starters(match):
+    return {
+        side: set(Game(match.home, match.away, Random(0)).coaches[side].on_court) for side in OTHER
+    }
+
+
+def change(on_court, one):
+    """Nobody may come on, when the bench is empty."""
+    on_court[one.side].remove(one.player)
+    if one.other:
+        assert one.other not in on_court[one.side]
+        on_court[one.side].add(one.other)
+
+
+SOME_FOULS = {"rebound": 0.2, "possession": 0.1, "dead_ball": 0.7}
+
+
+@given(
+    home=st.integers(2, 12), away=st.integers(2, 12), seed=st.integers(0, 2**32),
+    serious=st.sampled_from((0.005, 0.5, 5)),
+)
+@settings(deadline=None, max_examples=150)
+def test_two_players_always_remain(home, away, seed, serious):
+    """Whatever the fouls: here most shots are fouled, and up to nine whistles in ten are for a
+    technical or an unsportsmanlike foul. Somebody still wins."""
+    whistles = draws.PLAYS_BETWEEN["possession", "dead_ball"] | dict.fromkeys(SERIOUS_FOULS, serious)
+    with (
+        patch.dict(draws.NEXT_STATES, {"shot_attempt": SOME_FOULS}),
+        patch.dict(draws.PLAYS_BETWEEN, {("possession", "dead_ball"): whistles}),
+    ):
+        match = play(team(1)[:home], team(101)[:away], Random(seed))
+    on_court = starters(match)
+    left = {"home": home, "away": away}
+    sent_off = {foul.index + 1 for foul in referee(match) if foul.sent_off}
+    for index, one in enumerate(match.plays):
+        assert (index in sent_off) <= (one.kind == "substitution")
+        if one.kind == "substitution":
+            change(on_court, one)
+            left[one.side] -= index in sent_off
+            assert one.other or left[one.side] < 5
+        for side, players in on_court.items():
+            assert len(players) == min(5, left[side]) >= 2
+    assert match.score[0] != match.score[1]
+
+
+def test_with_two_left_the_foul_goes_to_who_may_still_take_it():
+    """To nobody else, and when neither may, no foul is called."""
+    for first, second, kind, may in (
+        (4, 3, "pushing_foul", [1]), (4, 4, "pushing_foul", []), (3, 4, "3_point_and_1", [0]),
+    ):
+        game = Game(team(1)[:2], team(13), Random(1))
+        game.advance(1)
+        game._attacker = "away"
+        pair = game.coaches["home"].on_court
+        for player, count in zip(pair, (first, second), strict=True):
+            for _ in range(count):
+                game._fouls["home"].add("reaching_foul", player)
+        assert game._foulers(kind) == [pair[index] for index in may]
+        # A third one on the bench, and anybody may.
+        game.coaches["home"]._bench = [team(50)[0]]
+        assert game._foulers(kind) == pair
+
+
+def test_players_sent_off_with_no_bench_leave_their_place_empty():
+    game = Game(team(1)[:5], team(13), Random(1))
+    game.advance(1)
+    game._new_plays, game._attacker = [], "away"
+    player = game.coaches["home"].on_court[0]
+    for _ in range(4):
+        game._fouls["home"].add("reaching_foul", player)
+    while player in game.coaches["home"].on_court:
+        game._at_the_line = None
+        game._play("pushing_foul", "dead_ball")
+    assert game._new_plays[-1][:4] == ("substitution", "home", player, None)
+    assert len(game.coaches["home"].on_court) == 4
+    assert game.advance(math.inf)[-1].kind == "quarter_end"
+
+
+def test_a_foul_by_the_attack_never_gives_free_throws():
+    game = Game(team(1), team(13), Random(1))
+    game.advance(1)
+    for _ in range(9):
+        game._play("charging_foul", "dead_ball")
+        assert game._at_the_line is None
 
 
 def test_the_score_follows_the_plays_and_somebody_wins(played):
@@ -240,9 +456,10 @@ def test_players_change_at_a_break_a_timeout_or_before_an_inbound(played):
     """Never with the ball in play, nor with a free throw still to take."""
     moments = Counter()
     for match in played:
+        sent_off = {match.plays[foul.index + 1] for foul in referee(match) if foul.sent_off}
         for plays in by_period(match):
             for index, one in enumerate(plays):
-                if one.kind != "substitution":
+                if one.kind != "substitution" or one in sent_off:
                     continue
                 before = [other for other in plays[:index] if other.kind != "substitution"]
                 after = [other for other in plays[index:] if other.kind != "substitution"]
@@ -283,15 +500,10 @@ def test_a_change_that_is_due_waits_for_the_ball_to_be_dead():
 
 def test_five_players_a_side_and_only_they_play(played):
     for match in played:
-        on_court = {
-            side: set(Game(match.home, match.away, Random(0)).coaches[side].on_court)
-            for side in OTHER
-        }
+        on_court = starters(match)
         for one in match.plays:
             if one.kind == "substitution":
-                on_court[one.side].remove(one.player)
-                assert one.other not in on_court[one.side]
-                on_court[one.side].add(one.other)
+                change(on_court, one)
             elif one.player:
                 assert one.player in on_court[one.side]
                 assert one.other is None or one.other in on_court["home"] | on_court["away"]
@@ -308,7 +520,10 @@ def test_a_second_player_is_a_teammate_for_an_assist_and_an_opponent_otherwise(p
                 assert one.other != one.player
                 assert (side[one.other] == one.side) == teammate, one
                 seen[one.kind] += 1
-    assert seen.keys() >= {*MADE, *GIVEN, *OFFENSIVE_FOULS, *DEFENSIVE_FOULS, "steal", "blocked_shot"}
+    assert seen.keys() >= {
+        *MADE, *GIVEN, *OFFENSIVE_FOULS, *DEFENSIVE_FOULS, "unsportsmanlike_foul", "steal",
+        "blocked_shot",
+    }
 
 
 def left_to_shoot(one, after, left, loose):
@@ -319,6 +534,8 @@ def left_to_shoot(one, after, left, loose):
         return 24
     if one.kind == "offensive_rebound":
         return left if loose == "blocked_shot" else 14
+    if one.kind == "unsportsmanlike_foul":
+        return 14
     # The inbound after a technical foul tells whose it was: the ball stays where it was.
     by_the_defence = one.kind == "technical_foul" and after and after.side != one.side
     return max(14, left) if one.kind in DEFENSIVE_FOULS or by_the_defence else left
@@ -328,7 +545,9 @@ def with_shot_clock(match):
     """Each play with the next one of its period, what the shot clock shows when it comes, worked
     out again from the plays, and the last miss, block or free throw if the ball is loose."""
     for number, plays in enumerate(by_period(match), 1):
-        told = [one for one in plays if one.kind not in NEUTRAL - {"technical_foul"}]
+        told = [
+            one for one in without_kept_ball(plays) if one.kind not in NEUTRAL - {"technical_foul"}
+        ]
         left, loose, before = 24, None, length(number) - 1
         for one, after in zip(told, [*told[1:], None], strict=True):
             # Nobody has the ball between a shot that touched the rim and its rebound.

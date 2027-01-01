@@ -1,52 +1,52 @@
-assists                       13.12
+assists                       13.28
 blocks                         3.21
-fouls                         17.04
-free_throws_attempted         18.22
-free_throws_made              13.69
-points                        70.11
-rebounds_defensive            23.21
-rebounds_offensive             8.89
-steals                         6.65
-three_points_attempted        20.34
-three_points_made              7.20
-turnovers                     12.53
-two_points_ext_attempted      14.93
-two_points_ext_made            6.58
-two_points_int_attempted      19.43
-two_points_int_made           10.84
+fouls                         17.01
+free_throws_attempted         21.26
+free_throws_made              15.95
+points                        72.82
+rebounds_defensive            23.36
+rebounds_offensive             8.98
+steals                         6.47
+three_points_attempted        20.14
+three_points_made              7.19
+turnovers                     12.09
+two_points_ext_attempted      15.04
+two_points_ext_made            6.62
+two_points_int_attempted      19.59
+two_points_int_made           11.03
 
-inbound                       26.31
-defensive_rebound             23.21
-substitution                  18.77
-free_throw_made               13.69
-offensive_rebound              8.89
-missed_catch_and_shoot_three   7.26
-steal                          6.65
-made_layup                     5.83
-missed_step_back_three         5.56
-free_throw_missed              4.53
-made_dunk                      4.29
-missed_pull_up_jump_shot       3.86
+inbound                       25.46
+defensive_rebound             23.36
+substitution                  18.82
+free_throw_made               15.95
+offensive_rebound              8.98
+missed_catch_and_shoot_three   7.16
+steal                          6.47
+made_layup                     5.88
+missed_step_back_three         5.45
+free_throw_missed              5.31
+made_dunk                      4.46
+missed_pull_up_jump_shot       3.95
 missed_fadeaway                3.84
-made_catch_and_shoot_three     3.79
-missed_layup                   3.62
+made_catch_and_shoot_three     3.72
+missed_layup                   3.64
 blocked_shot                   3.21
-timeout                        3.09
-2_point_ext_shooting_foul      2.85
-2_point_int_shooting_foul      2.84
-made_step_back_three           2.76
+timeout                        3.10
+2_point_ext_shooting_foul      2.94
+made_step_back_three           2.79
+2_point_int_shooting_foul      2.73
 
 per player and game      PG     SG     SF     PF      C
-points                         6.68   5.97   5.59   5.93   5.28
-three_points_attempted         2.48   2.32   1.75   1.19   0.44
-two_points_int_attempted       1.38   1.14   1.38   2.07   2.52
-assists                        2.16   1.16   0.90   0.78   0.56
-rebounds_offensive             0.34   0.39   0.67   1.12   1.41
-rebounds_defensive             0.99   1.05   1.63   2.96   3.68
-steals                         0.90   0.66   0.50   0.46   0.24
-blocks                         0.08   0.10   0.22   0.43   0.64
-turnovers                      1.56   1.09   0.90   0.93   0.80
-fouls                          1.23   1.16   1.26   1.77   1.94
+points                         6.73   6.25   5.95   6.17   5.28
+three_points_attempted         2.40   2.28   1.82   1.15   0.40
+two_points_int_attempted       1.40   1.14   1.44   2.16   2.38
+assists                        2.30   1.09   0.90   0.80   0.55
+rebounds_offensive             0.41   0.43   0.66   1.06   1.39
+rebounds_defensive             1.04   1.05   1.77   2.89   3.54
+steals                         0.94   0.66   0.47   0.39   0.21
+blocks                         0.07   0.11   0.20   0.43   0.65
+turnovers                      1.51   1.03   0.89   0.88   0.77
+fouls                          1.24   1.16   1.22   1.82   1.88
 
 forfeit rate            drawn    odds
 departmental           0.0151  0.0150
