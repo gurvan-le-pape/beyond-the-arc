@@ -25,7 +25,7 @@ class Player(NamedTuple):
 
 class Substitution(NamedTuple):
     off: Player
-    on: Player
+    on: Player | None
 
 
 class Coach:
@@ -42,9 +42,9 @@ class Coach:
 
     def substitutions(self, now: int) -> list[Substitution]:
         """Those to make now, already made, if a look at the bench is due. Asked only when the
-        rules allow a change, at this second of the game clock. None in overtime, which the
-        players on court at the end of the fourth period play."""
-        if not self._next_look <= now < REGULATION_SECONDS:
+        rules allow a change, at this second of the game clock. None in overtime:
+        who ends the fourth period plays on, unless sent off."""
+        if not self._bench or not self._next_look <= now < REGULATION_SECONDS:
             return []
         made = []
         for _ in range(self._chance.randint(*SUBSTITUTIONS_AT_ONCE)):
@@ -57,6 +57,22 @@ class Coach:
         self._look_at_bench_after(self._next_look)
         return made
 
+    @property
+    def players_left(self) -> int:
+        return len(self.on_court) + len(self._bench)
+
+    def send_off(self, player: Player, now: int) -> Substitution:
+        """Out for the rest of the match, overtimes included. Nobody comes on if the bench is
+        empty."""
+        if not self._bench:
+            self._rest(player, now)
+            self.on_court.remove(player)
+            return Substitution(player, None)
+        change = Substitution(player, min(self._bench, key=self._ahead(now).__getitem__))
+        self._make(change, now)
+        self._bench.remove(player)
+        return change
+
     def _look_at_bench_after(self, last: int) -> None:
         self._next_look = REGULATION_SECONDS
         if self._bench:
@@ -64,26 +80,33 @@ class Coach:
 
     def _best_change(self, now: int) -> Substitution | None:
         """The player furthest ahead of their target for the one furthest behind, if one is."""
-        ahead = {
-            player: self._seconds(player, now) - target * now / REGULATION_SECONDS
-            for player, target in self._target.items()
-        }
+        ahead = self._ahead(now)
         off = max(self.on_court, key=ahead.__getitem__)
         on = min(self._bench, key=ahead.__getitem__)
         if ahead[on] >= 0 or ahead[off] <= ahead[on]:
             return None
         return Substitution(off, on)
 
+    def _ahead(self, now: int) -> dict[Player, float]:
+        """By how many seconds each player is ahead of their target, or behind."""
+        return {
+            player: self._seconds(player, now) - target * now / REGULATION_SECONDS
+            for player, target in self._target.items()
+        }
+
     def _seconds(self, player: Player, now: int) -> int:
         return self._played[player] + now - self._on_since.get(player, now)
 
     def _make(self, change: Substitution, now: int) -> None:
         off, on = change
-        self._played[off] = self._seconds(off, now)
-        del self._on_since[off]
+        self._rest(off, now)
         self._on_since[on] = now
         self.on_court[self.on_court.index(off)] = on
         self._bench[self._bench.index(on)] = off
+
+    def _rest(self, player: Player, now: int) -> None:
+        self._played[player] = self._seconds(player, now)
+        del self._on_since[player]
 
 
 def _starters_first(team: Sequence[Player]) -> list[Player]:

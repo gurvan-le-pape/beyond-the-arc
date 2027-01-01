@@ -34,7 +34,8 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | The live rows are removed and the finished row written in the same transaction | test, to write |
 | A forfeit is decided before the start: 20–0, no plays, no statistics | the database refuses another score, `matches.spec.ts`, but not plays beside it: `tests/db/test_match.py`; its odds: `tests/test_starts.py` |
 | A fixture never changes once written: only the state, score and periods of a match do | `rights.sql`; `apps/api/test/database/matches.spec.ts`, as the engine's role |
-| No loss by default during play: two players always remain | property test, to write |
+| No loss by default during play: two players always remain | `tests/test_game.py`, a property test: teams of 2 to 12, most shots fouled; the database allows no fewer than four on court, both teams together |
+| A player's fifth foul, or second technical or unsportsmanlike one, is the last; a team's fifth of a period and the next give two free throws; the ball stays with who had it after a technical or unsportsmanlike foul | `tests/test_fouls.py`; `tests/test_game.py`, every foul of 1,500 matches counted again from the plays |
 | Only a failure shown to be local to one match makes it `no_result` while the others play; a shared or unknown failure stops the engine, alerts, and resumes from what was committed; never an automatic replay, an invented result or a forfeit; the saved point is kept | tests: a local fault, a shared fault, to write; alert rule |
 | Before writing: a club belongs to its championship's league or committee | `tests/test_championships.py`: a Breton club in Alsace |
 | Before writing: a player in plays is on one of the two rosters | test with a stranger, to write |
@@ -50,13 +51,13 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | At a season's end, what a team's page announces (up, down, stays) equals what the next season does; during it, "in line for", never "promoted" | `tests/figures/test_next_season.py`, for two summers; the page's words, to write |
 | A team not where its place said carries one of the eight reason codes, beside the record of a tie if there was one | `tests/test_movement.py`, an example of each worked by hand; `tests/figures/test_next_season.py`; the database allows only the eight |
 | The ranking passes the same worked examples as the API | `tests/test_ranking.py`, on every file of `fixtures/ranking`, forwards and reversed |
-| Figures add up: periods to the score, players' points to the team's, plus-minus to five times the margin | figure checks on the seeded league, to write |
+| Figures add up: periods to the score, players' points to the team's, a side's plus-minus to what each basket is worth for every player it then has on court: five times the margin, unless it was short of players | figure checks on the seeded league, to write |
 | The engine reports faults to Sentry | `tests/test_commands.py`: a failed start, a fault while it runs |
 | Its delay to `/metrics` | boot test, to write |
 | It is healthy only while its loop turns, and stops when asked | `tests/test_commands.py`, `images-check` |
 | `match/game.py` plays a match without the database, with the chance it is given, and never past the time it is asked for | `tests/test_game.py`: in many steps or in one, alone or beside another |
 | The ball, the free throws, the periods, the timeouts and the two clocks follow basketball's rules | `tests/test_game.py`, where they are written out again, on 300 whole matches |
-| Players change only before a period, during a timeout or before an inbound; from 2:00 in the fourth, two timeouts at most for each team | `tests/test_game.py`, in whole matches, and each side of 2:00 |
+| The coach changes players only before a period, during a timeout or before an inbound; from 2:00 in the fourth, two timeouts at most for each team | `tests/test_game.py`, in whole matches, and each side of 2:00 |
 | The shot clock restarts from what stopped the play: an inbound never changes it, and a blocked shot gives no time back | `tests/test_game.py`, the clock worked out again from the plays |
 | A side that takes back its blocked shot with six seconds or less shoots at once, and that shot goes in less often | `tests/test_game.py`, in whole matches; `tests/test_draws.py`, each kind of shot on 60,000 draws |
 | The levels of the players on court move only the chance that a shot goes in, and nothing between equal sides | `tests/test_draws.py`, each kind of shot on 60,000 draws; `tests/test_game.py`, the same plays without the rule |

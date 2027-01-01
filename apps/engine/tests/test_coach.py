@@ -73,3 +73,26 @@ def test_a_change_waits_for_a_moment_allowed_and_does_not_delay_the_next():
         assert not coach.substitutions(119)
         assert coach.substitutions(300)
         assert coach.substitutions(480)
+
+
+def test_who_is_sent_off_never_returns_and_the_furthest_behind_comes_on_even_in_overtime():
+    for now in (500, REGULATION + 100):
+        coach = Coach(team(1), Random(2))
+        off = coach.on_court[1]
+        behind = max(coach._bench, key=coach._target.__getitem__)
+        assert coach.send_off(off, now) == (off, behind)
+        assert len(coach.on_court) == 5
+        assert coach.players_left == 11
+        for second in range(now, REGULATION):
+            coach.substitutions(second)
+            assert off not in coach.on_court
+
+
+def test_a_team_whose_bench_is_empty_goes_on_with_fewer():
+    coach = Coach(team(1)[:6], Random(2))
+    for left in (5, 4, 3, 2):
+        off = coach.on_court[0]
+        off, on = coach.send_off(off, 300)
+        assert (on is None) == (left < 5)
+        assert len(coach.on_court) == coach.players_left == left
+    assert not any(coach.substitutions(second) for second in range(300, REGULATION))

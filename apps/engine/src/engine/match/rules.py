@@ -8,6 +8,15 @@ OPPONENT: dict[Side, Side] = {"home": "away", "away": "home"}
 
 ON_COURT = 5
 
+# A side never has fewer here, whatever its fouls. By the rules, one that does loses by default.
+ON_COURT_AT_LEAST = 2
+
+# The next one sends the player off.
+PLAYER_FOULS_ALLOWED = 4
+SERIOUS_FOULS_ALLOWED = 1
+# In a period. The next ones by the defence, away from a shot, give two free throws.
+TEAM_FOULS_ALLOWED = 4
+
 PERIODS = 4
 PERIOD_SECONDS = 600
 OVERTIME_SECONDS = 300

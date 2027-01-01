@@ -1,7 +1,8 @@
 """The kinds of plays, by the names the database keeps, and what each is worth.
 
 A play names a player and sometimes another: who shot and who passed, or blocked, or fouled;
-who stole and who lost the ball; who fouled and who was fouled; who leaves and who comes on.
+who stole and who lost the ball; who fouled and who was fouled; who leaves and who comes on, if
+anybody does.
 """
 
 THREE, PAINT, MIDRANGE = "three", "paint", "midrange"
@@ -37,6 +38,14 @@ BALL_LOST = {"traveling", "carrying", "double_dribble", "bad_pass", "shot_clock_
 # Each loses the ball too.
 OFFENSIVE_FOULS = {"offensive_foul", "charging_foul", "illegal_screen"}
 DEFENSIVE_FOULS = {"blocking_foul", "pushing_foul", "reaching_foul"}
+# Two of these, whichever they are, send a player off. Either side may commit the first, and the
+# defence the second. The side that had the ball keeps it after the free throws.
+TECHNICAL, UNSPORTSMANLIKE = "technical_foul", "unsportsmanlike_foul"
+SERIOUS_FOULS = {TECHNICAL, UNSPORTSMANLIKE}
+
+# These name who fouled second, after the shooter. The others name them first.
+FOULS_ON_A_SHOT = {*SHOOTING_FOULS, *AND_ONES}
+FOULS = OFFENSIVE_FOULS | DEFENSIVE_FOULS | SERIOUS_FOULS | FOULS_ON_A_SHOT
 
 
 def points(kind: str) -> int:
@@ -47,10 +56,12 @@ def points(kind: str) -> int:
     return 0 if zone is None else _worth(zone)
 
 
-def free_throws(kind: str) -> int:
-    """How many free throws the play gives to its player."""
-    if kind in AND_ONES:
+def free_throws(kind: str, *, in_the_bonus: bool) -> int:
+    """How many free throws the play gives. `in_the_bonus`, its team has fouled too often."""
+    if kind in AND_ONES or kind == TECHNICAL:
         return 1
+    if kind == UNSPORTSMANLIKE or kind in DEFENSIVE_FOULS and in_the_bonus:
+        return 2
     return _worth(SHOOTING_FOULS[kind]) if kind in SHOOTING_FOULS else 0
 
 

@@ -146,11 +146,13 @@ PLAYS_BETWEEN = {
         "steal": 0.33,
         "offensive_foul": 0.02,
         "blocking_foul": 0.12,
-        "pushing_foul": 0.12,
+        "pushing_foul": 0.115,
         "reaching_foul": 0.07,
         "charging_foul": 0.02,
         "illegal_screen": 0.005,
         "technical_foul": 0.005,
+        # As rare as the technical foul, for want of a figure.
+        "unsportsmanlike_foul": 0.005,
     },
     ("shot_attempt", "rebound"): {
         "two": (0.53, {

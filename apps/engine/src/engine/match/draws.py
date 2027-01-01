@@ -15,6 +15,8 @@ from engine.shared.plays import (
     MISSED_SHOTS,
     OFFENSIVE_FOULS,
     SHOOTING_FOULS,
+    TECHNICAL,
+    UNSPORTSMANLIKE,
 )
 from engine.shared.settings import (
     BLOCKED_FROM,
@@ -125,23 +127,32 @@ def pick(players: Sequence[Player], action: str, chance: Random) -> Player:
 
 
 def involved(
-    kind: str, attackers: Sequence[Player], defenders: Sequence[Player], chance: Random
+    kind: str,
+    attackers: Sequence[Player],
+    defenders: Sequence[Player],
+    foulers: Sequence[Player],
+    chance: Random,
 ) -> Involved:
-    """The players of a play, and its place if it is a shot."""
-    if kind in MADE_SHOTS or kind in MISSED_SHOTS or kind in AND_ONES or kind == "blocked_shot":
+    """The players of a play, and its place if it is a shot. `foulers` are those who may commit
+    it, if it is a foul."""
+    if kind in AND_ONES:
+        return _shot(kind, attackers, foulers, chance)
+    if kind in MADE_SHOTS or kind in MISSED_SHOTS or kind == "blocked_shot":
         return _shot(kind, attackers, defenders, chance)
     if kind in SHOOTING_FOULS:
         return Involved(
-            pick(attackers, SHOOTING_FOULS[kind], chance), pick(defenders, "foul", chance)
+            pick(attackers, SHOOTING_FOULS[kind], chance), pick(foulers, "foul", chance)
         )
     if kind == "steal":
         return Involved(pick(defenders, "steal", chance), pick(attackers, "turnover", chance))
     if kind in BALL_LOST:
         return Involved(pick(attackers, "turnover", chance))
     if kind in OFFENSIVE_FOULS:
-        return Involved(pick(attackers, "foul", chance), chance.choice(defenders))
-    if kind in DEFENSIVE_FOULS:
-        return Involved(pick(defenders, "foul", chance), chance.choice(attackers))
+        return Involved(pick(foulers, "foul", chance), chance.choice(defenders))
+    if kind in DEFENSIVE_FOULS or kind == UNSPORTSMANLIKE:
+        return Involved(pick(foulers, "foul", chance), chance.choice(attackers))
+    if kind == TECHNICAL:
+        return Involved(chance.choice(foulers))
     return _without_opponent(kind, attackers, defenders, chance)
 
 
@@ -153,8 +164,6 @@ def _without_opponent(
             return Involved(pick(attackers, "rebound", chance))
         case "defensive_rebound":
             return Involved(pick(defenders, "rebound", chance))
-        case "technical_foul":
-            return Involved(chance.choice([*attackers, *defenders]))
         case "inbound":
             return Involved(chance.choice(attackers))
     raise ValueError(f"Nobody is known to make a play of the kind {kind!r}.")
