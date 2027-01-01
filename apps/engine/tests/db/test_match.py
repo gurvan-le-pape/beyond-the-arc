@@ -172,8 +172,9 @@ def test_a_match_that_left_scheduled_meanwhile_undoes_the_whole_start(owner, mon
         return found
 
     monkeypatch.setattr(storage, "due", then_changed)
+    chance = Always(PLAYED)
     with lock.connect() as engine, pytest.raises(RuntimeError, match="2 matches to start, 1 of them"):
-        starts.start_due(engine, Always(PLAYED))
+        starts.start_due(engine, chance)
     assert states(owner, 1, 2) == {1: "scheduled", 2: "no_result"}
 
 
