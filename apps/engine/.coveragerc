@@ -1,0 +1,10 @@
+# Measured in CI for Sonar, never required.
+[run]
+source_pkgs = engine
+# Some tests start the engine as the image does.
+patch = subprocess
+data_file = coverage/data
+relative_files = True
+
+[xml]
+output = coverage/coverage.xml

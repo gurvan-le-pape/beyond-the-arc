@@ -33,7 +33,7 @@ sonarcloud ──────┘
 images ──────────── promote       (main)
 ```
 
-Jobs run in parallel, as many at once as there are runners, except `images`: on `main` it waits for `web`, `api`, `engine`, `contracts` and `infra`, since pushing an image of `main` deploys it. `gate` lists in `needs:` every job that can stop a merge or a release. `sonarcloud` is one, but `images` does not wait for it: an open finding turns `main` red without holding staging back.
+Jobs run in parallel, as many at once as there are runners, except two. On `main`, `images` waits for `web`, `api`, `engine`, `contracts` and `infra`, since pushing an image of `main` deploys it. `gate` lists in `needs:` every job that can stop a merge or a release. `sonarcloud` is one, and waits for `api` and `engine`, whose coverage it reads, but `images` does not wait for it: an open finding turns `main` red without holding staging back.
 
 Actions are pinned by commit SHA, with the version in a comment. Nothing updates them automatically: Dependabot runs on `ubuntu-latest`, which this repository does not use (see [Runners](#runners)), so it has no configuration here. The [update report](#update-report) lists the new versions. Bump the SHA and the comment by hand. `npm-audit` still reports vulnerable npm packages.
 
@@ -154,7 +154,9 @@ It has no write token: the ruleset requires no approval, so a token that can wri
 
 `SonarSource/sonarqube-scan-action` with full git history (`fetch-depth: 0`), over `apps/web`, `apps/api` and `apps/engine` (`sonar-project.properties`; the project is `gurvan-le-pape_beyond-the-arc`). Then `scripts/ci/sonar-findings.sh` waits for Sonar's task to end and fails on an open finding or a hotspot nobody reviewed: one the pull request adds, or any on `main`. Sonar's own verdict is not used: on the free plan its conditions cannot be changed, and it asks for 80% coverage of new lines, which this repository does not require.
 
-Only the scan step may fail without failing the job. When Sonar gives no analysis, the job is green, so that an outage elsewhere does not stop everything, and warns `Findings NOT CHECKED`. That is not a clean result: nothing is merged on it. Run the job again. Only `No open Sonar finding.` is clean.
+**Coverage is measured for `api` and `engine`, never required.** Their jobs hand Sonar the report of their tests, `lcov.info` from Jest and `coverage.xml` from `coverage`, so this job waits for both. A missing report changes the figure and nothing else. The site is left out: it sends none.
+
+Only the scan, and the steps that carry the coverage, may fail without failing a job. When Sonar gives no analysis, the job is green, so that an outage elsewhere does not stop everything, and warns `Findings NOT CHECKED`. That is not a clean result: nothing is merged on it. Run the job again. Only `No open Sonar finding.` is clean.
 
 ### promote
 
