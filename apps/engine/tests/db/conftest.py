@@ -4,17 +4,12 @@ names: the local stack's by default, and never one that is not local.
 
 import os
 from contextlib import contextmanager
-from datetime import timedelta
 from pathlib import Path
 
 import psycopg
 import pytest
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
-
-from engine.match import live, storage
-from engine.season import cloudflare
-from engine.season import command as season
 
 LOCAL = {"localhost", "127.0.0.1", "::1"}
 NAME = "engine_test"
@@ -79,39 +74,3 @@ def notes(database):
     with psycopg.connect(database, autocommit=True) as reader:
         reader.execute("CREATE TABLE notes (text text NOT NULL)")
         yield lambda: [text for (text,) in reader.execute("SELECT text FROM notes ORDER BY text")]
-
-
-@pytest.fixture
-def owner(clubs, monkeypatch):
-    """The owner's connection to a season whose matches are all far ahead. `changes` lists every
-    change of a match's state that was committed, and the connection it came by."""
-    monkeypatch.setattr(cloudflare, "empty", lambda: None)
-    season.run(2026, committees=["04", "05"], national=False, dry_run=False)
-    clubs.execute("UPDATE matches SET starts_at = now() + interval '1 day'")
-    clubs.execute("""
-        CREATE TABLE changes (match_id integer, was text, became text, pid integer);
-        CREATE FUNCTION keep_change() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER AS $$
-        BEGIN
-          INSERT INTO changes VALUES (NEW.id, OLD.status, NEW.status, pg_backend_pid());
-          RETURN NULL;
-        END $$;
-        CREATE TRIGGER changes AFTER UPDATE OF status ON matches
-          FOR EACH ROW EXECUTE FUNCTION keep_change()""")
-    return clubs
-
-
-@pytest.fixture
-def clock(monkeypatch):
-    """The time the engine reads, moved by the test, and never ahead of the real one: the
-    database refuses a play that has not happened. No match is late for it."""
-    monkeypatch.setattr(live, "LATE_SECONDS", 10**6)
-
-    class Clock:
-        now = None
-
-        def after(self, seconds):
-            self.now += timedelta(seconds=seconds)
-
-    clock = Clock()
-    monkeypatch.setattr(storage, "now", lambda _: clock.now)
-    return clock

@@ -20,4 +20,4 @@ No player is numbered 0, and a place starts at 0. The other lists always have a 
 
 A finished match has at least one play. A forfeit has no row at all, here or in `player_match_statistics`.
 
-The database refuses an empty list, a missing value, lists of different lengths, half a place, a player without a side and a second player without a first (`apps/api/test/database/finished.spec.ts`). It cannot see the rest, which the engine checks before it writes, by [counting the match again](engine.md#the-final-whistle): the match is over, the plays are in order, and each player named was on court for the right team.
+The database refuses an empty list, a missing value, lists of different lengths, half a place, a player without a side and a second player without a first (`apps/api/test/database/finished.spec.ts`). It cannot see the rest, which the engine must check before it writes: the match is finished and not a forfeit, the plays are in order, and each player named was on one of the two teams.

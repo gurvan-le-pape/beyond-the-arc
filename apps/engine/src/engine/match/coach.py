@@ -140,11 +140,6 @@ class Coach:
         del self._on_since[player]
 
 
-def starters(team: Sequence[Player]) -> list[Player]:
-    """Those on court at the tip-off. The same each time it is asked."""
-    return _starters_first(team)[:ON_COURT]
-
-
 def _starters_first(team: Sequence[Player]) -> list[Player]:
     """The best at each position, then the best of the others, whatever they play."""
     best = sorted(team, key=lambda player: player.level, reverse=True)
