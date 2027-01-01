@@ -1,14 +1,17 @@
-"""Where the teams of the first season start: a draw, since no season before says it."""
+"""Where the teams of the first season start, since no season before says it: the strongest
+at the national level, the others by a draw."""
 
 import math
 import random
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
+from statistics import fmean
 
 from engine.season.championships import Ladder
 from engine.season.pools import Division, Entry, draw, pyramid
 from engine.season.teams import Team
 from engine.season.whole_season import entries_of
+from engine.shared.players import level_of
 from engine.shared.settings import (
     NATIONAL_POOL_SIZE,
     NATIONAL_POOLS,
@@ -25,40 +28,54 @@ def first_ladders(
     *,
     national: bool = True,
 ) -> tuple[list[Ladder], list[tuple[str, str, Entry]]]:
-    """Where each team starts, by a draw, and those that no championship can take.
+    """Where each team starts, and those that no championship can take.
 
     `national` is false for a few committees, too few for the national championships. The
     order the teams come in changes nothing.
     """
+    teams = list(teams)
     ladders, left_out = [], []
     for (category, gender), of_group in sorted(entries_of(teams).items()):
         chance = random.Random(f"championships of {season}, {category} {gender}")
         ladder = Ladder(category, gender)
         if national and category == "Seniors":
-            ladder.national, of_group = _draw_national(chance, of_group)
+            level = {
+                Entry(team.group.club_id, team.number): _level(team)
+                for team in teams
+                if (team.group.category, team.group.gender, team.number) == (category, gender, 1)
+            }
+            ladder.national, of_group = _place_national(chance, of_group, level)
         homeless = _place_at_home(chance, ladder, of_group, committee_of, league_of)
         left_out += [(category, gender, entry) for entry in homeless]
         ladders.append(ladder)
     return ladders, left_out
 
 
-def _draw_national(
-    chance: random.Random, entries: list[Entry]
+def _level(team: Team) -> float:
+    """That of its players, on average."""
+    return fmean(level_of(r.player.id) for r in team.players.values())
+
+
+def _place_national(
+    chance: random.Random, entries: list[Entry], level: Mapping[Entry, float]
 ) -> tuple[list[Division], list[Entry]]:
-    """National 1, then National 2, and the teams that are in neither."""
-    first_teams = sorted(entry for entry in entries if entry.number == 1)
+    """The strongest first teams in National 1, the next in National 2, and the teams that are
+    in neither. `level` is that of every first team."""
+    # Shuffled first: between two as strong, neither number is favoured.
+    first_teams = chance.sample(sorted(level), len(level))
+    first_teams.sort(key=level.__getitem__, reverse=True)
     sizes = [pools * NATIONAL_POOL_SIZE for pools in NATIONAL_POOLS]
     if len(first_teams) < sum(sizes):
         raise ValueError(
             f"{len(first_teams)} first teams for {sum(sizes)} national places."
             " For a few committees, leave them aside: --without-national."
         )
-    drawn = chance.sample(first_teams, sum(sizes))
+    strongest = first_teams[: sum(sizes)]
     divisions, start = [], 0
     for pools, size in zip(NATIONAL_POOLS, sizes, strict=True):
-        divisions.append(draw(chance, drawn[start : start + size], pools))
+        divisions.append(draw(chance, strongest[start : start + size], pools))
         start += size
-    return divisions, sorted(set(entries) - set(drawn))
+    return divisions, sorted(set(entries) - set(strongest))
 
 
 def _place_at_home(

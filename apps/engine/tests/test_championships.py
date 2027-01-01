@@ -1,16 +1,27 @@
 """Who starts the first season where, and the places up and down, on examples made by hand."""
 
 from collections import Counter
+from datetime import date
 
 import pytest
 
+from engine.season import first_draw
 from engine.season.championships import Ladder, Places, championships_of
 from engine.season.first_draw import first_ladders
+from engine.season.players import Player, Registration
 from engine.season.pools import Entry
 from engine.season.teams import Group, Team
 
 # Alsace is the committee 67 of the league 44, Côtes-d'Armor, Finistère and Morbihan 22, 29 and 56 of the league 53.
 LEAGUE_OF = {67: 44, 29: 53, 56: 53, 22: 53}
+
+
+def squad(numbers):
+    """Players of these numbers, by shirt."""
+    return {
+        shirt: Registration(Player(number, "A B", "female", date(2000, 1, 1), "PG"), 2026, 1, "Seniors", 180)
+        for shirt, number in enumerate(numbers, start=4)
+    }
 
 
 def first_season(teams_of, category="U13", *, national=True, season=2026):
@@ -20,7 +31,7 @@ def first_season(teams_of, category="U13", *, national=True, season=2026):
         for place, entered in enumerate(clubs, start=1):
             club = committee * 1000 + place
             committee_of[club] = committee
-            teams += [Team(Group(club, "female", category), n, {}) for n in range(1, entered + 1)]
+            teams += [Team(Group(club, "female", category), n, squad([club])) for n in range(1, entered + 1)]
     ladders, left_out = first_ladders(teams, committee_of, LEAGUE_OF, season, national=national)
     return ladders, left_out, committee_of
 
@@ -114,6 +125,32 @@ def test_seniors_have_a_national_level_of_first_teams_from_every_league():
     assert len(national | others) == 160
 
 
+def national_clubs(monkeypatch, squads, season=2026):
+    """The clubs in National 1, then in National 2. A player's level is their number here."""
+    monkeypatch.setattr(first_draw, "level_of", float)
+    teams = [Team(Group(club, "female", "Seniors"), n, squad(s)) for (club, n), s in squads.items()]
+    [ladder], _ = first_ladders(teams, {club: 67 for club, _ in squads}, LEAGUE_OF, season)
+    return [{entry.club_id for entry in members([division])} for division in ladder.national]
+
+
+def test_the_strongest_first_teams_are_national_and_the_ten_best_in_national_1(monkeypatch):
+    # Clubs 1 to 40, each with eight players of its own number.
+    squads = {(club, 1): [club] * 8 for club in range(1, 41)}
+
+    assert national_clubs(monkeypatch, squads) == [set(range(31, 41)), set(range(11, 31))]
+
+
+def test_a_team_is_as_strong_as_its_players_on_average(monkeypatch):
+    squads = {(club, 1): [club] * 8 for club in range(1, 41)}
+    # One star among the weakest, 9.25 on average, and twelve players where the others have eight.
+    squads[41, 1] = [67, *[1] * 7]
+    squads[42, 1] = [10] * 12
+    # A second team stays out, however strong.
+    squads[1, 2] = [99] * 8
+
+    assert national_clubs(monkeypatch, squads) == [set(range(31, 41)), set(range(11, 31))]
+
+
 def test_the_national_level_needs_thirty_first_teams_unless_it_is_left_aside():
     with pytest.raises(ValueError, match="29 first teams for 30 national places"):
         first_season({67: [1] * 29}, "Seniors")
@@ -122,11 +159,16 @@ def test_the_national_level_needs_thirty_first_teams_unless_it_is_left_aside():
     assert ladder.national == []
 
 
-def test_the_order_teams_come_in_changes_nothing():
+@pytest.mark.parametrize("category", ["U13", "Seniors"])
+@pytest.mark.parametrize("player", [lambda club: club, lambda club: 1], ids=["each its level", "all level"])
+def test_the_order_teams_come_in_changes_nothing(category, player):
     committee_of = {club: 67 for club in range(1, 61)}
-    teams = [Team(Group(club, "male", "U13"), n, {}) for club in committee_of for n in (1, 2)]
+    teams = [
+        Team(Group(club, "male", category), n, squad([player(club)])) for club in committee_of for n in (1, 2)
+    ]
 
-    assert first_ladders(teams, committee_of, LEAGUE_OF, 2026) == first_ladders(
+    # Each time a generator, which can be read only once.
+    assert first_ladders(iter(teams), committee_of, LEAGUE_OF, 2026) == first_ladders(
         reversed(teams), committee_of, LEAGUE_OF, 2026
     )
 
@@ -134,6 +176,13 @@ def test_the_order_teams_come_in_changes_nothing():
 # -- a draw favours nobody
 
 SEASONS = range(2026, 2126)
+
+
+def test_between_teams_as_strong_who_is_national_is_drawn(monkeypatch):
+    squads = {(club, 1): [1] * 8 for club in range(1, 41)}
+    seasons = [national_clubs(monkeypatch, squads, season=s) for s in SEASONS]
+
+    assert set.union(*(first for first, _ in seasons)) == set(range(1, 41))
 
 
 def test_who_starts_in_the_region_is_drawn():

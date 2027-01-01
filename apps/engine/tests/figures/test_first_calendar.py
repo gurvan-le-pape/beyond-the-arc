@@ -1,13 +1,14 @@
 """What must be true of every match of a first season."""
 
 from collections import Counter
-from datetime import timedelta
+from datetime import date, timedelta
 
 import pytest
 
 from engine.season.calendar import fixtures_of
 from engine.season.championships import championships_of
 from engine.season.first_draw import first_ladders
+from engine.season.players import Player, Registration
 from engine.season.teams import Group, Team
 
 SEASON = 2026
@@ -20,8 +21,10 @@ LEAGUE_OF = {committee: committee % 3 for committee in range(12)}
 def pools(written):
     if written:
         return written[1].calendar
+    # The same one everywhere: the calendar does not depend on the players.
+    player = Registration(Player(1, "A B", "female", date(2000, 1, 1), "PG"), SEASON, 1, "Seniors", 180)
     teams = [
-        Team(Group(club, "female", category), number, {})
+        Team(Group(club, "female", category), number, {4: player})
         for club in COMMITTEE_OF
         for category in ("U11", "U13", "U15", "U18", "Seniors")
         for number in range(1, 2 + club % 3)

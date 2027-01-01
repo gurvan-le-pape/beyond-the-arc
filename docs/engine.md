@@ -32,7 +32,7 @@ The command reads the clubs, or the season before if there is one, works out the
 
 **Then Cloudflare is emptied** for the site's address and nothing else, or visitors would go on reading pages of the season before. It takes `SITE_HOST`, `CLOUDFLARE_ZONE_ID` and `CLOUDFLARE_PURGE_TOKEN`, a token that can do only that. With none of the three set, as on a developer's machine, there is nothing to empty, and the command says so. With only some of them, or if Cloudflare refuses or does not answer, the season stays written, and the command says so and ends in failure. Run it again: it writes nothing, and empties Cloudflare.
 
-On the 3,753 clubs, 466,250 players and 394,182 matches take 12 s to work out and 17 s to write and check, on two processors, within 310 MB of memory. A season made from the one before takes about as long, and 660 MB, also after seven others. The local stack and the journeys start from a season of Brittany's four departments, made by this same command.
+On the 3,753 clubs, 466,250 players and 393,834 matches take 12 s to work out and 17 s to write and check, on two processors, within 310 MB of memory. A season made from the one before takes about as long, and 660 MB, also after seven others. The local stack and the journeys start from a season of Brittany's four departments, made by this same command.
 
 ## Ages
 
@@ -105,7 +105,7 @@ Women and men, and each category, have a ladder of their own: divisions of the r
 
 **A department with fewer than eight teams plays in its region.** Its second teams come too, so the last division of a region can also hold two teams of such a club, under the same rule: all of Corsica's senior women, 14 teams, make one pool.
 
-**Where the first season starts them.** By a draw, always the same for the same teams. Thirty first teams of seniors are national: with fewer, the command stops, unless it is told to leave that level aside, for a few committees. In each department, one team in five of the others, rounded up and first teams only, starts in the region, as long as eight stay at home. A region that would have fewer than eight is not made, unless a small department has nowhere else to play: first teams of the other departments then join it, or the whole of the smallest one, with its second teams. The first teams are placed first in the divisions, then the second ones.
+**Where the first season starts them.** The thirty strongest first teams of senior men, and of women, are national, the ten best of them in National 1: a team is as strong as its players are on average. With fewer than thirty, the command stops, unless it is told to leave that level aside, for a few committees. The others start by a draw, always the same for the same teams. In each department, one team in five of them, rounded up and first teams only, starts in the region, as long as eight stay at home. A region that would have fewer than eight is not made, unless a small department has nowhere else to play: first teams of the other departments then join it, or the whole of the smallest one, with its second teams. The first teams are placed first in the divisions, then the second ones.
 
 **How many go up and down.**
 
@@ -118,7 +118,7 @@ Women and men, and each category, have a ladder of their own: divisions of the r
 
 The places are shared out equally between the pools. Those that remain go to the best of the teams next in line, one for each pool, compared between pools: these are the shared places of `championships`, and the number of pools they are for.
 
-On the real clubs, 39,804 teams of a first season play in 3,700 pools of 2,333 championships. Two teams of a club share 866 of the pools, 18 of them regional. One team has no championship: Corsica's only U21 team.
+On the real clubs, 39,804 teams of a first season play in 3,704 pools of 2,334 championships. Two teams of a club share 870 of the pools, 19 of them regional. One team has no championship: Corsica's only U21 team.
 
 Before anything is written, a club in a championship of another league or committee stops the command.
 
@@ -170,7 +170,7 @@ A team that no longer has eight players has no row in the new season, so no word
 
 **Hours.** Each category has its own, in Paris time: U11 on Saturday at 13:30, U13 at 15:30, U15 at 17:30; seniors at 20:30 or on Sunday at 15:30, half the pools each; U18 on Sunday at 10:30 and U21 at 13:30. They are two hours apart at least, so the matches of one category are over when the next ones start.
 
-The first season of the real clubs has 394,182 matches, and a trial of seven seasons went up to 463,406. Up to 4,821 start at once in the first, on the weekends when every U11 pool plays, and 4,959 later: slightly more than the 4,600 the released site's engine was tested with, so the new one must be tested with that many.
+The first season of the real clubs has 393,834 matches, and a trial of seven seasons went up to 460,782. Up to 4,821 start at once in the first, on the weekends when every U11 pool plays, and 4,953 later: slightly more than the 4,600 the released site's engine was tested with, so the new one must be tested with that many.
 
 ## Ranking
 
