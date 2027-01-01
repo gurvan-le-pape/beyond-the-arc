@@ -8,7 +8,7 @@ from random import Random
 
 from engine.match import STOP, lock, storage
 from engine.match.lock import Connection
-from engine.match.starts import start_due
+from engine.match.turns import Turns
 from engine.shared.status import Status
 
 logger = logging.getLogger(__name__)
@@ -62,16 +62,16 @@ def _take_turns(status: Status) -> None:
 
 def _play(connection: Connection, status: Status) -> None:
     """Until asked to stop."""
+    turns = Turns(connection, Random())
     with lock.transaction(connection):
         live, too_late = storage.counts(connection, storage.now(connection))
     logger.info(
         "Match: this engine plays. %s matches live, %s too late to start, left as they are.",
         live, too_late,
     )
-    chance = Random()
     while True:
         began = time.monotonic()
-        start_due(connection, chance)
+        turns.take()
         status.beat()
         if _asked_to_stop(TICK_SECONDS - (time.monotonic() - began)):
             return

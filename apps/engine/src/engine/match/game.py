@@ -1,5 +1,5 @@
 """One match, played forward on request. It knows nothing of the database, nor of what comes
-after the last second it was asked for.
+after the last second it was asked for. Its notes are what another one needs to carry on.
 
 An attack goes through four states, and each step draws the next one and the play that leads
 to it:
@@ -15,10 +15,12 @@ let them: before a period's first second, during a timeout, and while the ball i
 inbound.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from copy import copy
 from random import Random
 from typing import NamedTuple
 
+from engine.match import notes
 from engine.match.coach import Coach, Player
 from engine.match.court import Place
 from engine.match.draws import Involved, involved, next_step, pick
@@ -29,8 +31,6 @@ from engine.match.rules import (
     LATE_SECONDS,
     ON_COURT_AT_LEAST,
     OPPONENT,
-    OVERTIME_SECONDS,
-    PERIOD_SECONDS,
     PERIODS,
     REGULATION_SECONDS,
     SHOT_CLOCK,
@@ -40,6 +40,7 @@ from engine.match.rules import (
     TIMEOUTS_FROM_PERIOD,
     TIMEOUTS_IN_OVERTIME,
     Side,
+    seconds_through,
 )
 from engine.shared.plays import (
     BALL_LOST,
@@ -64,6 +65,7 @@ from engine.shared.settings import (
     HURRY_SECONDS,
     KEPT_FOR_THE_SHOT,
     LATE_BASKET_SECONDS,
+    NEXT_STATES,
     REBOUND_SECONDS,
     SHOT_SECONDS,
     TIMEOUT_RUN,
@@ -76,6 +78,25 @@ _BALL_TO_THE_OTHER = {*MADE_SHOTS, *BALL_LOST, *OFFENSIVE_FOULS, "steal", "defen
 
 # Before the play of these states, both coaches may change players.
 _SUBSTITUTIONS_IN = {"period_start", "dead_ball"}
+
+# What the notes keep of a match as it is, each with what it may be.
+_SIDE = notes.one_of("home", "away")
+_KEPT = {
+    "state": notes.one_of("period_start", *NEXT_STATES),
+    "attacker": _SIDE,
+    "tip_off_winner": _SIDE,
+    "shot_clock": notes.whole(0, SHOT_CLOCK),
+    "off_the_rim": notes.true_or_false,
+    "hurried": notes.true_or_false,
+    "played": notes.whole(0),
+    "elapsed": notes.whole(0),
+    "running": notes.whole(0),
+    "until": notes.whole(1),
+    "last_play_ms": notes.whole(0),
+    "timeouts": notes.each_side(notes.whole(0)),
+    "run": notes.each_side(notes.whole(0)),
+    "over": notes.true_or_false,
+}
 
 
 class Play(NamedTuple):
@@ -114,7 +135,9 @@ class Game:
         self.coaches = {"home": Coach(home, chance), "away": Coach(away, chance)}
         # The points of each period so far, the one being played included.
         self.periods: dict[Side, list[int]] = {"home": [], "away": []}
-        self.over = False
+        self._over = False
+        # The last second asked for.
+        self._until = 0
         self._state = "period_start"
         self._attacker: Side | None = None
         self._tip_off_winner: Side | None = None
@@ -124,6 +147,8 @@ class Game:
         # Seconds played, overtimes included, and seconds since the start.
         self._played = 0
         self._elapsed = 0
+        # How many of them the two clocks ran together last. They may be still to come.
+        self._running = 0
         self._last_play_ms = -1
         self._at_the_line: FreeThrows | None = None
         self._fouls = {"home": Fouls(), "away": Fouls()}
@@ -131,6 +156,83 @@ class Game:
         # The points of each side since the other scored, or called a timeout.
         self._run: dict[Side, int] = {"home": 0, "away": 0}
         self._new_plays: list[Play] = []
+
+    @classmethod
+    def resume(
+        cls,
+        teams: Mapping[Side, Sequence[Player]],
+        periods: Mapping[Side, list[int]],
+        on_court: Mapping[Side, Sequence[Player]],
+        statistics: Mapping[Player, Mapping[str, int]],
+        kept: dict,
+        chance: Random,
+    ) -> Game:
+        """The match as it was when `kept` was taken from `notes`, with what its public row says
+        of it. Only what chance will draw is new. Refuses what cannot be a match."""
+        notes.check(kept, {**_KEPT, "at_the_line": notes.anything, "sides": notes.each_side(notes.anything)})
+        game = cls(teams["home"], teams["away"], chance)
+        game.periods = {side: list(periods[side]) for side in game.periods}
+        for name in _KEPT:
+            setattr(game, f"_{name}", copy(kept[name]))
+        played = game.played
+        for side, team in teams.items():
+            of_side = kept["sides"][side]
+            notes.check(of_side, {"coach": notes.anything, "fouls": notes.anything})
+            fouls = game._fouls[side] = Fouls.resume(team, statistics, of_side["fouls"])
+            coach = game.coaches[side]
+            coach.resume(on_court[side], statistics, played, of_side["coach"])
+            notes.refuse_unless(
+                all(fouls.is_out(player) for player in coach.gone), "a player gone without the fouls"
+            )
+        if kept["at_the_line"] is not None:
+            game._at_the_line = game._free_throws(kept["at_the_line"])
+        start = seconds_through(game.period - 1)
+        notes.refuse_unless(start <= played <= game._period_end, "a clock out of its period")
+        return game
+
+    def notes(self) -> dict:
+        """What the public row of the match does not say, and without which it could not go on
+        the same. In the types of JSON."""
+        line = self._at_the_line
+        return {
+            **{name: copy(getattr(self, f"_{name}")) for name in _KEPT},
+            "at_the_line": line and [line.shooter.id, line.side, line.left, line.ball_kept],
+            "sides": {
+                side: {"coach": self.coaches[side].notes(), "fouls": self._fouls[side].notes()}
+                for side in self.coaches
+            },
+        }
+
+    def _free_throws(self, kept: list) -> FreeThrows:
+        notes.refuse_unless(isinstance(kept, list) and len(kept) == 4, "free throws")
+        shooter, side, left, ball_kept = kept
+        notes.check(
+            {"side": side, "left": left, "ball_kept": ball_kept},
+            {"side": _SIDE, "left": notes.whole(1, 3), "ball_kept": notes.true_or_false},
+        )
+        [player] = notes.players([shooter], self.coaches[side].on_court)
+        return FreeThrows(player, side, left, ball_kept)
+
+    @property
+    def over(self) -> bool:
+        return self._over
+
+    @property
+    def until(self) -> int:
+        """The seconds since the start that are played."""
+        return self._until
+
+    @property
+    def played(self) -> int:
+        """The seconds of the game clock gone by then. The step in hand, whose play is still to
+        come, has already run that clock to its own end."""
+        to_come = min(self._running, max(0, self._elapsed - self._until))
+        return min(self._played - to_come, self._period_end)
+
+    @property
+    def clock_seconds(self) -> int:
+        """What is left of the period."""
+        return self._period_end - self.played
 
     @property
     def period(self) -> int:
@@ -148,9 +250,10 @@ class Game:
         In one go or in many, the same draws are made in the same order.
         """
         self._new_plays = []
+        self._until = until
         if not self.period and until >= 1:
             self._tip_off()
-        while not self.over:
+        while not self._over:
             # The last step of a period runs past its end, on both clocks.
             too_far = max(0, self._played - self._period_end)
             if self._elapsed - too_far + 1 > until:
@@ -165,8 +268,7 @@ class Game:
 
     @property
     def _period_end(self) -> int:
-        overtimes = max(0, self.period - PERIODS)
-        return min(self.period, PERIODS) * PERIOD_SECONDS + overtimes * OVERTIME_SECONDS
+        return seconds_through(self.period)
 
     @property
     def _late(self) -> bool:
@@ -203,10 +305,11 @@ class Game:
     def _end_period(self, too_far: int) -> None:
         self._played -= too_far
         self._elapsed -= too_far
+        self._running = 0
         self._record("quarter_end")
         score = self.score
         if self._played >= REGULATION_SECONDS and score["home"] != score["away"]:
-            self.over = True
+            self._over = True
             return
         self._elapsed += HALF_TIME_SECONDS if self.period == PERIODS // 2 else BREAK_SECONDS
         self._open_period()
@@ -383,10 +486,12 @@ class Game:
     def _run_clocks(self, seconds: int) -> None:
         self._played += seconds
         self._elapsed += seconds
+        self._running = seconds
 
     def _wait(self, seconds: tuple[int, int]) -> None:
         """The game's clock stands still, between the shortest and the longest given."""
         self._elapsed += self._chance.randint(*seconds)
+        self._running = 0
 
     def _record(self, kind: str, side: Side | None = None, who: Involved | None = None) -> None:
         if scored := points(kind):

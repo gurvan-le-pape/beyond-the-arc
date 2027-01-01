@@ -104,6 +104,12 @@ scheduled ──tip-off──▶ live ──final whistle──▶ completed
   - **Not kept:** the random generator's state. Play resumes with fresh randomness.
   - **No snapshot table:** a snapshot per match per tick would mean ~4,000 row updates
     every 5 seconds, each rewritten, vacuumed and archived, to save a fold of 350 rows.
+  - **Amended 2027-01-01:** the next version of the site saves the state after all, in one row
+    for each live match, with its score and statistics: the same rules would otherwise be
+    written three times, to play, to replay and to add up in the API. The cost that ruled it out
+    is small, 0.5 kB of notes a match; 4,500 matches take about half a second of each turn on a
+    developer's computer. A restart loses what was not written yet, and nothing else
+    (`docs/engine.md`).
 - **After downtime, a live match is paused, not fast-forwarded.** The time the engine was
   down is a stoppage: the clock resumes where the last event left it, and the final
   whistle comes later. Nothing is written as if it had been seen when it was not.
