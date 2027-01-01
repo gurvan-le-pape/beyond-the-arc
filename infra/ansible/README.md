@@ -58,7 +58,7 @@ Ansible runs only on the maintainer's machine, through `ansible.sh`, in the imag
 from `Dockerfile`: Python, openssh, age and rclone from a base image pinned by digest,
 Ansible and ansible-lint pinned by hash in `requirements.txt`, the two
 collections of `requirements.yml` from GitHub, pinned by commit, and sops checked against
-its sha256. CI builds the same image and runs `ansible-lint` and `--syntax-check` with no
+its sha256. CI takes the same image, built if it is missing, and runs `ansible-lint` and `--syntax-check` with no
 network and no access to a server (`scripts/ci/lint-infra.sh`).
 
 ```bash

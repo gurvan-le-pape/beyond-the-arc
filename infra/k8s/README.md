@@ -433,7 +433,7 @@ come unchanged from upstream charts.
 infra/k8s/k.sh ./validate.sh
 ```
 
-CI builds the same image and runs it (`scripts/ci/lint-infra.sh`), with a network for the
+CI takes the same image, built if it is missing, and runs it (`scripts/ci/lint-infra.sh`), with a network for the
 build and for the schemas, and with no access to any cluster.
 
 ## Memory baseline
