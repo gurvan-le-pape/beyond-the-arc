@@ -85,7 +85,8 @@ def test_no_match_changes_another():
     for until in range(0, 9000, 5):
         beside.advance(until)
         plays += game.advance(until)
-    assert game.over and plays == alone
+    assert game.over
+    assert plays == alone
 
 
 def test_between_equal_sides_levels_change_nothing(monkeypatch):
@@ -191,7 +192,8 @@ def test_a_period_ends_on_its_buzzer_and_overtimes_follow_a_level_score(played):
         ends = [one for one in match.plays if one.kind == "quarter_end"]
         assert [one.period for one in ends] == list(range(1, len(ends) + 1))
         assert {one.clock_seconds for one in ends} == {0}
-        assert len(ends) >= 4 and match.plays[-1] == ends[-1]
+        assert len(ends) >= 4
+        assert match.plays[-1] == ends[-1]
         assert all(one.home_score == one.away_score for one in ends[3:-1])
 
 
@@ -295,9 +297,11 @@ def test_nobody_has_the_ball_longer_than_the_shot_clock_allows(played):
                 inbounds[left] += one.kind == "inbound"
                 left = left_to_shoot(one, after, left, loose)
                 loose = one.kind if one.kind in MISSED | FREE_THROWS else None
-    assert ran_out > 50 and blocks_recovered > 100
+    assert ran_out > 50
+    assert blocks_recovered > 100
     # A new attack, a foul by the defence, a technical foul by the side that keeps the ball.
-    assert inbounds.keys() >= {24, 14} and min(inbounds) < 14
+    assert inbounds.keys() >= {24, 14}
+    assert min(inbounds) < 14
 
 
 def test_a_side_in_a_hurry_shoots_while_it_can():
@@ -335,6 +339,7 @@ def test_a_timeout_answers_a_basket_and_lasts_a_minute(played):
     for match in played:
         for before, one, after in zip(match.plays, match.plays[1:], match.plays[2:], strict=False):
             if one.kind == "timeout":
-                assert before.kind in MADE and before.side == OTHER[one.side]
+                assert before.kind in MADE
+                assert before.side == OTHER[one.side]
                 assert one.player is None
                 assert after.after_ms - one.after_ms >= 60_000

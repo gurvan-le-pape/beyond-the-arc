@@ -34,7 +34,8 @@ def test_a_place_drawn_is_in_its_zone_and_on_the_court():
         for _ in range(2000):
             place = draw_place(zone, chance)
             assert zone_of(place) == zone
-            assert 0 <= place.x_cm <= 1500 and 0 <= place.y_cm <= 1400
+            assert 0 <= place.x_cm <= 1500
+            assert 0 <= place.y_cm <= 1400
             assert math.hypot(place.x_cm - 750, place.y_cm - 157.5) < 675 + 80 + 1
 
 
