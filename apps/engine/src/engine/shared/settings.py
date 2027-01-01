@@ -231,6 +231,7 @@ TIMEOUTS_CALLED = 0.9
 # The minutes each player is meant to play, the five starters first, then the others from the
 # best. A smaller team takes the first ones, scaled to 200 minutes in all.
 TARGET_MINUTES = (29, 29, 29, 29, 29, 16, 12, 10, 7, 5, 3, 2)
-# Between two rounds of substitutions, in seconds, and how many each makes at most.
+# From when a round of substitutions is due to when the next one is, in seconds, and how many each
+# makes at most.
 BETWEEN_SUBSTITUTIONS = (120, 240)
 SUBSTITUTIONS_AT_ONCE = (1, 2)

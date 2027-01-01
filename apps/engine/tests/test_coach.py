@@ -64,3 +64,12 @@ def test_five_players_play_it_all():
 def test_nobody_comes_on_in_overtime():
     coach = Coach(team(1), Random(2))
     assert not any(coach.substitutions(second) for second in range(REGULATION, REGULATION + 900))
+
+
+def test_a_change_waits_for_a_moment_allowed_and_does_not_delay_the_next():
+    """Due between 120 and 240 seconds, and the next one as long after that, not after it is made."""
+    for seed in range(50):
+        coach = Coach(team(1), Random(seed))
+        assert not coach.substitutions(119)
+        assert coach.substitutions(300)
+        assert coach.substitutions(480)

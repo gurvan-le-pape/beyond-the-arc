@@ -9,7 +9,9 @@ to it:
 3. `rebound`: the ball to one side or the other, which shoots at once if its time is short;
 4. `dead_ball`, until the inbound.
 
-Free throws are steps of their own, and so is a shot clock that runs out.
+Free throws are steps of their own, and so are the start of a period and a shot clock that
+runs out. Players change only where the rules let them: before a period's first second, during a
+timeout, and while the ball is dead until an inbound.
 """
 
 from collections.abc import Sequence
@@ -31,6 +33,7 @@ from engine.match.rules import (
     SHOT_CLOCK,
     SHOT_CLOCK_KEPT_BALL,
     TIMEOUT_SECONDS,
+    TIMEOUTS_AT_THE_END,
     TIMEOUTS_FROM_PERIOD,
     TIMEOUTS_IN_OVERTIME,
     Side,
@@ -63,6 +66,9 @@ from engine.shared.settings import (
 # After these the other side has the ball.
 _BALL_TO_THE_OTHER = {*MADE_SHOTS, *BALL_LOST, *OFFENSIVE_FOULS, "steal", "defensive_rebound"}
 
+# Before the play of these states, both coaches may change players.
+_SUBSTITUTIONS_IN = {"period_start", "dead_ball"}
+
 
 class Play(NamedTuple):
     """`side` is the player's, or the one that calls a timeout."""
@@ -91,7 +97,7 @@ class Game:
         # The points of each period so far, the one being played included.
         self.periods: dict[Side, list[int]] = {"home": [], "away": []}
         self.over = False
-        self._state = "possession"
+        self._state = "period_start"
         self._attacker: Side | None = None
         self._tip_off_winner: Side | None = None
         self._shot_clock = SHOT_CLOCK
@@ -134,7 +140,8 @@ class Game:
             if self._played >= self._period_end:
                 self._end_period(too_far)
             else:
-                self._substitute()
+                if self._state in _SUBSTITUTIONS_IN:
+                    self._substitute()
                 self._step()
         return self._new_plays
 
@@ -142,6 +149,10 @@ class Game:
     def _period_end(self) -> int:
         overtimes = max(0, self.period - PERIODS)
         return min(self.period, PERIODS) * PERIOD_SECONDS + overtimes * OVERTIME_SECONDS
+
+    @property
+    def _late(self) -> bool:
+        return self.period >= PERIODS and self._period_end - self._played <= LATE_SECONDS
 
     # Periods
 
@@ -151,7 +162,6 @@ class Game:
         self._open_period()
         jumper = pick(self.coaches[winner].on_court, "rebound", self._chance)
         self._record("tip_off", winner, Involved(jumper))
-        self._run_clocks(1)
 
     def _open_period(self) -> None:
         """The side that lost the tip-off has the first ball of the even periods, overtimes
@@ -162,7 +172,7 @@ class Game:
         self._attacker = self._tip_off_winner if odd else OPPONENT[self._tip_off_winner]
         self._shot_clock = SHOT_CLOCK
         self._hurried = False
-        self._state = "possession"
+        self._state = "period_start"
         given = TIMEOUTS_FROM_PERIOD.get(self.period)
         if self.period > PERIODS:
             given = TIMEOUTS_IN_OVERTIME
@@ -178,14 +188,16 @@ class Game:
             self.over = True
             return
         self._elapsed += HALF_TIME_SECONDS if self.period == PERIODS // 2 else BREAK_SECONDS
-        # A period's first play comes a second after its start at the earliest.
-        self._run_clocks(1)
         self._open_period()
 
     # Play
 
     def _step(self) -> None:
-        if self._at_the_line:
+        if self._state == "period_start":
+            # The first attack starts a second after its period.
+            self._run_clocks(1)
+            self._state = "possession"
+        elif self._at_the_line:
             self._take_free_throw()
         elif not self._shot_clock:
             self._play("shot_clock_violation", "dead_ball")
@@ -212,7 +224,7 @@ class Game:
             self._attacker = OPPONENT[self._attacker]
         if kind in MADE_SHOTS:
             self._consider_timeout()
-            if self.period >= PERIODS and self._period_end - self._played <= LATE_SECONDS:
+            if self._late:
                 self._wait(LATE_BASKET_SECONDS)
         if kind == "offensive_rebound" and self._shot_clock <= HURRY_SECONDS:
             self._hurried = True
@@ -282,14 +294,18 @@ class Game:
             self._shot_clock = SHOT_CLOCK
 
     def _consider_timeout(self) -> None:
-        """The side that has just conceded a basket may stop the other's run."""
+        """The side that has just conceded a basket may stop the other's run, and both coaches may
+        then change players."""
         caller, scorer = self._attacker, OPPONENT[self._attacker]
+        if self._late:
+            self._timeouts[caller] = min(self._timeouts[caller], TIMEOUTS_AT_THE_END)
         if self._run[scorer] < TIMEOUT_RUN or not self._timeouts[caller]:
             return
         if self._chance.random() < TIMEOUTS_CALLED:
             self._record("timeout", caller)
             self._timeouts[caller] -= 1
             self._run[scorer] = 0
+            self._substitute()
             self._elapsed += TIMEOUT_SECONDS
 
     def _substitute(self) -> None:
