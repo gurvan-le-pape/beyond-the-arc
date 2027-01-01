@@ -236,6 +236,51 @@ def test_a_match_lasts_as_long_as_an_amateur_one(played):
     assert min(minutes) > 65
 
 
+def test_players_change_at_a_break_a_timeout_or_before_an_inbound(played):
+    """Never with the ball in play, nor with a free throw still to take."""
+    moments = Counter()
+    for match in played:
+        for plays in by_period(match):
+            for index, one in enumerate(plays):
+                if one.kind != "substitution":
+                    continue
+                before = [other for other in plays[:index] if other.kind != "substitution"]
+                after = [other for other in plays[index:] if other.kind != "substitution"]
+                if not before:
+                    moments["break"] += 1
+                    assert one.period > 1
+                    assert one.clock_seconds == length(one.period)
+                elif before[-1].kind == "timeout":
+                    moments["timeout"] += 1
+                    assert one.after_ms // 1000 == before[-1].after_ms // 1000
+                else:
+                    moments["dead ball"] += 1
+                    assert after[0].kind == "inbound", (before[-1], one, after[0])
+                    assert one.clock_seconds == before[-1].clock_seconds == after[0].clock_seconds
+    assert min(moments[moment] for moment in ("break", "timeout", "dead ball")) > 100
+
+
+def test_a_change_that_is_due_waits_for_the_ball_to_be_dead():
+    """Through a shot, its rebound and the free throws of a foul, for both sides."""
+    for kind, following in (
+        ("missed_layup", "rebound"), ("offensive_rebound", "possession"),
+        ("made_layup", "possession"), ("2_point_int_shooting_foul", "dead_ball"),
+    ):
+        for seed in range(50):
+            game = Game(team(1), team(13), Random(seed))
+            game.advance(1)
+            game._new_plays = []
+            game._played = game._elapsed = 300
+            game._play(kind, following)
+            plays = []
+            while not any(one.kind == "substitution" for one in plays):
+                plays += game.advance(game._elapsed + 1)
+            first = next(at for at, one in enumerate(plays) if one.kind == "substitution")
+            changes = [one for one in plays[first:] if one.kind == "substitution"]
+            assert {one.side for one in changes} == {"home", "away"}
+            assert plays[first - 1].kind == "timeout" or plays[first + len(changes)].kind == "inbound"
+
+
 def test_five_players_a_side_and_only_they_play(played):
     for match in played:
         on_court = {
@@ -406,9 +451,37 @@ def test_a_team_calls_no_more_timeouts_than_it_has(played):
 
 def test_a_timeout_answers_a_basket_and_lasts_a_minute(played):
     for match in played:
-        for before, one, after in zip(match.plays, match.plays[1:], match.plays[2:], strict=False):
+        plays = [one for one in match.plays if one.kind != "substitution"]
+        for before, one, after in zip(plays, plays[1:], plays[2:], strict=False):
             if one.kind == "timeout":
                 assert before.kind in MADE
                 assert before.side == OTHER[one.side]
                 assert one.player is None
                 assert after.after_ms - one.after_ms >= 60_000
+
+
+@pytest.mark.parametrize(
+    ("clock", "left", "called"),
+    [(121, 3, 3), (120, 3, 2), (119, 3, 2), (1, 3, 2), (120, 2, 2), (120, 1, 1), (120, 0, 0)],
+)
+def test_from_two_minutes_in_the_fourth_a_team_has_two_timeouts_at_most(clock, left, called):
+    """Those it has used are not given back, and the other team keeps its own."""
+    game = Game(team(1), team(13), Random(1))
+    while game.period < 4:
+        game.advance(game._elapsed + 1)
+    game._new_plays, game._attacker = [], "home"
+    game._played, game._timeouts = 2400 - clock, {"home": left, "away": 3}
+    for _ in range(200):
+        game._run["away"] = 9
+        game._consider_timeout()
+    assert [one.side for one in game._new_plays if one.kind == "timeout"] == ["home"] * called
+    assert game._timeouts == {"home": 0, "away": 3}
+
+
+def test_an_overtime_gives_one_timeout_whatever_was_left():
+    game = Game(team(1), team(13), Random(1))
+    while game.period < 4:
+        game.advance(game._elapsed + 1)
+    game._timeouts = {"home": 3, "away": 0}
+    game._open_period()
+    assert game._timeouts == {"home": 1, "away": 1}

@@ -1,7 +1,8 @@
 """The coach of one team: who starts, who goes off and who comes on.
 
 Nothing about a player's minutes is decided before the match reaches it. The coach only knows
-when the next look at the bench is due, and then chooses from the minutes played so far.
+when the next look at the bench is due, and then chooses from the minutes played so far. Once it
+is due, it waits until the game lets players change.
 """
 
 from collections.abc import Sequence
@@ -40,8 +41,9 @@ class Coach:
         self._look_at_bench_after(0)
 
     def substitutions(self, now: int) -> list[Substitution]:
-        """Those to make at this second of the game clock, already made. None in overtime, which
-        the players on court at the end of the fourth period play."""
+        """Those to make now, already made, if a look at the bench is due. Asked only when the
+        rules allow a change, at this second of the game clock. None in overtime, which the
+        players on court at the end of the fourth period play."""
         if not self._next_look <= now < REGULATION_SECONDS:
             return []
         made = []
@@ -51,13 +53,14 @@ class Coach:
                 break
             self._make(change, now)
             made.append(change)
-        self._look_at_bench_after(now)
+        # Counted from when it was due: waiting for the ball to be dead does not slow the coach.
+        self._look_at_bench_after(self._next_look)
         return made
 
-    def _look_at_bench_after(self, now: int) -> None:
+    def _look_at_bench_after(self, last: int) -> None:
         self._next_look = REGULATION_SECONDS
         if self._bench:
-            self._next_look = now + self._chance.randint(*BETWEEN_SUBSTITUTIONS)
+            self._next_look = last + self._chance.randint(*BETWEEN_SUBSTITUTIONS)
 
     def _best_change(self, now: int) -> Substitution | None:
         """The player furthest ahead of their target for the one furthest behind, if one is."""

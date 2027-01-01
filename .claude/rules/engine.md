@@ -56,6 +56,7 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | It is healthy only while its loop turns, and stops when asked | `tests/test_commands.py`, `images-check` |
 | `match/game.py` plays a match without the database, with the chance it is given, and never past the time it is asked for | `tests/test_game.py`: in many steps or in one, alone or beside another |
 | The ball, the free throws, the periods, the timeouts and the two clocks follow basketball's rules | `tests/test_game.py`, where they are written out again, on 300 whole matches |
+| Players change only before a period, during a timeout or before an inbound; from 2:00 in the fourth, two timeouts at most for each team | `tests/test_game.py`, in whole matches, and each side of 2:00 |
 | The shot clock restarts from what stopped the play: an inbound never changes it, and a blocked shot gives no time back | `tests/test_game.py`, the clock worked out again from the plays |
 | A side that takes back its blocked shot with six seconds or less shoots at once, and that shot goes in less often | `tests/test_game.py`, in whole matches; `tests/test_draws.py`, each kind of shot on 60,000 draws |
 | The levels of the players on court move only the chance that a shot goes in, and nothing between equal sides | `tests/test_draws.py`, each kind of shot on 60,000 draws; `tests/test_game.py`, the same plays without the rule |
