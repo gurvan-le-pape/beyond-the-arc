@@ -54,12 +54,12 @@ def side_of(level):
     return [Player(number, "SF", level) for number in range(5)]
 
 
-def shots(attack, defence):
+def shots(attack, defence, cost=0):
     """What becomes of 60,000 shots: each kind's share of all, and the part that goes in."""
     chance = Random(4)
     counted = Counter()
     for _ in range(60_000):
-        following, kind = next_step("shot_attempt", side_of(attack), side_of(defence), chance)
+        following, kind = next_step("shot_attempt", side_of(attack), side_of(defence), chance, cost)
         counted[kind] += 1
         # The ball goes on from what the play became, not from what was drawn first.
         assert not kind.startswith("made_") or following == "possession"
@@ -87,5 +87,14 @@ def test_the_better_side_makes_more_of_the_same_shots(attack, defence, gained):
     assert going_in["made_step_back_three"] == pytest.approx(0.346, abs=0.015)
     for kind, before in going_in.items():
         assert going_in_after[kind] - before == pytest.approx(gained, abs=0.02), kind
+        assert taken_after[kind] == pytest.approx(taken[kind], abs=0.006), kind
+    assert others_after == pytest.approx(others, abs=0.006)
+
+
+def test_a_hurried_shot_goes_in_less_often_and_is_the_same_shot():
+    taken, going_in, others = shots(1.0, 1.0)
+    taken_after, going_in_after, others_after = shots(1.0, 1.0, cost=0.15)
+    for kind, before in going_in.items():
+        assert before - going_in_after[kind] == pytest.approx(0.15, abs=0.02), kind
         assert taken_after[kind] == pytest.approx(taken[kind], abs=0.006), kind
     assert others_after == pytest.approx(others, abs=0.006)

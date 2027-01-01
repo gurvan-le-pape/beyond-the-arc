@@ -211,6 +211,12 @@ ATTACK_SECONDS = (10, 15)
 KEPT_FOR_THE_SHOT = 6
 SHOT_SECONDS = (2, 5)
 REBOUND_SECONDS = (1, 3)
+# With this much or less on the shot clock, a side that takes back its blocked shot shoots at
+# once, whatever `NEXT_STATES` says: after the shortest to the longest here, and with this much
+# taken off the chance that the shot goes in. All chosen here.
+HURRY_SECONDS = 6
+HURRIED_SHOT_SECONDS = (0, 2)
+HURRIED_SHOT_COST = 0.15
 # The same, while the game clock stands still: until the inbound after a whistle, before each
 # free throw, and after a basket in the last two minutes.
 WHISTLE_SECONDS = (10, 25)

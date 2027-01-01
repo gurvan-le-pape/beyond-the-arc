@@ -10,6 +10,7 @@ from statistics import mean
 import pytest
 from tests.sample import figures, matches, team
 
+from engine.match import draws
 from engine.match.game import Game
 
 MADE = {
@@ -97,8 +98,9 @@ def test_between_equal_sides_levels_change_nothing(monkeypatch):
                 for one in plays]
 
     with_levels = [played(level, seed) for seed in range(20) for level in (0.8, 1.0, 1.3)]
-    # Without the rule at all: not even a number is drawn for it.
-    monkeypatch.setattr("engine.match.draws._is_turned", lambda *_: False)
+    # Without the rule at all: not even a number is drawn for it. A hurried shot keeps its cost.
+    turned = draws._is_turned
+    monkeypatch.setattr(draws, "_is_turned", lambda kind, by, chance: by != 0 and turned(kind, by, chance))
     assert with_levels == [played(1.0, seed) for seed in range(20) for _ in range(3)]
 
 
@@ -277,26 +279,35 @@ def left_to_shoot(one, after, left, loose):
     return max(14, left) if one.kind in DEFENSIVE_FOULS or by_the_defence else left
 
 
+def with_shot_clock(match):
+    """Each play with the next one of its period, what the shot clock shows when it comes, worked
+    out again from the plays, and the last miss, block or free throw if the ball is loose."""
+    for number, plays in enumerate(by_period(match), 1):
+        told = [one for one in plays if one.kind not in NEUTRAL - {"technical_foul"}]
+        left, loose, before = 24, None, length(number) - 1
+        for one, after in zip(told, [*told[1:], None], strict=True):
+            # Nobody has the ball between a shot that touched the rim and its rebound.
+            if loose in MISSED - {"blocked_shot"} | {"free_throw_missed"}:
+                left = 24
+            left -= before - one.clock_seconds
+            before = one.clock_seconds
+            yield one, after, left, loose
+            left = left_to_shoot(one, after, left, loose)
+            loose = one.kind if one.kind in MISSED | FREE_THROWS else None
+
+
 def test_nobody_has_the_ball_longer_than_the_shot_clock_allows(played):
-    """The clock worked out again from the plays: it runs out exactly when it is called."""
+    """It runs out exactly when it is called."""
     ran_out, blocks_recovered, inbounds = 0, 0, Counter()
     for match in played:
-        for number, plays in enumerate(by_period(match), 1):
-            told = [one for one in plays if one.kind not in NEUTRAL - {"technical_foul"}]
-            left, loose, before = 24, None, length(number) - 1
-            for one, after in zip(told, [*told[1:], None], strict=True):
-                # Nobody has the ball between a shot that touched the rim and its rebound.
-                if loose in MISSED - {"blocked_shot"} | {"free_throw_missed"}:
-                    left = 24
-                left -= before - one.clock_seconds
-                before = one.clock_seconds
-                called = one.kind == "shot_clock_violation"
-                assert left == 0 if called else left > 0, (one, left)
-                ran_out += called
-                blocks_recovered += one.kind == "offensive_rebound" and loose == "blocked_shot"
-                inbounds[left] += one.kind == "inbound"
-                left = left_to_shoot(one, after, left, loose)
-                loose = one.kind if one.kind in MISSED | FREE_THROWS else None
+        for one, _, left, loose in with_shot_clock(match):
+            called = one.kind == "shot_clock_violation"
+            assert left == 0 if called else left > 0, (one, left)
+            # A side that has the ball shoots in time: it runs out while the ball is loose.
+            assert not called or loose == "blocked_shot"
+            ran_out += called
+            blocks_recovered += one.kind == "offensive_rebound" and loose == "blocked_shot"
+            inbounds[left] += one.kind == "inbound"
     assert ran_out > 50
     assert blocks_recovered > 100
     # A new attack, a foul by the defence, a technical foul by the side that keeps the ball.
@@ -321,6 +332,64 @@ def test_a_side_in_a_hurry_shoots_while_it_can():
     assert ends[1] == {"shot_clock_violation"}
     assert not {"shot_clock_violation"} & (ends[3] | ends[6])
     assert ends[3] & set(MADE)
+
+
+def test_a_block_taken_back_late_is_followed_by_a_shot_at_once():
+    """Six seconds or less: a shot, or a foul on it, within two seconds and in time, and fewer go
+    in. With seven, the side plays on."""
+    shots = MADE.keys() | MISSED | GIVEN.keys()
+    chosen, later = {left: Counter() for left in range(1, 8)}, Counter()
+    for match in matches(800, Random(21)):
+        hurried = None
+        for one, after, left, loose in with_shot_clock(match):
+            taken_back = one.kind == "offensive_rebound" and loose == "blocked_shot"
+            if hurried and hurried.period == one.period and one is not hurried:
+                later[one.kind] += 1
+            # The end of the period may come first.
+            if taken_back and left <= 7 < one.clock_seconds:
+                chosen[left][after.kind] += 1
+                if left <= 6:
+                    hurried = after
+                    assert after.kind in shots, (left, after)
+                    assert one.clock_seconds - after.clock_seconds <= min(2, left - 1)
+    assert min(kinds.total() for kinds in chosen.values()) > 30
+    assert not chosen[7].keys() <= shots
+    late = sum((chosen[left] for left in range(1, 7)), Counter())
+    assert 0.22 <= going_in(late) <= 0.37
+    # The next ones of the period are shots like any other.
+    assert 0.42 <= going_in(later) <= 0.48
+
+
+def going_in(kinds):
+    made = sum(kinds[kind] for kind in MADE)
+    return made / (made + sum(kinds[kind] for kind in MISSED - {"blocked_shot"}))
+
+
+def test_a_hurried_shot_loses_fifteen_points_in_a_hundred():
+    """30 in a hundred go in, instead of 45."""
+    kinds = Counter()
+    for seed in range(12_000):
+        game = Game(team(1, 1.0), team(13, 1.0), Random(seed))
+        game.advance(1)
+        game._new_plays, game._shot_clock = [], 6
+        game._play("offensive_rebound", "possession")
+        game._step()
+        kinds[game._new_plays[1].kind] += 1
+    assert going_in(kinds) == pytest.approx(0.305, abs=0.025)
+
+
+def test_a_side_with_little_time_after_a_whistle_may_still_lose_the_ball():
+    """Only a block taken back makes it shoot at once."""
+    after = set()
+    for seed in range(100):
+        game = Game(team(1), team(13), Random(seed))
+        game.advance(1)
+        game._new_plays, game._shot_clock = [], 6
+        game._play("inbound", "possession")
+        while len(game._new_plays) < 2:
+            game._step()
+        after.add(game._new_plays[1].kind)
+    assert after & {"steal", "bad_pass"}
 
 
 def test_a_team_calls_no_more_timeouts_than_it_has(played):

@@ -6,7 +6,7 @@ to it:
 
 1. `possession`, the ball is brought up: a shot, or a whistle;
 2. `shot_attempt`: a basket, a miss or a block to rebound, or a foul;
-3. `rebound`: the ball to one side or the other;
+3. `rebound`: the ball to one side or the other, which shoots at once if its time is short;
 4. `dead_ball`, until the inbound.
 
 Free throws are steps of their own, and so is a shot clock that runs out.
@@ -48,6 +48,9 @@ from engine.shared.settings import (
     ATTACK_SECONDS,
     FREE_THROW_SECONDS,
     FREE_THROWS_MADE,
+    HURRIED_SHOT_COST,
+    HURRIED_SHOT_SECONDS,
+    HURRY_SECONDS,
     KEPT_FOR_THE_SHOT,
     LATE_BASKET_SECONDS,
     REBOUND_SECONDS,
@@ -93,6 +96,7 @@ class Game:
         self._tip_off_winner: Side | None = None
         self._shot_clock = SHOT_CLOCK
         self._off_the_rim = False
+        self._hurried = False
         # Seconds played, overtimes included, and seconds since the start.
         self._played = 0
         self._elapsed = 0
@@ -157,6 +161,7 @@ class Game:
         odd = self.period % 2 == 1
         self._attacker = self._tip_off_winner if odd else OPPONENT[self._tip_off_winner]
         self._shot_clock = SHOT_CLOCK
+        self._hurried = False
         self._state = "possession"
         given = TIMEOUTS_FROM_PERIOD.get(self.period)
         if self.period > PERIODS:
@@ -185,7 +190,9 @@ class Game:
         elif not self._shot_clock:
             self._play("shot_clock_violation", "dead_ball")
         else:
-            following, kind = next_step(self._state, *self._sides(), self._chance)
+            cost = HURRIED_SHOT_COST if self._hurried else 0
+            self._hurried = False
+            following, kind = next_step(self._state, *self._sides(), self._chance, cost)
             if kind:
                 self._play(kind, following)
             else:
@@ -207,6 +214,9 @@ class Game:
             self._consider_timeout()
             if self.period >= PERIODS and self._period_end - self._played <= LATE_SECONDS:
                 self._wait(LATE_BASKET_SECONDS)
+        if kind == "offensive_rebound" and self._shot_clock <= HURRY_SECONDS:
+            self._hurried = True
+            following = "shot_attempt"
         self._enter(following)
 
     def _sides(self) -> tuple[list[Player], list[Player]]:
@@ -246,9 +256,9 @@ class Game:
             lasts, kept = {
                 "possession": (ATTACK_SECONDS, KEPT_FOR_THE_SHOT),
                 # A second before the clock ends, when there is one: nobody waits for it.
-                "shot_attempt": (SHOT_SECONDS, 1),
+                "shot_attempt": (HURRIED_SHOT_SECONDS if self._hurried else SHOT_SECONDS, 1),
             }[state]
-            last = max(1, self._shot_clock - kept)
+            last = max(0 if self._hurried else 1, self._shot_clock - kept)
             seconds = self._chance.randint(*(min(limit, last) for limit in lasts))
         self._shot_clock -= seconds
         self._run_clocks(seconds)

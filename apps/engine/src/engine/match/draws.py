@@ -34,13 +34,18 @@ class Involved(NamedTuple):
 
 
 def next_step(
-    state: str, attackers: Sequence[Player], defenders: Sequence[Player], chance: Random
+    state: str,
+    attackers: Sequence[Player],
+    defenders: Sequence[Player],
+    chance: Random,
+    cost: float = 0,
 ) -> tuple[str, str | None]:
-    """The state that follows, and the kind of play that leads to it, if one does."""
+    """The state that follows, and the kind of play that leads to it, if one does. `cost` is
+    taken off the chance that a shot goes in."""
     following = _one_of(NEXT_STATES[state], chance)
     plays = PLAYS_BETWEEN.get((state, following))
     kind = plays and _one_play(plays, chance)
-    if kind in _OPPOSITE and _is_turned(kind, _advantage(attackers, defenders), chance):
+    if kind in _OPPOSITE and _is_turned(kind, _advantage(attackers, defenders) - cost, chance):
         kind = _OPPOSITE[kind]
         following = "possession" if kind in MADE_SHOTS else "rebound"
     return following, kind
