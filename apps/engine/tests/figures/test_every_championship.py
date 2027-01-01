@@ -14,10 +14,8 @@ SEASONS = ["written"] if os.environ.get("SEASON_DATABASE_URL") else ["first", "s
 
 
 @pytest.fixture(scope="module", params=SEASONS)
-def season(request):
-    if request.param == "written":
-        return request.getfixturevalue("written")[1]
-    return request.getfixturevalue("seasons")[SEASONS.index(request.param)][1]
+def season(request, seasons):
+    return seasons[SEASONS.index(request.param)][1]
 
 
 @pytest.fixture(scope="module")
@@ -159,8 +157,8 @@ def test_nobody_goes_up_from_the_top_nor_down_from_the_bottom(divisions):
             assert (of_organiser[-1].down.sure, of_organiser[-1].down.shared) == (0, 0)
 
 
-def test_a_first_season_s_strongest_first_teams_are_national(written, request):
-    season = written[1] if written else request.getfixturevalue("seasons")[0][1]
+def test_a_first_season_s_strongest_first_teams_are_national(written, seasons):
+    _, season = seasons[0]
     first_teams = defaultdict(dict)
     for team in season.teams:
         if team.group.category == "Seniors" and team.number == 1:

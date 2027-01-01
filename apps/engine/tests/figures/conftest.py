@@ -71,8 +71,10 @@ def written():
 
 
 @pytest.fixture(scope="session")
-def seasons():
-    """Each season, with the one it was made from."""
+def seasons(written):
+    """Each season, with the one it was made from. Only the one written, if a database is named."""
+    if written:
+        return [(None, written[1])]
     made = [(None, first_season(Clubs(COMMITTEE_OF, LEAGUE_OF), 2026))]
     last_player_id = 0
     for _ in range(2):
