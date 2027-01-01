@@ -2,6 +2,7 @@
 
 from collections.abc import Mapping, Sequence
 from random import Random
+from statistics import fmean
 from typing import NamedTuple
 
 from engine.match.coach import Player
@@ -17,6 +18,8 @@ from engine.shared.plays import (
 )
 from engine.shared.settings import (
     BLOCKED_FROM,
+    LARGEST_LEVEL_EFFECT,
+    LEVEL_EFFECT,
     NEXT_STATES,
     PLAYS_BETWEEN,
     SHARES,
@@ -30,11 +33,39 @@ class Involved(NamedTuple):
     place: Place | None = None
 
 
-def next_step(state: str, chance: Random) -> tuple[str, str | None]:
+def next_step(
+    state: str, attackers: Sequence[Player], defenders: Sequence[Player], chance: Random
+) -> tuple[str, str | None]:
     """The state that follows, and the kind of play that leads to it, if one does."""
     following = _one_of(NEXT_STATES[state], chance)
     plays = PLAYS_BETWEEN.get((state, following))
-    return following, plays and _one_play(plays, chance)
+    kind = plays and _one_play(plays, chance)
+    if kind in _OPPOSITE and _is_turned(kind, _advantage(attackers, defenders), chance):
+        kind = _OPPOSITE[kind]
+        following = "possession" if kind in MADE_SHOTS else "rebound"
+    return following, kind
+
+
+def _advantage(attackers: Sequence[Player], defenders: Sequence[Player]) -> float:
+    """What the levels of those on court add to the chance that a shot goes in."""
+    between = fmean(player.level for player in attackers) - fmean(
+        player.level for player in defenders
+    )
+    return max(-LARGEST_LEVEL_EFFECT, min(LARGEST_LEVEL_EFFECT, LEVEL_EFFECT * between))
+
+
+def _is_turned(kind: str, advantage: float, chance: Random) -> bool:
+    """Whether the advantage makes a basket of this miss, or a miss of this basket.
+
+    Shots of each kind stay as many, and only the part that goes in changes, by the advantage
+    exactly. Between equal sides nothing is drawn.
+    """
+    made = _MADE[kind]
+    if kind in MISSED_SHOTS:
+        turned = advantage / (1 - made)
+    else:
+        turned = -advantage / made
+    return turned > 0 and chance.random() < turned
 
 
 def _one_play(plays: Mapping, chance: Random) -> str:
@@ -45,6 +76,38 @@ def _one_play(plays: Mapping, chance: Random) -> str:
 
 def _one_of(weights: Mapping[str, float], chance: Random) -> str:
     return chance.choices(list(weights), list(weights.values()))[0]
+
+
+def _odds(state: str) -> dict[str, float]:
+    """How often each kind of play comes, whatever state follows."""
+    weights = NEXT_STATES[state]
+    of_all = sum(weights.values())
+    return {
+        kind: odds * weight / of_all
+        for following, weight in weights.items()
+        for kind, odds in _odds_among(PLAYS_BETWEEN[state, following]).items()
+    }
+
+
+def _odds_among(plays: Mapping) -> dict[str, float]:
+    families = {name: of if isinstance(of, tuple) else (of, None) for name, of in plays.items()}
+    of_all = sum(weight for weight, _ in families.values())
+    return {
+        kind: odds * weight / of_all
+        for name, (weight, members) in families.items()
+        for kind, odds in (_odds_among(members) if members else {name: 1}).items()
+    }
+
+
+# The same shot, missed or made, and how often it goes in between equal sides.
+_OPPOSITE = {made: made.replace("made_", "missed_") for made in MADE_SHOTS}
+_OPPOSITE |= {missed: made for made, missed in _OPPOSITE.items()}
+_SHOTS = _odds("shot_attempt")
+_MADE = {
+    kind: _SHOTS[made] / (_SHOTS[made] + _SHOTS[_OPPOSITE[made]])
+    for made in MADE_SHOTS
+    for kind in (made, _OPPOSITE[made])
+}
 
 
 def pick(players: Sequence[Player], action: str, chance: Random) -> Player:

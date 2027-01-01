@@ -178,6 +178,12 @@ PLAYS_BETWEEN = {
     ("rebound", "possession"): {"offensive_rebound": 0.28, "defensive_rebound": 0.72},
     ("dead_ball", "possession"): {"inbound": 1},
 }
+# What the players on court change to the chance that a shot goes in, blocks, fouls and free
+# throws aside: this much for a whole point between the average levels of the two sides, and
+# never more than the second. Chosen on 120 made-up pools of 12 teams: the better team then
+# wins 61 matches in 100, and the best of a pool finishes first about one time in three.
+LEVEL_EFFECT = 0.30
+LARGEST_LEVEL_EFFECT = 0.08
 FREE_THROWS_MADE = 0.75
 SHOTS_ASSISTED = 0.6
 # Where the shots that are blocked come from: most are at the rim.

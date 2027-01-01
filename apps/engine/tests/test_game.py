@@ -88,6 +88,19 @@ def test_no_match_changes_another():
     assert game.over and plays == alone
 
 
+def test_between_equal_sides_levels_change_nothing(monkeypatch):
+    """Not one play, whatever the level they share."""
+    def played(level, seed):
+        plays = Game(team(1, level), team(13, level), Random(seed)).advance(math.inf)
+        return [one._replace(player=one.player and one.player.id, other=one.other and one.other.id)
+                for one in plays]
+
+    with_levels = [played(level, seed) for seed in range(20) for level in (0.8, 1.0, 1.3)]
+    # Without the rule at all: not even a number is drawn for it.
+    monkeypatch.setattr("engine.match.draws._is_turned", lambda *_: False)
+    assert with_levels == [played(1.0, seed) for seed in range(20) for _ in range(3)]
+
+
 def test_the_winner_of_the_tip_off_attacks_first_then_each_in_turn(played):
     overtimes = 0
     for match in played:

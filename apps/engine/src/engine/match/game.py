@@ -184,15 +184,14 @@ class Game:
         elif not self._shot_clock:
             self._play("shot_clock_violation", "dead_ball")
         else:
-            following, kind = next_step(self._state, self._chance)
+            following, kind = next_step(self._state, *self._sides(), self._chance)
             if kind:
                 self._play(kind, following)
             else:
                 self._enter(following)
 
     def _play(self, kind: str, following: str) -> None:
-        attackers = self.coaches[self._attacker].on_court
-        defenders = self.coaches[OPPONENT[self._attacker]].on_court
+        attackers, defenders = self._sides()
         who = involved(kind, attackers, defenders, self._chance)
         side = self._attacker if who.player in attackers else OPPONENT[self._attacker]
         self._record(kind, side, who)
@@ -208,6 +207,13 @@ class Game:
             if self.period >= PERIODS and self._period_end - self._played <= LATE_SECONDS:
                 self._wait(LATE_BASKET_SECONDS)
         self._enter(following)
+
+    def _sides(self) -> tuple[list[Player], list[Player]]:
+        """Those on court, the attackers first."""
+        return (
+            self.coaches[self._attacker].on_court,
+            self.coaches[OPPONENT[self._attacker]].on_court,
+        )
 
     def _take_free_throw(self) -> None:
         shooter, left = self._at_the_line

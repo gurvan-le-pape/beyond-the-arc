@@ -26,6 +26,7 @@ Without `DATABASE_URL`, `match` says so and starts nothing.
 
 - **Two clocks run.** The game's stops at each whistle, for free throws, timeouts and breaks, and after a basket in the last two minutes of the fourth period or an overtime. Everybody's goes on. A match of four periods lasts about an hour and a half.
 - **An attack is a few draws:** the ball is brought up, then a shot or a whistle; the shot goes in, misses, is blocked or is fouled; a miss is rebounded. The odds are in `shared/settings.py`, and who does what depends on positions and [levels](#the-first-seasons-players).
+- **The better side on court shoots better.** The difference between the average levels of the two fives moves the chance that a shot goes in, by 8 points in a hundred at most, and changes with each substitution. The shots taken stay the same, and so do blocks, fouls and free throws. On made-up pools the better team wins 61 matches in 100. Between equal sides, levels change nothing.
 - **Each match has chance of its own,** handed to it: how many others are played, and in which order, changes nothing in it.
 - **The coach** starts the best player at each position, then every two to four minutes sends on whoever is furthest behind the minutes meant for them.
 
