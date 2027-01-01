@@ -27,6 +27,7 @@ Traefik, ServiceLB, local-path storage and metrics-server, and its SQLite datast
 | `apps/` | the app of apps: a chart with one Application per component; `values-production.yaml` and `values-staging.yaml` are what those two run |
 | `argocd/values.yaml` | the argo-cd chart's values, for the install and for every sync after it |
 | `v1/` | the application, V1, on staging only: its three programs, its PostgreSQL, the Job that migrates it and that database's backups |
+| `season-job.yaml` | one run of the engine's `season`, by hand (`docs/operations.md`) |
 | `sealed-secrets-key.sh` | backs up the Sealed Secrets controller's keys, encrypted, here and on R2 |
 | `issuers/` | the certificate issuers, and per cluster the Cloudflare token they use, sealed |
 | `observability/` | Grafana, Loki, the blackbox exporter, Alloy and the scrape targets: a base and one overlay per cluster |

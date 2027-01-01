@@ -17,7 +17,9 @@ LEAGUE_OF = {committee: committee % 3 for committee in range(12)}
 
 
 @pytest.fixture(scope="module")
-def pools():
+def pools(written):
+    if written:
+        return written[1].calendar
     teams = [
         Team(Group(club, "female", category), number, {})
         for club in COMMITTEE_OF

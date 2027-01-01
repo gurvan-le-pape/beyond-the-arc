@@ -45,3 +45,62 @@ scripts/ci/previous-release-check.sh migrate:fix "$prefix" "prod-$released"
 ```
 
 **Going back** is a revert merged on `v0`, promoted the same way. A migration is not undone by it ([`ci-cd.md`](./ci-cd.md#deploys)).
+
+## Writing a season
+
+`season` is run by hand, once a year, on staging first: nothing starts it on a schedule, and the engine has no right to delete a season. What it does and refuses is in [the engine's page](./engine.md#making-a-season). These are staging's commands, the only cluster that runs this version.
+
+1. Open the cluster, and read which seasons it holds. If the year is there, stop.
+
+   ```bash
+   export BTA_CLUSTER=staging
+   infra/k8s/tunnel.sh up
+   infra/k8s/k.sh kubectl -n v1 exec database-1 -c postgres -- psql -d btadb -c 'SELECT year FROM seasons'
+   ```
+2. Try it, with the engine's image the cluster runs. `--dry-run` writes and checks everything, then undoes it.
+
+   ```bash
+   season() {
+     local image arguments
+     image=$(infra/k8s/k.sh kubectl -n v1 get deploy engine -o jsonpath='{.spec.template.spec.containers[0].image}')
+     [ -n "$image" ] || return 1
+     arguments=$(printf '"%s", ' "$@")
+     sed -e "s|image: .*|image: $image|" -e "s|ARGUMENTS|${arguments%, }|" infra/k8s/season-job.yaml |
+       infra/k8s/k.sh kubectl create -f -
+   }
+   read_season() {
+     until infra/k8s/k.sh kubectl -n v1 get job season -o jsonpath='{.status.conditions[*].type}' | grep -qE 'Complete|Failed'; do sleep 2; done
+     infra/k8s/k.sh kubectl -n v1 logs job/season
+     infra/k8s/k.sh kubectl -n v1 get job season
+   }
+   season 2026 --dry-run --committees 21,25,39,58,70,71,89,90,2A,2B && read_season
+   ```
+
+   `--committees` is for the first season only: the next ones keep its clubs. If the Job is refused because one exists, it is the last run's, still to read.
+3. Once its report is read, and only then, delete the Job:
+
+   ```bash
+   infra/k8s/k.sh kubectl -n v1 delete job season
+   ```
+4. If the numbers are right, do steps 2 and 3 again without `--dry-run`. If the answer is lost, run it again: a year that is written is left as it is.
+5. Check the rows of a first season, on a copy in a PostgreSQL 18 of this machine, here on port 5432. The copy holds what the API hides, such as the heights of minors: it is deleted at the end.
+
+   ```bash
+   (
+     set -euo pipefail
+     folder=$(mktemp -d)
+     trap 'rm -rf "$folder"; dropdb -h localhost -U postgres --if-exists season_copy' EXIT
+     infra/k8s/k.sh kubectl -n v1 exec database-1 -c postgres -- pg_dump --no-owner --no-acl btadb > "$folder/season.sql"
+     dropdb -h localhost -U postgres --if-exists season_copy
+     createdb -h localhost -U postgres season_copy
+     psql -h localhost -U postgres -q -v ON_ERROR_STOP=1 season_copy < "$folder/season.sql"
+     SEASON_DATABASE_URL=postgresql://postgres@localhost:5432/season_copy make check-season
+   )
+   infra/k8s/tunnel.sh down
+   ```
+
+   The checks compare the rows with what the program works out from the same clubs: run them from the commit that wrote the season.
+
+**Staging's season** is 2026, for the 161 clubs of Bourgogne-Franche-Comté and Corse. Its national championships are drawn among the first senior teams of these two leagues only, not of the thirteen.
+
+**Cloudflare is not emptied** by this Job, which has none of the three settings `season` takes for it: staging serves no page of a season yet. They are added before one does, or visitors would keep the old pages.

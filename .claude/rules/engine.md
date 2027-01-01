@@ -44,7 +44,7 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | A birth year belongs to one category, counted from the year the season starts; no U21 for women | `tests/test_ages.py`: every birth year of a season |
 | The first season's players keep the proportions of the three committees' entries, by age and gender, and every position is as common; the same clubs and season give the same players | `tests/test_players.py` |
 | A player's level comes from the number alone and never changes | `tests/test_players.py`: three levels written down |
-| Teams of 8 to 12; every player who can have a team has one | `tests/figures/test_first_season.py`; staging's data, to write |
+| A first season's rows are what the command works out from its clubs, and keep the same rules as the made-up ones | `make check-season`, by hand once it is written (`docs/operations.md`): `tests/figures/test_written_season.py` and the figures of a first season, read in its database |
 | At a season's end, what a team's page announces (up, down, stays) equals what the next season does; during it, "in line for", never "promoted" | `tests/figures/test_next_season.py`, for two summers; the page's words, to write |
 | A team not where its place said carries one of the eight reason codes, beside the record of a tie if there was one | `tests/test_movement.py`, an example of each worked by hand; `tests/figures/test_next_season.py`; the database allows only the eight |
 | The ranking passes the same worked examples as the API | `tests/test_ranking.py`, on every file of `fixtures/ranking`, forwards and reversed |

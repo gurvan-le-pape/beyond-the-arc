@@ -1,10 +1,15 @@
 """Three seasons in a row of 1,500 clubs shared unequally between departments, as the real ones
-are, without a database: a season, its results drawn, then the next one made from them."""
+are, without a database: a season, its results drawn, then the next one made from them.
 
+Or one season already written, when SEASON_DATABASE_URL names its database: `make check-season`.
+"""
+
+import os
 import random
 from statistics import mean
 
 import pytest
+import written as rows
 
 from engine.season.championships import Championship
 from engine.season.first_season import first_season
@@ -56,6 +61,13 @@ def _score(chance, home_level, away_level, championship: Championship):
         return *chance.choice([(20, 0), (0, 20)]), "forfeit"
     home, away = (max(20, round(chance.gauss(62 * level, 10))) for level in (home_level, away_level))
     return home + (home == away), away, "finished"
+
+
+@pytest.fixture(scope="session")
+def written():
+    """The clubs and the season of the database SEASON_DATABASE_URL names, or None."""
+    address = os.environ.get("SEASON_DATABASE_URL")
+    return rows.read(address) if address else None
 
 
 @pytest.fixture(scope="session")
