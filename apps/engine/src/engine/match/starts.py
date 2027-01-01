@@ -1,4 +1,4 @@
-"""The start of the matches whose time has come."""
+"""The start of the matches: who came, and who is on court."""
 
 import logging
 from datetime import datetime
@@ -24,17 +24,25 @@ def start_due(connection: Connection, now: datetime, chance: Random) -> list[Liv
     due = storage.due(connection, now)
     if not due:
         return []
+    started = begin(connection, due, chance)
+    storage.start(connection, [match.match_id for match in started])
+    logger.info("Match: %s started, %s lost by forfeit.", len(started), len(due) - len(started))
+    return started
+
+
+def begin(connection: Connection, matches: list[Due], chance: Random) -> list[Live]:
+    """Writes the forfeits among them, and returns the others, ready to be played."""
+    if not matches:
+        return []
     drawn: dict[Side | None, list[Due]] = {None: [], "home": [], "away": []}
-    for match in due:
+    for match in matches:
         drawn[missing_side(match.level, chance)].append(match)
     played = drawn.pop(None)
-    storage.start(connection, [match.id for match in played])
     for side, lost in drawn.items():
         storage.forfeit(connection, [match.id for match in lost], missing=side)
     rosters = storage.rosters(
         connection, {team for match in played for team in (match.home_team_id, match.away_team_id)}
     )
-    logger.info("Match: %s started, %s lost by forfeit.", len(played), len(due) - len(played))
     return [
         Live.start(
             match.id,

@@ -43,7 +43,7 @@ spec:
             - configMapRef:
                 name: app
           # No DATABASE_URL: `match` then starts no match. Given it, it starts those that are due
-          # within seconds, so it gets it only once it can finish them.
+          # within seconds, and plays those of the past.
           env:
             # Without the Secret nothing is sent to Sentry, and the program runs the same.
             - name: SENTRY_DSN
