@@ -2,11 +2,10 @@
 
 from collections.abc import Collection
 from datetime import datetime, timedelta
-from typing import Literal, NamedTuple
+from typing import NamedTuple
 
 from engine.match.lock import Connection
-
-type Side = Literal["home", "away"]
+from engine.match.rules import Side
 
 # Whole seconds: the first play is dated a second after the start, never ahead of it.
 AFTER_ITS_TIME = timedelta(seconds=1)

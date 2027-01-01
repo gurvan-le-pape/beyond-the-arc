@@ -5,7 +5,7 @@ from random import Random
 
 from engine.match import lock, storage
 from engine.match.lock import Connection
-from engine.match.storage import Side
+from engine.match.rules import Side
 from engine.shared.settings import FORFEIT_ODDS
 
 logger = logging.getLogger(__name__)

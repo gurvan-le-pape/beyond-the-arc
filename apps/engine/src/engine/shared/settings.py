@@ -124,3 +124,101 @@ BUILD_SPREAD = 0.12
 # The chance that a match is a forfeit, by the level of its championship; either team is as
 # likely to be the one missing. Chosen here, measured on no real season.
 FORFEIT_ODDS = {"departmental": 0.015, "regional": 0.005, "national": 0.001}
+
+# The play of a match, from here to the end. Chosen here, and only seen together: what these
+# numbers give over 300 matches is in tests/season_sample.txt.
+
+# What follows each moment of an attack, each with its weight.
+NEXT_STATES = {
+    "possession": {"shot_attempt": 0.77, "dead_ball": 0.23},
+    "shot_attempt": {"rebound": 0.482, "possession": 0.358, "dead_ball": 0.16},
+    "rebound": {"possession": 1},
+    "dead_ball": {"possession": 1},
+}
+# The play that leads from one to the other, each with its weight among those beside it. A
+# weight with plays of its own is a family: one of them is drawn.
+PLAYS_BETWEEN = {
+    ("possession", "dead_ball"): {
+        "traveling": 0.06,
+        "carrying": 0.02,
+        "double_dribble": 0.03,
+        "bad_pass": 0.12,
+        "steal": 0.33,
+        "offensive_foul": 0.02,
+        "blocking_foul": 0.12,
+        "pushing_foul": 0.12,
+        "reaching_foul": 0.07,
+        "charging_foul": 0.02,
+        "illegal_screen": 0.005,
+        "technical_foul": 0.005,
+    },
+    ("shot_attempt", "rebound"): {
+        "two": (0.53, {
+            "paint": (0.45, {"missed_layup": 0.4, "missed_dunk": 0.3}),
+            "midrange": (0.55, {"missed_fadeaway": 0.3, "missed_pull_up_jump_shot": 0.3}),
+        }),
+        "three": (0.47, {"missed_catch_and_shoot_three": 0.4, "missed_step_back_three": 0.3}),
+        "blocked_shot": 0.121,
+    },
+    ("shot_attempt", "possession"): {
+        "two": (0.702, {
+            "paint": (0.662, {"made_layup": 0.4, "made_dunk": 0.3}),
+            "midrange": (0.338, {"made_fadeaway": 0.3, "made_pull_up_jump_shot": 0.3}),
+        }),
+        "three": (0.298, {"made_catch_and_shoot_three": 0.4, "made_step_back_three": 0.3}),
+    },
+    ("shot_attempt", "dead_ball"): {
+        "3_point_shooting_foul": 0.143,
+        "2_point_ext_shooting_foul": 0.286,
+        "2_point_int_shooting_foul": 0.286,
+        "3_point_and_1": 0.071,
+        "2_point_ext_and_1": 0.143,
+        "2_point_int_and_1": 0.071,
+    },
+    ("rebound", "possession"): {"offensive_rebound": 0.28, "defensive_rebound": 0.72},
+    ("dead_ball", "possession"): {"inbound": 1},
+}
+FREE_THROWS_MADE = 0.75
+SHOTS_ASSISTED = 0.6
+# Where the shots that are blocked come from: most are at the rim.
+BLOCKED_FROM = {"paint": 0.7, "midrange": 0.2, "three": 0.1}
+# The farthest a three is taken from behind its line.
+THREE_DEPTH_M = 0.8
+
+# Who takes part: each position's share of an action, 1 being an equal one. The player's level
+# multiplies it, except for fouls, which the best do not commit more.
+SHARES = {
+    "three": {"PG": 1.3, "SG": 1.5, "SF": 1.1, "PF": 0.6, "C": 0.2},
+    "paint": {"PG": 0.8, "SG": 0.8, "SF": 1.0, "PF": 1.3, "C": 1.6},
+    "midrange": {"PG": 1.0, "SG": 1.1, "SF": 1.1, "PF": 1.0, "C": 0.8},
+    "assist": {"PG": 2.5, "SG": 1.3, "SF": 1.0, "PF": 0.7, "C": 0.5},
+    "rebound": {"PG": 0.5, "SG": 0.6, "SF": 1.0, "PF": 1.5, "C": 2.0},
+    "block": {"PG": 0.2, "SG": 0.4, "SF": 0.8, "PF": 1.5, "C": 2.5},
+    "steal": {"PG": 1.6, "SG": 1.4, "SF": 1.0, "PF": 0.7, "C": 0.4},
+    "turnover": {"PG": 1.5, "SG": 1.2, "SF": 1.0, "PF": 0.8, "C": 0.7},
+    "foul": {"PG": 0.8, "SG": 0.9, "SF": 1.0, "PF": 1.2, "C": 1.3},
+}
+
+# The shortest and the longest, in seconds of the game clock. With less on the shot clock, an
+# attack is played faster and keeps the last for its shot.
+ATTACK_SECONDS = (10, 15)
+KEPT_FOR_THE_SHOT = 6
+SHOT_SECONDS = (2, 5)
+REBOUND_SECONDS = (1, 3)
+# The same, while the game clock stands still: until the inbound after a whistle, before each
+# free throw, and after a basket in the last two minutes.
+WHISTLE_SECONDS = (10, 25)
+FREE_THROW_SECONDS = (10, 20)
+LATE_BASKET_SECONDS = (3, 8)
+
+# When a coach calls a timeout: this many points against the team without an answer, and then
+# this often after each basket.
+TIMEOUT_RUN = 5
+TIMEOUTS_CALLED = 0.9
+
+# The minutes each player is meant to play, the five starters first, then the others from the
+# best. A smaller team takes the first ones, scaled to 200 minutes in all.
+TARGET_MINUTES = (29, 29, 29, 29, 29, 16, 12, 10, 7, 5, 3, 2)
+# Between two rounds of substitutions, in seconds, and how many each makes at most.
+BETWEEN_SUBSTITUTIONS = (120, 240)
+SUBSTITUTIONS_AT_ONCE = (1, 2)

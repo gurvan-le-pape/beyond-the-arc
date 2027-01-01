@@ -20,6 +20,17 @@ Every five seconds `match` reads the database's time and starts what is due (`ma
 
 Without `DATABASE_URL`, `match` says so and starts nothing.
 
+## The play
+
+`match/game.py` plays one match forward, up to the time it is asked for, and returns the new plays. It knows nothing of the database, and nothing is decided before its moment comes: neither a basket nor a substitution. `match` does not call it yet.
+
+- **Two clocks run.** The game's stops at each whistle, for free throws, timeouts and breaks, and after a basket in the last two minutes of the fourth period or an overtime. Everybody's goes on. A match of four periods lasts about an hour and a half.
+- **An attack is a few draws:** the ball is brought up, then a shot or a whistle; the shot goes in, misses, is blocked or is fouled; a miss is rebounded. The odds are in `shared/settings.py`, and who does what depends on positions and [levels](#the-first-seasons-players).
+- **Each match has chance of its own,** handed to it: how many others are played, and in which order, changes nothing in it.
+- **The coach** starts the best player at each position, then every two to four minutes sends on whoever is furthest behind the minutes meant for them.
+
+One match says nothing about such numbers, so `tests/season_sample.txt` holds the averages of 300, always the same ones, and a test compares them. A change to the play writes the file again, and its pull request says why each average moved. `tests/engine_acceptance.py`, run by hand, compares 2,000 matches with as many of the released site's simulator.
+
 ## Making a season
 
 ```bash
