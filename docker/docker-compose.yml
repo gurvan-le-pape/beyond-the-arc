@@ -89,8 +89,7 @@ services:
     init: true
     cpus: 1
     logging: *logging
-    # Without DATABASE_URL `match` starts no match: it cannot finish one yet. `make up` gives
-    # it to `season`.
+    # Without DATABASE_URL `match` plays no match. `make up` gives it to `season`.
     depends_on:
       migrate:
         condition: service_completed_successfully

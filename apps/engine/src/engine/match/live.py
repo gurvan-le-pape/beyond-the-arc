@@ -1,28 +1,31 @@
 """One match being played: its play, what its players have done, and when its seconds began."""
 
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from datetime import datetime, timedelta
 from random import Random
 
 from engine.match import notes
 from engine.match.box_score import FIGURES, BoxScore
-from engine.match.coach import Player
 from engine.match.game import Game, Play
-from engine.match.rules import Side
-from engine.match.storage import Saved
+from engine.match.storage import Saved, Teams
 
 # A match this late is played from now on, and not from its time: nobody has seen those minutes.
 LATE_SECONDS = 60
 
-type Teams = Mapping[Side, Sequence[Player]]
-
 
 class Live:
     def __init__(
-        self, match_id: int, game: Game, box_score: BoxScore, began_at: datetime, plays: int = 0
+        self,
+        match_id: int,
+        teams: Teams,
+        game: Game,
+        box_score: BoxScore,
+        began_at: datetime,
+        plays: int = 0,
     ) -> None:
         self.match_id = match_id
+        self.teams = teams
         self.began_at = began_at
         # How many are written: they are numbered from 1.
         self.plays = plays
@@ -33,7 +36,7 @@ class Live:
     def start(cls, match_id: int, teams: Teams, starts_at: datetime, chance: Random) -> Live:
         game = Game(teams["home"], teams["away"], chance)
         on_court = {side: coach.on_court for side, coach in game.coaches.items()}
-        return cls(match_id, game, BoxScore(on_court), starts_at)
+        return cls(match_id, teams, game, BoxScore(on_court), starts_at)
 
     @classmethod
     def resume(cls, saved: Saved, teams: Teams, now: datetime, chance: Random) -> Live:
@@ -72,7 +75,7 @@ class Live:
             notes.refuse_unless(scored == game.score[side], "a score its players did not make")
         began_at = now - timedelta(seconds=game.until)
         box_score = BoxScore.resume(on_court, statistics, game.played)
-        return cls(saved.match_id, game, box_score, began_at, saved.engine_notes["plays"])
+        return cls(saved.match_id, teams, game, box_score, began_at, saved.engine_notes["plays"])
 
     @property
     def over(self) -> bool:
@@ -85,7 +88,14 @@ class Live:
             # Its next second is the one that has just gone.
             until = self._game.until + 1
             self.began_at = now - timedelta(seconds=until)
-        new = self._game.advance(max(until, self._game.until))
+        return self._play(max(until, self._game.until))
+
+    def play_to_the_end(self) -> list[Play]:
+        """The whole match at once, for one that is of the past."""
+        return self._play(math.inf)
+
+    def _play(self, until: float) -> list[Play]:
+        new = self._game.advance(until)
         for play in new:
             self._box_score.add(play)
         self._box_score.run_to(self._game.played)
