@@ -20,6 +20,8 @@ The command reads the clubs, or the season before if there is one, works out the
 
 **Before the commit** it checks what the database cannot refuse by itself (`season/checks.py`): the players of a team, the teams of a pool, every match of a pool there, one match a round and a weekend for each team, the shared places, a second team below the first, the ties of the season before. They are read from the rows, not from memory, so a fault in the writing is seen too.
 
+**Once a first season is written,** `make check-season` reads it back from its database: its teams, players, pools and matches are those the command works out from the same clubs, and the rules the tests check on a made-up first season hold on them. It does not read the results. How to run both on a cluster: [`operations.md`](./operations.md#writing-a-season).
+
 **It follows a closed season only.** Once there is a season, the command makes the year after it and no other, and only if every match of that season is there once, finished or forfeit, with a score that can be. Otherwise it writes nothing and names the matches: missing, one too many, live, late, still to come, or without a result. Its clubs and its levels are those of the season before, so the last two options below are for a first season.
 
 | Option | Effect |

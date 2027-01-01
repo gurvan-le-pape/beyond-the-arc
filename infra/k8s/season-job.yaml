@@ -1,0 +1,64 @@
+# One run of the engine's `season` command, by hand: docs/operations.md, "Writing a season".
+# Outside v1/, which Argo CD applies by itself. The commands there put in the image the
+# cluster runs and the ARGUMENTS. Its fixed name refuses a second run until the first is read
+# and deleted.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: season
+  namespace: v1
+  labels:
+    app.kubernetes.io/name: season
+    app.kubernetes.io/part-of: beyond-the-arc
+spec:
+  backoffLimit: 0 # a failure is read before anything is tried again
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: season
+        app.kubernetes.io/part-of: beyond-the-arc
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999 # engine, which the image names but not by number
+        runAsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: season
+          image: ghcr.io/gurvan-le-pape/beyond-the-arc/engine
+          args: [season, ARGUMENTS]
+          env:
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: database-engine
+                  key: username
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: database-engine
+                  key: password
+            - name: DATABASE_URL
+              value: postgresql://database-rw:5432/btadb
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

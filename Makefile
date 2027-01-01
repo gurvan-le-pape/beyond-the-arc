@@ -1,7 +1,7 @@
 COMPOSE := docker compose -f docker/docker-compose.yml
 JOURNEYS_SEASON := $(shell sed -n 's/^journeys_season="\(.*\)"$$/\1/p' scripts/ci/boot-check.sh)
 
-.PHONY: up down logs ps psql migration check-web check-api check-engine check-database e2e
+.PHONY: up down logs ps psql migration check-web check-api check-engine check-database check-season e2e
 
 # Start the local stack, rebuilt from this checkout, and wait until it answers. Then write the
 # season CI's journeys start from, which does nothing if the database holds it already.
@@ -45,6 +45,14 @@ check-database: apps/api/node_modules/.package-lock.json apps/engine/venv/.stamp
 	scripts/migration.sh --check
 	cd apps/api && npm run test:database
 	$(ENGINE_PYTHON) venv/bin/python -m pytest -p no:cacheprovider tests/db
+
+# The figures of a first season already written, in the database SEASON_DATABASE_URL names,
+# which is only read
+check-season: ENGINE_OPTIONS := --network host -e SEASON_DATABASE_URL
+check-season: apps/engine/venv/.stamp
+	@test -n "$$SEASON_DATABASE_URL" || { echo "SEASON_DATABASE_URL names no database." >&2; exit 2; }
+	$(ENGINE_PYTHON) venv/bin/python -m pytest -p no:cacheprovider $(addprefix tests/figures/test_,\
+	  written_season.py first_season.py first_calendar.py every_championship.py)
 
 # npm writes this file at the end of an install: an app is installed again when its
 # lockfile changes.
