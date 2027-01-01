@@ -262,6 +262,62 @@ def test_a_second_player_is_a_teammate_for_an_assist_and_an_opponent_otherwise(p
     assert seen.keys() >= {*MADE, *GIVEN, *OFFENSIVE_FOULS, *DEFENSIVE_FOULS, "steal", "blocked_shot"}
 
 
+def left_to_shoot(one, left, loose):
+    """The shot clock after a play, from the one before it. `loose` is the last miss, block or
+    free throw."""
+    if one.kind in MADE | dict.fromkeys(LOST | OFFENSIVE_FOULS | {"steal", "defensive_rebound"}):
+        return 24
+    if one.kind == "free_throw_made":
+        return 24
+    if one.kind == "offensive_rebound":
+        return left if loose == "blocked_shot" else 14
+    if one.kind in DEFENSIVE_FOULS:
+        return max(14, left)
+    return 24 if one.kind in ("inbound", "technical_foul") else left
+
+
+def test_nobody_has_the_ball_longer_than_the_shot_clock_allows(played):
+    """The clock worked out again from the plays: it runs out exactly when it is called."""
+    ran_out, blocks_recovered = 0, 0
+    for match in played:
+        for number, plays in enumerate(by_period(match), 1):
+            left, loose, before = 24, None, length(number) - 1
+            for one in plays:
+                if one.kind in ("tip_off", "quarter_end", "substitution", "timeout"):
+                    continue
+                # Nobody has the ball between a shot that touched the rim and its rebound.
+                if loose in MISSED - {"blocked_shot"} | {"free_throw_missed"}:
+                    left = 24
+                left -= before - one.clock_seconds
+                before = one.clock_seconds
+                called = one.kind == "shot_clock_violation"
+                assert left == 0 if called else left > 0, (one, left)
+                ran_out += called
+                blocks_recovered += one.kind == "offensive_rebound" and loose == "blocked_shot"
+                left = left_to_shoot(one, left, loose)
+                loose = one.kind if one.kind in MISSED | FREE_THROWS else None
+    assert ran_out > 50 and blocks_recovered > 100
+
+
+def test_a_side_in_a_hurry_shoots_while_it_can():
+    """Three seconds are enough for a shot, one is not."""
+    ends = {1: set(), 3: set(), 6: set()}
+    for left, kinds in ends.items():
+        for seed in range(300):
+            game = Game(team(1), team(13), Random(seed))
+            game.advance(1)
+            game._shot_clock = left
+            game._enter("possession")
+            plays = []
+            while not plays:
+                game._step()
+                plays = [one for one in game._new_plays if one.kind not in ("tip_off", "timeout")]
+            kinds.add(plays[0].kind)
+    assert ends[1] == {"shot_clock_violation"}
+    assert not {"shot_clock_violation"} & (ends[3] | ends[6])
+    assert ends[3] & set(MADE)
+
+
 def test_a_team_calls_no_more_timeouts_than_it_has(played):
     called = Counter(
         (index, one.side, "first half" if one.period <= 2 else "second" if one.period <= 4 else one.period)

@@ -92,6 +92,7 @@ class Game:
         self._attacker: Side | None = None
         self._tip_off_winner: Side | None = None
         self._shot_clock = SHOT_CLOCK
+        self._off_the_rim = False
         # Seconds played, overtimes included, and seconds since the start.
         self._played = 0
         self._elapsed = 0
@@ -229,7 +230,7 @@ class Game:
             self._attacker = OPPONENT[self._attacker]
             self._enter("dead_ball")
         else:
-            self._shot_clock = SHOT_CLOCK
+            self._let_rebound(off_the_rim=True)
             self._enter("rebound")
 
     def _enter(self, state: str) -> None:
@@ -238,22 +239,35 @@ class Game:
         if state == "dead_ball":
             self._wait(WHISTLE_SECONDS)
             return
-        if state == "possession":
-            last = max(1, self._shot_clock - KEPT_FOR_THE_SHOT)
-            shortest, longest = (min(seconds, last) for seconds in ATTACK_SECONDS)
+        if state == "rebound":
+            seconds = min(self._chance.randint(*REBOUND_SECONDS), self._shot_clock)
         else:
-            shortest, longest = SHOT_SECONDS if state == "shot_attempt" else REBOUND_SECONDS
-        seconds = min(self._chance.randint(shortest, longest), self._shot_clock)
+            lasts, kept = {
+                "possession": (ATTACK_SECONDS, KEPT_FOR_THE_SHOT),
+                # A second before the clock ends, when there is one: nobody waits for it.
+                "shot_attempt": (SHOT_SECONDS, 1),
+            }[state]
+            last = max(1, self._shot_clock - kept)
+            seconds = self._chance.randint(*(min(limit, last) for limit in lasts))
         self._shot_clock -= seconds
         self._run_clocks(seconds)
 
     def _set_shot_clock(self, kind: str) -> None:
-        if kind in _BALL_TO_THE_OTHER or kind in MISSED_SHOTS or kind in ("technical_foul", "inbound"):
+        if kind in _BALL_TO_THE_OTHER or kind in ("technical_foul", "inbound"):
             self._shot_clock = SHOT_CLOCK
-        elif kind == "offensive_rebound":
+        elif kind in MISSED_SHOTS or kind == "blocked_shot":
+            self._let_rebound(off_the_rim=kind in MISSED_SHOTS)
+        elif kind == "offensive_rebound" and self._off_the_rim:
             self._shot_clock = SHOT_CLOCK_KEPT_BALL
         elif kind in DEFENSIVE_FOULS:
             self._shot_clock = max(SHOT_CLOCK_KEPT_BALL, self._shot_clock)
+
+    def _let_rebound(self, *, off_the_rim: bool) -> None:
+        """A ball that has touched the rim gives time for another shot. One that was blocked
+        never has, here: its clock runs on, and who recovers it keeps what is left."""
+        self._off_the_rim = off_the_rim
+        if off_the_rim:
+            self._shot_clock = SHOT_CLOCK
 
     def _consider_timeout(self) -> None:
         """The side that has just conceded a basket may stop the other's run."""
