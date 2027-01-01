@@ -89,8 +89,8 @@ services:
     init: true
     cpus: 1
     logging: *logging
-    environment:
-      DATABASE_URL: postgres://bta_engine@database:5432/beyond_the_arc
+    # Without DATABASE_URL `match` starts no match: it cannot finish one yet. `make up` gives
+    # it to `season`.
     depends_on:
       migrate:
         condition: service_completed_successfully

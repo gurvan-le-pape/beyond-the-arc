@@ -9,7 +9,8 @@ JOURNEYS_SEASON := $(shell sed -n 's/^journeys_season="\(.*\)"$$/\1/p' scripts/c
 up:
 	$(COMPOSE) rm -sf proxy
 	$(COMPOSE) up -d --build --wait
-	$(COMPOSE) exec -T engine python -m engine season $(JOURNEYS_SEASON)
+	$(COMPOSE) exec -T -e DATABASE_URL=postgres://bta_engine@database:5432/beyond_the_arc engine \
+	  python -m engine season $(JOURNEYS_SEASON)
 	@echo "The site: http://localhost:3000, the API: http://localhost:3000/api"
 
 # Stop it. The database stays, in the volume beyond-the-arc_database

@@ -8,9 +8,18 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 import psycopg
+from psycopg.conninfo import conninfo_to_dict
 from psycopg.pq import TransactionStatus
 
 CONNECT_SECONDS = 10
+# A network that goes silent closes nothing. Each side then asks the other after 10 s, and gives
+# up at 25 s: the program stops waiting, and the server frees the locks of a program that is gone.
+SILENCE = {
+    "tcp_keepalives_idle": 10,
+    "tcp_keepalives_interval": 5,
+    "tcp_keepalives_count": 3,
+    "tcp_user_timeout": 25_000,
+}
 
 
 def connect() -> psycopg.Connection:
@@ -19,8 +28,19 @@ def connect() -> psycopg.Connection:
     With autocommit: otherwise the first read opens a transaction, and a write after it
     stays uncommitted without a word.
     """
+    address = os.environ["DATABASE_URL"]
+    # Given here, `options` replaces those of the address, which replace PGOPTIONS.
+    asked = conninfo_to_dict(address).get("options") or os.environ.get("PGOPTIONS", "")
     return psycopg.connect(
-        os.environ["DATABASE_URL"], autocommit=True, connect_timeout=CONNECT_SECONDS
+        address,
+        autocommit=True,
+        connect_timeout=CONNECT_SECONDS,
+        # The server's side, then this one's: the same names without `tcp_`, but for the last.
+        options=" ".join([asked, *(f"-c {name}={value}" for name, value in SILENCE.items())]),
+        **{
+            name if name == "tcp_user_timeout" else name.removeprefix("tcp_"): value
+            for name, value in SILENCE.items()
+        },
     )
 
 
