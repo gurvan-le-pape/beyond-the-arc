@@ -1,7 +1,7 @@
 """Is it still the same basketball? By hand, when the play changes (docs/adr/0008).
 
-`engine_baseline.json` holds 2,000 matches of the released site's simulator. Against them, 2,000
-matches of this one pass when:
+`engine_baseline.json` holds 2,000 matches of the play as it was last accepted. Against them,
+2,000 matches of the play as it is pass when:
 
 - each average of a team's figures is within 5%, or 0.15, by two one-sided tests at 95%;
 - overtimes are within 1.5 in a hundred;
@@ -11,7 +11,10 @@ matches of this one pass when:
     PYTHONPATH=src python -m tests.engine_acceptance 2 100 101 102
 
 Each number is the seed of a run. A rule that is meant to move a figure makes its line fail:
-what is expected is written down before the run.
+what is expected is written down before the run. Once the new averages are accepted, they become
+the ones to compare with:
+
+    PYTHONPATH=src python -m tests.engine_acceptance --write 1000
 """
 
 import json
@@ -98,6 +101,10 @@ def alike_p(first: list[int], second: list[int]) -> float:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--write":
+        measured = {"matches": MATCHES, **measure(int(sys.argv[2]))}
+        BASELINE.write_text(json.dumps(measured, indent=1) + "\n")
+        sys.exit()
     seeds = [int(seed) for seed in sys.argv[1:]]
     baseline = json.loads(BASELINE.read_text())
     with ProcessPoolExecutor() as pool:

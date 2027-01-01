@@ -61,6 +61,7 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | The shot clock restarts from what stopped the play: an inbound never changes it, and a blocked shot gives no time back | `tests/test_game.py`, the clock worked out again from the plays |
 | A side that takes back its blocked shot with six seconds or less shoots at once, and that shot goes in less often | `tests/test_game.py`, in whole matches; `tests/test_draws.py`, each kind of shot on 60,000 draws |
 | The levels of the players on court move only the chance that a shot goes in, and nothing between equal sides | `tests/test_draws.py`, each kind of shot on 60,000 draws; `tests/test_game.py`, the same plays without the rule |
+| Over a season the better team wins more often, and not too often | `tests/test_strength.py`, 40 made-up pools, on marks written before they were measured |
 | Any change to the play updates the committed report of its averages, and the pull request says why each moved | `tests/test_season_sample.py`; the reason: review |
 | The demo league and the journeys' data come from `season` with a few committees, no seed of their own | `boot-check.sh` and `make up` call `season` |
 | Ruff clean | `engine` job |
