@@ -2,10 +2,11 @@
 
 import json
 from collections import defaultdict
-from collections.abc import Collection, Iterable, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from datetime import datetime, timedelta
-from typing import Any, NamedTuple
+from typing import Any, Literal, NamedTuple, Self
 
+from engine.match.box_score import FIGURES
 from engine.match.coach import Player
 from engine.match.game import Play
 from engine.match.lock import Connection
@@ -16,6 +17,8 @@ from engine.shared.players import level_of
 AFTER_ITS_TIME = timedelta(seconds=1)
 # Longer than any match. One that is later is of the past: it is not played live.
 LATEST_START = timedelta(hours=3)
+
+type Teams = Mapping[Side, Sequence[Player]]
 
 
 class Due(NamedTuple):
@@ -43,6 +46,41 @@ class Saved(NamedTuple):
     engine_notes: dict[str, Any]
 
 
+class StoredPlay(NamedTuple):
+    """A play as `live_plays` holds it, by the names of its columns, its number and times aside."""
+
+    kind: str
+    side: Side | None
+    player_id: int | None
+    other_player_id: int | None
+    x_cm: int | None
+    y_cm: int | None
+    period: int
+    clock_seconds: int
+    home_score: int
+    away_score: int
+
+    @classmethod
+    def of(cls, play: Play) -> Self:
+        return cls(
+            play.kind, play.side,
+            play.player and play.player.id, play.other and play.other.id,
+            *(play.place or (None, None)),
+            play.period, play.clock_seconds, play.home_score, play.away_score,
+        )
+
+
+class Result(NamedTuple):
+    """What is kept of a match once it is finished."""
+
+    match_id: int
+    home_periods: list[int]
+    away_periods: list[int]
+    plays: Sequence[StoredPlay]
+    # Of everyone who came on, in the order of docs/live-statistics.json.
+    statistics: Mapping[int, Sequence[int]]
+
+
 def now(connection: Connection) -> datetime:
     """The database's time, which every match is played by."""
     return connection.execute("SELECT clock_timestamp()").fetchone()[0]
@@ -50,17 +88,30 @@ def now(connection: Connection) -> datetime:
 
 def due(connection: Connection, at: datetime) -> list[Due]:
     """The matches to start at that instant, the earliest first."""
+    return _scheduled(
+        connection, "starts_at <= %s AND starts_at > %s", (at - AFTER_ITS_TIME, at - LATEST_START)
+    )
+
+
+def late(connection: Connection, at: datetime, most: int) -> list[Due]:
+    """The oldest of the matches too late to start at that instant."""
+    return _scheduled(connection, "starts_at <= %s", (at - LATEST_START,), most)
+
+
+def _scheduled(
+    connection: Connection, when: str, times: tuple[datetime, ...], most: int | None = None
+) -> list[Due]:
     return [
         Due(*row)
         for row in connection.execute(
-            """
+            f"""
             SELECT matches.id, level, starts_at, home_team_id, away_team_id
             FROM matches JOIN pools ON pools.id = pool_id
               JOIN championships ON championships.id = championship_id
-            WHERE status = 'scheduled' AND starts_at <= %s AND starts_at > %s
-            ORDER BY starts_at, matches.id
+            WHERE status = 'scheduled' AND {when}
+            ORDER BY starts_at, matches.id LIMIT %s
             """,
-            (at - AFTER_ITS_TIME, at - LATEST_START),
+            (*times, most),
         )
     ]
 
@@ -171,12 +222,88 @@ def write_plays(
     ) as copy:
         for match_id, number, began_at, play in plays:
             copy.write_row((
-                match_id, number, play.kind, play.side,
-                play.player and play.player.id, play.other and play.other.id,
-                *(play.place or (None, None)),
-                play.period, play.clock_seconds, play.home_score, play.away_score,
+                match_id, number, *StoredPlay.of(play),
                 began_at + timedelta(milliseconds=play.after_ms),
             ))
+
+
+def plays(connection: Connection, ids: Collection[int]) -> dict[int, list[StoredPlay]]:
+    """Every play written of these live matches, in order."""
+    of_match = {id_: [] for id_ in ids}
+    for match_id, *play in connection.execute(
+        f"""
+        SELECT match_id, {", ".join(StoredPlay._fields)} FROM live_plays
+        WHERE match_id = ANY(%s) ORDER BY match_id, number
+        """,
+        (list(ids),),
+    ):
+        of_match[match_id].append(StoredPlay(*play))
+    return of_match
+
+
+def close_live(connection: Connection, ids: Collection[int]) -> None:
+    """Removes what is kept only while a match is played: its row, and its plays with it."""
+    removed = connection.execute(
+        "DELETE FROM live_matches WHERE match_id = ANY(%s)", (list(ids),)
+    ).rowcount
+    if removed != len(ids):
+        raise RuntimeError(f"{len(ids)} live matches to close, {removed} of them still there.")
+
+
+# What a play does not have, in the lists of a finished match (docs/match-plays.md).
+_NOBODY, _NOWHERE = 0, -1
+_SIDES = {"home": 1, "away": 2, None: 0}
+
+
+def finish(
+    connection: Connection, results: Sequence[Result], *, was: Literal["scheduled", "live"]
+) -> None:
+    """The result, every play in one row, and a line for each player who came on."""
+    if not results:
+        return
+    with connection.cursor().copy(
+        """
+        COPY match_plays (match_id, kinds, sides, player_ids, other_player_ids, xs_cm, ys_cm,
+          periods, clocks_seconds, home_scores, away_scores) FROM STDIN
+        """
+    ) as copy:
+        for result in results:
+            copy.write_row((result.match_id, *_lists(result.plays)))
+    with connection.cursor().copy(
+        f"COPY player_match_statistics (match_id, player_id, {', '.join(FIGURES)}) FROM STDIN"
+    ) as copy:
+        for result in results:
+            for player_id, figures in result.statistics.items():
+                copy.write_row((result.match_id, player_id, *figures))
+    written = connection.execute(
+        """
+        UPDATE matches SET status = 'finished', home_score = total(result.home),
+          away_score = total(result.away), home_periods = result.home, away_periods = result.away
+        FROM json_to_recordset(%s::json) AS result (id integer, home smallint[], away smallint[])
+        WHERE matches.id = result.id AND status = %s
+        """,
+        (
+            json.dumps([{"id": r.match_id, "home": r.home_periods, "away": r.away_periods} for r in results]),
+            was,
+        ),
+    ).rowcount
+    if written != len(results):
+        raise RuntimeError(f"{len(results)} matches to finish, {written} of them still {was}.")
+    _tell_the_api(connection)
+
+
+def _lists(plays: Sequence[StoredPlay]) -> list[list]:
+    """One for each field, in the order of the columns."""
+    rows = [
+        (
+            play.kind, _SIDES[play.side],
+            play.player_id or _NOBODY, play.other_player_id or _NOBODY,
+            *((_NOWHERE, _NOWHERE) if play.x_cm is None else (play.x_cm, play.y_cm)),
+            play.period, play.clock_seconds, play.home_score, play.away_score,
+        )
+        for play in plays
+    ]
+    return [list(field) for field in zip(*rows, strict=True)]
 
 
 def _tell_the_api(connection: Connection) -> None:
