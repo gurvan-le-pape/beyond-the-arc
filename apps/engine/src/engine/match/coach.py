@@ -5,11 +5,12 @@ when the next look at the bench is due, and then chooses from the minutes played
 is due, it waits until the game lets players change.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from random import Random
 from typing import NamedTuple
 
-from engine.match.rules import ON_COURT, REGULATION_SECONDS
+from engine.match import notes
+from engine.match.rules import ON_COURT, ON_COURT_AT_LEAST, REGULATION_SECONDS
 from engine.shared.settings import (
     BETWEEN_SUBSTITUTIONS,
     SUBSTITUTIONS_AT_ONCE,
@@ -39,6 +40,36 @@ class Coach:
         self._played = dict.fromkeys(ranked, 0)
         self._on_since = dict.fromkeys(self.on_court, 0)
         self._look_at_bench_after(0)
+
+    def resume(
+        self,
+        on_court: Sequence[Player],
+        statistics: Mapping[Player, Mapping[str, int]],
+        now: int,
+        kept: dict,
+    ) -> None:
+        """Takes the team as it was at this second of the game clock."""
+        notes.check(kept, {"bench": notes.anything, "next_look": notes.whole(0)})
+        bench = notes.players(kept["bench"], self._target)
+        notes.refuse_unless(
+            ON_COURT_AT_LEAST <= len(on_court) <= ON_COURT and not {*on_court} & {*bench},
+            "players on court",
+        )
+        self.on_court, self._bench = list(on_court), bench
+        self._next_look = kept["next_look"]
+        self._played = {
+            player: statistics[player]["seconds"] if player in statistics else 0
+            for player in self._target
+        }
+        self._on_since = dict.fromkeys(on_court, now)
+
+    def notes(self) -> dict:
+        return {"bench": [player.id for player in self._bench], "next_look": self._next_look}
+
+    @property
+    def gone(self) -> list[Player]:
+        """Those sent off."""
+        return [player for player in self._target if player not in [*self.on_court, *self._bench]]
 
     def substitutions(self, now: int) -> list[Substitution]:
         """Those to make now, already made, if a look at the bench is due. Asked only when the

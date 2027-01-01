@@ -1,6 +1,6 @@
 # The engine
 
-`apps/engine` is the only program that writes, in two commands that share only `src/engine/shared`: `season` prepares a season once a year, run by hand, and `match` plays the matches all the time. This page says why it works the way it does. It grows with them: `match` starts the matches and does not play them yet, so no stack or cluster gives it a database.
+`apps/engine` is the only program that writes, in two commands that share only `src/engine/shared`: `season` prepares a season once a year, run by hand, and `match` plays the matches all the time. This page says why it works the way it does. It grows with them: `match` plays the matches and does not write their result yet, so no stack or cluster gives it a database.
 
 ## Writing
 
@@ -12,17 +12,34 @@
 
 ## Starting the matches
 
-Every five seconds `match` reads the database's time and starts what is due (`match/starts.py`), all in one transaction.
+Every five seconds `match` reads the database's time and starts what is due (`match/starts.py`), with the first plays and the live row of each in the same transaction.
 
 - **A match starts from one second after its time.** Plays are dated in whole seconds after the start, and none may be dated ahead of its writing.
 - **A forfeit is drawn before the start,** with odds that depend on the level of the championship. It is 20-0 against the team that did not come, without a play or a statistic.
+- **Up to a minute late, a match is played from its time.** Later than that, from now: nobody has seen those minutes.
 - **A match three hours late or more does not start.** It can no longer be played live. `match` leaves it as it is, and says how many there are when it takes the lock.
 
 Without `DATABASE_URL`, `match` says so and starts nothing.
 
+## Writing a match being played
+
+Every five seconds each live match moves forward to the database's time, and one transaction writes all of them (`match/turns.py`):
+
+- **its new plays,** in `live_plays`, numbered from 1, each dated when it happened. The database refuses a play dated ahead of its writing, and a number written twice;
+- **its row,** in `live_matches`: the points of each period, the clock, who is on court, and fifteen figures for each player who has come on, counted from the plays (`match/box_score.py`), in the order of [`live-statistics.json`](live-statistics.json);
+- **the engine's notes,** in the same row: what nobody is shown and without which the match could not go on the same. Who has the ball, the shot clock, the free throws left to take, the team fouls, the timeouts left, the bench, when the coach looks at it next.
+
+The transaction also sends `matches_written` to whoever listens (`NOTIFY`), which PostgreSQL delivers once it is committed, and never if it is undone. It carries nothing: the API reads the matches somebody watches.
+
+**An engine that stops loses only what it had not written yet,** five seconds of play when its turns keep pace. The next one reads each live match and goes on from the second that was saved, the free throw in hand included. Only what chance had not drawn is drawn anew. The time without an engine is a stoppage: the clock waits, nothing is dated in it, and the match ends later.
+
+**The notes have a version,** apart from the site's (`match/notes.py`). A release reads those of the one before it, so it can go out during matches. `tests/notes` holds matches saved by each version, which are never changed: they must still be played to their end. Changing what the notes hold without a new version fails a test.
+
+**What is saved must be able to be a match.** Notes of an unknown version, a value that cannot be, a player who is not of the two teams or who left without the fouls for it, a score its players did not make: `match` names the match and stops, and leaves what is saved as it is.
+
 ## The play
 
-`match/game.py` plays one match forward, up to the time it is asked for, and returns the new plays. It knows nothing of the database, and nothing is decided before its moment comes: neither a basket nor a substitution. `match` does not call it yet.
+`match/game.py` plays one match forward, up to the time it is asked for, and returns the new plays. It knows nothing of the database, and nothing is decided before its moment comes: neither a basket nor a substitution.
 
 - **Two clocks run.** The game's stops at each whistle, for free throws, timeouts and breaks, and after a basket in the last two minutes of the fourth period or an overtime. Everybody's goes on. A match of four periods lasts about an hour and a half.
 - **An attack is a few draws:** the ball is brought up, then a shot or a whistle; the shot goes in, misses, is blocked or is fouled; a miss is rebounded. The odds are in `shared/settings.py`, and who does what depends on positions and [levels](#the-first-seasons-players).

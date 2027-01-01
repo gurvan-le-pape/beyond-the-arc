@@ -2,7 +2,9 @@
 when the team's fouls give free throws."""
 
 from collections import Counter
+from collections.abc import Mapping, Sequence
 
+from engine.match import notes
 from engine.match.coach import Player
 from engine.match.rules import (
     PLAYER_FOULS_ALLOWED,
@@ -18,6 +20,26 @@ class Fouls:
         self._team = 0
         self._players: Counter[Player] = Counter()
         self._serious: Counter[Player] = Counter()
+
+    @classmethod
+    def resume(
+        cls, team: Sequence[Player], statistics: Mapping[Player, Mapping[str, int]], kept: dict
+    ) -> Fouls:
+        """A player's fouls are public, among the statistics."""
+        notes.check(kept, {"team": notes.whole(0), "serious": notes.anything})
+        fouls = cls()
+        fouls._team = kept["team"]
+        fouls._players.update({p: statistics[p]["fouls"] for p in team if p in statistics})
+        # Named once for each of them.
+        named = notes.players(kept["serious"], team, repeated=True)
+        fouls._serious.update(named)
+        return fouls
+
+    def notes(self) -> dict:
+        return {
+            "team": self._team,
+            "serious": sorted(player.id for player in self._serious.elements()),
+        }
 
     def add(self, kind: str, player: Player) -> None:
         self._team += 1
@@ -37,4 +59,10 @@ class Fouls:
             self._players[player] == PLAYER_FOULS_ALLOWED
             or kind in SERIOUS_FOULS
             and self._serious[player] == SERIOUS_FOULS_ALLOWED
+        )
+
+    def is_out(self, player: Player) -> bool:
+        return (
+            self._players[player] > PLAYER_FOULS_ALLOWED
+            or self._serious[player] > SERIOUS_FOULS_ALLOWED
         )

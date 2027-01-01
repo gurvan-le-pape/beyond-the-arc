@@ -21,6 +21,14 @@ PERIODS = 4
 PERIOD_SECONDS = 600
 OVERTIME_SECONDS = 300
 REGULATION_SECONDS = PERIODS * PERIOD_SECONDS
+
+
+def seconds_through(period: int) -> int:
+    """Of the game clock, from the start of the match to the end of this period."""
+    overtimes = max(0, period - PERIODS)
+    return min(period, PERIODS) * PERIOD_SECONDS + overtimes * OVERTIME_SECONDS
+
+
 BREAK_SECONDS = 120
 HALF_TIME_SECONDS = 900
 
