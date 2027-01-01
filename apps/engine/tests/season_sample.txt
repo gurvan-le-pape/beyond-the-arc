@@ -1,0 +1,54 @@
+assists                       13.18
+blocks                         3.26
+fouls                         17.23
+free_throws_attempted         18.71
+free_throws_made              14.07
+points                        70.52
+rebounds_defensive            23.27
+rebounds_offensive             9.02
+steals                         6.46
+three_points_attempted        20.14
+three_points_made              7.16
+turnovers                     12.37
+two_points_ext_attempted      15.17
+two_points_ext_made            6.48
+two_points_int_attempted      19.61
+two_points_int_made           11.01
+
+inbound                       26.26
+defensive_rebound             23.27
+substitution                  18.71
+free_throw_made               14.07
+offensive_rebound              9.02
+missed_catch_and_shoot_three   7.22
+steal                          6.46
+made_layup                     5.93
+missed_step_back_three         5.42
+free_throw_missed              4.65
+made_dunk                      4.35
+missed_fadeaway                4.08
+missed_pull_up_jump_shot       3.92
+made_catch_and_shoot_three     3.65
+missed_layup                   3.65
+blocked_shot                   3.26
+timeout                        3.08
+2_point_int_shooting_foul      2.88
+2_point_ext_shooting_foul      2.85
+made_step_back_three           2.82
+
+per player and game      PG     SG     SF     PF      C
+points                         6.69   6.03   5.56   5.94   5.44
+three_points_attempted         2.40   2.32   1.73   1.25   0.41
+two_points_int_attempted       1.41   1.12   1.43   2.08   2.55
+assists                        2.24   1.07   0.91   0.82   0.58
+rebounds_offensive             0.40   0.41   0.68   1.09   1.41
+rebounds_defensive             1.06   1.05   1.72   2.78   3.71
+steals                         0.88   0.68   0.46   0.42   0.25
+blocks                         0.06   0.11   0.21   0.44   0.68
+turnovers                      1.52   1.06   0.92   0.90   0.82
+fouls                          1.25   1.16   1.31   1.84   1.87
+
+forfeit rate            drawn    odds
+departmental           0.0151  0.0150
+regional               0.0051  0.0050
+national               0.0010  0.0010
