@@ -39,6 +39,13 @@ run() {
   container=""
 }
 
+# image <tag> <docker build argument>...: builds it unless this machine already has it. Every
+# file its Dockerfile copies, and every argument that may change, must count in the tag, or a
+# change to one would go unseen.
+image() {
+  docker image inspect "$1" > /dev/null 2>&1 || docker build -q -t "$@" > /dev/null
+}
+
 linted=(.github "${scripts[@]}")
 run actionlint "${linted[@]}" -- --network none -w /repo "$actionlint" \
   -color=false -config-file .github/actionlint.yaml "${workflows[@]}"
@@ -60,11 +67,11 @@ run terraform infra/terraform -- --entrypoint sh -w /repo "$(< infra/terraform/.
       terraform -chdir="$stack" validate -no-color || exit 1
   done'
 
-# Ansible runs in the image ansible.sh builds locally. Building it needs a network (pip,
+# Ansible runs in the image of ansible.sh, with another user. Building it needs a network (pip,
 # checked against the hashes in requirements.txt); the lint itself has none.
 ansible_image="bta-ansible-lint:$(cat infra/ansible/Dockerfile infra/ansible/requirements.txt infra/ansible/requirements.yml |
   sha256sum | cut -c1-12)"
-if docker build -q --build-arg UID=0 -t "$ansible_image" infra/ansible > /dev/null; then
+if image "$ansible_image" --build-arg UID=0 infra/ansible; then
   # shellcheck disable=SC2016 # expanded by the container's shell
   run ansible infra/ansible -- --network none -e ANSIBLE_CONFIG=/repo/infra/ansible/ansible.cfg \
     -w /repo/infra/ansible "$ansible_image" sh -c '
@@ -77,12 +84,12 @@ else
   failed=1
 fi
 
-# The Kubernetes manifests run through kubeconform in the image k.sh builds locally. Both
+# The Kubernetes manifests run through kubeconform in the image of k.sh. Both
 # the build and the validation need a network: the binaries, then the schemas at the
 # commit validate.sh pins. docker/config goes in too: infra/k8s/observability builds its
 # ConfigMaps from production's files there.
 k8s_image="bta-k8s:$(sha256sum < infra/k8s/Dockerfile | cut -c1-12)"
-if docker build -q -t "$k8s_image" infra/k8s > /dev/null; then
+if image "$k8s_image" infra/k8s; then
   run kubernetes infra/k8s docker/config -- -w /repo/infra/k8s "$k8s_image" ./validate.sh
 else
   echo "== kubernetes: the image did not build"
