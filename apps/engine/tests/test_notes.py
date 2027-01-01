@@ -90,8 +90,9 @@ def test_damaged_notes_are_refused_wherever_the_damage_is(change):
     for place in places(stopped.saved.engine_notes):
         # An id less among the serious fouls cannot be told.
         if place and "serious" not in place:
+            damaged, now, chance = changed(stopped.saved, place, change), at(0), Random(1)
             with pytest.raises(Damaged, match=f"Match {stopped.saved.match_id} "):
-                Live.resume(changed(stopped.saved, place, change), stopped.teams, at(0), Random(1))
+                Live.resume(damaged, stopped.teams, now, chance)
 
 
 def test_a_row_that_contradicts_itself_is_refused():
@@ -107,5 +108,6 @@ def test_a_row_that_contradicts_itself_is_refused():
         saved._replace(statistics=saved.statistics[:-1]),
         saved._replace(engine_notes={**saved.engine_notes, "more": 1}),
     ):
+        now, chance = at(0), Random(1)
         with pytest.raises(Damaged):
-            Live.resume(damaged, one.teams, at(0), Random(1))
+            Live.resume(damaged, one.teams, now, chance)

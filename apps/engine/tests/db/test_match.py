@@ -346,9 +346,11 @@ def test_damaged_notes_stop_the_engine_and_stay_as_they_are(owner, clock):
         before = row(owner, 2)
         owner.execute(f"UPDATE live_matches SET {damage} WHERE match_id = 2")
         damaged = [row(owner, 1), row(owner, 2)]
+        chance = Always(PLAYED)
         with lock.connect() as engine, pytest.raises(notes.Damaged, match="Match 2 cannot go on"):
-            Turns(engine, Always(PLAYED))
-        assert [row(owner, 1), row(owner, 2)] == damaged
+            Turns(engine, chance)
+        left = [row(owner, 1), row(owner, 2)]
+        assert left == damaged
         owner.execute(
             "UPDATE live_matches SET clock_seconds = %s, engine_notes_version = %s, engine_notes = %s::json"
             " WHERE match_id = 2",
@@ -360,8 +362,9 @@ def test_damaged_notes_stop_the_engine_and_stay_as_they_are(owner, clock):
 
 def test_a_live_match_of_which_nothing_is_saved_stops_the_engine(owner):
     owner.execute("UPDATE matches SET status = 'live' WHERE id = 7")
+    chance = Always(PLAYED)
     with lock.connect() as engine, pytest.raises(RuntimeError, match=r"nothing is saved: \[7\]"):
-        Turns(engine, Always(PLAYED))
+        Turns(engine, chance)
 
 
 def test_a_live_row_gone_meanwhile_undoes_the_whole_turn(owner, clock):

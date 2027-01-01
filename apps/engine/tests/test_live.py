@@ -165,7 +165,8 @@ def test_the_public_row_is_right_at_every_turn():
             row = live.saved()
             last_play = plays[-1] if plays else last_play
             assert all(play.after_ms < second * 1000 for play in plays)
-            assert (sum(row.home_periods), sum(row.away_periods)) == last_play[-3:-1]
+            score = (sum(row.home_periods), sum(row.away_periods))
+            assert score == (last_play.home_score, last_play.away_score)
             clock = (len(row.home_periods), -row.clock_seconds)
             # The clock runs on between two plays, by no more than the time that has passed.
             if last_play.kind != "quarter_end":
