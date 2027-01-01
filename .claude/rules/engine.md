@@ -38,6 +38,7 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | Before writing: a club belongs to its championship's league or committee | `tests/test_championships.py`: a Breton club in Alsace |
 | Before writing: a player in plays is on one of the two rosters | test with a stranger, to write |
 | Pools of 8 to 12, 13 to 15 only when the division has no other; national ones of ten | `tests/test_pools.py`, `tests/figures/test_every_championship.py` |
+| A first season's national teams are the thirty strongest first teams, the ten best in National 1 | `tests/test_championships.py`, on teams worked out by hand; `tests/figures/test_every_championship.py` |
 | Two teams of a club share a division only at the bottom of a department, or of a region when the department has no championship of its own; a pool only when no other is free; never national | the same two files; a second team as high as the first, also `season/checks.py` |
 | Each team plays once a round, meets every other once at home and once away, and never plays twice in a weekend; two categories never start less than two hours apart | `tests/test_calendar.py`, `tests/figures/test_first_calendar.py` |
 | The places up from a division are the places down from the one above, and fit the smallest pool | `tests/test_championships.py`, on numbers of pools worked by hand; the figures of three seasons |

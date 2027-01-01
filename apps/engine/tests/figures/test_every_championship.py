@@ -2,11 +2,13 @@
 
 import os
 from collections import Counter, defaultdict
+from statistics import fmean
 
 import pytest
 from conftest import COMMITTEE_OF, LEAGUE_OF
 
 from engine.season.whole_season import Clubs
+from engine.shared.players import level_of
 
 SEASONS = ["written"] if os.environ.get("SEASON_DATABASE_URL") else ["first", "second", "third"]
 
@@ -155,3 +157,21 @@ def test_nobody_goes_up_from_the_top_nor_down_from_the_bottom(divisions):
             assert (of_organiser[0].up.sure, of_organiser[0].up.shared) == (0, 0)
         if committee is not None:
             assert (of_organiser[-1].down.sure, of_organiser[-1].down.shared) == (0, 0)
+
+
+def test_a_first_season_s_strongest_first_teams_are_national(written, request):
+    season = written[1] if written else request.getfixturevalue("seasons")[0][1]
+    first_teams = defaultdict(dict)
+    for team in season.teams:
+        if team.group.category == "Seniors" and team.number == 1:
+            level = fmean(level_of(r.player.id) for r in team.players.values())
+            first_teams[team.group.gender][team.group.club_id] = level
+    national = defaultdict(set)
+    for c, pool, _ in season.calendar:
+        if c.league_id is None and c.committee_id is None:
+            national[c.gender, c.division] |= {entry.club_id for entry in pool}
+    # A few committees may have no national level.
+    assert written or national
+    for (gender, division), clubs in national.items():
+        strongest = sorted(first_teams[gender], key=first_teams[gender].get, reverse=True)
+        assert clubs == set(strongest[:10] if division == 1 else strongest[10:30])

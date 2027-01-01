@@ -101,6 +101,6 @@ scripts/ci/previous-release-check.sh migrate:fix "$prefix" "prod-$released"
 
    The checks compare the rows with what the program works out from the same clubs: run them from the commit that wrote the season.
 
-**Staging's season** is 2026, for the 161 clubs of Bourgogne-Franche-Comté and Corse. Its national championships are drawn among the first senior teams of these two leagues only, not of the thirteen.
+**Staging's season** is 2026, for the 161 clubs of Bourgogne-Franche-Comté and Corse. Its national championships are made of the best first senior teams of these two leagues only, not of the thirteen.
 
 **Cloudflare is not emptied** by this Job, which has none of the three settings `season` takes for it: staging serves no page of a season yet. They are added before one does, or visitors would keep the old pages.
