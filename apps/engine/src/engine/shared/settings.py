@@ -183,7 +183,8 @@ PLAYS_BETWEEN = {
 # What the players on court change to the chance that a shot goes in, blocks, fouls and free
 # throws aside: this much for a whole point between the average levels of the two sides, and
 # never more than the second. Chosen on 120 made-up pools of 12 teams: the better team then
-# wins 61 matches in 100, and the best of a pool finishes first about one time in three.
+# wins 61 matches in 100, and the best of a pool finishes first a little more than one time in
+# three. The next pairs tried, 0.25 and 0.065 then 0.35 and 0.09, each missed a mark by little.
 LEVEL_EFFECT = 0.30
 LARGEST_LEVEL_EFFECT = 0.08
 FREE_THROWS_MADE = 0.75
