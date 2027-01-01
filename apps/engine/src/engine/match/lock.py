@@ -14,6 +14,9 @@ import psycopg
 from engine.shared.database import connect as _connect
 from engine.shared.database import transaction as _transaction
 
+# For the other modules of `match`, which do not import psycopg.
+type Connection = psycopg.Connection
+
 # Any number no other program locks, under 2^32: `_holds` reads its lower half only.
 KEY = 80008
 
@@ -22,11 +25,22 @@ class LockNotHeld(Exception):
     """This connection may not write: another engine may be playing."""
 
 
-def connect() -> psycopg.Connection | None:
+class ConnectionLost(Exception):
+    """The database cannot be reached any more, and the lock went with the connection.
+
+    The last transaction may have been committed all the same: only the database knows.
+    """
+
+
+def connect() -> Connection | None:
     """The connection that holds the lock, or None while another engine has it."""
-    connection = _connect()
     try:
-        [taken] = connection.execute("SELECT pg_try_advisory_lock(%s)", (KEY,)).fetchone()
+        connection = _connect()
+    except psycopg.OperationalError as error:
+        raise ConnectionLost from error
+    try:
+        with _lost_if_closed(connection):
+            [taken] = connection.execute("SELECT pg_try_advisory_lock(%s)", (KEY,)).fetchone()
     except BaseException:
         connection.close()
         raise
@@ -37,15 +51,26 @@ def connect() -> psycopg.Connection | None:
 
 
 @contextmanager
-def transaction(connection: psycopg.Connection) -> Iterator[None]:
+def transaction(connection: Connection) -> Iterator[None]:
     """A transaction of `shared/database.py`, refused on a connection that does not hold the lock."""
-    with _transaction(connection):
+    with _lost_if_closed(connection), _transaction(connection):
         if not _holds(connection):
             raise LockNotHeld
         yield
 
 
-def _holds(connection: psycopg.Connection) -> bool:
+@contextmanager
+def _lost_if_closed(connection: Connection) -> Iterator[None]:
+    try:
+        yield
+    except psycopg.OperationalError as error:
+        # The same class also says a lock waited for too long, or a full disk.
+        if connection.closed:
+            raise ConnectionLost from error
+        raise
+
+
+def _holds(connection: Connection) -> bool:
     [held] = connection.execute(
         """
         SELECT EXISTS (

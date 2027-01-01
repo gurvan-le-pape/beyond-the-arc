@@ -1,12 +1,24 @@
 # The engine
 
-`apps/engine` is the only program that writes, in two commands that share only `src/engine/shared`: `season` prepares a season once a year, run by hand, and `match` plays the matches all the time. This page says why it works the way it does. It grows with them: `match` writes nothing yet.
+`apps/engine` is the only program that writes, in two commands that share only `src/engine/shared`: `season` prepares a season once a year, run by hand, and `match` plays the matches all the time. This page says why it works the way it does. It grows with them: `match` starts the matches and does not play them yet, so no stack or cluster gives it a database.
 
 ## Writing
 
 **One transaction, or nothing.** Both commands write through `shared/database.py`. A block of writes is committed whole at its end, or undone whole. A block opened inside another is refused, and so is one that caught an error of PostgreSQL on its way: its end would commit nothing, and the program would believe it had.
 
 **One engine plays at a time.** Two engines on the same match would play it twice. `match` first takes a lock in the database, which PostgreSQL ties to one connection and frees when that connection ends. It then writes on that connection and no other, so an engine that has lost the lock can no longer write. That is also why it has no pool of connections, where a write could leave by one that holds nothing. `match/lock.py` checks the lock again at the start of each transaction, and the import rules (`.importlinter`) refuse that any other module of `match` imports what opens a connection.
+
+**A lost connection costs a pause, never a double.** `match` drops what it was writing, asks for the lock again every five seconds, and starts from what the database holds. It never repeats a write from memory: when the connection dies during a commit, only the database knows whether that commit passed. Each side of the connection checks that the other is there, so after a network that goes silent the lock is free within 30 s, where PostgreSQL alone would hold it for two hours. Sentry hears of it once an hour at most while the program runs. After 30 s without a connection `/health` answers 503, and the cluster starts the program again. Any other fault ends the program, which the cluster starts again.
+
+## Starting the matches
+
+Every five seconds `match` reads the database's time and starts what is due (`match/starts.py`), all in one transaction.
+
+- **A match starts from one second after its time.** Plays are dated in whole seconds after the start, and none may be dated ahead of its writing.
+- **A forfeit is drawn before the start,** with odds that depend on the level of the championship. It is 20-0 against the team that did not come, without a play or a statistic.
+- **A match three hours late or more does not start.** It can no longer be played live. `match` leaves it as it is, and says how many there are when it takes the lock.
+
+Without `DATABASE_URL`, `match` says so and starts nothing.
 
 ## Making a season
 

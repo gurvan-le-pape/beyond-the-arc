@@ -19,7 +19,7 @@ The engine makes a season; the site and the API only start and answer. [The orde
 
 ## Run it locally
 
-You get a waiting page, an API that only reports its health and an engine that writes a season but plays nothing yet.
+You get a waiting page, an API that only reports its health and an engine that writes a season but does not play its matches yet.
 
 You need Docker with Compose and `make`. There is nothing to configure, but ports 3000 and 5432 must be free.
 

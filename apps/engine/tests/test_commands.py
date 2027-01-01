@@ -52,6 +52,21 @@ def test_a_loop_that_hangs_is_not_healthy(start):
     assert (status, json.loads(body)["status"]) == (503, "down")
 
 
+def test_without_its_database_it_is_not_healthy_and_says_so_once(start, sentry):
+    # Nothing listens there.
+    address = "postgres://bta_engine:secret-word@127.0.0.1:1/none"
+    engine = start("match", FAST + f"import os\nos.environ['DATABASE_URL'] = '{address}'")
+    engine.wait_until_up()
+    time.sleep(1.5)
+
+    assert engine.get("/health")[0] == 503
+    code, logs = engine.stop()
+    assert code == 0
+    assert logs.count("still no lasting connection") > 1
+    assert len(sentry.received) == 1
+    assert "secret-word" not in logs + sentry.received[0]
+
+
 def test_a_stop_asked_during_the_start_is_not_lost(start):
     engine = start(
         "match",
