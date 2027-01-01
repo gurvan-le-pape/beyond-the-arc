@@ -45,6 +45,17 @@ def play_to_the_end(owner, clock, turns, *ids):
         turns.take()
 
 
+def play_until_it_fails(owner, clock, turns, fault):
+    """What the database held of match 1 before the turn that failed, and why it did."""
+    while True:
+        before = everything(owner, 1)
+        clock.after(20)
+        try:
+            turns.take()
+        except fault as error:
+            return before, str(error)
+
+
 def test_a_whole_match_is_kept_as_it_was_played(owner, clock, monkeypatch):
     begun(owner, clock, 1)
     written = []
@@ -118,11 +129,8 @@ def test_a_fault_anywhere_in_the_final_write_leaves_the_match_live(owner, clock,
         CREATE TRIGGER planted AFTER {statement} FOR EACH ROW EXECUTE FUNCTION fail()""")
     with lock.connect() as engine:
         turns = Turns(engine, Always(PLAYED))
-        with pytest.raises(psycopg.errors.RaiseException, match="planted"):
-            while True:
-                clock.after(20)
-                turns.take()
-                before = everything(owner, 1)
+        before, why = play_until_it_fails(owner, clock, turns, psycopg.errors.RaiseException)
+    assert why.startswith("planted")
     assert everything(owner, 1) == before
     check_every_live_match(owner)
 
@@ -161,11 +169,9 @@ def test_a_match_its_plays_do_not_make_is_not_written_and_keeps_its_saved_point(
             clock.after(20)
             turns.take()
         owner.execute(damage)
-        with pytest.raises(notes.Damaged, match=f"Match 1 cannot end: .*{what}"):
-            while True:
-                before = everything(owner, 1)
-                clock.after(20)
-                turns.take()
+        before, why = play_until_it_fails(owner, clock, turns, notes.Damaged)
+    assert why.startswith("Match 1 cannot end: ")
+    assert what in why
     assert everything(owner, 1) == before
     assert before["matches"][0]["status"] == "live"
 
@@ -181,12 +187,19 @@ def test_only_a_match_in_the_state_it_was_read_in_is_finished(owner, clock):
             1, [1, 0, 0, 0], [0, 0, 0, 0],
             [storage.StoredPlay("tip_off", "home", None, None, None, None, 1, 600, 0, 0)], {},
         )
-        with pytest.raises(RuntimeError, match="1 matches to finish, 0 of them still scheduled"):
+
+        def finish():
             with lock.transaction(engine):
                 storage.finish(engine, [result], was="scheduled")
-        with pytest.raises(RuntimeError, match="2 live matches to close, 1 of them"):
+
+        def close_live():
             with lock.transaction(engine):
                 storage.close_live(engine, [1, 2])
+
+        with pytest.raises(RuntimeError, match="1 matches to finish, 0 of them still scheduled"):
+            finish()
+        with pytest.raises(RuntimeError, match="2 live matches to close, 1 of them"):
+            close_live()
     assert everything(owner, 1) == before
 
 
