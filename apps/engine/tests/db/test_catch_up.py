@@ -18,7 +18,8 @@ from tests.db.playing import (
     wait_until,
 )
 
-from engine.match import catch_up, lock, storage
+from engine.match import lock, storage
+from engine.match.turns import Turns
 
 KEPT = """
     SELECT count(*), count(p.match_id), count(*) FILTER (WHERE EXISTS (
@@ -42,12 +43,12 @@ def test_the_past_is_played_oldest_first_in_batches_each_match_once_at_its_own_d
     make_due(owner, 30, 31, ago="3 days")
     dates = rows(owner, "SELECT id, starts_at FROM matches ORDER BY id")
     with lock.connect() as engine:
-        chance = Always(PLAYED)
-        assert catch_up.play_batch(engine, chance) == 20
+        turns = Turns(engine, Always(PLAYED))
+        assert turns.take_past() == 20
         assert {id_ for id_, state in states(owner, *ids).items() if state == "finished"} == {
             *range(1, 19), 30, 31,
         }
-        assert [catch_up.play_batch(engine, chance) for _ in range(3)] == [20, 10, 0]
+        assert [turns.take_past() for _ in range(3)] == [20, 10, 0]
 
     assert rows(owner, KEPT) == [(50, 50, 50)]
     assert rows(owner, NO_LIVE_ROW) == [(0,)]
@@ -62,9 +63,9 @@ def test_the_api_is_told_of_a_batch_and_not_of_an_empty_one(owner):
     make_due(owner, 1, ago="2 days")
     with lock.connect() as engine, psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as api:
         api.execute("LISTEN matches_written")
-        told = []
+        told, turns = [], Turns(engine, Always(PLAYED))
         for _ in range(2):
-            catch_up.play_batch(engine, Always(PLAYED))
+            turns.take_past()
             told.append([one.channel for one in api.notifies(timeout=0.3)])
     assert told == [["matches_written"], []]
 
@@ -72,7 +73,7 @@ def test_the_api_is_told_of_a_batch_and_not_of_an_empty_one(owner):
 def test_a_match_of_the_past_can_be_a_forfeit(owner):
     make_due(owner, 1, 2, ago="2 days")
     with lock.connect() as engine:
-        assert catch_up.play_batch(engine, Always(MISSING)) == 2
+        assert Turns(engine, Always(MISSING)).take_past() == 2
     assert rows(owner, "SELECT status, home_score, away_score FROM matches WHERE id <= 2 ORDER BY id") == [
         ("forfeit", 20, 0), ("forfeit", 0, 20),
     ]
@@ -119,7 +120,7 @@ def test_an_engine_cut_in_the_middle_of_a_batch_leaves_none_half_done(owner, sta
     assert first.stop()[0] == 0
     code, logs = second.stop()
     assert code == 0
-    assert "60 matches of the past are over" in logs or logs.count("of the past are over") > 1
+    assert "60 matches of the past are over or" in logs or logs.count("of the past are over") > 1
 
 
 def test_without_time_left_the_past_waits(owner, start):
@@ -139,11 +140,11 @@ def test_a_fault_in_the_past_does_not_undo_what_was_written_live(owner, start):
     make_due(owner, 2)
     engine = start(
         "match",
-        NO_FORFEIT + WITH_TIME + "command.catch_up.count_again = lambda *_: 1 / 0\n",
+        NO_FORFEIT + WITH_TIME + "from engine.match import moves\nmoves.count_again = lambda *_: 1 / 0\n",
     )
     code, logs = engine.wait()
     assert code != 0
-    assert "ZeroDivisionError" in logs
+    assert "fails too in a trial: ZeroDivisionError" in logs
     assert states(owner, 1, 2) == {1: "scheduled", 2: "live"}
 
 
@@ -159,6 +160,6 @@ def test_a_match_that_left_scheduled_meanwhile_undoes_the_batch(owner, monkeypat
 
     monkeypatch.setattr(storage, "late", then_changed)
     with lock.connect() as engine, pytest.raises(RuntimeError, match="1 of them still scheduled"):
-        catch_up.play_batch(engine, Always(PLAYED))
+        Turns(engine, Always(PLAYED)).take_past()
     assert states(owner, 1, 2) == {1: "scheduled", 2: state}
     assert rows(owner, KEPT) == [(0, 0, 0)]

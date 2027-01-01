@@ -8,7 +8,7 @@
 
 **One engine plays at a time.** Two engines on the same match would play it twice. `match` first takes a lock in the database, which PostgreSQL ties to one connection and frees when that connection ends. It then writes on that connection and no other, so an engine that has lost the lock can no longer write. That is also why it has no pool of connections, where a write could leave by one that holds nothing. `match/lock.py` checks the lock again at the start of each transaction, and the import rules (`.importlinter`) refuse that any other module of `match` imports what opens a connection.
 
-**A lost connection costs a pause, never a double.** `match` drops what it was writing, asks for the lock again every five seconds, and starts from what the database holds. It never repeats a write from memory: when the connection dies during a commit, only the database knows whether that commit passed. Each side of the connection checks that the other is there, so after a network that goes silent the lock is free within 30 s, where PostgreSQL alone would hold it for two hours. Sentry hears of it once an hour at most while the program runs. After 30 s without a connection `/health` answers 503, and the cluster starts the program again. Any other fault ends the program, which the cluster starts again.
+**A lost connection costs a pause, never a double.** `match` drops what it was writing, asks for the lock again every five seconds, and starts from what the database holds. It never repeats a write from memory: when the connection dies during a commit, only the database knows whether that commit passed. Each side of the connection checks that the other is there, so after a network that goes silent the lock is free within 30 s, where PostgreSQL alone would hold it for two hours. Sentry hears of it once an hour at most while the program runs. After 30 s without a connection `/health` answers 503, and the cluster starts the program again. Any other fault ends the program, which the cluster starts again, unless it is [that of one match](#a-match-that-cannot-go-on).
 
 ## Starting the matches
 
@@ -35,19 +35,41 @@ The transaction also sends `matches_written` to whoever listens (`NOTIFY`), whic
 
 **The notes have a version,** apart from the site's (`match/notes.py`). A release reads those of the one before it, so it can go out during matches. `tests/notes` holds matches saved by each version, which are never changed: they must still be played to their end. Changing what the notes hold without a new version fails a test.
 
-**What is saved must be able to be a match.** Notes of an unknown version, a value that cannot be, a player who is not of the two teams or who left without the fouls for it, a score its players did not make: `match` names the match and stops, and leaves what is saved as it is.
+**What is saved must be able to be a match.** A value that cannot be, a player who is not of the two teams or who left without the fouls for it, a score its players did not make: the match [cannot go on](#a-match-that-cannot-go-on), and what is saved of it is left as it is. Before notes of an unknown version, the engine stops.
 
 ## The final whistle
 
-In the turn that ends a match, `match/result.py` counts it again from its plays, read back from the database, whichever engine wrote them. The score of each period and the fifteen figures of each player must be those added up during the match. The plays themselves must be those of a match: as many as were written, the clock never going back, each score following from the one before, everyone named on court and for the right side, the last period over and not level. This is also where a player of neither team is refused: in the one row of a finished match, the database does not know who the players are.
+In the turn that ends a match, `match/result.py` counts it again from its plays, those the database holds, whichever engine wrote them, then those of the turn. The score of each period and the fifteen figures of each player must be those added up during the match. The plays themselves must be those of a match: as many as were written, the clock never going back, each score following from the one before, everyone named on court and for the right side, the last period over and not level. This is also where a player of neither team is refused: in the one row of a finished match, the database does not know who the players are.
 
-If all of it agrees, the same transaction writes the result, [every play in one row](match-plays.md) and a line for each player who came on, and removes the live row and its plays. A reader sees the match live or finished, never both and never neither. If anything disagrees, nothing of that turn is written, and `match` names the match and stops: a result that is not sure is not published, and the last saved point stays.
+If all of it agrees, the same transaction writes the result, [every play in one row](match-plays.md) and a line for each player who came on, and removes the live row and its plays. A reader sees the match live or finished, never both and never neither. If anything disagrees, the match gets no result: one that is not sure is not published. It [is set aside](#a-match-that-cannot-go-on), and its last saved point stays.
 
 ## The matches of the past
 
-A match whose time went by three hours ago or more, with no engine to play it, is played whole by the same play, with the same chance of a forfeit (`match/catch_up.py`). It goes from `scheduled` to over in one transaction, without ever being live, and keeps its date. This is how the matches of a long stop, or those of a season written after it began, get their results.
+A match whose time went by three hours ago or more, with no engine to play it, is played whole by the same play, with the same chance of a forfeit. It goes from `scheduled` to over in one transaction, without ever being live, and keeps its date. This is how the matches of a long stop, or those of a season written after it began, get their results.
 
 **The live matches come first.** A turn writes and commits them. Then, while more than a second is left of its five, it plays the past in batches of 20, the oldest first, each in a transaction of its own. An engine cut in the middle of a batch leaves none of it, and the next one reads what is left to play: there is no list to keep. On this project's computer, with 200 matches live, a batch takes 0.2 s and 2,000 late matches less than half a minute, and the live write is as quick as without them. In one transaction with 200 late matches it would take almost two seconds more, and a fault in the past would undo the present. On a full weekend there may be no time left for hours: the past waits.
+
+## A match that cannot go on
+
+One damaged match must not stop the others. `match` sets it aside: its state becomes `no_result`, and its live row and plays stay as last saved, for the day it is played again. Nothing of them is public. The others are written in the same turn. Sentry hears of it, with the number of the match, and again each time a replay fails.
+
+**Only if the fault is shown to be that match's** (`match/faults.py`). A fault of the program or of the database, taken for that of each match, would set aside a whole weekend. So three things are asked:
+
+- **it was met with that match alone in hand:** taking it up, playing it, counting it again. Or else the database refuses what is written of it and accepts the others: when it refuses a turn, `match` finds which by writing halves of it, each undone;
+- **another match passes.** One still to come goes through every step, started, saved, taken up again, over, in a transaction that is undone. It is no match of the same teams, whose damage it may share. If it fails too, or if none is left to try, nothing shows whose the fault is;
+- **five matches at most are without a result,** in all.
+
+Notes that this release cannot read are never a match's fault: another release saved them.
+
+Otherwise the program ends with nothing of the turn written, Sentry is told, and the cluster starts it again from what was committed. So it does for a forfeit that the database refuses: only the matches played are searched.
+
+**It is never played again on its own,** given a score or called a forfeit. Until somebody has it played again, the next season cannot be made. Once the fault is corrected:
+
+```bash
+python -m engine replay 4217
+```
+
+The command writes nothing: it asks the engine that is playing, which alone may, and waits for what becomes of the match. The match goes on from its saved point, or from its start if nothing was saved, and then nobody draws again whether a team is missing. Its state changes only with its first new turn: if it fails again, it stays set aside as it was, and the others play on. It is refused for a match that is not set aside, and once a later season exists. Without an engine to hear it, it says so after 30 s. [`operations.md`](./operations.md#playing-a-match-again) says how to run it on a cluster.
 
 ## The play
 

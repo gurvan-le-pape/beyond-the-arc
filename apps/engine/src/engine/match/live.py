@@ -45,12 +45,13 @@ class Live:
         try:
             return cls._resume(saved, teams, now, chance)
         except notes.Damaged as error:
-            raise notes.Damaged(f"Match {saved.match_id} cannot go on: {error}.") from error
+            raise type(error)(f"Match {saved.match_id} cannot go on: {error}.") from error
 
     @classmethod
     def _resume(cls, saved: Saved, teams: Teams, now: datetime, chance: Random) -> Live:
         version = saved.engine_notes_version
-        notes.refuse_unless(version == notes.VERSION, f"notes of version {version}")
+        if version != notes.VERSION:
+            raise notes.OtherVersion(f"notes of version {version}")
         notes.check(saved.engine_notes, {"plays": notes.whole(1), "game": notes.anything})
         everyone = [*teams["home"], *teams["away"]]
         size = len(FIGURES)
@@ -88,13 +89,14 @@ class Live:
             # Its next second is the one that has just gone.
             until = self._game.until + 1
             self.began_at = now - timedelta(seconds=until)
-        return self._play(max(until, self._game.until))
+        return self.play_to(max(until, self._game.until))
 
     def play_to_the_end(self) -> list[Play]:
         """The whole match at once, for one that is of the past."""
-        return self._play(math.inf)
+        return self.play_to(math.inf)
 
-    def _play(self, until: float) -> list[Play]:
+    def play_to(self, until: float) -> list[Play]:
+        """This many seconds after its start."""
         new = self._game.advance(until)
         for play in new:
             self._box_score.add(play)

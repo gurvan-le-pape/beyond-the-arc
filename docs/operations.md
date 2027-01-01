@@ -104,3 +104,24 @@ scripts/ci/previous-release-check.sh migrate:fix "$prefix" "prod-$released"
 **Staging's season** is 2026, for the 161 clubs of Bourgogne-Franche-Comté and Corse. Its national championships are made of the best first senior teams of these two leagues only, not of the thirteen.
 
 **Cloudflare is not emptied** by this Job, which has none of the three settings `season` takes for it: staging serves no page of a season yet. They are added before one does, or visitors would keep the old pages.
+
+## Playing a match again
+
+The engine has set a match aside, after a fault it has shown to be that match's ([why, and how](./engine.md#a-match-that-cannot-go-on)). Sentry names it. The other matches go on. Never give it a score by hand, nor a forfeit: the next season cannot be made until it is played.
+
+1. Read the fault in Sentry, correct it, and wait until the cluster runs the correction. Played again before, the match would meet the same fault and stay set aside.
+2. Ask the engine to take it up, here match 4217 on staging:
+
+   ```bash
+   export BTA_CLUSTER=staging
+   infra/k8s/tunnel.sh up
+   infra/k8s/k.sh kubectl -n v1 exec deploy/engine -- python -m engine replay 4217
+   ```
+
+   It ends with "Match 4217 is played again.", or says why not: then the match has not changed. An engine that was given no database, as on staging today, refuses too. If it says that no engine took the match up, see that the engine is running, then ask again.
+3. The match is live again, from where it was saved, and takes the time that was left of it. One that never started begins now, and is over at once if its time was three hours ago or more. Read its state until it is `finished`:
+
+   ```bash
+   infra/k8s/k.sh kubectl -n v1 exec database-1 -c postgres -- psql -d btadb -c 'SELECT status, home_score, away_score FROM matches WHERE id = 4217'
+   infra/k8s/tunnel.sh down
+   ```

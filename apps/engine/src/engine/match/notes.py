@@ -18,6 +18,10 @@ class Damaged(Exception):
     """What is saved of a match cannot be one. It is left as it is."""
 
 
+class OtherVersion(Damaged):
+    """Notes this release cannot read: the release is at fault, and not the match."""
+
+
 def refuse_unless(true: bool, what: str) -> None:
     if not true:
         raise Damaged(what)

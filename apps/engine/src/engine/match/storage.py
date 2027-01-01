@@ -46,6 +46,17 @@ class Saved(NamedTuple):
     engine_notes: dict[str, Any]
 
 
+class UnderWay(NamedTuple):
+    """A match that is live, or that was set aside."""
+
+    id: int
+    starts_at: datetime
+    home_team_id: int
+    away_team_id: int
+    # None if nothing is saved of it: a fault in a live match.
+    saved: Saved | None
+
+
 class StoredPlay(NamedTuple):
     """A play as `live_plays` holds it, by the names of its columns, its number and times aside."""
 
@@ -98,8 +109,24 @@ def late(connection: Connection, at: datetime, most: int) -> list[Due]:
     return _scheduled(connection, "starts_at <= %s", (at - LATEST_START,), most)
 
 
+def to_come(connection: Connection, *, but: Collection[int]) -> Due | None:
+    """The last of the matches still to come, other than these and those of their teams."""
+    found = connection.execute(
+        """
+        SELECT id FROM matches
+        WHERE status = 'scheduled' AND NOT EXISTS (
+          SELECT FROM matches AS but WHERE but.id = ANY(%s)
+            AND (matches.home_team_id IN (but.home_team_id, but.away_team_id)
+              OR matches.away_team_id IN (but.home_team_id, but.away_team_id)))
+        ORDER BY starts_at DESC LIMIT 1
+        """,
+        (list(but),),
+    ).fetchone()
+    return _scheduled(connection, "matches.id = %s", found)[0] if found else None
+
+
 def _scheduled(
-    connection: Connection, when: str, times: tuple[datetime, ...], most: int | None = None
+    connection: Connection, when: str, values: tuple, most: int | None = None
 ) -> list[Due]:
     return [
         Due(*row)
@@ -111,18 +138,19 @@ def _scheduled(
             WHERE status = 'scheduled' AND {when}
             ORDER BY starts_at, matches.id LIMIT %s
             """,
-            (*times, most),
+            (*values, most),
         )
     ]
 
 
-def counts(connection: Connection, at: datetime) -> tuple[int, int]:
-    """How many matches are live, and how many are too late to start."""
+def counts(connection: Connection, at: datetime) -> tuple[int, int, int]:
+    """How many matches are live, how many are too late to start, and how many are set aside."""
     return connection.execute(
         """
         SELECT count(*) FILTER (WHERE status = 'live'),
-          count(*) FILTER (WHERE status = 'scheduled' AND starts_at <= %s)
-        FROM matches WHERE status IN ('live', 'scheduled')
+          count(*) FILTER (WHERE status = 'scheduled' AND starts_at <= %s),
+          count(*) FILTER (WHERE status = 'no_result')
+        FROM matches WHERE status IN ('live', 'scheduled', 'no_result')
         """,
         (at - LATEST_START,),
     ).fetchone()
@@ -165,19 +193,40 @@ def rosters(connection: Connection, team_ids: Iterable[int]) -> dict[int, list[P
     return of_team
 
 
-def saved(connection: Connection) -> list[tuple[int, int, Saved]]:
-    """Every live match where it stands, after its two teams."""
+def teams(connection: Connection, matches: Collection[Due | UnderWay]) -> dict[int, Teams]:
+    """The two teams of each match, by its number."""
+    of = rosters(connection, {t for match in matches for t in (match.home_team_id, match.away_team_id)})
+    return {
+        match.id: {"home": of[match.home_team_id], "away": of[match.away_team_id]} for match in matches
+    }
+
+
+def live(connection: Connection) -> list[UnderWay]:
+    """Every live match, where it stands."""
+    return _under_way(connection, "status = 'live'")
+
+
+def under_way(connection: Connection, ids: Collection[int]) -> list[UnderWay]:
+    """These matches, each from where it was saved."""
+    return _under_way(connection, "id = ANY(%s)", (list(ids),))
+
+
+def _under_way(connection: Connection, which: str, values: tuple = ()) -> list[UnderWay]:
     columns = ", ".join(f"live_matches.{name}" for name in Saved._fields)
-    rows = connection.execute(
-        f"""
-        SELECT id, home_team_id, away_team_id, {columns}
-        FROM matches LEFT JOIN live_matches ON match_id = id
-        WHERE status = 'live' ORDER BY id
-        """
-    ).fetchall()
-    if without := [id_ for id_, _, _, match_id, *_ in rows if match_id is None]:
-        raise RuntimeError(f"Live matches of which nothing is saved: {without}.")
-    return [(home, away, Saved(*row)) for _, home, away, *row in rows]
+    return [
+        UnderWay(*match, None if saved[0] is None else Saved(*saved))
+        for *match, saved in (
+            (*row[:4], row[4:])
+            for row in connection.execute(
+                f"""
+                SELECT id, starts_at, home_team_id, away_team_id, {columns}
+                FROM matches LEFT JOIN live_matches ON match_id = id
+                WHERE {which} ORDER BY id
+                """,
+                values,
+            )
+        )
+    ]
 
 
 # Sent whole: one statement for the thousands of rows of a turn.
@@ -304,6 +353,101 @@ def _lists(plays: Sequence[StoredPlay]) -> list[list]:
         for play in plays
     ]
     return [list(field) for field in zip(*rows, strict=True)]
+
+
+def without_result(connection: Connection) -> int:
+    """How many matches are set aside."""
+    return connection.execute("SELECT count(*) FROM matches WHERE status = 'no_result'").fetchone()[0]
+
+
+def set_aside(connection: Connection, ids: Collection[int]) -> None:
+    """What is saved of each stays, for the day it is played again."""
+    if not ids:
+        return
+    written = connection.execute(
+        """
+        UPDATE matches SET status = 'no_result'
+        WHERE id = ANY(%s) AND status IN ('scheduled', 'live')
+        """,
+        (list(ids),),
+    ).rowcount
+    if written != len(ids):
+        raise RuntimeError(f"{len(ids)} matches to set aside, {written} of them not over.")
+    _tell_the_api(connection)
+
+
+def state(connection: Connection, match_id: int) -> str | None:
+    found = connection.execute("SELECT status FROM matches WHERE id = %s", (match_id,)).fetchone()
+    return found and found[0]
+
+
+def why_not_replayed(connection: Connection, match_id: int) -> str | None:
+    """None if it may be played again."""
+    found = connection.execute(
+        """
+        SELECT status, season, (SELECT max(year) FROM seasons)
+        FROM matches JOIN pools ON pools.id = pool_id WHERE matches.id = %s
+        """,
+        (match_id,),
+    ).fetchone()
+    if not found:
+        return "no match has this number."
+    status, season, last = found
+    if status != "no_result":
+        return f"it is {status}, not set aside."
+    if season != last:
+        return f"season {season} is closed, {last} follows it."
+    return None
+
+
+def replay(connection: Connection, ids: Collection[int]) -> None:
+    """Back to what each was before it was set aside: live, or still to play."""
+    written = connection.execute(
+        """
+        UPDATE matches SET status = CASE WHEN EXISTS (
+          SELECT FROM live_matches WHERE match_id = id) THEN 'live' ELSE 'scheduled' END
+        WHERE id = ANY(%s) AND status = 'no_result'
+        """,
+        (list(ids),),
+    ).rowcount
+    if written != len(ids):
+        raise RuntimeError(f"{len(ids)} matches to play again, {written} of them still set aside.")
+    _tell_the_api(connection)
+
+
+def ask_replay(connection: Connection, match_id: int) -> None:
+    """Of the engine that is playing. With none, nobody hears it and nothing is kept of it."""
+    connection.execute("SELECT pg_notify('replay', %s)", (str(match_id),))
+
+
+def hear_replays(connection: Connection) -> None:
+    connection.execute("LISTEN replay")
+
+
+def replays_asked(connection: Connection) -> set[int]:
+    """Since the last time."""
+    return _heard(connection, seconds=0)
+
+
+def say_replays_failed(connection: Connection, ids: Collection[int]) -> None:
+    """To whoever asked for them."""
+    for match_id in ids:
+        connection.execute("SELECT pg_notify('replay_failed', %s)", (str(match_id),))
+
+
+def hear_failed_replays(connection: Connection) -> None:
+    connection.execute("LISTEN replay_failed")
+
+
+def failed_replays(connection: Connection, *, seconds: float) -> set[int]:
+    """Those said to have failed, in that time at most."""
+    return _heard(connection, seconds=seconds)
+
+
+def _heard(connection: Connection, *, seconds: float) -> set[int]:
+    """What is not a number is nobody's."""
+    heard = [note.payload for note in connection.notifies(timeout=seconds, stop_after=1 if seconds else None)]
+    return {int(number) for number in heard if number.isdecimal()}
 
 
 def _tell_the_api(connection: Connection) -> None:

@@ -1,4 +1,4 @@
-"""The two commands, started as the image starts them."""
+"""The commands, started as the image starts them."""
 
 import json
 import re

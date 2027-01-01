@@ -5,7 +5,7 @@ paths: ["apps/engine/**", "fixtures/**"]
 
 # Engine
 
-Two commands. `season`: once a year, by hand, staging first. `match`: all the time. The rules in full: `docs/engine.md`; the site's `/season-rules` page is the visitors' short version of it.
+Two commands. `season`: once a year, by hand, staging first. `match`: all the time; `replay` only asks it for a match again. The rules in full: `docs/engine.md`; the site's `/season-rules` page is the visitors' short version of it.
 
 | Rule | Checked by |
 |---|---|
@@ -15,7 +15,7 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | `season` empties Cloudflare for the site's address only; a failure leaves the season written, and the same command empties it again | `tests/test_cloudflare.py`, `tests/db/test_season.py` |
 | A season is made only from a closed one: every expected fixture once, finished or forfeit; it is the year after, with the same clubs and levels | `tests/db/test_next_season.py`: a match missing, doubled, with an impossible score, live, late, to come, `no_result` |
 | `match` writes only on the connection that holds its lock, never through a pool | import-linter: only `match/lock.py` imports what opens a connection; `tests/db/test_lock.py`: a write on another connection, or after the lock is lost |
-| The lock lost, `match` stops, takes it again, starts from what was committed and never repeats a write from memory | `tests/db/test_match.py`: two engines, the first cut in the middle of a write, at the start of matches and while it writes plays; a commit whose answer is lost |
+| The lock lost, `match` stops, takes it again, starts from what was committed and never repeats a write from memory | `tests/db/test_match.py`: two engines, the first cut in the middle of a write, at the start of matches and while it writes plays; a commit whose answer is lost; `tests/db/test_set_aside.py`: cut between two turns, and at each read |
 | A match starts from one second after its time, in the database's clock, and not once three hours late | `tests/db/test_match.py`: a microsecond on each side of both |
 | A write is a transaction that commits at its end, never one inside another nor one that caught an error | `tests/db/test_database.py` |
 | Teams level at a deciding place: wins, then difference, in the matches between all of them, worked out once and never again among fewer; points scored; then the draw; never an id. The rank shown stays shared, the decision is recorded once, on the new season's row | `tests/test_ranking.py`, on the examples of `fixtures/ranking`: compared once, each criterion, the draw's text, no number favoured; `tests/test_tables.py`: which ties are kept; `tests/db/test_next_season.py`: made again from the stored rows, for a team that is no more and after a new rules version, and no right to change the record |
@@ -24,13 +24,13 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | Fewer shared places down than pools; no place up from the highest division, none down from the lowest | `tests/figures/test_every_championship.py`; the first also in `season/checks.py` |
 | Each summer 24% of the players stop, as many start in the same department, first where the fewest keep a team, and only those without a team at home change club | `tests/test_newcomers.py`, `tests/figures/test_next_season.py` |
 | A team that wins a place up goes up, unless a team of its club is in the way, also when two divisions are cut again | `movement.py` stops the command; `tests/test_movement.py` |
-| A new season never changes a past season; no replay in one | `tests/db/test_next_season.py`: past rows identical before and after; a replay refused, to write |
+| A new season never changes a past season; no replay in one | `tests/db/test_next_season.py`: past rows identical before and after; `tests/db/test_set_aside.py`: a replay refused, its rows unchanged |
 | Nothing runs `season` on a schedule | `contracts`: no CronJob for it in `infra/k8s` |
 | Each batch of plays is written with the score, clock, players on court, statistics and the engine's notes, in one transaction that tells the API | `tests/test_live.py`: stopped at any second, loaded, finished identically; `tests/db/test_match.py`: a whole match read back, a turn undone whole, the API told of each that wrote and of no other |
 | The live row holds fifteen figures for each player, in the order of `docs/live-statistics.json`, which the tests of both programs read | the database allows only fifteen for each player: `apps/api/test/database/live.spec.ts`; the same names in the same order in `player_match_statistics`: `finished.spec.ts`; `tests/test_live.py`, the order, and each figure counted again from the plays |
 | A play is never written before it happened, nor changed | the database refuses it, and dates the writing itself: the engine gives no `written_at`; `live.spec.ts`, as the engine's role |
 | The notes carry a version, which changes with what they hold; a release reads the previous version's notes, or goes out when nothing is being played | `tests/test_notes.py`, on the matches of `tests/notes`; that those are never changed once merged: review |
-| What is saved of a match and cannot be one is refused, named and left as it is | `tests/test_notes.py`, damage at every place of the notes; `tests/db/test_match.py` |
+| What is saved of a match and cannot be one is refused, named and left as it is | `tests/test_notes.py`, damage at every place of the notes; `tests/db/test_set_aside.py` |
 | A match over a minute late is played from now, and the time without an engine is a stoppage: nothing is dated in it | `tests/test_live.py`, each side of the minute; `tests/db/test_match.py` |
 | At the final whistle the match is counted again from its plays, never from the running totals, and must agree before the result is written | `tests/test_result.py`: damaged plays and totals, each refused; `tests/db/test_final_whistle.py`: plays damaged in the database, the saved point kept |
 | The live rows are removed and the finished row written in the same transaction | `tests/db/test_final_whistle.py`: a fault after each statement, a connection cut in the middle with a second engine waiting |
@@ -39,7 +39,7 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | A fixture never changes once written: only the state, score and periods of a match do | `rights.sql`; `apps/api/test/database/matches.spec.ts`, as the engine's role |
 | No loss by default during play: two players always remain | `tests/test_game.py`, a property test: teams of 2 to 12, most shots fouled; the database allows no fewer than four on court, both teams together |
 | A player's fifth foul, or second technical or unsportsmanlike one, is the last; a team's fifth of a period and the next give two free throws; the ball stays with who had it after a technical or unsportsmanlike foul | `tests/test_fouls.py`; `tests/test_game.py`, every foul of 1,500 matches counted again from the plays |
-| Only a failure shown to be local to one match makes it `no_result` while the others play; a shared or unknown failure stops the engine, alerts, and resumes from what was committed; never an automatic replay, an invented result or a forfeit; the saved point is kept | tests: a local fault, a shared fault, to write; alert rule |
+| Only a failure shown to be local to one match makes it `no_result` while the others play; a shared or unknown failure stops the engine, alerts, and resumes from what was committed; never an automatic replay, an invented result or a forfeit; the saved point is kept | `tests/db/test_set_aside.py`: one match refused, damaged or failing, alone or among others; every match, six, or notes of another release; asked again by hand, once, never a forfeit, and failing again; alert rule, to write |
 | Before writing: a club belongs to its championship's league or committee | `tests/test_championships.py`: a Breton club in Alsace |
 | Before writing a result: a player in plays is on one of the two rosters, and on court for the right side | `tests/test_result.py`, `tests/db/test_final_whistle.py`, each with a stranger |
 | Pools of 8 to 12, 13 to 15 only when the division has no other; national ones of ten | `tests/test_pools.py`, `tests/figures/test_every_championship.py` |
