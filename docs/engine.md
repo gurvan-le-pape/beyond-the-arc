@@ -1,6 +1,6 @@
 # The engine
 
-`apps/engine` is the only program that writes, in two commands that share only `src/engine/shared`: `season` prepares a season once a year, run by hand, and `match` plays the matches all the time. This page says why it works the way it does. `match` plays the matches to their result; no stack or cluster gives it a database yet.
+`apps/engine` is the only program that writes, in two commands that share only `src/engine/shared`: `season` prepares a season once a year, run by hand, and `match` plays the matches all the time. This page says why it works the way it does. It grows with them: `match` plays the matches and does not write their result yet, so no stack or cluster gives it a database.
 
 ## Writing
 
@@ -17,7 +17,7 @@ Every five seconds `match` reads the database's time and starts what is due (`ma
 - **A match starts from one second after its time.** Plays are dated in whole seconds after the start, and none may be dated ahead of its writing.
 - **A forfeit is drawn before the start,** with odds that depend on the level of the championship. It is 20-0 against the team that did not come, without a play or a statistic.
 - **Up to a minute late, a match is played from its time.** Later than that, from now: nobody has seen those minutes.
-- **A match three hours late or more does not start.** It can no longer be played live: it is [of the past](#the-matches-of-the-past).
+- **A match three hours late or more does not start.** It can no longer be played live. `match` leaves it as it is, and says how many there are when it takes the lock.
 
 Without `DATABASE_URL`, `match` says so and starts nothing.
 
@@ -36,18 +36,6 @@ The transaction also sends `matches_written` to whoever listens (`NOTIFY`), whic
 **The notes have a version,** apart from the site's (`match/notes.py`). A release reads those of the one before it, so it can go out during matches. `tests/notes` holds matches saved by each version, which are never changed: they must still be played to their end. Changing what the notes hold without a new version fails a test.
 
 **What is saved must be able to be a match.** Notes of an unknown version, a value that cannot be, a player who is not of the two teams or who left without the fouls for it, a score its players did not make: `match` names the match and stops, and leaves what is saved as it is.
-
-## The final whistle
-
-In the turn that ends a match, `match/result.py` counts it again from its plays, read back from the database, whichever engine wrote them. The score of each period and the fifteen figures of each player must be those added up during the match. The plays themselves must be those of a match: as many as were written, the clock never going back, each score following from the one before, everyone named on court and for the right side, the last period over and not level. This is also where a player of neither team is refused: in the one row of a finished match, the database does not know who the players are.
-
-If all of it agrees, the same transaction writes the result, [every play in one row](match-plays.md) and a line for each player who came on, and removes the live row and its plays. A reader sees the match live or finished, never both and never neither. If anything disagrees, nothing of that turn is written, and `match` names the match and stops: a result that is not sure is not published, and the last saved point stays.
-
-## The matches of the past
-
-A match whose time went by three hours ago or more, with no engine to play it, is played whole by the same play, with the same chance of a forfeit (`match/catch_up.py`). It goes from `scheduled` to over in one transaction, without ever being live, and keeps its date. This is how the matches of a long stop, or those of a season written after it began, get their results.
-
-**The live matches come first.** A turn writes and commits them. Then, while more than a second is left of its five, it plays the past in batches of 20, the oldest first, each in a transaction of its own. An engine cut in the middle of a batch leaves none of it, and the next one reads what is left to play: there is no list to keep. On this project's computer, with 200 matches live, a batch takes 0.2 s and 2,000 late matches less than half a minute, and the live write is as quick as without them. In one transaction with 200 late matches it would take almost two seconds more, and a fault in the past would undo the present. On a full weekend there may be no time left for hours: the past waits.
 
 ## The play
 

@@ -7,28 +7,91 @@ import socket
 import threading
 import time
 from datetime import timedelta
+from itertools import groupby
+from random import Random
 
 import psycopg
 import pytest
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
-from tests.db.playing import (
-    FAST,
-    MISSING,
-    NO_FORFEIT,
-    PLAYED,
-    Always,
-    begun,
-    check_every_live_match,
-    holder,
-    make_due,
-    row,
-    rows,
-    states,
-    wait_until,
-)
 
-from engine.match import lock, notes, storage
+from engine.match import live, lock, notes, storage
 from engine.match.turns import Turns
+from engine.season import cloudflare
+from engine.season import command as season
+
+PATIENCE = 20
+# Nobody is ever missing, or always.
+PLAYED, MISSING = 1.0, 0.0
+
+
+class Always(Random):
+    """Draws that always give the same number, and sides in turn."""
+
+    def __init__(self, drawn):
+        super().__init__(0)
+        self.drawn = drawn
+        self.sides = 0
+
+    def random(self):
+        return self.drawn
+
+    def choice(self, sides):
+        self.sides += 1
+        return sides[self.sides % 2]
+
+
+@pytest.fixture
+def owner(clubs, monkeypatch):
+    """The owner's connection to a season whose matches are all far ahead. `changes` lists every
+    change of a match's state that was committed, and the connection it came by."""
+    monkeypatch.setattr(cloudflare, "empty", lambda: None)
+    season.run(2026, committees=["04", "05"], national=False, dry_run=False)
+    clubs.execute("UPDATE matches SET starts_at = now() + interval '1 day'")
+    clubs.execute("""
+        CREATE TABLE changes (match_id integer, was text, became text, pid integer);
+        CREATE FUNCTION keep_change() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER AS $$
+        BEGIN
+          INSERT INTO changes VALUES (NEW.id, OLD.status, NEW.status, pg_backend_pid());
+          RETURN NULL;
+        END $$;
+        CREATE TRIGGER changes AFTER UPDATE OF status ON matches
+          FOR EACH ROW EXECUTE FUNCTION keep_change()""")
+    return clubs
+
+
+def make_due(owner, *ids, ago="10 seconds"):
+    owner.execute(
+        "UPDATE matches SET starts_at = now() - %s::interval WHERE id = ANY(%s)", (ago, list(ids))
+    )
+
+
+def rows(owner, query):
+    return owner.execute(query).fetchall()
+
+
+def states(owner, *ids):
+    return dict(
+        owner.execute("SELECT id, status FROM matches WHERE id = ANY(%s)", (list(ids),)).fetchall()
+    )
+
+
+def wait_until(true, engine=None):
+    deadline = time.monotonic() + PATIENCE
+    while not true():
+        if time.monotonic() > deadline or (engine and engine.process.poll() is not None):
+            raise AssertionError(f"it never came: {engine.stop() if engine else ''}")
+        time.sleep(0.02)
+
+
+def holder(owner):
+    """The connection that holds the lock, if one does."""
+    found = owner.execute(
+        "SELECT pid FROM pg_locks WHERE locktype = 'advisory' AND objid = %s AND granted"
+        " AND database = (SELECT oid FROM pg_database WHERE datname = current_database())",
+        (lock.KEY,),
+    ).fetchone()
+    return found and found[0]
+
 
 # What is due
 
@@ -94,7 +157,7 @@ def test_a_forfeit_is_20_0_against_the_team_missing_and_nothing_else(owner):
         assert rows(owner, f"SELECT count(*) FROM {table}") == [(0,)]
 
 
-def test_a_match_too_late_to_start_is_not_played_live_and_is_counted(owner):
+def test_a_match_too_late_to_start_is_left_as_it_is_and_counted(owner):
     make_due(owner, 1, ago="4 hours")
     with lock.connect() as engine:
         Turns(engine, Always(PLAYED)).take()
@@ -124,6 +187,63 @@ def test_a_match_that_left_scheduled_meanwhile_undoes_the_whole_start(owner, mon
 # What is written of a match being played
 
 
+@pytest.fixture
+def clock(monkeypatch):
+    """The time the engine reads, moved by the test, and never ahead of the real one: the
+    database refuses a play that has not happened. No match is late for it."""
+    monkeypatch.setattr(live, "LATE_SECONDS", 10**6)
+
+    class Clock:
+        now = None
+
+        def after(self, seconds):
+            self.now += timedelta(seconds=seconds)
+
+    clock = Clock()
+    monkeypatch.setattr(storage, "now", lambda _: clock.now)
+    return clock
+
+
+def begun(owner, clock, *ids):
+    """These matches began two hours and a half ago, and the engine's clock with them."""
+    make_due(owner, *ids, ago="150 minutes")
+    [(clock.now,)] = rows(owner, "SELECT min(starts_at) FROM matches WHERE starts_at < now()")
+
+
+def row(owner, match_id):
+    return owner.execute(
+        f"SELECT {', '.join(storage.Saved._fields)} FROM live_matches WHERE match_id = %s", (match_id,)
+    ).fetchone()
+
+
+def check_every_live_match(owner):
+    """Its plays are numbered from 1 without a hole, as many as the notes say, the score after
+    the last one is the row's, and none is dated after it was written."""
+    saved = rows(owner, """
+        SELECT match_id, (engine_notes ->> 'plays')::integer, home_score, away_score
+        FROM live_matches ORDER BY match_id""")
+    assert [(id_,) for id_, *_ in saved] == rows(
+        owner, "SELECT id FROM matches WHERE status = 'live' ORDER BY id"
+    )
+    plays = {
+        id_: list(of)
+        for id_, of in groupby(
+            rows(owner, """
+                SELECT match_id, number, home_score, away_score, occurred_at, written_at
+                FROM live_plays ORDER BY match_id, number"""),
+            key=lambda play: play[0],
+        )
+    }
+    for id_, count, *score in saved:
+        of = plays.pop(id_)
+        assert [number for _, number, *_ in of] == list(range(1, count + 1))
+        assert list(of[-1][2:4]) == score
+        dates = [play[4] for play in of]
+        assert dates == sorted(set(dates))
+        assert all(play[4] <= play[5] for play in of)
+    assert not plays
+
+
 def test_a_match_starts_with_its_row_and_its_tip_off_in_the_same_commit(owner):
     make_due(owner, 1, 2)
     with lock.connect() as engine:
@@ -136,6 +256,51 @@ def test_a_match_starts_with_its_row_and_its_tip_off_in_the_same_commit(owner):
         (1, "tip_off", 1, 600, True), (2, "tip_off", 1, 600, True),
     ]
     assert rows(owner, "SELECT DISTINCT cardinality(on_court) FROM live_matches") == [(10,)]
+
+
+def test_a_whole_match_is_written_as_it_was_played(owner, clock, monkeypatch):
+    begun(owner, clock, 1)
+    written = []
+    write_plays = storage.write_plays
+
+    def noted(connection, plays):
+        written.extend(plays)
+        write_plays(connection, plays)
+
+    monkeypatch.setattr(storage, "write_plays", noted)
+    with lock.connect() as engine:
+        turns = Turns(engine, Always(PLAYED))
+        clock.after(1)
+        turns.take()
+        while not turns._playing[0].over:
+            clock.after(20)
+            turns.take()
+        ended = row(owner, 1)
+        clock.after(60)
+        turns.take()
+
+    check_every_live_match(owner)
+    # Once over it waits as it is, its plays complete.
+    assert row(owner, 1) == ended
+    stored = rows(owner, """
+        SELECT number, kind, side, player_id, other_player_id, x_cm, y_cm, period, clock_seconds,
+          home_score, away_score, occurred_at FROM live_plays ORDER BY number""")
+    assert stored == [
+        (
+            number, play.kind, play.side,
+            play.player and play.player.id, play.other and play.other.id,
+            *(play.place or (None, None)),
+            play.period, play.clock_seconds, play.home_score, play.away_score,
+            began_at + timedelta(milliseconds=play.after_ms),
+        )
+        for _, number, began_at, play in written
+    ]
+    # Everybody a play names is of one of the two teams.
+    assert rows(owner, """
+        SELECT count(*) FROM live_plays JOIN matches ON id = match_id
+        CROSS JOIN LATERAL (VALUES (player_id), (other_player_id)) AS named (player)
+        WHERE player IS NOT NULL AND player NOT IN (
+          SELECT r.player_id FROM registrations r WHERE team_id IN (home_team_id, away_team_id))""") == [(0,)]
 
 
 def test_an_engine_goes_on_from_what_the_last_one_saved(owner, clock):
@@ -243,6 +408,12 @@ def test_the_api_is_told_of_every_turn_that_wrote_and_of_no_other(owner, clock, 
 
 # Two engines, each a process of its own
 
+FAST = "from engine.match import command\ncommand.TICK_SECONDS = 0.1\n"
+# No forfeit, whatever is drawn.
+NO_FORFEIT = (
+    "from engine.shared import settings\n"
+    "settings.FORFEIT_ODDS.update(dict.fromkeys(settings.FORFEIT_ODDS, 0))\n"
+)
 # Says it is in the middle of its write, and goes on with it two seconds later.
 HALFWAY = (
     "import time\n"
