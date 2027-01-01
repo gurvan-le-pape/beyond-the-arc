@@ -262,29 +262,27 @@ def test_a_second_player_is_a_teammate_for_an_assist_and_an_opponent_otherwise(p
     assert seen.keys() >= {*MADE, *GIVEN, *OFFENSIVE_FOULS, *DEFENSIVE_FOULS, "steal", "blocked_shot"}
 
 
-def left_to_shoot(one, left, loose):
-    """The shot clock after a play, from the one before it. `loose` is the last miss, block or
-    free throw."""
-    if one.kind in MADE | dict.fromkeys(LOST | OFFENSIVE_FOULS | {"steal", "defensive_rebound"}):
-        return 24
-    if one.kind == "free_throw_made":
+def left_to_shoot(one, after, left, loose):
+    """The shot clock once the play is over, from what was left at that moment. `after` is the
+    next play, and `loose` the last miss, block or free throw."""
+    gone = LOST | OFFENSIVE_FOULS | {"steal", "defensive_rebound", "free_throw_made"}
+    if one.kind in MADE or one.kind in gone:
         return 24
     if one.kind == "offensive_rebound":
         return left if loose == "blocked_shot" else 14
-    if one.kind in DEFENSIVE_FOULS:
-        return max(14, left)
-    return 24 if one.kind in ("inbound", "technical_foul") else left
+    # The inbound after a technical foul tells whose it was: the ball stays where it was.
+    by_the_defence = one.kind == "technical_foul" and after and after.side != one.side
+    return max(14, left) if one.kind in DEFENSIVE_FOULS or by_the_defence else left
 
 
 def test_nobody_has_the_ball_longer_than_the_shot_clock_allows(played):
     """The clock worked out again from the plays: it runs out exactly when it is called."""
-    ran_out, blocks_recovered = 0, 0
+    ran_out, blocks_recovered, inbounds = 0, 0, Counter()
     for match in played:
         for number, plays in enumerate(by_period(match), 1):
+            told = [one for one in plays if one.kind not in NEUTRAL - {"technical_foul"}]
             left, loose, before = 24, None, length(number) - 1
-            for one in plays:
-                if one.kind in ("tip_off", "quarter_end", "substitution", "timeout"):
-                    continue
+            for one, after in zip(told, [*told[1:], None], strict=True):
                 # Nobody has the ball between a shot that touched the rim and its rebound.
                 if loose in MISSED - {"blocked_shot"} | {"free_throw_missed"}:
                     left = 24
@@ -294,9 +292,12 @@ def test_nobody_has_the_ball_longer_than_the_shot_clock_allows(played):
                 assert left == 0 if called else left > 0, (one, left)
                 ran_out += called
                 blocks_recovered += one.kind == "offensive_rebound" and loose == "blocked_shot"
-                left = left_to_shoot(one, left, loose)
+                inbounds[left] += one.kind == "inbound"
+                left = left_to_shoot(one, after, left, loose)
                 loose = one.kind if one.kind in MISSED | FREE_THROWS else None
     assert ran_out > 50 and blocks_recovered > 100
+    # A new attack, a foul by the defence, a technical foul by the side that keeps the ball.
+    assert inbounds.keys() >= {24, 14} and min(inbounds) < 14
 
 
 def test_a_side_in_a_hurry_shoots_while_it_can():

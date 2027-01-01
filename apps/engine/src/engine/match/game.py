@@ -200,7 +200,7 @@ class Game:
             self._at_the_line = who.player, given
             self._wait(FREE_THROW_SECONDS)
             return
-        self._set_shot_clock(kind)
+        self._set_shot_clock(kind, side)
         if kind in _BALL_TO_THE_OTHER:
             self._attacker = OPPONENT[self._attacker]
         if kind in MADE_SHOTS:
@@ -228,6 +228,7 @@ class Game:
         self._at_the_line = None
         if made:
             self._attacker = OPPONENT[self._attacker]
+            self._shot_clock = SHOT_CLOCK
             self._enter("dead_ball")
         else:
             self._let_rebound(off_the_rim=True)
@@ -252,14 +253,15 @@ class Game:
         self._shot_clock -= seconds
         self._run_clocks(seconds)
 
-    def _set_shot_clock(self, kind: str) -> None:
-        if kind in _BALL_TO_THE_OTHER or kind in ("technical_foul", "inbound"):
+    def _set_shot_clock(self, kind: str, side: Side) -> None:
+        """What the next attack has. An inbound changes nothing: what stopped the play did."""
+        if kind in _BALL_TO_THE_OTHER:
             self._shot_clock = SHOT_CLOCK
         elif kind in MISSED_SHOTS or kind == "blocked_shot":
             self._let_rebound(off_the_rim=kind in MISSED_SHOTS)
         elif kind == "offensive_rebound" and self._off_the_rim:
             self._shot_clock = SHOT_CLOCK_KEPT_BALL
-        elif kind in DEFENSIVE_FOULS:
+        elif kind in DEFENSIVE_FOULS or kind == "technical_foul" and side != self._attacker:
             self._shot_clock = max(SHOT_CLOCK_KEPT_BALL, self._shot_clock)
 
     def _let_rebound(self, *, off_the_rim: bool) -> None:
