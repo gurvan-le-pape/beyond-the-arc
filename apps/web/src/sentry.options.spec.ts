@@ -17,6 +17,11 @@ describe("sentryOptions", () => {
         events.push(event);
         return null;
       },
+      // Sentry also counts the events dropped here, and would send that count over the network.
+      transport: () => ({
+        send: () => Promise.resolve({}),
+        flush: () => Promise.resolve(true),
+      }),
     });
 
     onRequestError(
@@ -38,5 +43,6 @@ describe("sentryOptions", () => {
     expect(events).toHaveLength(1);
     expect(events[0]?.user?.ip_address).toBeUndefined();
     expect(events[0]?.request).toEqual({ method: "GET" });
+    expect(events[0]?.contexts?.nextjs?.request_path).toBe("/en");
   });
 });
