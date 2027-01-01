@@ -5,4 +5,7 @@ module.exports = {
   },
   testEnvironment: "node",
   testMatch: ["<rootDir>/test/**/*.spec.ts"],
+  // With --coverage, for Sonar: it reads paths from the top of the repository.
+  collectCoverageFrom: ["src/**/*.ts"],
+  coverageReporters: [["lcovonly", { projectRoot: "../.." }]],
 };

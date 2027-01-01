@@ -3,6 +3,7 @@
 
 -r requirements.txt
 
+coverage==7.18.0
 import-linter==2.18
 pytest==9.2.0
 ruff==0.17.8
