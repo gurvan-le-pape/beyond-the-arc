@@ -282,7 +282,51 @@ def documents(root):
     return problems
 
 
-RULES = (tool_versions, node_version, image_digests, local_stack, runner_limits, engine_pins, load_tests, scheduled_season, documents)
+ALERTS = "docs/operations.md"
+# The line that makes an item of a list an alert rule: in Grafana's, the query that decides, in
+# Prometheus', its name.
+ALERT = re.compile(r"""([\s-]*)["']?(?:condition|alert)["']?: .*""")
+# What holds rules. One laid out another way must not pass unread.
+ALERT_FILE = re.compile(r"""^\s*["']?kind["']?: *["']?PrometheusRule|^["']?groups["']?:""", re.M)
+
+
+def _alert_rules(text):
+    """(line number, text) of each alert rule of a YAML file."""
+    of = text.splitlines()
+    for number, line in enumerate(of):
+        if not (found := ALERT.fullmatch(line)):
+            continue
+        depth = len(found[1])
+        first, last = number, number + 1
+        # The dash of its item, however many spaces follow it.
+        while first and not re.match(rf"(?= *-)[ -]{{{depth}}}[^ ]", of[first]):
+            first -= 1
+        while last < len(of) and (not of[last].strip() or of[last].startswith(" " * depth)):
+            last += 1
+        yield first + 1, "\n".join(of[first:last])
+
+
+def alert_links(root):
+    """Every alert links to its section of docs/operations.md."""
+    problems = []
+    folders = ("docker/config", "infra/k8s")
+    for name in tracked(root, *(f"{folder}/*.{end}" for folder in folders for end in ("yml", "yaml"))):
+        text = (root / name).read_text()
+        rules = list(_alert_rules(text))
+        named = re.findall(r"""\b(?:condition|alert)["']?:""", re.sub(r"^\s*#.*", "", text, flags=re.M))
+        if ALERT_FILE.search(text) and (not rules or len(named) > len(rules)):
+            problems.append(f"{name} has alert rules that cannot be read: give each key a line of its own")
+        for number, rule in rules:
+            link = re.search(r"""^[\s-]*runbook_url: *["']?([^\s"']+)""", rule, re.M)
+            path, _, anchor = link[1].partition("#") if link else ("", "", "")
+            if not path.endswith(f"/blob/main/{ALERTS}"):
+                problems.append(f"{name}:{number} is an alert without a link to {ALERTS}")
+            elif anchor not in _headings((root / ALERTS).read_text()):
+                problems.append(f"{name}:{number} is an alert that links to #{anchor}, which {ALERTS} does not have")
+    return problems
+
+
+RULES = (tool_versions, node_version, image_digests, local_stack, runner_limits, engine_pins, load_tests, scheduled_season, alert_links, documents)
 
 
 def main():

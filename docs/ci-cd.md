@@ -85,7 +85,7 @@ The checks that no application's own job can make, with the full git history. As
 
 #### What the files must agree on
 
-`scripts/ci/contracts.py`, one function per rule: a package that `web` and `api` both name has one version, Node is `.nvmrc`'s everywhere, every image carries its digest, every service of the local stack has `init: true` and a share of its 6 processors, every job of `ci.yml` first checks the limits of its runner, the engine's packages are pinned with `==`, no workflow names k6, no CronJob of `infra/k8s` names the engine's `season`, a merged migration of `apps/api` is never edited (pull requests only), and the links, paths and `make` targets that the documents name exist. It runs locally in a second: `python3 scripts/ci/contracts.py`.
+`scripts/ci/contracts.py`, one function per rule: a package that `web` and `api` both name has one version, Node is `.nvmrc`'s everywhere, every image carries its digest, every service of the local stack has `init: true` and a share of its 6 processors, every job of `ci.yml` first checks the limits of its runner, the engine's packages are pinned with `==`, no workflow names k6, no CronJob of `infra/k8s` names the engine's `season`, every alert rule links to a heading of `docs/operations.md`, a merged migration of `apps/api` is never edited (pull requests only), and the links, paths and `make` targets that the documents name exist. It runs locally in a second: `python3 scripts/ci/contracts.py`.
 
 A document may name a file before it exists only if `PLANNED` lists it, and that entry fails once the file is there. The PostgreSQL that CI starts is named once, in `scripts/ci/.postgres-image`.
 

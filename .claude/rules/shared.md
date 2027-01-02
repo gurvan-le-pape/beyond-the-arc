@@ -24,7 +24,7 @@ paths: ["apps/**", "fixtures/**", "docs/**", "docker/**", "infra/**", "e2e/**", 
 | No client address, personal data or request body in logs, metric labels or Sentry | `apps/web/src/sentry.options.spec.ts` for the site's reports; `apps/api/test/app.spec.ts` for the API's logs and reports (caller's address, headers, cookies, query, body); `apps/engine/tests/test_commands.py` for the engine's. An error's own message is covered in none: an address checks its input before the database sees it, review |
 | A document's links, file paths and `make` targets exist | `contracts`; a file named before it exists is in `PLANNED` (`scripts/ci/contracts.py`) |
 | Cloudflare is emptied by the cluster (after each sync, at the end of `season`), never from CI or by hand | review |
-| Every alert links to its section of `docs/operations.md` | `contracts`, to write: a dead alert link |
+| Every alert links to its section of `docs/operations.md` | `contracts`: an alert rule without a link, or to a heading that does not exist |
 
 ## Read in review, no machine checks them
 
