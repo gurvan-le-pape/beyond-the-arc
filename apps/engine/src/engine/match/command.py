@@ -6,7 +6,7 @@ import time
 from contextlib import closing
 from random import Random
 
-from engine.match import STOP, catch_up, lock, storage
+from engine.match import STOP, lock, storage
 from engine.match.lock import Connection
 from engine.match.turns import Turns
 from engine.shared.status import Status
@@ -64,30 +64,30 @@ def _take_turns(status: Status) -> None:
 
 def _play(connection: Connection, status: Status) -> None:
     """Until asked to stop."""
-    chance = Random()
-    turns = Turns(connection, chance)
+    turns = Turns(connection, Random())
     with lock.transaction(connection):
-        live, too_late = storage.counts(connection, storage.now(connection))
+        live, too_late, aside = storage.counts(connection, storage.now(connection))
     logger.info(
-        "Match: this engine plays. %s matches live, %s of the past to play when there is time.",
-        live, too_late,
+        "Match: this engine plays. %s matches live, %s of the past to play when there is time,"
+        " %s set aside without a result.",
+        live, too_late, aside,
     )
     while True:
         began = time.monotonic()
         turns.take()
         status.beat()
-        _play_the_past(connection, chance, until=began + TICK_SECONDS - SECONDS_FOR_A_BATCH)
+        _play_the_past(turns, until=began + TICK_SECONDS - SECONDS_FOR_A_BATCH)
         if _asked_to_stop(TICK_SECONDS - (time.monotonic() - began)):
             return
 
 
-def _play_the_past(connection: Connection, chance: Random, *, until: float) -> None:
+def _play_the_past(turns: Turns, *, until: float) -> None:
     """Once the matches being played are written, and as long as the next turn is not near."""
     played = 0
-    while time.monotonic() < until and (batch := catch_up.play_batch(connection, chance)):
+    while time.monotonic() < until and (batch := turns.take_past()):
         played += batch
     if played:
-        logger.info("Match: %s matches of the past are over.", played)
+        logger.info("Match: %s matches of the past are over or set aside.", played)
 
 
 def _asked_to_stop(seconds: float) -> bool:

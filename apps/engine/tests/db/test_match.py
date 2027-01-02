@@ -1,7 +1,6 @@
 """The `match` command on a season of two small departments, as the engine's role."""
 
 import contextlib
-import json
 import os
 import socket
 import threading
@@ -27,7 +26,7 @@ from tests.db.playing import (
     wait_until,
 )
 
-from engine.match import lock, notes, storage
+from engine.match import lock, storage
 from engine.match.turns import Turns
 
 # What is due
@@ -101,7 +100,7 @@ def test_a_match_too_late_to_start_is_not_played_live_and_is_counted(owner):
         counted = storage.counts(engine, storage.now(engine))
 
     assert states(owner, 1) == {1: "scheduled"}
-    assert counted == (0, 1)
+    assert counted == (0, 1, 0)
 
 
 def test_a_match_that_left_scheduled_meanwhile_undoes_the_whole_start(owner, monkeypatch):
@@ -164,42 +163,6 @@ def test_an_engine_goes_on_from_what_the_last_one_saved(owner, clock):
     )
     # Half an hour without an engine, and nothing dated in it.
     assert stopped_at < back_at - timedelta(seconds=1800) < back_at - timedelta(seconds=1) <= first
-
-
-def test_damaged_notes_stop_the_engine_and_stay_as_they_are(owner, clock):
-    begun(owner, clock, 1, 2)
-    with lock.connect() as engine:
-        turns = Turns(engine, Always(PLAYED))
-        for _ in range(5):
-            clock.after(50)
-            turns.take()
-    for damage in (
-        "engine_notes = json_build_object('plays', 3)",
-        "engine_notes_version = 99",
-        "clock_seconds = clock_seconds + 1",
-    ):
-        before = row(owner, 2)
-        owner.execute(f"UPDATE live_matches SET {damage} WHERE match_id = 2")
-        damaged = [row(owner, 1), row(owner, 2)]
-        chance = Always(PLAYED)
-        with lock.connect() as engine, pytest.raises(notes.Damaged, match="Match 2 cannot go on"):
-            Turns(engine, chance)
-        left = [row(owner, 1), row(owner, 2)]
-        assert left == damaged
-        owner.execute(
-            "UPDATE live_matches SET clock_seconds = %s, engine_notes_version = %s, engine_notes = %s::json"
-            " WHERE match_id = 2",
-            (before[1], before[7], json.dumps(before[8])),
-        )
-    with lock.connect() as engine:
-        Turns(engine, Always(PLAYED))
-
-
-def test_a_live_match_of_which_nothing_is_saved_stops_the_engine(owner):
-    owner.execute("UPDATE matches SET status = 'live' WHERE id = 7")
-    chance = Always(PLAYED)
-    with lock.connect() as engine, pytest.raises(RuntimeError, match=r"nothing is saved: \[7\]"):
-        Turns(engine, chance)
 
 
 def test_a_live_row_gone_meanwhile_undoes_the_whole_turn(owner, clock):

@@ -73,6 +73,21 @@ def row(owner, match_id):
     ).fetchone()
 
 
+LIVE, OVER = ("live_matches", "live_plays"), ("match_plays", "player_match_statistics")
+
+
+def everything(owner, match_id):
+    """All that the database holds of a match."""
+    of_match = {
+        table: owner.execute(
+            f"SELECT to_jsonb(t) FROM {table} t WHERE match_id = %s ORDER BY 1", (match_id,)
+        ).fetchall()
+        for table in (*LIVE, *OVER)
+    }
+    fixture = owner.execute("SELECT to_jsonb(m) FROM matches m WHERE id = %s", (match_id,)).fetchone()
+    return of_match | {"matches": fixture}
+
+
 def check_every_live_match(owner):
     """Its plays are numbered from 1 without a hole, as many as the notes say, the score after
     the last one is the row's, and none is dated after it was written."""

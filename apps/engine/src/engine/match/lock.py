@@ -25,6 +25,11 @@ class LockNotHeld(Exception):
     """This connection may not write: another engine may be playing."""
 
 
+class Refused(Exception):
+    """The database refuses what was written: a value, or a row, that it does not allow. The
+    transaction is undone."""
+
+
 class ConnectionLost(Exception):
     """The database cannot be reached any more, and the lock went with the connection.
 
@@ -50,13 +55,24 @@ def connect() -> Connection | None:
     return None
 
 
+def connect_to_read() -> Connection:
+    """For a command that only reads, and asks: `transaction` refuses it, and so does the
+    database whatever it would write."""
+    connection = _connect()
+    connection.execute("SET default_transaction_read_only = on")
+    return connection
+
+
 @contextmanager
-def transaction(connection: Connection) -> Iterator[None]:
+def transaction(connection: Connection, *, undo: bool = False) -> Iterator[None]:
     """A transaction of `shared/database.py`, refused on a connection that does not hold the lock."""
-    with _lost_if_closed(connection), _transaction(connection):
-        if not _holds(connection):
-            raise LockNotHeld
-        yield
+    try:
+        with _lost_if_closed(connection), _transaction(connection, undo=undo):
+            if not _holds(connection):
+                raise LockNotHeld
+            yield
+    except (psycopg.IntegrityError, psycopg.DataError) as error:
+        raise Refused(str(error)) from error
 
 
 @contextmanager

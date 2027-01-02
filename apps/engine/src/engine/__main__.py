@@ -40,6 +40,8 @@ def _arguments() -> argparse.Namespace:
         action="store_false",
         help="no national championships, for committees with too few teams to fill them",
     )
+    replay = commands.add_parser("replay", help="play again a match that was set aside")
+    replay.add_argument("match", type=int, help="its number")
     return parser.parse_args()
 
 
@@ -71,6 +73,10 @@ def main() -> None:
             )
         except KeyboardInterrupt:
             raise SystemExit("Season: stopped. Run it again: it says if the season was written.") from None
+    elif arguments.command == "replay":
+        from engine.match import replay
+
+        replay.run(arguments.match)
     else:
         from engine.match import command as match
 

@@ -7,11 +7,14 @@ import psycopg
 import pytest
 from tests.db.playing import (
     FAST,
+    LIVE,
     NO_FORFEIT,
+    OVER,
     PLAYED,
     Always,
     begun,
     check_every_live_match,
+    everything,
     holder,
     row,
     rows,
@@ -20,23 +23,11 @@ from tests.db.playing import (
 )
 from tests.sample import figures
 
-from engine.match import lock, notes, storage
+from engine.match import lock, storage
+from engine.match.live import Live
 from engine.match.turns import Turns
 
-LIVE, OVER = ("live_matches", "live_plays"), ("match_plays", "player_match_statistics")
 CHANGES = "SELECT match_id, was, became FROM changes WHERE became <> 'live' ORDER BY 1"
-
-
-def everything(owner, match_id):
-    """All that the database holds of a match."""
-    of_match = {
-        table: owner.execute(
-            f"SELECT to_jsonb(t) FROM {table} t WHERE match_id = %s ORDER BY 1", (match_id,)
-        ).fetchall()
-        for table in (*LIVE, *OVER)
-    }
-    fixture = owner.execute("SELECT to_jsonb(m) FROM matches m WHERE id = %s", (match_id,)).fetchone()
-    return of_match | {"matches": fixture}
 
 
 def play_to_the_end(owner, clock, turns, *ids):
@@ -59,14 +50,15 @@ def play_until_it_fails(owner, clock, turns, fault):
 def test_a_whole_match_is_kept_as_it_was_played(owner, clock, monkeypatch):
     begun(owner, clock, 1)
     written = []
-    write_plays = storage.write_plays
+    advance = Live.advance
 
-    def noted(connection, plays):
+    def noted(match, now):
         check_every_live_match(owner)
-        written.extend(play for *_, play in plays)
-        write_plays(connection, plays)
+        new = advance(match, now)
+        written.extend(new)
+        return new
 
-    monkeypatch.setattr(storage, "write_plays", noted)
+    monkeypatch.setattr(Live, "advance", noted)
     with lock.connect() as engine:
         turns = Turns(engine, Always(PLAYED))
         clock.after(1)
@@ -160,7 +152,7 @@ def test_a_fault_anywhere_in_the_final_write_leaves_the_match_live(owner, clock,
     ],
 )
 def test_a_match_its_plays_do_not_make_is_not_written_and_keeps_its_saved_point(
-    owner, clock, damage, what
+    owner, clock, caplog, damage, what
 ):
     begun(owner, clock, 1)
     with lock.connect() as engine:
@@ -169,11 +161,16 @@ def test_a_match_its_plays_do_not_make_is_not_written_and_keeps_its_saved_point(
             clock.after(20)
             turns.take()
         owner.execute(damage)
-        before, why = play_until_it_fails(owner, clock, turns, notes.Damaged)
-    assert why.startswith("Match 1 cannot end: ")
-    assert what in why
-    assert everything(owner, 1) == before
+        while states(owner, 1) == {1: "live"}:
+            before = everything(owner, 1)
+            clock.after(20)
+            turns.take()
+    after = everything(owner, 1)
     assert before["matches"][0]["status"] == "live"
+    before["matches"][0]["status"] = "no_result"
+    assert after == before
+    assert "Match 1 cannot end: " in caplog.text
+    assert what in caplog.text
 
 
 def test_only_a_match_in_the_state_it_was_read_in_is_finished(owner, clock):
@@ -283,7 +280,7 @@ def test_a_match_taken_up_by_another_engine_is_counted_over_both(owner, clock):
 def test_a_match_already_over_when_an_engine_takes_it_up_gets_its_result(owner, clock, monkeypatch):
     begun(owner, clock, 1)
     with monkeypatch.context() as held, lock.connect() as engine:
-        held.setattr(Turns, "_finish", lambda *_: None)
+        held.setattr(Live, "over", property(lambda _: False))
         turns = Turns(engine, Always(PLAYED))
         while not rows(owner, "SELECT FROM live_matches WHERE engine_notes -> 'game' ->> 'over' = 'true'"):
             clock.after(20)
