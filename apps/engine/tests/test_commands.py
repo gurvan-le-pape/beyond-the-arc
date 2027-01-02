@@ -19,6 +19,10 @@ def test_match_says_it_is_up_and_stops_when_asked(start, sentry):
     status, body = engine.get("/metrics")
     assert status == 200
     assert "python_info" in body
+    # Given no database, it says nothing of the matches: a zero would say that all is well.
+    assert "engine_playing 0.0" in body
+    assert "engine_behind_seconds" not in body
+    assert "engine_live_matches" not in body
     assert engine.get("/anything")[0] == 404
 
     code, logs = engine.stop()
@@ -164,6 +168,33 @@ def test_a_failed_start_is_reported(start, sentry):
     assert "Address already in use" in sentry.received[0]
     assert '"release":"a-commit"' in sentry.received[0]
     assert '"environment":"development"' in sentry.received[0]
+
+
+def test_in_production_a_fault_of_the_matches_is_reported_once(start, sentry):
+    engine = start(
+        "match",
+        "import os\n"
+        "os.environ |= {'SENTRY_ENVIRONMENT': 'production', 'DATABASE_URL': 'not-asked'}\n"
+        "from engine.match import command\n"
+        "def broken(_):\n"
+        "    raise ValueError('planted fault')\n"
+        "command._take_turns = broken",
+    )
+    code, _ = engine.wait()
+
+    assert code == 1
+    assert len(sentry.received) == 1
+    for text in ("planted fault", '"environment":"production"', '"release":"a-commit"'):
+        assert text in sentry.received[0]
+
+
+def test_it_says_that_without_an_address_no_fault_is_reported(start):
+    engine = start("match", "import os\ndel os.environ['SENTRY_DSN']")
+    engine.wait_until_up()
+    code, logs = engine.stop()
+
+    assert code == 0
+    assert "Without SENTRY_DSN, no fault is reported." in logs
 
 
 def test_a_fault_is_reported_without_anything_about_the_caller(start, sentry):

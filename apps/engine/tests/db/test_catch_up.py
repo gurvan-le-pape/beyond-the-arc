@@ -132,7 +132,7 @@ def test_without_time_left_the_past_waits(owner, start):
     assert states(owner, 1) == {1: "scheduled"}
     code, logs = engine.stop()
     assert code == 0
-    assert "1 of the past to play when there is time" in logs
+    assert "0 matches live, 2 late" in logs
 
 
 def test_a_fault_in_the_past_does_not_undo_what_was_written_live(owner, start):

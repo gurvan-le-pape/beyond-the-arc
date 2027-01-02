@@ -29,8 +29,11 @@ DATA_COLLECTION = {
 
 
 def start() -> None:
+    dsn = os.environ.get("SENTRY_DSN")
+    if not dsn:
+        logger.warning("Without SENTRY_DSN, no fault is reported.")
     try:
-        _start(os.environ.get("SENTRY_DSN"))
+        _start(dsn)
     except BadDsn:
         # Matches are played without reports rather than not at all.
         logger.error("SENTRY_DSN is not an address of Sentry: nothing will be reported.")

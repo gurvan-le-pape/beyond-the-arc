@@ -55,8 +55,8 @@ Two commands. `season`: once a year, by hand, staging first. `match`: all the ti
 | A team not where its place said carries one of the eight reason codes, beside the record of a tie if there was one | `tests/test_movement.py`, an example of each worked by hand; `tests/figures/test_next_season.py`; the database allows only the eight |
 | The ranking passes the same worked examples as the API | `tests/test_ranking.py`, on every file of `fixtures/ranking`, forwards and reversed |
 | Figures add up: periods to the score, players' points to the team's, a side's plus-minus to what each basket is worth for every player it then has on court: five times the margin, unless it was short of players | figure checks on the seeded league, to write |
-| The engine reports faults to Sentry | `tests/test_commands.py`: a failed start, a fault while it runs |
-| Its delay to `/metrics` | boot test, to write |
+| The engine reports faults to Sentry | `tests/test_commands.py`: a failed start, a fault while it runs, in production mode too |
+| How the matches stand and its delay are on `/metrics`, absent from an engine that does not hold the lock; the delay grows while a turn hangs | `tests/db/test_watch.py`, `tests/test_commands.py` |
 | It is healthy only while its loop turns, and stops when asked | `tests/test_commands.py`, `images-check` |
 | `match/game.py` plays a match without the database, with the chance it is given, and never past the time it is asked for | `tests/test_game.py`: in many steps or in one, alone or beside another |
 | The ball, the free throws, the periods, the timeouts and the two clocks follow basketball's rules | `tests/test_game.py`, where they are written out again, on 300 whole matches |

@@ -67,6 +67,51 @@ class Rules(unittest.TestCase):
             '{"kind": "Job", "args": ["season"]}',
         )
 
+    def test_an_alert_that_leads_nowhere(self):
+        self.write("docs/operations.md", "# Operations\n\n## The engine is behind\n")
+        link = "https://github.com/a/b/blob/main/docs/operations.md#the-engine-is-behind"
+        grafana = (
+            "groups:\n  - name: one\n    rules:\n{}"
+            "      - title: Fine\n        condition: C\n        annotations:\n"
+            f"          runbook_url: {link}\n"
+        )
+        rule = (
+            "      - title: Behind\n        condition: C\n        data:\n          - refId: A\n\n"
+            "        annotations:\n          {}\n"
+        )
+        good = grafana.format(rule.format(f"runbook_url: {link}"))
+        name = "docker/config/grafana/provisioning/alerting/rules.yml"
+        for url, *words in (
+            ("summary: nothing", ":4 is an alert without a link to docs/operations.md"),
+            (f"runbook_url: {link.replace('operations', 'runbook')}", ":4 is an alert without a link"),
+            (f"runbook_url: {link}-now", ":4", "#the-engine-is-behind-now", "does not have"),
+            (f"runbook_url: {link.partition('#')[0]}", ":4"),
+        ):
+            self.refuses(contracts.alert_links, name, grafana.format(rule.format(url)), good, *words)
+        unlinked = grafana.format(rule.format("summary: nothing"))
+        for key in ("condition: threshold", "condition: C # decides", '"condition": "C"'):
+            bad = unlinked.replace("condition: C", key, 1)
+            self.refuses(contracts.alert_links, name, bad, good, ":4 is an alert without")
+        for bad, *words in (
+            (good.replace("blob/main", "blob/v0", 1), ":4 is an alert without"),
+            ("groups:\n  - rules:\n      - {title: One, condition: C}\n", "cannot be read"),
+            (good + "      - {title: Three, condition: C}\n", "cannot be read"),
+            (
+                "groups:\n  - rules:\n      -   title: One\n          condition: C\n          annotations:\n"
+                f"            runbook_url: {link}\n      -   title: Two\n          condition: C\n",
+                ":7 is an alert without",
+            ),
+        ):
+            self.refuses(contracts.alert_links, name, bad, good, *words)
+        prometheus = (
+            "spec:\n  groups:\n    - rules:\n        - alert: Behind\n          expr: up == 0\n"
+            "          annotations:\n            runbook_url: '{}'\n"
+        )
+        self.refuses(
+            contracts.alert_links, "infra/k8s/observability/base/rules.yaml",
+            prometheus.format(f"{link}-now"), prometheus.format(link), ":4",
+        )
+
     def test_a_tool_at_two_versions(self):
         self.write("apps/api/package-lock.json", lock(typescript="6.0.3", sentry_nestjs="11.28.0", jest="30.5.2"))
         self.refuses(

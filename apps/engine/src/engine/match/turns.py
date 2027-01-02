@@ -20,7 +20,7 @@ from engine.match.lock import Connection
 from engine.match.moves import Move
 from engine.match.notes import refuse_unless
 from engine.match.starts import Begun, begin
-from engine.match.storage import Due
+from engine.match.storage import Due, Standing
 
 logger = logging.getLogger(__name__)
 
@@ -38,13 +38,19 @@ class Turns:
         self._not_taken_up = Faults()
         with lock.transaction(connection):
             storage.hear_replays(connection)
-            now = storage.now(connection)
+            # When the last turn was.
+            self._last = now = storage.now(connection)
             live = storage.live(connection)
             teams = storage.teams(connection, live)
         for match in live:
             with self._not_taken_up.of(match.id):
                 refuse_unless(match.saved is not None, f"Nothing is saved of live match {match.id}")
                 self._playing.append(Live.resume(match.saved, teams[match.id], now, self._own_chance()))
+
+    def standing(self) -> Standing:
+        """How the matches stood at the last turn: one due since is not late, the next starts it."""
+        with lock.transaction(self._connection):
+            return storage.standing(self._connection, self._last)
 
     def _own_chance(self) -> Random:
         """One for each match, so that no match changes another."""
@@ -54,6 +60,7 @@ class Turns:
         """Every live match, up to now, and those asked for again by hand."""
         again, asked, found = self._take_up_again()
         now, begun, started, not_started = self._begin(storage.due)
+        self._last = now
         found |= self._not_taken_up | not_started
         self._not_taken_up = Faults()
         playing = [*self._playing, *again, *started]

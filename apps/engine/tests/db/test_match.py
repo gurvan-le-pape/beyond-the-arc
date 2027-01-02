@@ -97,10 +97,11 @@ def test_a_match_too_late_to_start_is_not_played_live_and_is_counted(owner):
     make_due(owner, 1, ago="4 hours")
     with lock.connect() as engine:
         Turns(engine, Always(PLAYED)).take()
-        counted = storage.counts(engine, storage.now(engine))
+        standing = storage.standing(engine, storage.now(engine))
 
     assert states(owner, 1) == {1: "scheduled"}
-    assert counted == (0, 1, 0)
+    assert (standing.live, standing.late) == (0, 1)
+    assert 4 * 3600 <= standing.oldest_late_seconds < 4 * 3600 + 60
 
 
 def test_a_match_that_left_scheduled_meanwhile_undoes_the_whole_start(owner, monkeypatch):

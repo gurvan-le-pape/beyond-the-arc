@@ -81,6 +81,16 @@ class StoredPlay(NamedTuple):
         )
 
 
+class Standing(NamedTuple):
+    """How many matches are where, other than those over or still to come."""
+
+    live: int
+    # Their time has come, and they have not started.
+    late: int
+    oldest_late_seconds: float
+    without_result: int
+
+
 class Result(NamedTuple):
     """What is kept of a match once it is finished."""
 
@@ -143,17 +153,21 @@ def _scheduled(
     ]
 
 
-def counts(connection: Connection, at: datetime) -> tuple[int, int, int]:
-    """How many matches are live, how many are too late to start, and how many are set aside."""
-    return connection.execute(
-        """
-        SELECT count(*) FILTER (WHERE status = 'live'),
-          count(*) FILTER (WHERE status = 'scheduled' AND starts_at <= %s),
-          count(*) FILTER (WHERE status = 'no_result')
-        FROM matches WHERE status IN ('live', 'scheduled', 'no_result')
-        """,
-        (at - LATEST_START,),
-    ).fetchone()
+def standing(connection: Connection, at: datetime) -> Standing:
+    """How the matches stand at that instant."""
+    return Standing(
+        *connection.execute(
+            """
+            SELECT count(*) FILTER (WHERE status = 'live'),
+              count(*) FILTER (WHERE status = 'scheduled'),
+              coalesce(extract(epoch FROM %(now)s - min(starts_at) FILTER (WHERE status = 'scheduled')), 0)::float,
+              count(*) FILTER (WHERE status = 'no_result')
+            FROM matches
+            WHERE status IN ('live', 'no_result') OR (status = 'scheduled' AND starts_at <= %(due)s)
+            """,
+            {"now": at, "due": at - AFTER_ITS_TIME},
+        ).fetchone()
+    )
 
 
 def start(connection: Connection, ids: Collection[int]) -> None:
