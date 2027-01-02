@@ -6,9 +6,10 @@ import time
 from contextlib import closing
 from random import Random
 
-from engine.match import STOP, lock, storage
+from engine.match import STOP, lock
 from engine.match.lock import Connection
 from engine.match.turns import Turns
+from engine.match.watch import TURN_SECONDS, WATCH
 from engine.shared.status import Status
 
 logger = logging.getLogger(__name__)
@@ -64,21 +65,25 @@ def _take_turns(status: Status) -> None:
 
 def _play(connection: Connection, status: Status) -> None:
     """Until asked to stop."""
-    turns = Turns(connection, Random())
-    with lock.transaction(connection):
-        live, too_late, aside = storage.counts(connection, storage.now(connection))
-    logger.info(
-        "Match: this engine plays. %s matches live, %s of the past to play when there is time,"
-        " %s set aside without a result.",
-        live, too_late, aside,
-    )
-    while True:
-        began = time.monotonic()
-        turns.take()
-        status.beat()
-        _play_the_past(turns, until=began + TICK_SECONDS - SECONDS_FOR_A_BATCH)
-        if _asked_to_stop(TICK_SECONDS - (time.monotonic() - began)):
-            return
+    WATCH.lock_taken()
+    try:
+        turns = Turns(connection, Random())
+        standing = turns.standing()
+        logger.info(
+            "Match: this engine plays. %s matches live, %s late, %s set aside without a result.",
+            standing.live, standing.late, standing.without_result,
+        )
+        while True:
+            began = time.monotonic()
+            with TURN_SECONDS.time():
+                turns.take()
+            WATCH.turn_written(began, turns.standing())
+            status.beat()
+            _play_the_past(turns, until=began + TICK_SECONDS - SECONDS_FOR_A_BATCH)
+            if _asked_to_stop(TICK_SECONDS - (time.monotonic() - began)):
+                return
+    finally:
+        WATCH.stop()
 
 
 def _play_the_past(turns: Turns, *, until: float) -> None:

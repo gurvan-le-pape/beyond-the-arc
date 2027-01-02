@@ -71,6 +71,21 @@ python -m engine replay 4217
 
 The command writes nothing: it asks the engine that is playing, which alone may, and waits for what becomes of the match. The match goes on from its saved point, or from its start if nothing was saved, and then nobody draws again whether a team is missing. Its state changes only with its first new turn: if it fails again, it stays set aside as it was, and the others play on. It is refused for a match that is not set aside, and once a later season exists. Without an engine to hear it, it says so after 30 s. [`operations.md`](./operations.md#playing-a-match-again) says how to run it on a cluster.
 
+## Watching it
+
+`/metrics`, on port 9100, says how the matches stood at the last turn (`match/watch.py`). On a cluster with Prometheus, it is read every 15 s.
+
+| Figure | What it says | What to make of it |
+|---|---|---|
+| `engine_playing` | 1 while this engine holds the lock | 0: another engine plays, the database cannot be reached, or the engine was given none. The figures below, but for the last, are then absent: a zero would say that all is well |
+| `engine_behind_seconds` | the time since the last turn written began, or since the lock was taken before the first | from 0 to a little over 5 when all is well. It is worked out when it is read, so it grows while a turn hangs. Absent with `engine_playing` at 0: watch both |
+| `engine_live_matches` | the matches being played | |
+| `engine_late_matches`, `engine_oldest_late_match_seconds` | the matches whose time had come at that turn and that it did not start, and how late the oldest is | those [of the past](#the-matches-of-the-past) wait for a turn with time left. How fast their number falls says when they will be over |
+| `engine_matches_without_result` | the matches [set aside](#a-match-that-cannot-go-on) | any waits for somebody: five at most, the sixth stops the engine |
+| `engine_turn_seconds` | how long each turn took, as a histogram | the longest are seen however rarely it is read. Past five seconds, the next turn is late |
+
+A fault of the program, a match set aside and a database that cannot be reached go to Sentry, if `SENTRY_DSN` names it. Without it the engine plays all the same, and says at its start that no fault is reported.
+
 ## The play
 
 `match/game.py` plays one match forward, up to the time it is asked for, and returns the new plays. It knows nothing of the database, and nothing is decided before its moment comes: neither a basket nor a substitution.
