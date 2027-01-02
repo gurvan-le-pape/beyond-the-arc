@@ -159,7 +159,9 @@ def test_a_match_that_left_scheduled_meanwhile_undoes_the_batch(owner, monkeypat
         return found
 
     monkeypatch.setattr(storage, "late", then_changed)
-    with lock.connect() as engine, pytest.raises(RuntimeError, match="1 of them still scheduled"):
-        Turns(engine, Always(PLAYED)).take_past()
+    with lock.connect() as engine:
+        turns = Turns(engine, Always(PLAYED))
+        with pytest.raises(RuntimeError, match="1 of them still scheduled"):
+            turns.take_past()
     assert states(owner, 1, 2) == {1: "scheduled", 2: state}
     assert rows(owner, KEPT) == [(0, 0, 0)]
